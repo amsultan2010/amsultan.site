@@ -1629,3 +1629,10 @@ h2 {
   object-fit: contain;
   border-radius: 4px;
 }
+
+@media (hover: hover) and (pointer: fine) {
+  .link-btn:hover {
+    border-color: var(--ink);
+    background: var(--bg-3);
+  }
+}
