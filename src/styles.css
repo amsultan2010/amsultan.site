@@ -228,3 +228,9 @@ main {
   box-shadow: 0.22rem 0.22rem 0 var(--ink);
   opacity: 0.72;
 }
+
+.gutter-shape.ring {
+  border-radius: 50%;
+  border-color: var(--text-2);
+  box-shadow: 0.2rem 0.2rem 0 var(--text-2);
+}
