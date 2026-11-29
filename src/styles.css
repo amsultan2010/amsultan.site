@@ -1636,3 +1636,10 @@ h2 {
     background: var(--bg-3);
   }
 }
+
+.link-btn.is-site {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--starlight);
+  font-weight: 600;
+}
