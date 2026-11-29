@@ -44,3 +44,27 @@ export function initBgField(canvas) {
     const yWorld = (i / 160) * WORLD_HEIGHT + (rand() - 0.5) * 140;
     const depth = [0.22, 0.42, 0.68][i % 3];
     const angle = (rand() - 0.5) * 0.9;
+    const size =
+      type === "dot"
+        ? 10 + rand() * 8
+        : type === "line"
+          ? 44 + rand() * 48
+          : type === "pill"
+            ? 46 + rand() * 40
+            : type === "rect"
+              ? 36 + rand() * 46
+              : type === "triangle"
+                ? 28 + rand() * 34
+                : 28 + rand() * 48;
+    const darkStroke = rand() > 0.4;
+    return { type, xNorm, yWorld, depth, angle, size, darkStroke };
+  });
+
+  const resize = () => {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    vw = window.innerWidth;
+    vh = window.innerHeight;
+    canvas.width = Math.floor(vw * dpr);
+    canvas.height = Math.floor(vh * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (reduced) draw();
