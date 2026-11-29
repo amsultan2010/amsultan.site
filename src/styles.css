@@ -314,3 +314,8 @@ main {
   font-size: 1.24rem;
   box-shadow: 0.25rem 0.25rem 0 rgba(239, 236, 228, 0.26);
 }
+
+.btn-ink:active,
+.btn-starlight:active {
+  transform: scale(0.97);
+}
