@@ -800,3 +800,11 @@ h2 {
   border-radius: var(--radius-sm);
   background: var(--bg-2);
 }
+
+.work-card-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.9rem;
+  min-width: 0;
+}
