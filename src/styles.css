@@ -1268,3 +1268,11 @@ h2 {
   z-index: 1;
   padding-block: clamp(6rem, 11vw, 9.5rem) clamp(4rem, 7vw, 6rem);
 }
+
+.finale-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1.55rem;
+}
