@@ -1445,3 +1445,10 @@ h2 {
   font-variant-numeric: tabular-nums;
   color: var(--text-2);
 }
+
+.year {
+  justify-self: end;
+  font-family: var(--serif);
+  font-weight: 300;
+  color: var(--text-2);
+}
