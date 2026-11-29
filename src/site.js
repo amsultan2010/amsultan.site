@@ -50,23 +50,19 @@ function initClock() {
 
 function initAnchorLinks() {
   document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
-
-function playVideoSafe(video) {
-  if (!video) return;
-  const p = video.play();
-  if (p && typeof p.catch === "function") p.catch(() => {});
+    anchor.addEventListener("click", (event) => {
+      const id = anchor.getAttribute("href")?.slice(1);
+      if (!id) return;
+      const target = document.getElementById(id);
+      if (!target) return;
+      event.preventDefault();
+      if (lenis) lenis.scrollTo(target, { offset: -16 });
+      else target.scrollIntoView({ behavior: "smooth", block: "start" });
+      history.replaceState(null, "", `#${id}`);
+    });
+  });
 }
 
-function pauseVideoSafe(video) {
-  if (!video) return;
-  video.pause();
-}
-
-function initShowcaseMediaMobile(allowMotion) {
-  const videos = document.querySelectorAll("[data-showcase-video]");
-  if (!videos.length || !allowMotion) return () => {};
-
-  const observer = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) playVideoSafe(entry.target);
