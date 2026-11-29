@@ -1235,3 +1235,11 @@ h2 {
   border-top: 1.5px solid var(--ink);
   overflow: hidden;
 }
+
+.closing-ambient {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
