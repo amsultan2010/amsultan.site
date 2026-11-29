@@ -835,3 +835,11 @@ h2 {
     transform: translate(3px, -3px);
   }
 }
+
+.work-card-inline .meta {
+  font-family: var(--serif);
+  font-size: clamp(1.08rem, 1.45vw, 1.22rem);
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+}
