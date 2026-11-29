@@ -219,3 +219,12 @@ main {
   inset: 0;
   overflow: hidden;
 }
+
+.gutter-shape {
+  display: block;
+  position: absolute;
+  border: 1.65px solid var(--ink);
+  background: var(--starlight);
+  box-shadow: 0.22rem 0.22rem 0 var(--ink);
+  opacity: 0.72;
+}
