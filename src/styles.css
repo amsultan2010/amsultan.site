@@ -650,3 +650,14 @@ img[src$="fschoolai-icon.png"] {
     transform: translateY(calc(0.08em - 2px));
   }
 }
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  color: var(--text);
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  font-weight: 300;
+  line-height: 1.58;
+}
