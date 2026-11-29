@@ -1616,3 +1616,7 @@ h2 {
     border-color 180ms var(--ease-out),
     transform 140ms var(--ease-out);
 }
+
+.link-btn:active {
+  transform: scale(0.97);
+}
