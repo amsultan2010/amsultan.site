@@ -182,22 +182,18 @@ function initMotion() {
     gsap.set("[data-reveal], [data-enter]", { y: 0, autoAlpha: 1 });
   });
 
-function initHeroMotion() {
-  const hero = document.querySelector(".hero");
-  const leftWord = document.querySelector("[data-hero-left]");
-  const rightWord = document.querySelector("[data-hero-right]");
-  const portrait = document.querySelector("[data-hero-portrait]");
-  const sub = document.querySelector("[data-hero-sub]");
-  const cta = document.querySelector("[data-hero-cta]");
-  if (!hero || !leftWord || !rightWord) return;
+  mm.add("(prefers-reduced-motion: no-preference)", () => {
+    const smooth = new Lenis({
+      duration: 1.05,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      wheelMultiplier: 1.0,
+      touchMultiplier: 1.0,
+      smoothWheel: true,
+    });
+    lenis = smooth;
+    smooth.on("scroll", ScrollTrigger.update);
 
-  const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-  tl.from([leftWord, rightWord], {
-    y: 36,
-    opacity: 0,
-    duration: 0.8,
-    stagger: 0.08,
-  })
+    const tick = (time) => smooth.raf(time * 1000);
     .from(
       portrait,
       {
