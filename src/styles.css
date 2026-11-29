@@ -1256,3 +1256,9 @@ h2 {
   box-shadow: 0.22rem 0.22rem 0 rgba(239, 236, 228, 0.42);
   opacity: 0.52;
 }
+
+.gutter-shape-inv.slash {
+  border: 0;
+  background: rgba(239, 236, 228, 0.75);
+  box-shadow: 0.16rem 0.16rem 0 rgba(239, 236, 228, 0.3);
+}
