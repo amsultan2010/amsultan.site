@@ -762,3 +762,11 @@ h2 {
   overflow: hidden;
   contain: layout paint;
 }
+
+.work-card-media {
+  position: relative;
+  aspect-ratio: 16 / 8.8;
+  overflow: hidden;
+  border-bottom: 1.5px solid color-mix(in srgb, var(--ink) 16%, transparent);
+  background: var(--bg-2);
+}
