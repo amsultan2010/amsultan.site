@@ -614,3 +614,15 @@ main {
   font-weight: 500;
   color: var(--black);
 }
+
+.inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-decoration-thickness: 1.25px;
+  text-underline-offset: 4px;
+  transition: color 180ms var(--ease-out);
+}
