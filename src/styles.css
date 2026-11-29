@@ -1643,3 +1643,7 @@ h2 {
   color: var(--starlight);
   font-weight: 600;
 }
+
+.link-btn.is-site img {
+  filter: grayscale(1) brightness(1.9);
+}
