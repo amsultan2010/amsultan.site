@@ -1037,3 +1037,13 @@ h2 {
   line-height: 1.58;
   text-wrap: pretty;
 }
+
+.score-list {
+  flex: 1 1 auto;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem 1.15rem;
+  align-content: start;
+}
