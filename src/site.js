@@ -246,23 +246,19 @@ function initMotion() {
           scrollTrigger: { trigger: line, start: "top 90%", once: true },
         },
       );
-    if (clamped === activeIndex && slides[clamped].classList.contains("is-active")) {
-      return;
-    }
-    activeIndex = clamped;
-
-    buttons.forEach((btn, i) => {
-      const on = i === clamped;
-      btn.classList.toggle("is-active", on);
-      btn.setAttribute("aria-selected", on ? "true" : "false");
     });
 
-    slides.forEach((slide, i) => {
-      const on = i === clamped;
-      slide.classList.toggle("is-active", on);
-      const video = slide.querySelector("[data-showcase-video]");
-      if (video) {
-        if (on) playVideoSafe(video);
+    // 3. SplitText Word & Character Reveals
+    document.querySelectorAll("[data-split-heading]").forEach((heading) => {
+      const split = new SplitText(heading, { type: "words", mask: "words" });
+      gsap.from(split.words, {
+        yPercent: 108,
+        opacity: 0,
+        duration: 0.64,
+        stagger: 0.05,
+        ease: "power3.out",
+        scrollTrigger: { trigger: heading, start: "top 88%", once: true },
+      });
         else pauseVideoSafe(video);
       }
     });
