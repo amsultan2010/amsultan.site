@@ -1194,3 +1194,7 @@ h2 {
   gap: 0.55rem;
   transition: transform 140ms var(--ease-out);
 }
+
+.arcade-card:active {
+  transform: scale(0.97);
+}
