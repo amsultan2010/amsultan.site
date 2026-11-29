@@ -1554,3 +1554,13 @@ h2 {
   box-shadow: 0.35rem 0.35rem 0 color-mix(in srgb, var(--ink) 20%, transparent);
   corner-shape: squircle;
 }
+
+.pfp {
+  width: 7.75rem;
+  height: 7.75rem;
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 22%;
+  background: var(--bg-2);
+}
