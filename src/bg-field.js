@@ -231,3 +231,26 @@ export function initBgField(canvas) {
     }
     phase += 0.55; // single consistent rightward wave motion
     pointerX += (targetPointerX - pointerX) * 0.06;
+    draw();
+    rafId = requestAnimationFrame(loop);
+  };
+
+  const start = () => {
+    if (reduced || rafId || document.hidden) return;
+    rafId = requestAnimationFrame(loop);
+  };
+
+  const onMove = (e) => {
+    targetPointerX = e.clientX / Math.max(1, vw) - 0.5;
+  };
+
+  const onVisibility = () => {
+    if (document.hidden) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    } else {
+      start();
+    }
+  };
+
+  const onScrollReduced = () => {
