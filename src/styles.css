@@ -868,3 +868,13 @@ h2 {
   position: relative;
   padding-left: 1.15em;
 }
+
+.points li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.78em;
+  width: 0.5em;
+  height: 1.25px;
+  background: var(--text-2);
+}
