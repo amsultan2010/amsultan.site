@@ -139,3 +139,8 @@ button {
   font: inherit;
   text-transform: lowercase;
 }
+
+a,
+button {
+  touch-action: manipulation;
+}
