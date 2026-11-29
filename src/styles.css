@@ -1047,3 +1047,16 @@ h2 {
   gap: 0.5rem 1.15rem;
   align-content: start;
 }
+
+.score-list li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px dashed color-mix(in srgb, var(--ink) 18%, transparent);
+  font-family: var(--serif);
+  font-size: 1.02rem;
+  font-weight: 300;
+  color: var(--text);
+}
