@@ -37,23 +37,19 @@ function initClock() {
     hour12: false,
   });
   const update = () => {
+    const now = new Date();
+    const text = `riyadh ${format.format(now)}`;
+    nodes.forEach((node) => {
+      node.textContent = text;
+      if ("dateTime" in node) node.dateTime = now.toISOString();
+    });
+  };
+  update();
+  window.setInterval(update, 30000);
+}
+
 function initAnchorLinks() {
   document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
-    anchor.addEventListener("click", (event) => {
-      const id = anchor.getAttribute("href")?.slice(1);
-      if (!id) return;
-      const target = document.getElementById(id);
-      if (!target) return;
-      event.preventDefault();
-      if (lenis) {
-        lenis.scrollTo(target, { offset: -80 });
-      } else {
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-      history.replaceState(null, "", `#${id}`);
-    });
-  });
-}
 
 function playVideoSafe(video) {
   if (!video) return;
