@@ -194,3 +194,16 @@ main {
   position: relative;
   z-index: 1;
 }
+
+/* ==========================================================================
+   120fps Viewport-Fixed Canvas (Parallel Waves + 160 Scattered Shapes)
+   ========================================================================== */
+
+.bg-field {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+}
