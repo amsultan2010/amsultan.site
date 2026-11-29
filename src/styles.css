@@ -1338,3 +1338,10 @@ h2 {
 .colophon-links a:active {
   transform: scale(0.97);
 }
+
+@media (hover: hover) and (pointer: fine) {
+  .colophon-links a:hover {
+    text-decoration-color: var(--starlight);
+    transform: translateY(-1px);
+  }
+}
