@@ -558,3 +558,11 @@ main {
   display: block;
   transition: transform 200ms var(--ease-out);
 }
+
+.hero-down-label {
+  font-family: var(--sans);
+  font-size: 1.24rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
