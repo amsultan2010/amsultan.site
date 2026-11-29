@@ -7,15 +7,15 @@ description: >-
   (Emil Kowalski's design-engineering rules), and launch checks (SEO, metadata,
   sitemap, robots, canonical, share images, 404, performance). Use after any UI
   change and before opening a PR, or when asked to finish, audit, review,
-  harden, or ship a site. It never sets the visual direction: Impeccable and
-  DESIGN.md own the look.
+  harden, or ship a site. It never sets the visual direction: the existing
+  design owns the look.
 ---
 
 # Site finish
 
-The second of the two site skills. Impeccable decides how the site looks. Site finish makes sure what was built is correct, accessible, smooth and ready to ship. It does not redesign anything.
+Site finish makes sure what was built is correct, accessible, smooth and ready to ship. It preserves the existing visual design and does not redesign anything.
 
-**Precedence:** `DESIGN.md` and Impeccable win over everything in this skill. If a rule here would change palette, type, layout or the overall look, skip it and note it in the report. Never remove a deliberate design element to satisfy a rule here; fix it in a way that keeps the design.
+**Precedence:** The existing visual design wins over everything in this skill. If a rule here would change palette, type, layout or the overall look, skip it and note it in the report. Never remove a deliberate design element to satisfy a rule here; fix it in a way that keeps the design.
 
 ## When to run
 
@@ -44,7 +44,7 @@ Read `reference/launch-checks.md`. For anything public, run `.cursor/skills/site
 Put this in the PR body under `## Site finish` (and in chat when run on its own):
 
 - **Fixed:** each issue as `file:line` and what changed.
-- **Kept on purpose:** anything flagged but left because DESIGN.md or Impeccable says otherwise, with the reason.
+- **Kept on purpose:** anything flagged but left to preserve the existing visual design, with the reason.
 - **Launch checks:** a short table of item, pass, fail, not run or not applicable, with evidence for fails.
 
 A pass with no findings still lists what was checked.

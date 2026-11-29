@@ -1,7 +1,7 @@
 
 # Launch checks
 
-Technical bar for any public site. It sets no visual rules: visual design is owned by the Impeccable skill and the repo's `DESIGN.md`.
+Technical bar for any public site. It sets no visual rules: preserve the repo's existing visual design.
 
 Run `.cursor/skills/site-finish/scripts/audit.sh <url>` for the static checks against a preview or production URL. Do the browser checks (console, alt text, rendered DOM) in a browser. Report a table: item, pass or fail, evidence. A check that could not run is reported as not run, never as a pass. An item that does not apply is reported as not applicable.
 
