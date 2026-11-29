@@ -244,3 +244,11 @@ main {
   border-color: var(--text-2);
   box-shadow: 0.18rem 0.18rem 0 var(--text-2);
 }
+
+.gutter-shape.slash {
+  height: 3px;
+  border: 0;
+  background: var(--ink);
+  box-shadow: 0.16rem 0.16rem 0 var(--text-2);
+  transform: rotate(-28deg);
+}
