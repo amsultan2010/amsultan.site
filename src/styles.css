@@ -439,3 +439,13 @@ main {
   letter-spacing: -0.02em;
   color: var(--ink);
 }
+
+.sig-pen {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.02em;
+  height: 2px;
+  background: var(--ink);
+  transform-origin: left center;
+}
