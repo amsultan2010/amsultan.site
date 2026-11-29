@@ -954,3 +954,12 @@ h2 {
   gap: 0.3rem 0.85rem;
   min-width: 0;
 }
+
+.lead-title-group h3 {
+  font-family: var(--sans);
+  font-size: clamp(1.38rem, 2vw, 1.65rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  line-height: 1.2;
+}
