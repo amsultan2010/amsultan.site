@@ -1437,3 +1437,11 @@ h2 {
   font-weight: 600;
   color: var(--ink);
 }
+
+.clock {
+  justify-self: center;
+  font-family: var(--serif);
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+}
