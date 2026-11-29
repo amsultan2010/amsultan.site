@@ -1180,3 +1180,10 @@ h2 {
   font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
+
+/* Auto-Looping Games Arcade (Smooth 60fps — no skew distortion) */
+.arcade-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 1.45rem);
+}
