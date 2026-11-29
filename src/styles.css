@@ -259,3 +259,27 @@ main {
   background: var(--starlight);
   box-shadow: 0.14rem 0.14rem 0 var(--ink);
 }
+
+/* ==========================================================================
+   Monochrome Buttons (Bigger Hero CTA, Closer Arrow, "book a" in Anthropic Serif)
+   ========================================================================== */
+
+.btn-ink,
+.btn-starlight {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.34rem;
+  min-height: 3.4rem;
+  padding: 0 1.85rem;
+  border-radius: 999px;
+  font-family: var(--sans);
+  font-size: 1.18rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition:
+    background-color 180ms var(--ease-out),
+    color 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out),
+    transform 140ms var(--ease-out);
+}
