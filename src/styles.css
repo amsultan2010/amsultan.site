@@ -1588,3 +1588,11 @@ h2 {
   font-family: var(--serif-display);
   font-weight: 300;
 }
+
+.link-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  width: 100%;
+  margin-top: 1.5rem;
+}
