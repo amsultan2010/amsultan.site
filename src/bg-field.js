@@ -21,3 +21,26 @@ const SHAPE_TYPES = ["ring", "square", "rect", "triangle", "line", "pill", "dot"
 
 export function initBgField(canvas) {
   if (!canvas) return () => {};
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return () => {};
+
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  let vw = 0;
+  let vh = 0;
+  let dpr = 1;
+  let rafId = 0;
+  let phase = 0;
+  let pointerX = 0;
+  let targetPointerX = 0;
+
+  // Generate 160 deterministic, randomly scattered shapes across ~6500px of scroll world
+  const rand = mulberry32(20261129);
+  const WORLD_HEIGHT = 6400;
+  const shapes = Array.from({ length: 160 }, (_, i) => {
+    const type = SHAPE_TYPES[i % SHAPE_TYPES.length];
+    const xNorm = 0.02 + rand() * 0.96;
+    const yWorld = (i / 160) * WORLD_HEIGHT + (rand() - 0.5) * 140;
+    const depth = [0.22, 0.42, 0.68][i % 3];
+    const angle = (rand() - 0.5) * 0.9;
