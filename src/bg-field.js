@@ -68,3 +68,26 @@ export function initBgField(canvas) {
     canvas.height = Math.floor(vh * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (reduced) draw();
+  };
+
+  function drawParallelWaves(scrollY) {
+    // 8 large, graceful, parallel cloned sine waves moving smoothly in ONE direction (rightward)
+    const waveCount = 8;
+    const spacing = Math.max(96, vh / 6.2);
+    const wavelength = Math.max(640, vw * 0.68);
+    const amplitude = 30;
+    const step = 24;
+    const baseScrollShift = (scrollY * 0.14) % spacing;
+
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    for (let i = -1; i <= waveCount; i++) {
+      const yBase = i * spacing - baseScrollShift + 60;
+      const xOffset = i * 48; // slight parallel forward shift per cloned wave
+      const tilt = (i % 3 - 1) * 0.012; // subtle angle variation while remaining parallel family
+
+      ctx.beginPath();
+      for (let x = -40; x <= vw + 40; x += step) {
+        const theta = ((x - phase + xOffset) / wavelength) * Math.PI * 2;
