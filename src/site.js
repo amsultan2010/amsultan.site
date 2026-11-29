@@ -298,23 +298,19 @@ function initMotion() {
         { y: 16, autoAlpha: 0 },
         { y: 0, autoAlpha: 1, duration: 0.62, stagger: 0.05, ease: "power3.out" },
       );
-  if (!lightSections.length) return;
-
-  const firstLight = lightSections[0];
-  const lastLight = lightSections[lightSections.length - 1];
-
-  const themeMeta = document.querySelector('meta[name="theme-color"]');
-  const setSurface = (surface) => {
-    document.body.dataset.surface = surface;
-    if (themeMeta) {
-      themeMeta.setAttribute("content", surface === "light" ? "#f5f4f0" : "#090a0d");
     }
-  };
 
-  ScrollTrigger.create({
-    trigger: firstLight,
-    endTrigger: lastLight,
-    start: "top 30%",
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => ScrollTrigger.refresh());
+    }
+
+    return () => {
+      gsap.ticker.remove(tick);
+      smooth.destroy();
+      if (lenis === smooth) lenis = null;
+    };
+  });
+
     end: "bottom 58%",
     refreshPriority: -1,
     onEnter: () => setSurface("light"),
