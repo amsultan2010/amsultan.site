@@ -474,3 +474,8 @@ main {
   flex: none;
   color: var(--ink);
 }
+
+.sep {
+  color: var(--muted);
+  font-weight: 500;
+}
