@@ -128,23 +128,19 @@ function initScrubBio() {
       scrollTrigger: {
         trigger: el,
         start: "top 84%",
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: heading,
-          start: "top 88%",
-          once: true,
-        },
-      });
-    });
+        end: "bottom 52%",
+        scrub: true, // direct 1:1 sync with Lenis (zero double-smoothing lag)
+      },
+    },
+  );
+}
 
-    // 4. Batched reveals for content rows & cards
-    ScrollTrigger.batch("[data-reveal]", {
-      start: "top 96%",
-      once: true,
-      onEnter: (batch) => {
-        gsap.to(batch, {
-          y: 0,
-          autoAlpha: 1,
+/**
+ * Desktop Pinned Horizontal Scroll Cinema — zero double-scrub lag:
+ * Uses scrub: true with Lenis + single force3D track tween (no nested scrub triggers).
+ */
+function initHorizontalWorkCinema() {
+  const pin = document.querySelector("[data-hscroll-pin]");
           duration: 0.64,
           stagger: 0.055,
           ease: "power3.out",
