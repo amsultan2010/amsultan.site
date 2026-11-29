@@ -1530,3 +1530,14 @@ h2 {
   height: 1.15rem;
   border-radius: 4px;
 }
+
+.links-page {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100svh;
+  width: 100%;
+  padding: max(2.25rem, env(safe-area-inset-top)) 1.25rem max(2.5rem, env(safe-area-inset-bottom));
+}
