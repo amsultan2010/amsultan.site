@@ -1165,3 +1165,10 @@ h2 {
   gap: 0.75rem;
   min-width: 0;
 }
+
+.place-name {
+  font-family: var(--serif);
+  font-size: var(--text-body);
+  font-weight: 400;
+  color: var(--ink);
+}
