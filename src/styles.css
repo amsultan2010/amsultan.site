@@ -851,3 +851,15 @@ h2 {
   font-variant-numeric: tabular-nums;
   color: var(--text-2);
 }
+
+.points {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+  font-family: var(--serif);
+  font-size: clamp(1.16rem, 1.55vw, 1.32rem);
+  font-weight: 300;
+  line-height: 1.55;
+  color: var(--text);
+  text-wrap: pretty;
+}
