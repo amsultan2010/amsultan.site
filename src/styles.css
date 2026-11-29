@@ -790,3 +790,13 @@ h2 {
   align-items: center;
   gap: 0.9rem;
 }
+
+.mark {
+  width: 2.45rem;
+  height: 2.45rem;
+  flex: none;
+  object-fit: contain;
+  border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+  border-radius: var(--radius-sm);
+  background: var(--bg-2);
+}
