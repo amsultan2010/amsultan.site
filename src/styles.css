@@ -189,3 +189,8 @@ button:focus-visible {
   width: var(--container);
   margin-inline: auto;
 }
+
+main {
+  position: relative;
+  z-index: 1;
+}
