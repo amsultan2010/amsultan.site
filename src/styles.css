@@ -40,9 +40,9 @@
 
   /* Layout & radii (concentric) */
   --container: min(82rem, calc(100% - clamp(2rem, 5vw, 5rem)));
-  --radius-lg: 20px;
-  --radius-md: 12px;
-  --radius-sm: 8px;
+  --radius-lg: 18px;
+  --radius-md: 10px;
+  --radius-sm: 6px;
   --header-h: 4.5rem;
 
   /* Emil Kowalski custom easing curves */
@@ -456,8 +456,8 @@ body[data-surface="light"] .site-header.is-scrolled {
   align-items: center;
   justify-content: center;
   gap: 0.65rem;
-  min-height: 3.25rem;
-  padding: 0 1.65rem;
+  min-height: 3.15rem;
+  padding: 0 1.55rem;
   border-radius: 999px;
   background: var(--accent);
   color: #ffffff;
@@ -466,25 +466,24 @@ body[data-surface="light"] .site-header.is-scrolled {
   font-weight: 600;
   letter-spacing: -0.01em;
   box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.2),
-    0 10px 28px -10px rgba(255, 77, 36, 0.55);
+    0 1px 2px rgba(0, 0, 0, 0.22),
+    0 6px 16px -6px rgba(0, 0, 0, 0.35);
   transition:
     background-color 180ms var(--ease-out),
-    box-shadow 220ms var(--ease-out),
-    transform 150ms var(--ease-out);
-  will-change: transform;
+    box-shadow 180ms var(--ease-out),
+    transform 140ms var(--ease-out);
 }
 
 .btn-large {
-  min-height: 3.75rem;
-  padding: 0 2.1rem;
+  min-height: 3.6rem;
+  padding: 0 2rem;
 }
 
 .btn-primary .arrow {
   width: 1.05rem;
   height: 1.05rem;
   flex: none;
-  transition: transform 200ms var(--ease-out);
+  transition: transform 180ms var(--ease-out);
 }
 
 .btn-primary:active {
@@ -495,8 +494,8 @@ body[data-surface="light"] .site-header.is-scrolled {
   .btn-primary:hover {
     background: var(--accent-hover);
     box-shadow:
-      0 2px 6px rgba(0, 0, 0, 0.24),
-      0 16px 36px -10px rgba(255, 77, 36, 0.68);
+      0 2px 4px rgba(0, 0, 0, 0.26),
+      0 10px 22px -8px rgba(0, 0, 0, 0.44);
   }
   .btn-primary:hover .arrow {
     transform: translate(3px, -3px);
@@ -557,9 +556,10 @@ body[data-surface="light"] .site-header.is-scrolled {
 }
 
 .hero-word-outline {
-  color: transparent;
-  -webkit-text-stroke: 2px var(--ink-dark);
-  paint-order: stroke fill;
+  font-family: var(--serif);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  color: var(--ink-dark);
 }
 
 .hero-portrait-wrap {
@@ -914,9 +914,7 @@ h2 {
   align-items: center;
   justify-content: center;
   padding: clamp(2rem, 5vw, 3.5rem);
-  background:
-    radial-gradient(circle at 20% 20%, rgba(255, 77, 36, 0.22), transparent 55%),
-    linear-gradient(145deg, #151821 0%, #0d0f14 100%);
+  background: #121317;
 }
 
 .zc-canvas {
@@ -1169,13 +1167,29 @@ h2 {
 
 .places-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: clamp(1.25rem, 2.5vw, 2rem);
+}
+
+.places-grid .place-card:nth-child(1) {
+  grid-column: span 7;
+}
+
+.places-grid .place-card:nth-child(2) {
+  grid-column: span 5;
+}
+
+.places-grid .place-card:nth-child(3) {
+  grid-column: span 5;
+}
+
+.places-grid .place-card:nth-child(4) {
+  grid-column: span 7;
 }
 
 .visit-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: 1.35fr 1fr 1fr;
   gap: clamp(1.1rem, 2vw, 1.5rem);
 }
 
@@ -1396,14 +1410,14 @@ h2 {
 }
 
 .links-panel {
-  width: min(26rem, 100%);
-  padding: 2.25rem 1.75rem;
+  width: min(25rem, 100%);
+  padding: 2rem 1.5rem;
   border-radius: var(--radius-lg);
   border: 1px solid var(--border-dark);
-  background: rgba(18, 20, 26, 0.86);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  box-shadow: 0 28px 64px -24px rgba(0, 0, 0, 0.8);
+  background: var(--surface-dark);
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.28),
+    0 20px 48px -24px rgba(0, 0, 0, 0.72);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1426,13 +1440,6 @@ h2 {
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.05;
-}
-
-.links-sub {
-  margin-top: 0.45rem;
-  color: var(--muted-dark);
-  font-family: var(--serif);
-  font-size: var(--text-sm);
 }
 
 .link-stack {
@@ -1621,13 +1628,13 @@ h2 {
     aspect-ratio: 16 / 10;
   }
 
-  .hero-word-outline {
-    -webkit-text-stroke: 1.5px var(--ink-dark);
-  }
-
   .places-grid,
   .visit-grid {
     grid-template-columns: 1fr;
+  }
+
+  .places-grid .place-card:nth-child(n) {
+    grid-column: auto;
   }
 
   .colophon-inner {
