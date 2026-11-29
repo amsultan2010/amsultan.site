@@ -817,3 +817,14 @@ h2 {
   line-height: 1.2;
   color: var(--ink);
 }
+
+.work-card-inline h3 a,
+.lead-title-group h3 a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  text-decoration: underline;
+  text-decoration-color: var(--ink);
+  text-decoration-thickness: 1.75px;
+  text-underline-offset: 5px;
+}
