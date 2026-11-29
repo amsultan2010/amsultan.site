@@ -1009,3 +1009,13 @@ h2 {
   gap: 1rem;
   min-height: 3.1rem;
 }
+
+.record-card-head h3 {
+  font-family: var(--sans);
+  font-size: 1.32rem;
+  font-weight: 600;
+  letter-spacing: -0.022em;
+  color: var(--ink);
+  line-height: 1.22;
+  text-wrap: balance;
+}
