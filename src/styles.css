@@ -777,3 +777,10 @@ h2 {
   object-fit: cover;
   object-position: top center;
 }
+
+.work-card-body {
+  padding: clamp(1.45rem, 2.5vw, 2.15rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
