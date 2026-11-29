@@ -626,3 +626,13 @@ main {
   text-underline-offset: 4px;
   transition: color 180ms var(--ease-out);
 }
+
+.inline img {
+  width: 0.96em;
+  height: 0.96em;
+  border-radius: 5px;
+  object-fit: contain;
+  background: var(--bg-2);
+  transform: translateY(0.08em);
+  transition: transform 200ms var(--ease-out);
+}
