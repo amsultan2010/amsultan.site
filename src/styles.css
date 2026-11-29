@@ -828,3 +828,10 @@ h2 {
   text-decoration-thickness: 1.75px;
   text-underline-offset: 5px;
 }
+
+@media (hover: hover) and (pointer: fine) {
+  .work-card-inline h3 a:hover .arrow,
+  .lead-title-group h3 a:hover .arrow {
+    transform: translate(3px, -3px);
+  }
+}
