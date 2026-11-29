@@ -486,3 +486,13 @@ main {
   display: flex;
   align-items: center;
 }
+
+.aperture-frame {
+  width: 100%;
+  height: clamp(18rem, 53vh, 36rem);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1.5px solid color-mix(in srgb, var(--ink) 28%, transparent);
+  background: var(--bg-2);
+  box-shadow: 0.35rem 0.35rem 0 color-mix(in srgb, var(--ink) 18%, transparent);
+}
