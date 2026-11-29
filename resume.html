@@ -85,16 +85,19 @@
             "@type": "BreadcrumbList",
             "@id": "https://abdullahsultan.tech/resume#breadcrumb",
             "itemListElement": [
-              "https://www.npmjs.com/package/crosscode-cli"
+              { "@type": "ListItem", "position": 1, "name": "Abdullah Sultan", "item": "https://abdullahsultan.tech/" },
+              { "@type": "ListItem", "position": 2, "name": "Resume", "item": "https://abdullahsultan.tech/resume" }
             ]
-          },
-          {
-            "@type": "WebPage",
-            "@id": "https://abdullahsultan.tech/resume#page",
-            "url": "https://abdullahsultan.tech/resume",
-            "name": "Resume | Abdullah Sultan",
-            "description": "Abdullah Sultan's resume covers his school, internships, projects, leadership, and awards, with a pdf of the full document.",
-            "isPartOf": { "@id": "https://abdullahsultan.tech/#website" },
+          }
+        ]
+      }
+    </script>
+    <script type="module" src="/src/site.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#content">skip to content</a>
+    <div class="gutters" aria-hidden="true">
+      <div class="lane lane-left">
             "about": { "@id": "https://abdullahsultan.tech/#abdullah-sultan" },
             "inLanguage": "en",
             "breadcrumb": { "@id": "https://abdullahsultan.tech/resume#breadcrumb" }
