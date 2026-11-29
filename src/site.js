@@ -24,23 +24,19 @@ function playVideoSafe(video) {
 
 function pauseVideoSafe(video) {
   if (!video) return;
-    });
-  };
-  update();
-  window.setInterval(update, 30000);
+  video.pause();
 }
 
-function initHeaderState() {
-  const header = document.querySelector("[data-header]");
-  if (!header || document.body.dataset.page !== "home") return;
-
+function initClock() {
+  const nodes = document.querySelectorAll("[data-clock]");
+  if (!nodes.length) return;
+  const format = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Riyadh",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
   const update = () => {
-    header.classList.toggle("is-scrolled", window.scrollY > 36);
-  };
-  update();
-  window.addEventListener("scroll", update, { passive: true });
-}
-
 function initAnchorLinks() {
   document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
     anchor.addEventListener("click", (event) => {
