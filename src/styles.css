@@ -422,3 +422,10 @@ main {
   line-height: 0.94;
   color: var(--ink);
 }
+
+.hero-first {
+  font-family: var(--sans);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
