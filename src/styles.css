@@ -79,3 +79,20 @@ html.lenis body {
 [id] {
   scroll-margin-top: 2rem;
 }
+
+body {
+  position: relative;
+  margin: 0;
+  min-height: 100svh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--serif);
+  font-size: var(--text-body);
+  font-weight: 300;
+  font-synthesis: none;
+  line-height: 1.65;
+  text-transform: lowercase;
+  caret-color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
