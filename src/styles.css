@@ -784,3 +784,9 @@ h2 {
   flex-direction: column;
   gap: 0.95rem;
 }
+
+.work-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
