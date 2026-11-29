@@ -963,3 +963,11 @@ h2 {
   color: var(--ink);
   line-height: 1.2;
 }
+
+/* ==========================================================================
+   Dedicated Record Section (Award/Title First + Inline Right Logos)
+   ========================================================================== */
+
+.record-section {
+  padding-block: clamp(3.5rem, 7vw, 5.5rem);
+}
