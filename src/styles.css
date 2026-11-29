@@ -292,3 +292,8 @@ main {
   border-radius: 14px;
   corner-shape: squircle;
 }
+
+.btn-serif {
+  font-family: var(--serif);
+  font-weight: 300;
+}
