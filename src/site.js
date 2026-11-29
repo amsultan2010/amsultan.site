@@ -154,24 +154,20 @@ function initHorizontalWorkCinema() {
     scrollTrigger: {
       trigger: pin,
       start: "top top",
-          scrollTrigger: {
-            trigger: img.parentElement,
-            start: "top bottom",
-            end: "bottom top",
-            scrub: 0.5,
-          },
-        },
-      );
-    });
-
-    // 6. Scroll theme morph (Obsidian Dark <-> Crisp Chalk Light)
-    initThemeMorph();
-
-    // Refresh after fonts settle
-    if (document.fonts?.ready) {
-      document.fonts.ready.then(() => ScrollTrigger.refresh());
-    }
-
+      end: () => `+=${Math.max(1000, getDistance())}`,
+      pin: true,
+      scrub: true,
+      anticipatePin: 1,
+      fastScrollEnd: true,
+      invalidateOnRefresh: true,
+      onUpdate: (self) => {
+        if (fill) {
+          const s = Math.max(0.08, self.progress);
+          fill.style.transform = `scaleX(${s.toFixed(4)})`;
+        }
+      },
+    },
+  });
     return () => {
       gsap.ticker.remove(tick);
       smooth.destroy();
