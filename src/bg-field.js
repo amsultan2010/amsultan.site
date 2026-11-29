@@ -208,3 +208,26 @@ export function initBgField(canvas) {
 
   function draw() {
     ctx.clearRect(0, 0, vw, vh);
+    const scrollY = window.scrollY || 0;
+
+    drawParallelWaves(scrollY);
+
+    // Draw only shapes currently inside viewport (modulo-wrapped so shapes never run out at any scroll depth)
+    const span = WORLD_HEIGHT;
+    for (let i = 0; i < shapes.length; i++) {
+      const s = shapes[i];
+      const rawY = s.yWorld - scrollY * (0.45 + s.depth * 0.55);
+      const y = (((rawY % span) + span) % span) - 100;
+      if (y > vh + 100) continue;
+      const x = s.xNorm * vw + pointerX * s.depth * 26;
+      drawShape(s, x, y);
+    }
+  }
+
+  const loop = () => {
+    if (document.hidden) {
+      rafId = 0;
+      return;
+    }
+    phase += 0.55; // single consistent rightward wave motion
+    pointerX += (targetPointerX - pointerX) * 0.06;
