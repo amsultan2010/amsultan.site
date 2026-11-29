@@ -429,3 +429,13 @@ main {
   letter-spacing: -0.04em;
   color: var(--ink);
 }
+
+.hero-last {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 0.08em;
+  font-family: var(--serif-display);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
