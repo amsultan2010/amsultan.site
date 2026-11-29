@@ -1285,3 +1285,12 @@ h2 {
   letter-spacing: -0.04em;
   color: var(--starlight);
 }
+
+.finale-sub {
+  color: color-mix(in srgb, var(--starlight) 84%, transparent);
+  font-family: var(--serif);
+  font-size: clamp(1.22rem, 2.2vw, 1.82rem);
+  font-weight: 300;
+  line-height: 1.35;
+  white-space: nowrap;
+}
