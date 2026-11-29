@@ -609,3 +609,8 @@ main {
   color: var(--ink);
   text-wrap: pretty;
 }
+
+.lead-strong {
+  font-weight: 500;
+  color: var(--black);
+}
