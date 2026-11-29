@@ -661,3 +661,8 @@ img[src$="fschoolai-icon.png"] {
   font-weight: 300;
   line-height: 1.58;
 }
+
+.facts li {
+  position: relative;
+  padding-top: 1rem;
+}
