@@ -1715,3 +1715,25 @@ h2 {
     white-space: normal;
   }
 }
+
+@media (max-width: 640px) {
+  .hero-identity {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .aperture-frame {
+    height: clamp(14rem, 38vh, 22rem);
+  }
+
+  .record-grid,
+  .places-grid,
+  .visit-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .page:not(.links-page) {
+    width: calc(100% - 1.5rem);
+    padding: 0.85rem 1.15rem 2rem;
+  }
+}
