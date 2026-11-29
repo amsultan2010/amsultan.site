@@ -144,3 +144,10 @@ a,
 button {
   touch-action: manipulation;
 }
+
+@media (hover: hover) and (pointer: fine) {
+  a,
+  button {
+    cursor: pointer;
+  }
+}
