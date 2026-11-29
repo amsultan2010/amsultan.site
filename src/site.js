@@ -233,24 +233,19 @@ function initMotion() {
       }
     }
 
-        end: "bottom top",
-        scrub: 0.6,
-      },
-    });
-  }
-}
-
-function initPinnedShowcase() {
-  const pinEl = document.querySelector("[data-showcase-pin]");
-  const buttons = [...document.querySelectorAll("[data-chapter-btn]")];
-  const slides = [...document.querySelectorAll(".work-slide")];
-  const railFill = document.querySelector("[data-rail-fill]");
-  if (!pinEl || !buttons.length || !slides.length) return () => {};
-
-  let activeIndex = 0;
-
-  const setActive = (index) => {
-    const clamped = Math.max(0, Math.min(slides.length - 1, index));
+    // 2. Scrubbed Bio Illumination + Hairline Rule Draws
+    initScrubBio();
+    document.querySelectorAll("[data-draw-line]").forEach((line) => {
+      gsap.fromTo(
+        line,
+        { scaleX: 0 },
+        {
+          scaleX: 1,
+          duration: 0.65,
+          ease: "power3.out",
+          scrollTrigger: { trigger: line, start: "top 90%", once: true },
+        },
+      );
     if (clamped === activeIndex && slides[clamped].classList.contains("is-active")) {
       return;
     }
