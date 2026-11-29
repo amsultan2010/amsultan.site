@@ -1467,3 +1467,10 @@ h2 {
   text-align: center;
   color: var(--text-2);
 }
+
+.lede a,
+.contact-links a {
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 4px;
+}
