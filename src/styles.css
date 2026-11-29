@@ -579,3 +579,11 @@ main {
     transform: translateY(2px);
   }
 }
+
+/* ==========================================================================
+   Moment 2: Scrubbed Word-by-Word Bio Manifesto
+   ========================================================================== */
+
+.story {
+  padding-block: clamp(3.5rem, 7vw, 6rem) clamp(4.5rem, 9vw, 7rem);
+}
