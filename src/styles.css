@@ -1358,3 +1358,16 @@ h2 {
   border-radius: 4px;
   object-fit: contain;
 }
+
+.colophon-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.4rem 0.85rem;
+  font-family: var(--serif);
+  font-size: var(--text-sm);
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  color: rgba(239, 236, 228, 0.65);
+}
