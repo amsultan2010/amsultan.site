@@ -566,3 +566,16 @@ main {
   letter-spacing: -0.015em;
   color: var(--ink);
 }
+
+@media (hover: hover) and (pointer: fine) {
+  .hero-down:hover .hero-down-face {
+    transform: translate(2px, 2px);
+    background: var(--black);
+  }
+  .hero-down:hover .hero-down-shadow {
+    transform: translate(4px, 4px);
+  }
+  .hero-down:hover .hero-down-face svg {
+    transform: translateY(2px);
+  }
+}
