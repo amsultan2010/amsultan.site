@@ -1408,3 +1408,16 @@ h2 {
   height: 100%;
   opacity: 0.35;
 }
+
+.page:not(.links-page) {
+  position: relative;
+  z-index: 1;
+  width: min(56rem, calc(100% - 3rem));
+  margin: 1.75rem auto;
+  padding: 1rem 2.25rem 2.5rem;
+  border: 1.5px solid color-mix(in srgb, var(--ink) 28%, transparent);
+  border-radius: var(--radius-lg);
+  background: var(--starlight);
+  box-shadow: 0.3rem 0.3rem 0 color-mix(in srgb, var(--ink) 16%, transparent);
+  corner-shape: squircle;
+}
