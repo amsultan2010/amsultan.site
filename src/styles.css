@@ -158,3 +158,19 @@ button:focus-visible {
   outline-offset: 3px;
   border-radius: 4px;
 }
+
+.skip {
+  position: fixed;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-sm);
+  background: var(--starlight);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  transition: top 180ms var(--ease-out);
+}
