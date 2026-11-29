@@ -1294,3 +1294,10 @@ h2 {
   line-height: 1.35;
   white-space: nowrap;
 }
+
+.colophon {
+  position: relative;
+  z-index: 1;
+  padding-block: 2.5rem max(2.5rem, env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(239, 236, 228, 0.18);
+}
