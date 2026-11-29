@@ -1397,3 +1397,8 @@ h2 {
   pointer-events: none;
   overflow: hidden;
 }
+
+.lane {
+  position: absolute;
+  inset: 0;
+}
