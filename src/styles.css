@@ -467,3 +467,10 @@ main {
   align-items: center;
   gap: 0.32rem;
 }
+
+.pin svg {
+  width: 1.18rem;
+  height: 1.18rem;
+  flex: none;
+  color: var(--ink);
+}
