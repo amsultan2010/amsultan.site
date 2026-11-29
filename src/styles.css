@@ -461,3 +461,9 @@ main {
   font-weight: 300;
   line-height: 1.35;
 }
+
+.pin {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+}
