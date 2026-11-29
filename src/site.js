@@ -311,21 +311,17 @@ function initMotion() {
     };
   });
 
-    end: "bottom 58%",
-    refreshPriority: -1,
-    onEnter: () => setSurface("light"),
-    onEnterBack: () => setSurface("light"),
-    onLeave: () => setSurface("dark"),
-    onLeaveBack: () => setSurface("dark"),
+  // Desktop Pinned Horizontal Scroll Cinema
+  mm.add("(min-width: 961px) and (prefers-reduced-motion: no-preference)", () => {
+    const cleanup = initHorizontalWorkCinema();
+    ScrollTrigger.sort();
+    ScrollTrigger.refresh();
+    return cleanup;
   });
 }
 
-// Initialize everything
 initClock();
-initHeaderState();
-initMobileDrawer();
-initSegmentedTabs(() => ScrollTrigger.refresh());
-initGamesArcade();
-initHeroCanvas(document.getElementById("hero-canvas"));
+initBgField(document.getElementById("bg-field"));
+initAutoLoopArcade();
 initMotion();
 initAnchorLinks();
