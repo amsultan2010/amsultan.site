@@ -304,3 +304,13 @@ main {
   border: 1.5px solid var(--ink);
   box-shadow: 0.28rem 0.28rem 0 color-mix(in srgb, var(--ink) 26%, transparent);
 }
+
+.btn-starlight {
+  background: var(--starlight);
+  color: var(--ink);
+  border: 1.5px solid var(--starlight);
+  min-height: 3.7rem;
+  padding: 0 2.15rem;
+  font-size: 1.24rem;
+  box-shadow: 0.25rem 0.25rem 0 rgba(239, 236, 228, 0.26);
+}
