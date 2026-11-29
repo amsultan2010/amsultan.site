@@ -1430,3 +1430,10 @@ h2 {
   padding-block: 1rem 1.25rem;
   font-size: var(--text-sm);
 }
+
+.wordmark {
+  justify-self: start;
+  font-family: var(--sans);
+  font-weight: 600;
+  color: var(--ink);
+}
