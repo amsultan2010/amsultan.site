@@ -1157,3 +1157,11 @@ h2 {
     transform: scale(1.04);
   }
 }
+
+.place-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-width: 0;
+}
