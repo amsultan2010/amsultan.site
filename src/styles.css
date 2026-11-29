@@ -1576,3 +1576,9 @@ h2 {
   font-size: clamp(1.9rem, 6vw, 2.35rem);
   line-height: 1.05;
 }
+
+.first-name {
+  font-family: var(--sans);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
