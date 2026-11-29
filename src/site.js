@@ -259,23 +259,19 @@ function initMotion() {
         ease: "power3.out",
         scrollTrigger: { trigger: heading, start: "top 88%", once: true },
       });
-        else pauseVideoSafe(video);
-      }
     });
-  };
 
-  // Start first video when showcase enters viewport
-  const st = ScrollTrigger.create({
-    trigger: pinEl,
-    start: "top 12%",
-    end: () => `+=${slides.length * 460}`,
-    pin: true,
-    scrub: 0.5,
-    anticipatePin: 1,
-    onEnter: () => setActive(activeIndex),
-    onLeave: () => {
-      slides.forEach((s) => pauseVideoSafe(s.querySelector("[data-showcase-video]")));
-    },
+    document.querySelectorAll("[data-split-chars]").forEach((heading) => {
+      const split = new SplitText(heading, { type: "chars", mask: "chars" });
+      gsap.from(split.chars, {
+        yPercent: 112,
+        rotateZ: 3,
+        opacity: 0,
+        duration: 0.68,
+        stagger: 0.025,
+        ease: "power3.out",
+        scrollTrigger: { trigger: heading, start: "top 90%", once: true },
+      });
     onEnterBack: () => {
       playVideoSafe(slides[activeIndex]?.querySelector("[data-showcase-video]"));
     },
