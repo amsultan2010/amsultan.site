@@ -378,3 +378,17 @@ main {
   gap: clamp(1.25rem, 2.5vw, 2.15rem);
   min-width: 0;
 }
+
+.hero-portrait {
+  display: inline-flex;
+  width: clamp(5rem, 9vw, 8rem);
+  height: clamp(5rem, 9vw, 8rem);
+  border-radius: 22%;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  background: var(--bg-2);
+  box-shadow: 0.3rem 0.3rem 0 var(--ink);
+  corner-shape: squircle;
+  flex: none;
+  transition: transform 220ms var(--ease-out);
+}
