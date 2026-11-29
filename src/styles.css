@@ -1198,3 +1198,14 @@ h2 {
 .arcade-card:active {
   transform: scale(0.97);
 }
+
+.arcade-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1.5px solid color-mix(in srgb, var(--ink) 20%, transparent);
+  background: var(--bg-2);
+  corner-shape: squircle;
+  transition: border-color 180ms var(--ease-out), transform 200ms var(--ease-out);
+}
