@@ -101,3 +101,14 @@ body {
   background: var(--ink);
   color: var(--starlight);
 }
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+figure {
+  margin: 0;
+}
