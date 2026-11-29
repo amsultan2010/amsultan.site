@@ -514,3 +514,7 @@ main {
   color: var(--ink);
   transition: transform 150ms var(--ease-out);
 }
+
+.hero-down:active {
+  transform: scale(0.97);
+}
