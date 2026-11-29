@@ -878,3 +878,11 @@ h2 {
   height: 1.25px;
   background: var(--text-2);
 }
+
+/* ==========================================================================
+   Dedicated Leadership Section (Z Combinator -> Aspiring Doctors' Club -> Code Ninjas)
+   ========================================================================== */
+
+.leadership-section {
+  padding-block: clamp(4.5rem, 8vw, 7rem) clamp(3rem, 6vw, 5rem);
+}
