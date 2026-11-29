@@ -1,374 +1,22 @@
 import { inject } from "@vercel/analytics";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
 import Lenis from "lenis";
+import { initHeroCanvas } from "./canvas.js";
+import {
+  initGamesArcade,
+  initMagneticButtons,
+  initMobileDrawer,
+  initSegmentedTabs,
+} from "./interactions.js";
 import "./fonts.css";
 import "./styles.css";
 
 inject({ mode: import.meta.env.DEV ? "development" : "production" });
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
 let lenis = null;
-
-const SIG_FACES = [
-  { cls: "is-base", color: "var(--starlight)", family: '"Geist Serif", Georgia, serif', style: "normal", weight: "500", spec: (size) => `normal 500 ${size} "Geist Serif"` },
-];
-
-const SIG_CLASS_NAMES = SIG_FACES.map((face) => face.cls);
-
-const PAGE_TITLE = "Abdullah Sultan - ML/RL";
-
-function initTitle() {
-  document.title = PAGE_TITLE;
-  document.addEventListener("visibilitychange", () => {
-    document.title = document.hidden ? "please come back 😭" : PAGE_TITLE;
-  });
-}
-
-function placeIndicator(tab, animate) {
-  const indicator = document.querySelector(".tab-indicator");
-  const list = tab?.closest("[role='tablist']");
-  if (!indicator || !tab) return;
-  const box = {
-    x: tab.offsetLeft,
-    y: tab.offsetTop,
-    width: tab.offsetWidth,
-    height: tab.offsetHeight,
-    overwrite: true,
-  };
-  if (animate) gsap.to(indicator, { ...box, duration: 0.45, ease: "power3.out" });
-  else gsap.set(indicator, box);
-  list?.classList.add("tabs-ready");
-}
-
-function revealPanel(panel, animate) {
-  const nodes = [...panel.querySelectorAll("[data-reveal]")];
-  if (!nodes.length) return;
-  if (!animate) {
-    gsap.set(nodes, { y: 0, autoAlpha: 1 });
-    return;
-  }
-  const view = window.innerHeight * 0.92;
-  const now = [];
-  const later = [];
-  nodes.forEach((el) => {
-    if (el.getBoundingClientRect().top < view) now.push(el);
-    else later.push(el);
-  });
-  if (now.length) {
-    gsap.fromTo(
-      now,
-      { y: 16, autoAlpha: 0 },
-      { y: 0, autoAlpha: 1, duration: 0.6, stagger: 0.045, ease: "power3.out", overwrite: true },
-    );
-  }
-  later.forEach((el) => {
-    if (el.dataset.armed) return;
-    el.dataset.armed = "1";
-    gsap.fromTo(
-      el,
-      { y: 16, autoAlpha: 0 },
-      {
-        y: 0,
-        autoAlpha: 1,
-        duration: 0.65,
-        ease: "power3.out",
-        immediateRender: false,
-        scrollTrigger: { trigger: el, start: "top 90%", once: true },
-      },
-    );
-  });
-}
-
-function motionOk() {
-  return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
-function scrollToElement(target) {
-  if (!target) return;
-  if (lenis) lenis.scrollTo(target, { offset: -24 });
-  else target.scrollIntoView({ block: "start" });
-}
-
-function syncHiddenTriggers() {
-  ScrollTrigger.getAll().forEach((st) => {
-    const el = st.trigger;
-    if (!el || !el.closest) return;
-    if (el.closest("[hidden]")) st.disable(false);
-    else st.enable(false);
-  });
-  lenis?.resize();
-  ScrollTrigger.refresh();
-}
-
-function syncTabHash(panel) {
-  const next = panel.id === "panel-internships" ? "" : `#${panel.id}`;
-  if (location.hash === next) return;
-  history.replaceState(null, "", `${location.pathname}${location.search}${next}`);
-}
-
-function selectTab(tabs, index, animate, fromHash) {
-  const previous = tabs.findIndex((tab) => tab.getAttribute("aria-selected") === "true");
-  let opened = null;
-  tabs.forEach((tab, i) => {
-    const on = i === index;
-    tab.setAttribute("aria-selected", on ? "true" : "false");
-    tab.tabIndex = on ? 0 : -1;
-    const panel = document.getElementById(tab.getAttribute("aria-controls"));
-    if (!panel) return;
-    panel.hidden = !on;
-    if (on) opened = { tab, panel };
-  });
-  if (!opened) return;
-  placeIndicator(opened.tab, animate);
-  syncHiddenTriggers();
-  revealPanel(opened.panel, animate);
-  if (!document.hidden) document.title = PAGE_TITLE;
-  if (!fromHash && index !== previous) syncTabHash(opened.panel);
-}
-
-function initTabs() {
-  const list = document.querySelector("[role='tablist']");
-  if (!list) return;
-  const tabs = [...list.querySelectorAll("[role='tab']")];
-  tabs.forEach((tab, i) => {
-    tab.addEventListener("click", () => selectTab(tabs, i, motionOk()));
-    tab.addEventListener("keydown", (event) => {
-      let next = null;
-      if (event.key === "ArrowRight" || event.key === "ArrowDown") next = (i + 1) % tabs.length;
-      if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = (i - 1 + tabs.length) % tabs.length;
-      if (event.key === "Home") next = 0;
-      if (event.key === "End") next = tabs.length - 1;
-      if (next === null) return;
-      event.preventDefault();
-      selectTab(tabs, next, motionOk());
-      tabs[next].focus();
-    });
-  });
-
-  const open = tabs.findIndex((tab) => tab.getAttribute("aria-selected") === "true");
-  placeIndicator(tabs[Math.max(open, 0)], false);
-  if (open >= 0) revealPanel(document.getElementById(tabs[open].getAttribute("aria-controls")), motionOk());
-  addEventListener("resize", () => {
-    const current = tabs.find((tab) => tab.getAttribute("aria-selected") === "true");
-    placeIndicator(current, false);
-  });
-
-  const revealHash = () => {
-    const hash = location.hash.replace(/^#/, "");
-    if (!hash) return;
-    let id = hash;
-    try {
-      id = decodeURIComponent(hash);
-    } catch {
-      return;
-    }
-    const target = document.getElementById(id);
-    if (!target) return;
-    const panel = target.closest("[role='tabpanel']");
-    if (panel?.hidden) {
-      const index = tabs.findIndex((tab) => tab.getAttribute("aria-controls") === panel.id);
-      if (index >= 0) selectTab(tabs, index, motionOk(), true);
-    }
-    requestAnimationFrame(() => scrollToElement(target));
-  };
-
-  revealHash();
-  window.addEventListener("hashchange", revealHash);
-}
-
-async function loadFace(spec) {
-  if (!document.fonts?.load) return false;
-  try {
-    await document.fonts.load(spec, "sultan");
-    return document.fonts.check(spec, "sultan");
-  } catch {
-    return false;
-  }
-}
-
-async function fitSignature(sig) {
-  const name = sig.closest("h1");
-  if (name) name.style.fontSize = "";
-  const size = getComputedStyle(name || sig).fontSize;
-  const ready = await Promise.all(SIG_FACES.map((face) => loadFace(face.spec(size))));
-  if (!ready[0]) return;
-  const ctx = document.createElement("canvas").getContext("2d");
-  const ink = (text, family, style, weight) => {
-    ctx.font = `${style} ${weight} ${size} ${family}`;
-    const measured = ctx.measureText(text);
-    return {
-      h: (measured.actualBoundingBoxAscent || 0) + (measured.actualBoundingBoxDescent || 0) || 1,
-      w: measured.width || 1,
-    };
-  };
-  const target = ink("abdullah", '"Geist Serif", Georgia, serif', "normal", "500");
-  const gap = ink(" ", '"Geist Serif", Georgia, serif', "normal", "500").w;
-  const faces = SIG_FACES.flatMap((face, index) => (ready[index] ? [{ face, ink: ink("sultan", face.family, face.style, face.weight) }] : []));
-  if (!faces.length) return;
-  const baseScale = target.h / faces[0].ink.h;
-  const widthCap = faces[0].ink.w * baseScale * 1.22;
-  sig.style.fontSize = `${baseScale}em`;
-  let widest = 0;
-  faces.forEach((item) => {
-    let scale = target.h / item.ink.h;
-    if (item.ink.w * scale > widthCap) scale = widthCap / item.ink.w;
-    widest = Math.max(widest, item.ink.w * scale);
-    if (item.face.cls !== "is-base") sig.style.setProperty(`--${item.face.cls}-fit`, String(scale / baseScale));
-  });
-  const box = name?.parentElement;
-  if (!name || !box) return;
-  const avail = box.clientWidth - 8;
-  const used = target.w + gap + widest;
-  let next = parseFloat(size);
-  if (avail && used && used > avail) next = parseFloat(size) * (avail / used);
-  if (next < parseFloat(size)) name.style.fontSize = `${next}px`;
-  const shown = sig.querySelector(".sig-live");
-  if (!shown) return;
-  let shrink = 1;
-  faces.forEach((item) => {
-    shown.classList.remove(...SIG_CLASS_NAMES);
-    shown.classList.add(item.face.cls);
-    const end = shown.getBoundingClientRect().right;
-    const limit = box.getBoundingClientRect().right - 4;
-    if (end > limit) shrink = Math.min(shrink, (limit - name.getBoundingClientRect().left) / (end - name.getBoundingClientRect().left));
-  });
-  if (shrink < 0.999) name.style.fontSize = `${(parseFloat(name.style.fontSize) || next) * shrink}px`;
-  const mark = document.createElement("span");
-  mark.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline";
-  name.insertBefore(mark, sig);
-  const line = mark.getBoundingClientRect().bottom;
-  mark.remove();
-  sig._shifts = {};
-  sig._widths = {};
-  shown.style.transform = "none";
-  widest = 0;
-  faces.forEach((item) => {
-    shown.classList.remove(...SIG_CLASS_NAMES);
-    shown.classList.add(item.face.cls);
-    shown.style.transform = "none";
-    const probe = mark.cloneNode();
-    shown.appendChild(probe);
-    const shift = line - probe.getBoundingClientRect().bottom;
-    probe.remove();
-    sig._shifts[item.face.cls] = shift;
-    const width = Math.ceil(shown.getBoundingClientRect().width);
-    sig._widths[item.face.cls] = width;
-    if (width > widest) widest = width;
-  });
-  shown.classList.remove(...SIG_CLASS_NAMES);
-  shown.classList.add("is-base");
-  shown.style.transform = `translateY(${sig._shifts["is-base"] || 0}px)`;
-  sig.style.minWidth = `${widest}px`;
-  sig.style.width = `${widest}px`;
-  const pen = sig.querySelector(".sig-pen");
-  if (pen && sig._widths["is-base"]) {
-    pen.style.width = `${sig._widths["is-base"]}px`;
-    pen.style.right = "auto";
-  }
-  if (pen && motionOk() && !sig.dataset.drawn) {
-    sig.dataset.drawn = "1";
-    gsap.fromTo(pen, { scaleX: 0 }, { scaleX: 1, duration: 0.7, delay: 0.28, ease: "power3.out" });
-  }
-}
-
-function bindSignatureFit(sig) {
-  if (!sig || sig.dataset.fitBound) return;
-  sig.dataset.fitBound = "1";
-  let frame = 0;
-  window.addEventListener("resize", () => {
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => fitSignature(sig));
-  });
-}
-
-function initSignature(context) {
-  const sig = document.querySelector("[data-sig]");
-  if (!sig) return;
-  bindSignatureFit(sig);
-  const start = async () => {
-    if (context.isReverted) return;
-    await fitSignature(sig);
-  };
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(start);
-  else start();
-}
-
-function initMotion() {
-  const mm = gsap.matchMedia();
-  mm.add("(prefers-reduced-motion: reduce)", () => {
-    gsap.set("[data-enter], [data-reveal]", { y: 0, autoAlpha: 1 });
-    const sig = document.querySelector("[data-sig]");
-    bindSignatureFit(sig);
-    if (sig && document.fonts?.ready) document.fonts.ready.then(() => fitSignature(sig));
-    else if (sig) fitSignature(sig);
-  });
-  mm.add("(prefers-reduced-motion: no-preference)", (context) => {
-    const smooth = new Lenis({
-      duration: 1.55,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      wheelMultiplier: 0.7,
-      touchMultiplier: 1.0,
-      smoothWheel: true,
-    });
-    lenis = smooth;
-    smooth.on("scroll", ScrollTrigger.update);
-    const tick = (time) => smooth.raf(time * 1000);
-    gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
-
-    initSignature(context);
-
-    const enter = document.querySelectorAll("[data-enter]");
-    if (enter.length) {
-      gsap.to(enter, { y: 0, autoAlpha: 1, duration: 0.8, stagger: 0.08, ease: "power3.out" });
-    }
-
-    const below = [...document.querySelectorAll("[data-reveal]")].filter((el) => !el.closest("[role='tabpanel']"));
-    below.forEach((el) => {
-      gsap.fromTo(
-        el,
-        { y: 16, autoAlpha: 0 },
-        {
-          y: 0,
-          autoAlpha: 1,
-          duration: 0.7,
-          ease: "power3.out",
-          immediateRender: false,
-          scrollTrigger: { trigger: el, start: "top 88%", once: true },
-        },
-      );
-    });
-
-    const plate = document.querySelector(".plate img");
-    if (plate) {
-      gsap.set(plate, { scale: 1.08 });
-      gsap.to(plate, {
-        yPercent: 10,
-        ease: "none",
-        scrollTrigger: { trigger: "body", start: "top top", end: "bottom bottom", scrub: 0.7 },
-      });
-    }
-
-    const pfp = document.querySelector(".stage-info .pfp");
-    const onEnter = () => gsap.to(pfp, { scale: 1.035, duration: 0.45, ease: "power2.out" });
-    const onLeave = () => gsap.to(pfp, { scale: 1, duration: 0.6, ease: "power2.out" });
-    if (pfp) {
-      pfp.addEventListener("pointerenter", onEnter);
-      pfp.addEventListener("pointerleave", onLeave);
-    }
-
-    return () => {
-      if (pfp) {
-        pfp.removeEventListener("pointerenter", onEnter);
-        pfp.removeEventListener("pointerleave", onLeave);
-      }
-      gsap.ticker.remove(tick);
-      smooth.destroy();
-      if (lenis === smooth) lenis = null;
-    };
-  });
-}
 
 function initClock() {
   const nodes = document.querySelectorAll("[data-clock]");
@@ -381,7 +29,7 @@ function initClock() {
   });
   const update = () => {
     const now = new Date();
-    const text = format.format(now);
+    const text = `riyadh ${format.format(now)}`;
     nodes.forEach((node) => {
       node.textContent = text;
       if ("dateTime" in node) node.dateTime = now.toISOString();
@@ -391,7 +39,388 @@ function initClock() {
   window.setInterval(update, 30000);
 }
 
+function initHeaderState() {
+  const header = document.querySelector("[data-header]");
+  if (!header || document.body.dataset.page !== "home") return;
+
+  const update = () => {
+    header.classList.toggle("is-scrolled", window.scrollY > 36);
+  };
+  update();
+  window.addEventListener("scroll", update, { passive: true });
+}
+
+function initAnchorLinks() {
+  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+    anchor.addEventListener("click", (event) => {
+      const id = anchor.getAttribute("href")?.slice(1);
+      if (!id) return;
+      const target = document.getElementById(id);
+      if (!target) return;
+      event.preventDefault();
+      if (lenis) {
+        lenis.scrollTo(target, { offset: -80 });
+      } else {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      history.replaceState(null, "", `#${id}`);
+    });
+  });
+}
+
+function playVideoSafe(video) {
+  if (!video) return;
+  const p = video.play();
+  if (p && typeof p.catch === "function") p.catch(() => {});
+}
+
+function pauseVideoSafe(video) {
+  if (!video) return;
+  video.pause();
+}
+
+function initShowcaseMediaMobile(allowMotion) {
+  const videos = document.querySelectorAll("[data-showcase-video]");
+  if (!videos.length || !allowMotion) return () => {};
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) playVideoSafe(entry.target);
+        else pauseVideoSafe(entry.target);
+      });
+    },
+    { threshold: 0.35 },
+  );
+
+  videos.forEach((v) => observer.observe(v));
+  return () => observer.disconnect();
+}
+
+function initMotion() {
+  const mm = gsap.matchMedia();
+
+  // Reduced motion: ensure everything is immediately visible and calm
+  mm.add("(prefers-reduced-motion: reduce)", () => {
+    gsap.set("[data-reveal]", { y: 0, autoAlpha: 1 });
+    initThemeMorph();
+  });
+
+  // Full motion choreography
+  mm.add("(prefers-reduced-motion: no-preference)", () => {
+    const smooth = new Lenis({
+      duration: 1.25,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      wheelMultiplier: 0.9,
+      touchMultiplier: 1.0,
+      smoothWheel: true,
+    });
+    lenis = smooth;
+    smooth.on("scroll", ScrollTrigger.update);
+
+    const tick = (time) => smooth.raf(time * 1000);
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
+
+    // 1. Hero entrance & scrubbed depth split
+    initHeroMotion();
+
+    // 2. Editorial aperture clip-path reveal
+    const aperture = document.querySelector("[data-aperture]");
+    if (aperture) {
+      const img = aperture.querySelector("img");
+      gsap.fromTo(
+        aperture,
+        { clipPath: "inset(8% 6% 8% 6% round 24px)" },
+        {
+          clipPath: "inset(0% 0% 0% 0% round 20px)",
+          ease: "none",
+          scrollTrigger: {
+            trigger: aperture,
+            start: "top 92%",
+            end: "top 24%",
+            scrub: 0.6,
+          },
+        },
+      );
+      if (img) {
+        gsap.fromTo(
+          img,
+          { scale: 1.12, yPercent: -4 },
+          {
+            scale: 1,
+            yPercent: 4,
+            ease: "none",
+            scrollTrigger: {
+              trigger: aperture,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 0.6,
+            },
+          },
+        );
+      }
+    }
+
+    // 3. Kinetic SplitText headings
+    document.querySelectorAll("[data-split-heading]").forEach((heading) => {
+      const split = new SplitText(heading, { type: "words", mask: "words" });
+      gsap.from(split.words, {
+        yPercent: 105,
+        opacity: 0,
+        duration: 0.72,
+        stagger: 0.055,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: heading,
+          start: "top 88%",
+          once: true,
+        },
+      });
+    });
+
+    // 4. Batched reveals for content rows & cards
+    ScrollTrigger.batch("[data-reveal]", {
+      start: "top 90%",
+      once: true,
+      onEnter: (batch) => {
+        gsap.to(batch, {
+          y: 0,
+          autoAlpha: 1,
+          duration: 0.64,
+          stagger: 0.055,
+          ease: "power3.out",
+          overwrite: true,
+        });
+      },
+    });
+
+    // 5. Subtle parallax on places-lived photography
+    document.querySelectorAll("[data-parallax] img").forEach((img) => {
+      gsap.fromTo(
+        img,
+        { scale: 1.1, yPercent: -5 },
+        {
+          scale: 1.1,
+          yPercent: 5,
+          ease: "none",
+          scrollTrigger: {
+            trigger: img.parentElement,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: 0.5,
+          },
+        },
+      );
+    });
+
+    // 6. Scroll theme morph (Obsidian Dark <-> Crisp Chalk Light)
+    initThemeMorph();
+
+    // Refresh after fonts settle
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => ScrollTrigger.refresh());
+    }
+
+    return () => {
+      gsap.ticker.remove(tick);
+      smooth.destroy();
+      if (lenis === smooth) lenis = null;
+    };
+  });
+
+  // Desktop-only pinned multi-step video showcase (graceful vertical stack on mobile)
+  mm.add("(min-width: 961px) and (prefers-reduced-motion: no-preference)", () => {
+    return initPinnedShowcase();
+  });
+
+  mm.add("(max-width: 960px)", () => {
+    const allow = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    return initShowcaseMediaMobile(allow);
+  });
+}
+
+function initHeroMotion() {
+  const hero = document.querySelector(".hero");
+  const leftWord = document.querySelector("[data-hero-left]");
+  const rightWord = document.querySelector("[data-hero-right]");
+  const portrait = document.querySelector("[data-hero-portrait]");
+  const sub = document.querySelector("[data-hero-sub]");
+  const cta = document.querySelector("[data-hero-cta]");
+  if (!hero || !leftWord || !rightWord) return;
+
+  const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+  tl.from([leftWord, rightWord], {
+    y: 36,
+    opacity: 0,
+    duration: 0.8,
+    stagger: 0.08,
+  })
+    .from(
+      portrait,
+      {
+        scale: 0.88,
+        opacity: 0,
+        duration: 0.72,
+      },
+      "-=0.58",
+    )
+    .from(
+      [sub, cta],
+      {
+        y: 18,
+        opacity: 0,
+        duration: 0.62,
+        stagger: 0.08,
+      },
+      "-=0.45",
+    );
+
+  // Scrubbed horizontal counter-drift as user scrolls out of the hero
+  gsap.to(leftWord, {
+    xPercent: -10,
+    ease: "none",
+    scrollTrigger: {
+      trigger: hero,
+      start: "top top",
+      end: "bottom top",
+      scrub: 0.6,
+    },
+  });
+
+  gsap.to(rightWord, {
+    xPercent: 10,
+    ease: "none",
+    scrollTrigger: {
+      trigger: hero,
+      start: "top top",
+      end: "bottom top",
+      scrub: 0.6,
+    },
+  });
+
+  if (portrait) {
+    gsap.to(portrait, {
+      scale: 1.14,
+      yPercent: -8,
+      ease: "none",
+      scrollTrigger: {
+        trigger: hero,
+        start: "top top",
+        end: "bottom top",
+        scrub: 0.6,
+      },
+    });
+  }
+}
+
+function initPinnedShowcase() {
+  const pinEl = document.querySelector("[data-showcase-pin]");
+  const buttons = [...document.querySelectorAll("[data-chapter-btn]")];
+  const slides = [...document.querySelectorAll(".work-slide")];
+  const railFill = document.querySelector("[data-rail-fill]");
+  if (!pinEl || !buttons.length || !slides.length) return () => {};
+
+  let activeIndex = 0;
+
+  const setActive = (index) => {
+    const clamped = Math.max(0, Math.min(slides.length - 1, index));
+    if (clamped === activeIndex && slides[clamped].classList.contains("is-active")) {
+      return;
+    }
+    activeIndex = clamped;
+
+    buttons.forEach((btn, i) => {
+      const on = i === clamped;
+      btn.classList.toggle("is-active", on);
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+    });
+
+    slides.forEach((slide, i) => {
+      const on = i === clamped;
+      slide.classList.toggle("is-active", on);
+      const video = slide.querySelector("[data-showcase-video]");
+      if (video) {
+        if (on) playVideoSafe(video);
+        else pauseVideoSafe(video);
+      }
+    });
+  };
+
+  // Start first video when showcase enters viewport
+  const st = ScrollTrigger.create({
+    trigger: pinEl,
+    start: "top 12%",
+    end: () => `+=${slides.length * 460}`,
+    pin: true,
+    scrub: 0.5,
+    anticipatePin: 1,
+    onEnter: () => setActive(activeIndex),
+    onLeave: () => {
+      slides.forEach((s) => pauseVideoSafe(s.querySelector("[data-showcase-video]")));
+    },
+    onEnterBack: () => {
+      playVideoSafe(slides[activeIndex]?.querySelector("[data-showcase-video]"));
+    },
+    onUpdate: (self) => {
+      if (railFill) {
+        const scale = Math.max(1 / slides.length, self.progress);
+        railFill.style.transform = `scaleY(${scale.toFixed(4)})`;
+      }
+      const next = Math.min(slides.length - 1, Math.floor(self.progress * slides.length));
+      setActive(next);
+    },
+  });
+
+  // Click any chapter button to scroll smoothly to its pinned progress
+  const clickHandlers = buttons.map((btn, i) => {
+    const handler = () => {
+      const targetProgress = (i + 0.15) / slides.length;
+      const targetY = st.start + (st.end - st.start) * targetProgress;
+      setActive(i);
+      if (lenis) lenis.scrollTo(targetY);
+      else window.scrollTo({ top: targetY, behavior: "smooth" });
+    };
+    btn.addEventListener("click", handler);
+    return { btn, handler };
+  });
+
+  return () => {
+    clickHandlers.forEach(({ btn, handler }) => btn.removeEventListener("click", handler));
+    st.kill();
+  };
+}
+
+function initThemeMorph() {
+  const lightSections = document.querySelectorAll('[data-theme="light"]');
+  if (!lightSections.length) return;
+
+  const firstLight = lightSections[0];
+  const lastLight = lightSections[lightSections.length - 1];
+
+  const setSurface = (surface) => {
+    document.body.dataset.surface = surface;
+  };
+
+  ScrollTrigger.create({
+    trigger: firstLight,
+    endTrigger: lastLight,
+    start: "top 48%",
+    end: "bottom 52%",
+    onEnter: () => setSurface("light"),
+    onEnterBack: () => setSurface("light"),
+    onLeave: () => setSurface("dark"),
+    onLeaveBack: () => setSurface("dark"),
+  });
+}
+
+// Initialize everything
 initClock();
-initTitle();
-initTabs();
+initHeaderState();
+initMobileDrawer();
+initMagneticButtons();
+initSegmentedTabs(() => ScrollTrigger.refresh());
+initGamesArcade();
+initHeroCanvas(document.getElementById("hero-canvas"));
 initMotion();
+initAnchorLinks();
