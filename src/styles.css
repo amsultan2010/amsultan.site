@@ -843,3 +843,11 @@ h2 {
   font-variant-numeric: tabular-nums;
   color: var(--text-2);
 }
+
+.meta {
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+}
