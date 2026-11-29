@@ -297,3 +297,10 @@ main {
   font-family: var(--serif);
   font-weight: 300;
 }
+
+.btn-ink {
+  background: var(--ink);
+  color: var(--starlight);
+  border: 1.5px solid var(--ink);
+  box-shadow: 0.28rem 0.28rem 0 color-mix(in srgb, var(--ink) 26%, transparent);
+}
