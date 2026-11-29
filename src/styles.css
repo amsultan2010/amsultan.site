@@ -207,3 +207,9 @@ main {
   z-index: 0;
   pointer-events: none;
 }
+
+.wave-layer {
+  position: absolute;
+  inset: -6% 0;
+  background-repeat: repeat;
+}
