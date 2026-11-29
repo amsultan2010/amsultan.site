@@ -1452,3 +1452,12 @@ h2 {
   font-weight: 300;
   color: var(--text-2);
 }
+
+.page h1 {
+  margin-top: 1.25rem;
+  font-family: var(--sans);
+  font-size: var(--text-heading);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  text-align: center;
+}
