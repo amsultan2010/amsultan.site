@@ -213,3 +213,9 @@ main {
   inset: -6% 0;
   background-repeat: repeat;
 }
+
+.shape-field {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
