@@ -707,3 +707,13 @@ img[src$="fschoolai-icon.png"] {
   gap: 1rem 2rem;
   margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
 }
+
+h2 {
+  font-family: var(--sans);
+  font-size: var(--text-heading);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  text-wrap: balance;
+}
