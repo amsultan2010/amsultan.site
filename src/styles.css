@@ -518,3 +518,10 @@ main {
 .hero-down:active {
   transform: scale(0.97);
 }
+
+.hero-down-badge {
+  position: relative;
+  display: inline-block;
+  width: 4.5rem;
+  height: 4.5rem;
+}
