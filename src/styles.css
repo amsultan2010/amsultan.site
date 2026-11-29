@@ -252,3 +252,10 @@ main {
   box-shadow: 0.16rem 0.16rem 0 var(--text-2);
   transform: rotate(-28deg);
 }
+
+.gutter-shape.dot {
+  border-radius: 50%;
+  border-color: var(--ink);
+  background: var(--starlight);
+  box-shadow: 0.14rem 0.14rem 0 var(--ink);
+}
