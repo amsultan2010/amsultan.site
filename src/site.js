@@ -11,23 +11,19 @@ inject({ mode: import.meta.env.DEV ? "development" : "production" });
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
 let lenis = null;
-let lenis = null;
 
-function initClock() {
-  const nodes = document.querySelectorAll("[data-clock]");
-  if (!nodes.length) return;
-  const format = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Asia/Riyadh",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  });
-  const update = () => {
-    const now = new Date();
-    const text = `riyadh ${format.format(now)}`;
-    nodes.forEach((node) => {
-      node.textContent = text;
-      if ("dateTime" in node) node.dateTime = now.toISOString();
+function motionOk() {
+  return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function playVideoSafe(video) {
+  if (!video) return;
+  const p = video.play();
+  if (p && typeof p.catch === "function") p.catch(() => {});
+}
+
+function pauseVideoSafe(video) {
+  if (!video) return;
     });
   };
   update();
