@@ -174,3 +174,7 @@ button:focus-visible {
   font-weight: 600;
   transition: top 180ms var(--ease-out);
 }
+
+.skip:focus {
+  top: max(0.75rem, env(safe-area-inset-top));
+}
