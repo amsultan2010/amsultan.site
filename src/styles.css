@@ -1345,3 +1345,9 @@ h2 {
     transform: translateY(-1px);
   }
 }
+
+.colophon-links svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: none;
+}
