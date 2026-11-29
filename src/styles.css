@@ -43,3 +43,12 @@
 *::after {
   box-sizing: border-box;
 }
+
+html {
+  background: var(--bg);
+  color-scheme: light;
+  scrollbar-color: var(--line) transparent;
+  font-size: 100%;
+  -webkit-tap-highlight-color: color-mix(in srgb, var(--ink) 12%, transparent);
+  overflow-x: clip;
+}
