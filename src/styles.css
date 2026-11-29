@@ -641,3 +641,12 @@ img[src$="fschoolai-icon.png"] {
   object-fit: cover;
   object-view-box: inset(22% 22% 26% 26%);
 }
+
+@media (hover: hover) and (pointer: fine) {
+  a.inline:hover {
+    color: var(--black);
+  }
+  a.inline:hover img {
+    transform: translateY(calc(0.08em - 2px));
+  }
+}
