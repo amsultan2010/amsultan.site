@@ -1474,3 +1474,11 @@ h2 {
   text-decoration-color: var(--line-strong);
   text-underline-offset: 4px;
 }
+
+.contact-links {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.25rem;
+  font-family: var(--sans);
+  font-weight: 500;
+}
