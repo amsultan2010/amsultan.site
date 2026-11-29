@@ -1620,3 +1620,12 @@ h2 {
 .link-btn:active {
   transform: scale(0.97);
 }
+
+.link-btn img,
+.link-btn svg {
+  width: 1.3rem;
+  height: 1.3rem;
+  flex: none;
+  object-fit: contain;
+  border-radius: 4px;
+}
