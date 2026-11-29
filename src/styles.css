@@ -319,3 +319,10 @@ main {
 .btn-starlight:active {
   transform: scale(0.97);
 }
+
+.arrow {
+  width: 1.08rem;
+  height: 1.08rem;
+  flex: none;
+  transition: transform 180ms var(--ease-out);
+}
