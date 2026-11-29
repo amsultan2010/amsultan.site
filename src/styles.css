@@ -1309,3 +1309,11 @@ h2 {
   gap: 1.65rem;
   text-align: center;
 }
+
+.colophon-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.6rem 2rem;
+}
