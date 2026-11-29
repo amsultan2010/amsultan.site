@@ -1461,3 +1461,9 @@ h2 {
   letter-spacing: -0.025em;
   text-align: center;
 }
+
+.lede {
+  margin-top: 0.85rem;
+  text-align: center;
+  color: var(--text-2);
+}
