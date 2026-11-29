@@ -1516,3 +1516,10 @@ h2 {
   font-weight: 500;
   color: var(--text-2);
 }
+
+.page .colophon a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+}
