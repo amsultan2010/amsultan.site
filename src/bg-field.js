@@ -138,3 +138,26 @@ export function initBgField(canvas) {
       ctx.stroke();
     } else if (s.type === "square") {
       const h = s.size * 0.5;
+      ctx.fillStyle = stroke;
+      ctx.fillRect(-h + off, -h + off, s.size, s.size);
+      ctx.fillStyle = fill;
+      ctx.fillRect(-h, -h, s.size, s.size);
+      ctx.strokeStyle = stroke;
+      ctx.strokeRect(-h, -h, s.size, s.size);
+    } else if (s.type === "rect") {
+      const w = s.size * 1.45;
+      const h = s.size * 0.65;
+      ctx.fillStyle = stroke;
+      ctx.fillRect(-w / 2 + off, -h / 2 + off, w, h);
+      ctx.fillStyle = fill;
+      ctx.fillRect(-w / 2, -h / 2, w, h);
+      ctx.strokeStyle = stroke;
+      ctx.strokeRect(-w / 2, -h / 2, w, h);
+    } else if (s.type === "triangle") {
+      const r = s.size * 0.58;
+      const drawTri = (dx, dy) => {
+        ctx.beginPath();
+        ctx.moveTo(dx, dy - r);
+        ctx.lineTo(dx + r * 0.88, dy + r * 0.68);
+        ctx.lineTo(dx - r * 0.88, dy + r * 0.68);
+        ctx.closePath();
