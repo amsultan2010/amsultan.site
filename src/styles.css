@@ -698,3 +698,12 @@ img[src$="fschoolai-icon.png"] {
   padding-block: 2.75rem;
   overflow: hidden;
 }
+
+.hscroll-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
+}
