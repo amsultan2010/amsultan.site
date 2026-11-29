@@ -1569,3 +1569,10 @@ h2 {
   margin-top: 1rem;
   text-align: center;
 }
+
+.links-name h1 {
+  display: inline-flex;
+  gap: 0.24em;
+  font-size: clamp(1.9rem, 6vw, 2.35rem);
+  line-height: 1.05;
+}
