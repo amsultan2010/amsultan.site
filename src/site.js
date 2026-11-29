@@ -115,23 +115,19 @@ function initScrubBio() {
     textNode.parentNode.replaceChild(frag, textNode);
   });
 
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 0.6,
-            },
-          },
-        );
-      }
-    }
+  const ordered = [...el.querySelectorAll(".bio-token, .inline")];
+  if (!ordered.length) return;
 
-    // 3. Kinetic SplitText headings
-    document.querySelectorAll("[data-split-heading]").forEach((heading) => {
-      const split = new SplitText(heading, { type: "words", mask: "words" });
-      gsap.from(split.words, {
-        yPercent: 105,
-        opacity: 0,
-        duration: 0.72,
-        stagger: 0.055,
+  gsap.fromTo(
+    ordered,
+    { opacity: 0.22 },
+    {
+      opacity: 1,
+      stagger: 0.04,
+      ease: "none",
+      scrollTrigger: {
+        trigger: el,
+        start: "top 84%",
         ease: "power3.out",
         scrollTrigger: {
           trigger: heading,
