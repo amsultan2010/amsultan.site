@@ -636,3 +636,8 @@ main {
   transform: translateY(0.08em);
   transition: transform 200ms var(--ease-out);
 }
+
+img[src$="fschoolai-icon.png"] {
+  object-fit: cover;
+  object-view-box: inset(22% 22% 26% 26%);
+}
