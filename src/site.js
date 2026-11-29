@@ -3,18 +3,14 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import Lenis from "lenis";
-import { initHeroCanvas } from "./canvas.js";
-import {
-  initGamesArcade,
-  initMobileDrawer,
-  initSegmentedTabs,
-} from "./interactions.js";
+import { initBgField } from "./bg-field.js";
 import "./fonts.css";
 import "./styles.css";
 
 inject({ mode: import.meta.env.DEV ? "development" : "production" });
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
+let lenis = null;
 let lenis = null;
 
 function initClock() {
