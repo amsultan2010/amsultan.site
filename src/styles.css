@@ -717,3 +717,12 @@ h2 {
   color: var(--ink);
   text-wrap: balance;
 }
+
+.hscroll-bar {
+  display: block;
+  width: clamp(9rem, 20vw, 16rem);
+  height: 3px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
