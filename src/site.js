@@ -168,23 +168,19 @@ function initHorizontalWorkCinema() {
       },
     },
   });
-    return () => {
-      gsap.ticker.remove(tick);
-      smooth.destroy();
-      if (lenis === smooth) lenis = null;
-    };
-  });
 
-  // Desktop-only pinned multi-step video showcase (graceful vertical stack on mobile)
-  mm.add("(min-width: 961px) and (prefers-reduced-motion: no-preference)", () => {
-    return initPinnedShowcase();
-  });
-
-  mm.add("(max-width: 960px)", () => {
-    const allow = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    return initShowcaseMediaMobile(allow);
-  });
+  return () => {
+    horizontalTween.scrollTrigger?.kill();
+    horizontalTween.kill();
+  };
 }
+
+function initMotion() {
+  const mm = gsap.matchMedia();
+
+  mm.add("(prefers-reduced-motion: reduce)", () => {
+    gsap.set("[data-reveal], [data-enter]", { y: 0, autoAlpha: 1 });
+  });
 
 function initHeroMotion() {
   const hero = document.querySelector(".hero");
