@@ -405,3 +405,10 @@ main {
   object-fit: cover;
   object-position: center 22%;
 }
+
+.hero-name-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+  min-width: 0;
+}
