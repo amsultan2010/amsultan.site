@@ -114,3 +114,27 @@ export function initBgField(canvas) {
   function drawShape(s, x, y) {
     const stroke = s.darkStroke ? "#0f0f0e" : "#444340";
     const fill = "#efece4";
+    const off = 3.5;
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(s.angle);
+    ctx.globalAlpha = 0.72;
+    ctx.lineWidth = 1.65;
+
+    if (s.type === "ring" || s.type === "dot") {
+      const r = s.size * 0.5;
+      // Offset shadow
+      ctx.beginPath();
+      ctx.arc(off, off, r, 0, Math.PI * 2);
+      ctx.fillStyle = stroke;
+      ctx.fill();
+      // Main circle
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.strokeStyle = stroke;
+      ctx.stroke();
+    } else if (s.type === "square") {
+      const h = s.size * 0.5;
