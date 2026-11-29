@@ -525,3 +525,14 @@ main {
   width: 4.5rem;
   height: 4.5rem;
 }
+
+.hero-down-shadow {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--starlight);
+  border: 1.75px solid var(--ink);
+  transform: translate(6px, 6px);
+  z-index: 0;
+  transition: transform 200ms var(--ease-out);
+}
