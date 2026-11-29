@@ -449,3 +449,15 @@ main {
   background: var(--ink);
   transform-origin: left center;
 }
+
+.hero-sub {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.55rem;
+  color: var(--text-2);
+  font-family: var(--serif);
+  font-size: clamp(1.22rem, 1.9vw, 1.52rem);
+  font-weight: 300;
+  line-height: 1.35;
+}
