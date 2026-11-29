@@ -412,3 +412,13 @@ main {
   gap: 0.42rem;
   min-width: 0;
 }
+
+.hero-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.22em;
+  font-size: clamp(2.9rem, 7.2vw, 6.6rem);
+  line-height: 0.94;
+  color: var(--ink);
+}
