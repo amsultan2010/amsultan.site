@@ -1,4 +1,4 @@
-<!-- Condensed from emilkowalski/skills (emil-design-eng, animation-vocabulary). DESIGN.md and Impeccable win any disagreement. Refine motion that exists; do not add motion the design did not ask for. -->
+<!-- Condensed from emilkowalski/skills (emil-design-eng, animation-vocabulary). The existing visual design wins any disagreement. Refine motion that exists; do not add motion the design did not ask for. -->
 
 # Motion and polish
 
@@ -36,7 +36,7 @@ Name changes in the report with these terms: fade, slide, scale-in, pop, stagger
 ## Report format
 Motion and polish changes go in a table: | Before | After | Why |.
 
-## Premium details (defaults; DESIGN.md wins)
+## Premium details (defaults; existing design wins)
 - Numbers: `font-variant-numeric: tabular-nums` on stats, prices, timers, tables.
 - Headings `text-wrap: balance`; body `text-wrap: pretty`.
 - Concentric radius: inner radius = outer radius - padding.
