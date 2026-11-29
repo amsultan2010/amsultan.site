@@ -63,23 +63,19 @@ function initAnchorLinks() {
   });
 }
 
+function initAutoLoopArcade() {
+  const videos = document.querySelectorAll("[data-arcade-loop]");
+  if (!videos.length) return;
+
+  if (!motionOk()) {
+    videos.forEach((v) => pauseVideoSafe(v));
+    return;
+  }
+
+  const observer = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) playVideoSafe(entry.target);
-        else pauseVideoSafe(entry.target);
-      });
-    },
-    { threshold: 0.35 },
-  );
-
-  videos.forEach((v) => observer.observe(v));
-  return () => observer.disconnect();
-}
-
-function initMotion() {
-  const mm = gsap.matchMedia();
-
-  // Reduced motion: ensure everything is immediately visible and calm
   mm.add("(prefers-reduced-motion: reduce)", () => {
     gsap.set("[data-reveal]", { y: 0, autoAlpha: 1 });
     initThemeMorph();
