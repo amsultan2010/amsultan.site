@@ -72,9 +72,16 @@ body[data-surface="light"] {
 
 html {
   background: var(--bg-dark);
+  color-scheme: dark;
   font-size: 100%;
   -webkit-tap-highlight-color: rgba(255, 77, 36, 0.18);
   overflow-x: clip;
+}
+
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
+  }
 }
 
 html.lenis,
@@ -399,11 +406,13 @@ body[data-surface="light"] .site-header.is-scrolled {
   position: fixed;
   inset: 0;
   z-index: 45;
-  padding: calc(var(--header-h) + 2rem) 1.5rem 2.5rem;
+  padding: calc(var(--header-h) + 2rem) max(1.5rem, env(safe-area-inset-right)) max(2.5rem, env(safe-area-inset-bottom)) max(1.5rem, env(safe-area-inset-left));
   background: rgba(9, 10, 13, 0.96);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   color: var(--ink-dark);
+  overscroll-behavior: contain;
+  overflow-y: auto;
   opacity: 0;
   transform: translateY(-10px) scale(0.98);
   transform-origin: top center;
@@ -1625,6 +1634,29 @@ h2 {
     flex-direction: column;
     align-items: flex-start;
   }
+}
+
+.hero-portrait-wrap,
+.aperture-frame,
+.media-frame,
+.place-media,
+.arcade-media,
+.links-panel,
+.links-avatar,
+.resume-frame {
+  corner-shape: squircle;
+}
+
+.row-detail,
+.points,
+.finale-sub {
+  text-wrap: pretty;
+}
+
+.row-title,
+.slide-top,
+.place-meta {
+  min-width: 0;
 }
 
 /* Progressive enhancement for scroll reveals */

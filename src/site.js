@@ -398,8 +398,12 @@ function initThemeMorph() {
   const firstLight = lightSections[0];
   const lastLight = lightSections[lightSections.length - 1];
 
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
   const setSurface = (surface) => {
     document.body.dataset.surface = surface;
+    if (themeMeta) {
+      themeMeta.setAttribute("content", surface === "light" ? "#f5f4f0" : "#090a0d");
+    }
   };
 
   ScrollTrigger.create({
