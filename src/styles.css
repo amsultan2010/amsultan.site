@@ -1187,3 +1187,10 @@ h2 {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(1rem, 2vw, 1.45rem);
 }
+
+.arcade-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  transition: transform 140ms var(--ease-out);
+}
