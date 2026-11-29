@@ -676,3 +676,8 @@ img[src$="fschoolai-icon.png"] {
   background: var(--line);
   transform-origin: left center;
 }
+
+.facts .cracked {
+  font-weight: 400;
+  color: var(--ink);
+}
