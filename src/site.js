@@ -141,23 +141,19 @@ function initScrubBio() {
  */
 function initHorizontalWorkCinema() {
   const pin = document.querySelector("[data-hscroll-pin]");
-          duration: 0.64,
-          stagger: 0.055,
-          ease: "power3.out",
-          overwrite: true,
-        });
-      },
-    });
+  const track = document.querySelector("[data-hscroll-track]");
+  const fill = document.querySelector("[data-hscroll-fill]");
+  if (!pin || !track) return () => {};
 
-    // 5. Subtle parallax on places-lived photography
-    document.querySelectorAll("[data-parallax] img").forEach((img) => {
-      gsap.fromTo(
-        img,
-        { scale: 1.1, yPercent: -5 },
-        {
-          scale: 1.1,
-          yPercent: 5,
-          ease: "none",
+  const getDistance = () => Math.max(0, track.scrollWidth - window.innerWidth + 48);
+
+  const horizontalTween = gsap.to(track, {
+    x: () => -getDistance(),
+    ease: "none",
+    force3D: true,
+    scrollTrigger: {
+      trigger: pin,
+      start: "top top",
           scrollTrigger: {
             trigger: img.parentElement,
             start: "top bottom",
