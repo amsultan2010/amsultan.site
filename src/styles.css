@@ -1209,3 +1209,9 @@ h2 {
   corner-shape: squircle;
   transition: border-color 180ms var(--ease-out), transform 200ms var(--ease-out);
 }
+
+.arcade-media video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
