@@ -1371,3 +1371,10 @@ h2 {
   font-variant-numeric: tabular-nums;
   color: rgba(239, 236, 228, 0.65);
 }
+
+.back-top {
+  color: var(--starlight);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  transition: opacity 180ms var(--ease-out);
+}
