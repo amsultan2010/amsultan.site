@@ -1,44 +1,10 @@
-import { animate, spring } from "motion";
+import { animate } from "motion";
 
 const finePointer = () =>
   window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
 const motionAllowed = () =>
   !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-/**
- * Spring-driven magnetic pull on primary CTAs (fine pointers + motion allowed).
- */
-export function initMagneticButtons() {
-  if (!finePointer() || !motionAllowed()) return;
-
-  const buttons = document.querySelectorAll("[data-magnetic]");
-  buttons.forEach((btn) => {
-    const strength = 0.22;
-
-    const onMove = (event) => {
-      const rect = btn.getBoundingClientRect();
-      const dx = (event.clientX - (rect.left + rect.width / 2)) * strength;
-      const dy = (event.clientY - (rect.top + rect.height / 2)) * strength;
-      animate(
-        btn,
-        { transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)` },
-        { duration: 0.28, easing: [0.23, 1, 0.32, 1] },
-      );
-    };
-
-    const onLeave = () => {
-      animate(
-        btn,
-        { transform: "translate3d(0px, 0px, 0)" },
-        { type: spring, stiffness: 320, damping: 22, mass: 0.6 },
-      );
-    };
-
-    btn.addEventListener("pointermove", onMove);
-    btn.addEventListener("pointerleave", onLeave);
-  });
-}
 
 /**
  * Connected segmented tabs with clip-path active indicator & full keyboard nav.
@@ -65,11 +31,11 @@ export function initSegmentedTabs(onSwitch) {
               row,
               {
                 opacity: [0, 1],
-                transform: ["translateY(10px)", "translateY(0px)"],
+                transform: ["translateY(8px)", "translateY(0px)"],
               },
               {
-                duration: 0.24,
-                delay: idx * 0.035,
+                duration: 0.22,
+                delay: idx * 0.03,
                 easing: [0.23, 1, 0.32, 1],
               },
             );

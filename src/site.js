@@ -6,7 +6,6 @@ import Lenis from "lenis";
 import { initHeroCanvas } from "./canvas.js";
 import {
   initGamesArcade,
-  initMagneticButtons,
   initMobileDrawer,
   initSegmentedTabs,
 } from "./interactions.js";
@@ -423,7 +422,6 @@ function initThemeMorph() {
 initClock();
 initHeaderState();
 initMobileDrawer();
-initMagneticButtons();
 initSegmentedTabs(() => ScrollTrigger.refresh());
 initGamesArcade();
 initHeroCanvas(document.getElementById("hero-canvas"));
