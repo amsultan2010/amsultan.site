@@ -75,3 +75,7 @@ html.lenis body {
 .lenis.lenis-stopped {
   overflow: clip;
 }
+
+[id] {
+  scroll-margin-top: 2rem;
+}
