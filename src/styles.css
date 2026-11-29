@@ -808,3 +808,12 @@ h2 {
   gap: 0.35rem 0.9rem;
   min-width: 0;
 }
+
+.work-card-inline h3 {
+  font-family: var(--sans);
+  font-size: clamp(1.45rem, 2.1vw, 1.75rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--ink);
+}
