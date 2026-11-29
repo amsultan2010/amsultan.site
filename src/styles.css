@@ -1081,3 +1081,11 @@ h2 {
   font-variant-numeric: tabular-nums;
   color: var(--text-2);
 }
+
+/* ==========================================================================
+   Life Section (Equal-Sized Rectangles + Auto-Looping Games Arcade)
+   ========================================================================== */
+
+.life-section {
+  padding-block: clamp(3.5rem, 7vw, 5.5rem) clamp(6rem, 11vw, 9rem);
+}
