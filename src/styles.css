@@ -1102,3 +1102,7 @@ h2 {
   color: var(--ink);
   margin-bottom: 1.25rem;
 }
+
+.life-block .sub-heading + ul + .sub-heading {
+  margin-top: clamp(2.75rem, 5vw, 4rem);
+}
