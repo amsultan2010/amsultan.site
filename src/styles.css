@@ -96,3 +96,8 @@ body {
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
 }
+
+::selection {
+  background: var(--ink);
+  color: var(--starlight);
+}
