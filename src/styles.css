@@ -1222,3 +1222,16 @@ h2 {
     transform: translateY(-2px);
   }
 }
+
+/* ==========================================================================
+   Inverted Monochrome Finale + Centered Footer with Smooth White Waves & Shapes
+   ========================================================================== */
+
+.closing-band {
+  position: relative;
+  z-index: 2;
+  background: var(--ink);
+  color: var(--starlight);
+  border-top: 1.5px solid var(--ink);
+  overflow: hidden;
+}
