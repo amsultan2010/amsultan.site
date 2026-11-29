@@ -1334,3 +1334,7 @@ h2 {
   text-underline-offset: 5px;
   transition: opacity 180ms var(--ease-out), text-decoration-color 180ms var(--ease-out), transform 140ms var(--ease-out);
 }
+
+.colophon-links a:active {
+  transform: scale(0.97);
+}
