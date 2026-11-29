@@ -1133,3 +1133,13 @@ h2 {
   flex-direction: column;
   gap: 0.6rem;
 }
+
+.place-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1.5px solid color-mix(in srgb, var(--ink) 20%, transparent);
+  background: var(--bg-2);
+  corner-shape: squircle;
+}
