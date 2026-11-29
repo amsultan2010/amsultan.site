@@ -184,16 +184,17 @@
       }
     </script>
     <script type="module" src="/src/site.js"></script>
-      }
-    </script>
-    <script type="module" src="/src/site.js"></script>
     <noscript>
       <style>
-        [role="tablist"] { display: none; }
-        [role="tabpanel"][hidden] { display: block !important; }
-        [data-reveal] { opacity: 1 !important; transform: none !important; }
+        [data-reveal], [data-curtain] { opacity: 1 !important; transform: none !important; clip-path: none !important; }
       </style>
     </noscript>
+  </head>
+  <body data-page="home">
+    <a class="skip" href="#content">skip to content</a>
+
+    <!-- Ultra-Fast Viewport-Fixed Canvas: Parallel Waves + 160 Scattered Geometric Shapes -->
+    <canvas class="bg-field" id="bg-field" aria-hidden="true"></canvas>
   </head>
   <body data-page="home" data-surface="dark">
     <a class="skip" href="#content">skip to content</a>
