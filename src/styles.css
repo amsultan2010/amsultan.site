@@ -1737,3 +1737,11 @@ h2 {
     padding: 0.85rem 1.15rem 2rem;
   }
 }
+
+/* Progressive enhancement for scroll reveals */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal] {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
