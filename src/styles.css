@@ -689,3 +689,12 @@ img[src$="fschoolai-icon.png"] {
 .hscroll-section {
   position: relative;
 }
+
+.hscroll-pin {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: 2.75rem;
+  overflow: hidden;
+}
