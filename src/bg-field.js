@@ -91,3 +91,26 @@ export function initBgField(canvas) {
       ctx.beginPath();
       for (let x = -40; x <= vw + 40; x += step) {
         const theta = ((x - phase + xOffset) / wavelength) * Math.PI * 2;
+        const y = yBase + Math.sin(theta) * amplitude + (x - vw * 0.5) * tilt;
+        if (x === -40) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+
+      if (i % 3 === 0) {
+        ctx.strokeStyle = "rgba(15, 15, 14, 0.24)";
+        ctx.lineWidth = 1.45;
+      } else if (i % 3 === 1) {
+        ctx.strokeStyle = "rgba(68, 67, 64, 0.18)";
+        ctx.lineWidth = 1.2;
+      } else {
+        ctx.strokeStyle = "rgba(90, 88, 83, 0.15)";
+        ctx.lineWidth = 1.05;
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawShape(s, x, y) {
+    const stroke = s.darkStroke ? "#0f0f0e" : "#444340";
+    const fill = "#efece4";
