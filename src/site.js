@@ -194,23 +194,19 @@ function initMotion() {
     smooth.on("scroll", ScrollTrigger.update);
 
     const tick = (time) => smooth.raf(time * 1000);
-    .from(
-      portrait,
-      {
-        scale: 0.88,
-        opacity: 0,
-        duration: 0.72,
-      },
-      "-=0.58",
-    )
-    .from(
-      [sub, cta],
-      {
-        y: 18,
-        opacity: 0,
-        duration: 0.62,
-        stagger: 0.08,
-      },
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
+
+    // 1. Hero Entrance (Straight portrait) + Stage Banner Scroll Rise
+    const hero = document.querySelector(".hero");
+    const leftWord = document.querySelector("[data-hero-left]");
+    const rightWord = document.querySelector("[data-hero-right]");
+    const portrait = document.querySelector("[data-hero-portrait]");
+    const pen = document.querySelector(".sig-pen");
+    const sub = document.querySelector("[data-hero-sub]");
+    const cta = document.querySelector("[data-hero-cta]");
+    const down = document.querySelector("[data-hero-down]");
+    const aperture = document.querySelector("[data-aperture]");
       "-=0.45",
     );
 
