@@ -1582,3 +1582,9 @@ h2 {
   font-weight: 600;
   letter-spacing: -0.03em;
 }
+
+.last-name {
+  position: relative;
+  font-family: var(--serif-display);
+  font-weight: 300;
+}
