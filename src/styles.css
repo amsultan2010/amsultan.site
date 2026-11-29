@@ -392,3 +392,9 @@ main {
   flex: none;
   transition: transform 220ms var(--ease-out);
 }
+
+@media (hover: hover) and (pointer: fine) {
+  .hero-portrait:hover {
+    transform: scale(1.03);
+  }
+}
