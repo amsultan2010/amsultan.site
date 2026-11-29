@@ -946,3 +946,11 @@ h2 {
   justify-content: space-between;
   gap: 1rem;
 }
+
+.lead-title-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 0.85rem;
+  min-width: 0;
+}
