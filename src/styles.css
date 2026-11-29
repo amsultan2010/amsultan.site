@@ -1150,3 +1150,10 @@ h2 {
   object-fit: cover;
   transition: transform 280ms var(--ease-out);
 }
+
+@media (hover: hover) and (pointer: fine) {
+  .place-card:hover .place-media img,
+  .play-card:hover .place-media img {
+    transform: scale(1.04);
+  }
+}
