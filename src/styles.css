@@ -1249,3 +1249,10 @@ h2 {
   opacity: 0.26;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='960' height='360' viewBox='0 0 960 360'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath stroke='%23efece4' stroke-width='1.35' d='M0 60 C240 60 240 124 480 124 C720 124 720 60 960 60'/%3E%3Cpath stroke='%23c4bfb2' stroke-width='1.15' d='M0 165 C240 165 240 229 480 229 C720 229 720 165 960 165'/%3E%3Cpath stroke='%23efece4' stroke-width='1.1' d='M0 270 C240 270 240 334 480 334 C720 334 720 270 960 270'/%3E%3C/g%3E%3C/svg%3E");
 }
+
+.gutter-shape-inv {
+  border-color: rgba(239, 236, 228, 0.72);
+  background: var(--ink);
+  box-shadow: 0.22rem 0.22rem 0 rgba(239, 236, 228, 0.42);
+  opacity: 0.52;
+}
