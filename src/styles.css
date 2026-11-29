@@ -551,3 +551,10 @@ main {
   color: var(--starlight);
   transition: transform 200ms var(--ease-out), background-color 180ms var(--ease-out);
 }
+
+.hero-down-face svg {
+  width: 2.05rem;
+  height: 2.05rem;
+  display: block;
+  transition: transform 200ms var(--ease-out);
+}
