@@ -272,23 +272,19 @@ function initMotion() {
         ease: "power3.out",
         scrollTrigger: { trigger: heading, start: "top 90%", once: true },
       });
-    onEnterBack: () => {
-      playVideoSafe(slides[activeIndex]?.querySelector("[data-showcase-video]"));
-    },
-    onUpdate: (self) => {
-      if (railFill) {
-        const scale = Math.max(1 / slides.length, self.progress);
-        railFill.style.transform = `scaleY(${scale.toFixed(4)})`;
-      }
-      const next = Math.min(slides.length - 1, Math.floor(self.progress * slides.length));
-      setActive(next);
-    },
-  });
+    });
 
-  // Click any chapter button to scroll smoothly to its pinned progress
-  const clickHandlers = buttons.map((btn, i) => {
-    const handler = () => {
-      const targetProgress = (i + 0.15) / slides.length;
+    // 4. Batched Reveals for Leadership, Record, Life & Finale
+    ScrollTrigger.batch("[data-reveal]", {
+      start: "top 94%",
+      once: true,
+      onEnter: (batch) => {
+        gsap.to(batch, {
+          y: 0,
+          autoAlpha: 1,
+          duration: 0.55,
+          stagger: 0.04,
+          ease: "power3.out",
       const targetY = st.start + (st.end - st.start) * targetProgress;
       setActive(i);
       if (lenis) lenis.scrollTo(targetY);
