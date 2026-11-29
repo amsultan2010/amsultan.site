@@ -283,3 +283,12 @@ main {
     box-shadow 180ms var(--ease-out),
     transform 140ms var(--ease-out);
 }
+
+.btn-hero {
+  min-height: 4.55rem;
+  padding: 0 2.7rem;
+  font-size: 1.48rem;
+  gap: 0.3rem;
+  border-radius: 14px;
+  corner-shape: squircle;
+}
