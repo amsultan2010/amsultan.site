@@ -207,23 +207,19 @@ function initMotion() {
     const cta = document.querySelector("[data-hero-cta]");
     const down = document.querySelector("[data-hero-down]");
     const aperture = document.querySelector("[data-aperture]");
-      "-=0.45",
-    );
+    const apertureImg = aperture?.querySelector("img");
 
-  // Scrubbed horizontal counter-drift as user scrolls out of the hero
-  gsap.to(leftWord, {
-    xPercent: -10,
-    ease: "none",
-    scrollTrigger: {
-      trigger: hero,
-      start: "top top",
-      end: "bottom top",
-      scrub: 0.6,
-    },
-  });
+    if (hero && leftWord && rightWord) {
+      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+      tl.from(portrait, { scale: 0.92, opacity: 0, duration: 0.6 })
+        .from([leftWord, rightWord], { y: 26, opacity: 0, duration: 0.68, stagger: 0.06 }, "-=0.45")
+        .fromTo(pen, { scaleX: 0 }, { scaleX: 1, duration: 0.58 }, "-=0.38")
+        .from([sub, cta], { y: 14, opacity: 0, duration: 0.5, stagger: 0.06 }, "-=0.38")
+        .from(aperture, { y: 20, opacity: 0, scale: 0.98, duration: 0.65 }, "-=0.38")
+        .from(down, { y: 10, opacity: 0, duration: 0.45 }, "-=0.28");
 
-  gsap.to(rightWord, {
-    xPercent: 10,
+      if (apertureImg) {
+        gsap.fromTo(
     ease: "none",
     scrollTrigger: {
       trigger: hero,
