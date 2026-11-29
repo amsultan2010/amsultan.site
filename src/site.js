@@ -89,23 +89,19 @@ function initScrubBio() {
   const el = document.querySelector("[data-scrub-bio]");
   if (!el) return;
 
-    gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  const textNodes = [];
+  let node;
+  while ((node = walker.nextNode())) {
+    if (node.nodeValue && node.nodeValue.trim().length > 0 && !node.parentElement.closest(".inline")) {
+      textNodes.push(node);
+    }
+  }
 
-    // 1. Hero entrance & scrubbed depth split
-    initHeroMotion();
-
-    // 2. Editorial aperture clip-path reveal
-    const aperture = document.querySelector("[data-aperture]");
-    if (aperture) {
-      const img = aperture.querySelector("img");
-      gsap.fromTo(
-        aperture,
-        { clipPath: "inset(8% 6% 8% 6% round 24px)" },
-        {
-          clipPath: "inset(0% 0% 0% 0% round 20px)",
-          ease: "none",
-          scrollTrigger: {
+  textNodes.forEach((textNode) => {
+    const frag = document.createDocumentFragment();
+    const parts = textNode.nodeValue.split(/(\s+)/);
+    parts.forEach((part) => {
             trigger: aperture,
             start: "top 92%",
             end: "top 24%",
