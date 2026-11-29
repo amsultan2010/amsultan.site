@@ -161,3 +161,26 @@ export function initBgField(canvas) {
         ctx.lineTo(dx + r * 0.88, dy + r * 0.68);
         ctx.lineTo(dx - r * 0.88, dy + r * 0.68);
         ctx.closePath();
+      };
+      drawTri(off, off);
+      ctx.fillStyle = stroke;
+      ctx.fill();
+      drawTri(0, 0);
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.strokeStyle = stroke;
+      ctx.stroke();
+    } else if (s.type === "pill") {
+      const w = s.size;
+      const h = Math.max(14, s.size * 0.28);
+      const r = h / 2;
+      const drawPill = (dx, dy) => {
+        ctx.beginPath();
+        ctx.roundRect(-w / 2 + dx, -h / 2 + dy, w, h, r);
+      };
+      drawPill(off, off);
+      ctx.fillStyle = stroke;
+      ctx.fill();
+      drawPill(0, 0);
+      ctx.fillStyle = fill;
+      ctx.fill();
