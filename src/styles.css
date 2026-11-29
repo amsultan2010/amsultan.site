@@ -810,13 +810,13 @@ h2 {
 }
 
 .chapter-btn.is-active {
-  background: var(--surface-dark);
-  border-color: var(--border-dark);
+  background: var(--surface);
+  border-color: var(--border);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .chapter-btn:not(.is-active):hover {
-    background: rgba(243, 242, 238, 0.04);
+    background: color-mix(in srgb, var(--ink) 5%, transparent);
   }
 }
 
@@ -841,7 +841,7 @@ h2 {
   font-family: var(--sans);
   font-size: var(--text-body);
   font-weight: 600;
-  color: var(--ink-dark);
+  color: var(--ink);
   line-height: 1.2;
 }
 
@@ -850,7 +850,7 @@ h2 {
   font-size: var(--text-sm);
   font-weight: 400;
   font-variant-numeric: tabular-nums;
-  color: var(--muted-dark);
+  color: var(--muted);
   line-height: 1.25;
 }
 
@@ -961,7 +961,7 @@ h2 {
   font-family: var(--sans);
   font-size: var(--text-body);
   font-weight: 700;
-  color: var(--ink-dark);
+  color: var(--ink);
 }
 
 .slide-top h3 a {
@@ -991,7 +991,7 @@ h2 {
   font-family: var(--sans);
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
-  color: var(--muted-dark);
+  color: var(--muted);
 }
 
 .points {
@@ -999,7 +999,7 @@ h2 {
   flex-direction: column;
   gap: 0.45rem;
   max-width: 58ch;
-  color: var(--muted-dark);
+  color: var(--muted);
   font-family: var(--serif);
   font-size: var(--text-body);
   line-height: 1.6;
@@ -1017,7 +1017,7 @@ h2 {
   top: 0.78em;
   width: 0.55rem;
   height: 1.5px;
-  background: var(--border-dark-strong);
+  background: var(--border-strong);
 }
 
 /* ==========================================================================

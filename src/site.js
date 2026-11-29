@@ -181,7 +181,7 @@ function initMotion() {
 
     // 4. Batched reveals for content rows & cards
     ScrollTrigger.batch("[data-reveal]", {
-      start: "top 90%",
+      start: "top 96%",
       once: true,
       onEnter: (batch) => {
         gsap.to(batch, {
@@ -409,8 +409,9 @@ function initThemeMorph() {
   ScrollTrigger.create({
     trigger: firstLight,
     endTrigger: lastLight,
-    start: "top 48%",
-    end: "bottom 52%",
+    start: "top 30%",
+    end: "bottom 58%",
+    refreshPriority: -1,
     onEnter: () => setSurface("light"),
     onEnterBack: () => setSurface("light"),
     onLeave: () => setSurface("dark"),
