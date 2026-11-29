@@ -681,3 +681,11 @@ img[src$="fschoolai-icon.png"] {
   font-weight: 400;
   color: var(--ink);
 }
+
+/* ==========================================================================
+   Moment 3: Pinned Horizontal Scroll Cinema ("Selected Work")
+   ========================================================================== */
+
+.hscroll-section {
+  position: relative;
+}
