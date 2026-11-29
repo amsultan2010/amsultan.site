@@ -1215,3 +1215,10 @@ h2 {
   height: 100%;
   object-fit: cover;
 }
+
+@media (hover: hover) and (pointer: fine) {
+  .arcade-card:hover .arcade-media {
+    border-color: var(--ink);
+    transform: translateY(-2px);
+  }
+}
