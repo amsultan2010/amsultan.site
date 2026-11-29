@@ -285,23 +285,19 @@ function initMotion() {
           duration: 0.55,
           stagger: 0.04,
           ease: "power3.out",
-      const targetY = st.start + (st.end - st.start) * targetProgress;
-      setActive(i);
-      if (lenis) lenis.scrollTo(targetY);
-      else window.scrollTo({ top: targetY, behavior: "smooth" });
-    };
-    btn.addEventListener("click", handler);
-    return { btn, handler };
-  });
+          overwrite: true,
+        });
+      },
+    });
 
-  return () => {
-    clickHandlers.forEach(({ btn, handler }) => btn.removeEventListener("click", handler));
-    st.kill();
-  };
-}
-
-function initThemeMorph() {
-  const lightSections = document.querySelectorAll('[data-theme="light"]');
+    // Subpage entrance
+    const subEnter = document.querySelectorAll("[data-enter]");
+    if (subEnter.length) {
+      gsap.fromTo(
+        subEnter,
+        { y: 16, autoAlpha: 0 },
+        { y: 0, autoAlpha: 1, duration: 0.62, stagger: 0.05, ease: "power3.out" },
+      );
   if (!lightSections.length) return;
 
   const firstLight = lightSections[0];
