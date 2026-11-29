@@ -666,3 +666,13 @@ img[src$="fschoolai-icon.png"] {
   position: relative;
   padding-top: 1rem;
 }
+
+.fact-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  background: var(--line);
+  transform-origin: left center;
+}
