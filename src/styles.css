@@ -741,3 +741,11 @@ h2 {
   width: 100%;
   overflow: visible;
 }
+
+.hscroll-track {
+  display: flex;
+  gap: clamp(1.5rem, 3vw, 2.75rem);
+  padding-inline: max(1.5rem, calc((100vw - 84rem) / 2));
+  width: max-content;
+  will-change: transform;
+}
