@@ -220,23 +220,19 @@ function initMotion() {
 
       if (apertureImg) {
         gsap.fromTo(
-    ease: "none",
-    scrollTrigger: {
-      trigger: hero,
-      start: "top top",
-      end: "bottom top",
-      scrub: 0.6,
-    },
-  });
+          apertureImg,
+          { scale: 1.06, yPercent: -2 },
+          {
+            scale: 1,
+            yPercent: 4,
+            ease: "none",
+            force3D: true,
+            scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true },
+          },
+        );
+      }
+    }
 
-  if (portrait) {
-    gsap.to(portrait, {
-      scale: 1.14,
-      yPercent: -8,
-      ease: "none",
-      scrollTrigger: {
-        trigger: hero,
-        start: "top top",
         end: "bottom top",
         scrub: 0.6,
       },
