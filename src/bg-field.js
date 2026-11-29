@@ -184,3 +184,27 @@ export function initBgField(canvas) {
       drawPill(0, 0);
       ctx.fillStyle = fill;
       ctx.fill();
+      ctx.strokeStyle = stroke;
+      ctx.stroke();
+    } else if (s.type === "line") {
+      const half = s.size * 0.5;
+      ctx.beginPath();
+      ctx.moveTo(-half + off * 0.7, off * 0.7);
+      ctx.lineTo(half + off * 0.7, off * 0.7);
+      ctx.strokeStyle = "rgba(68, 67, 64, 0.55)";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(-half, 0);
+      ctx.lineTo(half, 0);
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, vw, vh);
