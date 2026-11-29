@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#090a0d" />
+    <meta name="theme-color" content="#efece4" />
     <script>document.documentElement.classList.add("js");</script>
     <meta
       name="description"
@@ -40,8 +40,8 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/icons/site-32-v8.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/site-192-v8.png" />
     <link rel="apple-touch-icon" href="/icons/apple-v8.png" />
-    <link rel="preload" href="/fonts/cabinet-grotesk-variable.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/geist-serif-regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/anthropic-serif-display-light.otf" as="font" type="font/otf" crossorigin />
+    <link rel="preload" href="/fonts/anthropic-serif-text-light.otf" as="font" type="font/otf" crossorigin />
     <title>Abdullah Sultan - ML/RL</title>
     <script type="application/ld+json">
       {
@@ -186,62 +186,22 @@
     <script type="module" src="/src/site.js"></script>
     <noscript>
       <style>
-        [role="tablist"] { display: none; }
-        [role="tabpanel"][hidden] { display: block !important; }
-        [data-reveal] { opacity: 1 !important; transform: none !important; }
+        [data-reveal], [data-curtain] { opacity: 1 !important; transform: none !important; clip-path: none !important; }
       </style>
     </noscript>
   </head>
-  <body data-page="home" data-surface="dark">
+  <body data-page="home">
     <a class="skip" href="#content">skip to content</a>
 
-    <header class="site-header" data-header>
-      <div class="header-inner">
-        <a class="brand" href="/">abdullah sultan</a>
-        <nav class="site-nav" aria-label="primary">
-          <a href="#work">work</a>
-          <a href="#record">record</a>
-          <a href="#life">life</a>
-          <a href="/resume">resume</a>
-          <a href="/links">links</a>
-        </nav>
-        <div class="header-right">
-          <time class="riyadh-clock" data-clock aria-label="current time in riyadh">--:--</time>
-          <a class="header-cta" href="https://cal.com/amsultan2010" target="_blank" rel="noopener noreferrer">coffee chat</a>
-          <button
-            type="button"
-            class="nav-toggle"
-            aria-label="open menu"
-            aria-expanded="false"
-            aria-controls="mobile-drawer"
-            data-menu-toggle
-          >
-            <span></span>
-            <span></span>
-          </button>
-        </div>
-      </div>
-    </header>
-
-    <div class="mobile-drawer" id="mobile-drawer" hidden data-menu-drawer>
-      <nav class="mobile-nav" aria-label="mobile primary">
-        <a href="#work" data-drawer-link>work</a>
-        <a href="#record" data-drawer-link>record</a>
-        <a href="#life" data-drawer-link>life</a>
-        <a href="/resume" data-drawer-link>resume</a>
-        <a href="/links" data-drawer-link>links</a>
-        <a class="btn-primary drawer-cta" href="https://cal.com/amsultan2010" target="_blank" rel="noopener noreferrer">book a coffee chat</a>
-      </nav>
-    </div>
+    <!-- Ultra-Fast Viewport-Fixed Canvas: Parallel Waves + 160 Scattered Geometric Shapes -->
+    <canvas class="bg-field" id="bg-field" aria-hidden="true"></canvas>
 
     <main id="content">
-      <!-- Signature Moment 1: Full-bleed 100dvh Hero + Interactive Neural-Contour Canvas -->
-      <section class="hero" id="top" data-theme="dark">
-        <canvas class="hero-canvas" id="hero-canvas" aria-hidden="true"></canvas>
-        <div class="hero-inner">
-          <h1 class="hero-title" id="name" data-hero-title>
-            <span class="hero-word" data-hero-left>abdullah</span>
-            <span class="hero-portrait-wrap" data-hero-portrait>
+      <!-- Moment 1: Nav-Free Opening Hero (Straight Left Portrait + Pin & Dot Caption + Bigger CTA + Bigger Stage Banner) -->
+      <section class="hero" id="top">
+        <div class="hero-top">
+          <div class="hero-identity">
+            <span class="hero-portrait" data-hero-portrait>
               <img
                 src="/images/portraits/portrait-night.jpg"
                 alt="abdullah sultan seated outside at night, looking across a lit plaza"
@@ -250,120 +210,103 @@
                 fetchpriority="high"
               />
             </span>
-            <span class="hero-word hero-word-outline" data-hero-right>sultan</span>
-          </h1>
-          <p class="hero-sub" data-hero-sub>
-            student founder in riyadh. learning machine learning, building ai agents and developer tools.
-          </p>
+            <div class="hero-name-col">
+              <h1 class="hero-title" id="name">
+                <span class="hero-first" data-hero-left>abdullah</span>
+                <span class="hero-last" data-hero-right>sultan<span class="sig-pen" aria-hidden="true"></span></span>
+              </h1>
+              <p class="hero-sub" data-hero-sub>
+                <span class="pin">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+                  riyadh, saudi arabia
+                </span>
+                <span class="sep" aria-hidden="true">·</span>
+                <span>11th grade future ml engineer</span>
+              </p>
+            </div>
+          </div>
+
           <div class="hero-action" data-hero-cta>
-            <a class="btn-primary" href="https://cal.com/amsultan2010" target="_blank" rel="noopener noreferrer">
-              <span>book a coffee chat</span>
-              <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M6.5 4H12v5.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <a class="btn-ink btn-hero" href="https://cal.com/amsultan2010" target="_blank" rel="noopener noreferrer">
+              <span><span class="btn-serif">book a</span> coffee chat</span>
+              <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M6.5 4H12v5.5" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </a>
           </div>
         </div>
+
+        <div class="hero-banner-wrap">
+          <figure class="aperture-frame" data-aperture>
+            <img
+              src="/images/portraits/portrait-stage.jpg"
+              alt="abdullah sultan speaking on stage"
+              width="1182"
+              height="665"
+              fetchpriority="high"
+            />
+          </figure>
+        </div>
+
+        <a class="hero-down" href="#about" data-hero-down>
+          <span class="hero-down-badge" aria-hidden="true">
+            <span class="hero-down-shadow"></span>
+            <span class="hero-down-face">
+              <svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m0 0-6-6m6 6 6-6"/></svg>
+            </span>
+          </span>
+          <span class="hero-down-label">learn more about me</span>
+        </a>
       </section>
 
-      <!-- Editorial Aperture & Manifesto -->
-      <section class="story" id="about" data-theme="dark">
-        <div class="aperture-frame" data-aperture>
-          <img
-            src="/images/portraits/portrait-stage.jpg"
-            alt="abdullah sultan speaking on stage"
-            width="1182"
-            height="665"
-            loading="lazy"
-            decoding="async"
-          />
-        </div>
+      <!-- Moment 2: Scrubbed Word-by-Word Bio Manifesto -->
+      <section class="story" id="about">
         <div class="container story-grid">
-          <div class="story-lead" data-reveal>
-            <p class="bio">
-              <strong>future machine learning engineer.</strong> interning at
-              <a class="inline" href="https://cycls.com" target="_blank" rel="noopener noreferrer"><img src="/images/projects/cycls-icon.png" alt="" width="512" height="512">cycls</a>,
-              after a summer at
-              <a class="inline" href="https://fschoolai.com" target="_blank" rel="noopener noreferrer"><img src="/images/projects/fschoolai-icon.png" alt="" width="512" height="512">fschoolai</a>.
-              i built
-              <a class="inline" href="https://getcrosscode.dev" target="_blank" rel="noopener noreferrer"><img src="/images/projects/crosscode-icon.png" alt="" width="512" height="512">crosscode</a>.
-              i founded and run
-              <a class="inline" href="https://www.zcombinator.club" target="_blank" rel="noopener noreferrer"><img src="/images/projects/zcombinator-icon.png" alt="" width="512" height="512">z combinator</a>.
-              currently in my junior year of high school at
-              <span class="inline"><img src="/images/logosicons/aisr.png" alt="" width="529" height="527">ais-r</span> in riyadh, saudi arabia.
-            </p>
-          </div>
+          <p class="manifesto" data-scrub-bio>
+            <span class="lead-strong">future machine learning engineer.</span> interning at
+            <a class="inline" href="https://cycls.com" target="_blank" rel="noopener noreferrer"><img src="/images/projects/cycls-icon.png" alt="" width="512" height="512">cycls</a>,
+            after a summer at
+            <a class="inline" href="https://fschoolai.com" target="_blank" rel="noopener noreferrer"><img src="/images/projects/fschoolai-icon.png" alt="" width="512" height="512">fschoolai</a>.
+            i built
+            <a class="inline" href="https://getcrosscode.dev" target="_blank" rel="noopener noreferrer"><img src="/images/projects/crosscode-icon.png" alt="" width="512" height="512">crosscode</a>.
+            i founded and run
+            <a class="inline" href="https://www.zcombinator.club" target="_blank" rel="noopener noreferrer"><img src="/images/projects/zcombinator-icon.png" alt="" width="512" height="512">z combinator</a>.
+            currently in my junior year of high school at
+            <span class="inline"><img src="/images/logosicons/aisr.png" alt="" width="529" height="527">ais-r</span>.
+          </p>
+
           <ul class="facts" data-reveal>
-            <li>self-studying machine learning through datacamp, kaggle, and statquest.</li>
-            <li>full ib diploma alongside multiple ap exams.</li>
-            <li class="cracked">the most cracked 16 year-old ever.</li>
+            <li><span class="fact-line" data-draw-line></span>self-studying machine learning through datacamp, kaggle, and statquest.</li>
+            <li><span class="fact-line" data-draw-line></span>full ib diploma alongside multiple ap exams.</li>
+            <li class="cracked"><span class="fact-line" data-draw-line></span>the most cracked 16 year-old ever.</li>
           </ul>
         </div>
       </section>
 
-      <!-- Signature Moment 2: Pinned Multi-Step Video Showcase -->
-      <section class="showcase" id="work" data-theme="dark" aria-labelledby="work-heading">
-        <div class="container showcase-header">
-          <h2 id="work-heading" data-split-heading>selected work</h2>
-        </div>
-
-        <div class="showcase-pin" data-showcase-pin>
-          <div class="container showcase-grid">
-            <div class="showcase-rail" role="tablist" aria-label="selected work chapters">
-              <div class="rail-track" aria-hidden="true">
-                <span class="rail-fill" data-rail-fill></span>
-              </div>
-              <button type="button" class="chapter-btn is-active" role="tab" aria-selected="true" data-chapter-btn="0">
-                <img class="mark" src="/images/projects/cycls-icon.png" alt="" width="512" height="512" />
-                <span class="chapter-copy">
-                  <span class="chapter-name">cycls</span>
-                  <span class="chapter-meta">ai engineering intern, fall/winter 2026</span>
-                </span>
-              </button>
-              <button type="button" class="chapter-btn" role="tab" aria-selected="false" data-chapter-btn="1">
-                <img class="mark" src="/images/projects/fschoolai-icon.png" alt="" width="512" height="512" />
-                <span class="chapter-copy">
-                  <span class="chapter-name">fschoolai</span>
-                  <span class="chapter-meta">software and product intern, summer 2026</span>
-                </span>
-              </button>
-              <button type="button" class="chapter-btn" role="tab" aria-selected="false" data-chapter-btn="2">
-                <img class="mark" src="/images/projects/crosscode-icon.png" alt="" width="512" height="512" />
-                <span class="chapter-copy">
-                  <span class="chapter-name">crosscode</span>
-                  <span class="chapter-meta">creator, aug 2026</span>
-                </span>
-              </button>
-              <button type="button" class="chapter-btn" role="tab" aria-selected="false" data-chapter-btn="3">
-                <img class="mark" src="/images/projects/zcombinator-icon.png" alt="" width="512" height="512" />
-                <span class="chapter-copy">
-                  <span class="chapter-name">z combinator</span>
-                  <span class="chapter-meta">founder, since 2026</span>
-                </span>
-              </button>
-              <button type="button" class="chapter-btn" role="tab" aria-selected="false" data-chapter-btn="4">
-                <img class="mark" src="/images/projects/downforce-icon.png" alt="" width="512" height="512" />
-                <span class="chapter-copy">
-                  <span class="chapter-name">the downforce blog</span>
-                  <span class="chapter-meta">writer, since 2025</span>
-                </span>
-              </button>
+      <!-- Moment 3: Pinned Horizontal Scroll Cinema ("Selected Work" — Internships & Shipped Products) -->
+      <section class="hscroll-section" id="work" aria-labelledby="work-heading">
+        <div class="hscroll-pin" data-hscroll-pin>
+          <div class="container hscroll-top">
+            <h2 id="work-heading" data-split-heading>selected work</h2>
+            <div class="hscroll-status" aria-hidden="true">
+              <span class="hscroll-bar"><span class="hscroll-fill" data-hscroll-fill></span></span>
             </div>
+          </div>
 
-            <div class="showcase-stage" data-showcase-stage>
-              <article class="work-slide is-active" id="cycls" data-chapter="0">
-                <div class="media-frame">
-                  <video muted loop playsinline preload="metadata" poster="/videos/cycls.jpg" data-showcase-video>
-                    <source src="/videos/cycls.mp4" type="video/mp4" />
-                  </video>
+          <div class="hscroll-viewport">
+            <div class="hscroll-track" data-hscroll-track>
+              <!-- Card 1: Cycls -->
+              <article class="work-card" id="cycls" data-hcard>
+                <div class="work-card-media">
+                  <img loading="lazy" decoding="async" src="/images/projects/cycls-card.jpg" width="1024" height="512" alt="cycls website preview" data-hmedia />
                 </div>
-                <div class="slide-body">
-                  <div class="slide-top">
-                    <h3>
-                      <a href="https://cycls.com" target="_blank" rel="noopener noreferrer">
-                        cycls
-                        <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M6.5 4H12v5.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                      </a>
-                    </h3>
-                    <span class="slide-meta">ai engineering intern, fall/winter 2026</span>
+                <div class="work-card-body">
+                  <div class="work-card-head">
+                    <img class="mark" src="/images/projects/cycls-icon.png" alt="" width="512" height="512" />
+                    <div class="work-card-inline">
+                      <h3>
+                        <a href="https://cycls.com" target="_blank" rel="noopener noreferrer">cycls<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M6.5 4H12v5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                      </h3>
+                      <span class="meta">ai engineering intern, fall/winter 2026</span>
+                    </div>
                   </div>
                   <ul class="points">
                     <li>youngest ever intern at a riyadh-based tech startup</li>
@@ -373,21 +316,20 @@
                 </div>
               </article>
 
-              <article class="work-slide" id="fschoolai" data-chapter="1">
-                <div class="media-frame">
-                  <video muted loop playsinline preload="metadata" poster="/videos/fschoolai.jpg" data-showcase-video>
-                    <source src="/videos/fschoolai.mp4" type="video/mp4" />
-                  </video>
+              <!-- Card 2: Fschoolai -->
+              <article class="work-card" id="fschoolai" data-hcard>
+                <div class="work-card-media">
+                  <img loading="lazy" decoding="async" src="/images/projects/fschoolai-card.jpg" width="1024" height="512" alt="fschoolai website preview" data-hmedia />
                 </div>
-                <div class="slide-body">
-                  <div class="slide-top">
-                    <h3>
-                      <a href="https://fschoolai.com" target="_blank" rel="noopener noreferrer">
-                        fschoolai
-                        <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M6.5 4H12v5.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                      </a>
-                    </h3>
-                    <span class="slide-meta">software and product intern, summer 2026</span>
+                <div class="work-card-body">
+                  <div class="work-card-head">
+                    <img class="mark" src="/images/projects/fschoolai-icon.png" alt="" width="512" height="512" />
+                    <div class="work-card-inline">
+                      <h3>
+                        <a href="https://fschoolai.com" target="_blank" rel="noopener noreferrer">fschoolai<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M6.5 4H12v5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                      </h3>
+                      <span class="meta">software and product intern, summer 2026</span>
+                    </div>
                   </div>
                   <ul class="points">
                     <li>shipped a course-aware ai video tutor</li>
@@ -397,21 +339,20 @@
                 </div>
               </article>
 
-              <article class="work-slide" id="crosscode" data-chapter="2">
-                <div class="media-frame">
-                  <video muted loop playsinline preload="metadata" poster="/videos/crosscode.jpg" data-showcase-video>
-                    <source src="/videos/crosscode.mp4" type="video/mp4" />
-                  </video>
+              <!-- Card 3: Crosscode -->
+              <article class="work-card" id="crosscode" data-hcard>
+                <div class="work-card-media">
+                  <img loading="lazy" decoding="async" src="/images/projects/crosscode-card.png" width="1024" height="512" alt="crosscode website preview" data-hmedia />
                 </div>
-                <div class="slide-body">
-                  <div class="slide-top">
-                    <h3>
-                      <a href="https://getcrosscode.dev" target="_blank" rel="noopener noreferrer">
-                        crosscode
-                        <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M6.5 4H12v5.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                      </a>
-                    </h3>
-                    <span class="slide-meta">creator, aug 2026</span>
+                <div class="work-card-body">
+                  <div class="work-card-head">
+                    <img class="mark" src="/images/projects/crosscode-icon.png" alt="" width="512" height="512" />
+                    <div class="work-card-inline">
+                      <h3>
+                        <a href="https://getcrosscode.dev" target="_blank" rel="noopener noreferrer">crosscode<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M6.5 4H12v5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                      </h3>
+                      <span class="meta">creator, aug 2026</span>
+                    </div>
                   </div>
                   <ul class="points">
                     <li>open-source and mit-licensed agentic multiplayer coding</li>
@@ -421,46 +362,20 @@
                 </div>
               </article>
 
-              <article class="work-slide" id="z-combinator" data-chapter="3">
-                <div class="media-frame media-frame-editorial">
-                  <div class="zc-canvas">
-                    <img src="/images/projects/zcombinator-icon.png" alt="z combinator mark" width="512" height="512" />
-                    <p class="zc-statement">student-run startup incubator and ai club at ais-r. 15 builders shipping and funding businesses in one semester.</p>
-                  </div>
+              <!-- Card 4: The Downforce Blog -->
+              <article class="work-card" id="downforce" data-hcard>
+                <div class="work-card-media">
+                  <img loading="lazy" decoding="async" src="/images/projects/downforce-card.jpg" width="1024" height="512" alt="the downforce blog website preview" data-hmedia />
                 </div>
-                <div class="slide-body">
-                  <div class="slide-top">
-                    <h3>
-                      <a href="https://www.zcombinator.club" target="_blank" rel="noopener noreferrer">
-                        z combinator
-                        <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M6.5 4H12v5.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                      </a>
-                    </h3>
-                    <span class="slide-meta">founder, since 2026</span>
-                  </div>
-                  <ul class="points">
-                    <li>helping 15 members get fluent and technical with ai</li>
-                    <li>growing and funding students' personal businesses over a semester</li>
-                    <li>guest speakers: llamaindex's gtm lead (berkeley haas grad), managing partner of a $30m vc firm, a spacex intern studying at umich, and the technical cofounder of a <span class="nowrap">yc-backed startup</span></li>
-                  </ul>
-                </div>
-              </article>
-
-              <article class="work-slide" id="downforce" data-chapter="4">
-                <div class="media-frame">
-                  <video muted loop playsinline preload="metadata" poster="/videos/downforce.jpg" data-showcase-video>
-                    <source src="/videos/downforce.mp4" type="video/mp4" />
-                  </video>
-                </div>
-                <div class="slide-body">
-                  <div class="slide-top">
-                    <h3>
-                      <a href="https://www.downforceblog.com" target="_blank" rel="noopener noreferrer">
-                        the downforce blog
-                        <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M6.5 4H12v5.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                      </a>
-                    </h3>
-                    <span class="slide-meta">writer, since 2025</span>
+                <div class="work-card-body">
+                  <div class="work-card-head">
+                    <img class="mark" src="/images/projects/downforce-icon.png" alt="" width="512" height="512" />
+                    <div class="work-card-inline">
+                      <h3>
+                        <a href="https://www.downforceblog.com" target="_blank" rel="noopener noreferrer">the downforce blog<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M6.5 4H12v5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                      </h3>
+                      <span class="meta">writer, since 2025</span>
+                    </div>
                   </div>
                   <ul class="points">
                     <li>formula 1 race reports and opinion pieces, written from riyadh</li>
@@ -474,104 +389,163 @@
         </div>
       </section>
 
-      <!-- Signature Moment 3: Theme Morph to Crisp Chalk — Leadership & Academic Record -->
-      <section class="credentials" id="record" data-theme="light" aria-labelledby="record-heading">
+      <!-- Dedicated Leadership Section (Exact Order: Z Combinator -> Aspiring Doctors' Club -> Code Ninjas) -->
+      <section class="leadership-section" id="leadership" aria-labelledby="leadership-heading">
         <div class="container">
-          <div class="section-head">
-            <h2 id="record-heading" data-split-heading>leadership and record</h2>
-            <div class="segmented" role="tablist" aria-label="leadership and record" data-tabs>
-              <div class="segmented-base">
-                <button type="button" role="tab" id="tab-record" aria-controls="panel-record" aria-selected="true">record</button>
-                <button type="button" role="tab" id="tab-lead" aria-controls="panel-lead" aria-selected="false" tabindex="-1">community</button>
-              </div>
-              <div class="segmented-active" aria-hidden="true" data-tab-clip>
-                <span>record</span>
-                <span>community</span>
-              </div>
-            </div>
-          </div>
+          <h2 id="leadership-heading" data-split-heading>leadership</h2>
 
-          <div class="tab-panel" role="tabpanel" id="panel-record" aria-labelledby="tab-record">
-            <div class="editorial-list">
-              <article class="editorial-row" id="inquisitive-learner" data-reveal>
-                <div class="row-title">
-                  <h3>inquisitive learner award</h3>
-                  <span class="row-meta">ais-r, 2026</span>
+          <div class="leadership-grid">
+            <article class="lead-card lead-featured" id="z-combinator" data-reveal>
+              <div class="lead-featured-media">
+                <img loading="lazy" decoding="async" src="/images/projects/zcombinator-card.jpg" width="1024" height="512" alt="z combinator presentation at ais-r" />
+              </div>
+              <div class="lead-body">
+                <div class="lead-head">
+                  <div class="lead-title-group">
+                    <h3>
+                      <a href="https://www.zcombinator.club" target="_blank" rel="noopener noreferrer">z combinator<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M6.5 4H12v5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                    </h3>
+                    <span class="meta">founder, since 2026</span>
+                  </div>
+                  <img class="mark" src="/images/projects/zcombinator-icon.png" alt="" width="512" height="512" />
                 </div>
-                <p class="row-detail">one of five in the high school.</p>
-              </article>
-              <article class="editorial-row" id="science-award" data-reveal>
-                <div class="row-title">
-                  <h3>grade 10 science achievement award</h3>
-                  <span class="row-meta">ais-r, 2026</span>
-                </div>
-                <p class="row-detail">one of three in the grade.</p>
-              </article>
-              <article class="editorial-row" id="ib" data-reveal>
-                <div class="row-title">
-                  <img class="mark" src="/images/logosicons/ib.png" alt="" width="256" height="256" />
-                  <h3>full ib diploma</h3>
-                  <span class="row-meta">class of 2028</span>
-                </div>
-                <p class="row-detail">the full diploma programme at the american international school riyadh.</p>
-              </article>
-              <article class="editorial-row" id="maths" data-reveal>
-                <div class="row-title">
-                  <h3>maths three grades ahead</h3>
-                  <span class="row-meta">ais-r</span>
-                </div>
-                <p class="row-detail">the highest course on offer.</p>
-              </article>
-              <article class="editorial-row" id="ap-exams" data-reveal>
-                <div class="row-title">
-                  <img class="mark" src="/images/logosicons/ap.png" alt="" width="256" height="256" />
-                  <h3>four self-studied ap exams</h3>
-                  <span class="row-meta">self-studied</span>
-                </div>
-                <p class="row-detail">precalculus (5), computer science principles (5), computer science a (4), psychology (4).</p>
-              </article>
-              <article class="editorial-row" id="datacamp" data-reveal>
-                <div class="row-title">
-                  <img class="mark" src="/images/logosicons/datacamp.png" alt="" width="256" height="256" />
-                  <h3>associate ai engineer for data scientists</h3>
-                  <span class="row-meta">datacamp, 2026</span>
-                </div>
-                <p class="row-detail">career track, in progress.</p>
-              </article>
-            </div>
-          </div>
+                <ul class="points">
+                  <li>the student run startup incubator and ai club <span class="nowrap">at ais-r</span></li>
+                  <li>helping 15 members get fluent and technical with ai</li>
+                  <li>growing and funding students' personal businesses over a semester</li>
+                  <li>guest speakers: llamaindex's gtm lead (berkeley haas grad), managing partner of a $30m vc firm, a spacex intern studying at umich, and the technical cofounder of a <span class="nowrap">yc-backed startup</span></li>
+                </ul>
+              </div>
+            </article>
 
-          <div class="tab-panel" role="tabpanel" id="panel-lead" aria-labelledby="tab-lead" hidden>
-            <div class="editorial-list">
-              <article class="editorial-row" id="code-ninjas" data-reveal>
-                <div class="row-title">
-                  <h3>code ninjas</h3>
-                  <span class="row-meta">volunteer, summer 2026, sienna, tx</span>
+            <article class="lead-card" id="aspiring-doctors" data-reveal>
+              <div class="lead-body">
+                <div class="lead-head">
+                  <div class="lead-title-group">
+                    <h3>aspiring doctors' club</h3>
+                    <span class="meta">leader, 2025-2026, ais-r</span>
+                  </div>
                 </div>
-                <p class="row-detail">coached 50+ elementary schoolers in robotics, game design, 3d modeling, and python/java across 100 volunteer hours over 3 months.</p>
-              </article>
-              <article class="editorial-row" id="aspiring-doctors" data-reveal>
-                <div class="row-title">
-                  <h3>aspiring doctors' club</h3>
-                  <span class="row-meta">leader, 2025-2026, ais-r</span>
+                <ul class="points">
+                  <li>pioneered a tech-in-medicine curriculum taught with ai tools such as alphafold</li>
+                  <li>ran a diabetes awareness session with university students reaching over 60 students across middle school and high school</li>
+                </ul>
+              </div>
+            </article>
+
+            <article class="lead-card" id="code-ninjas" data-reveal>
+              <div class="lead-body">
+                <div class="lead-head">
+                  <div class="lead-title-group">
+                    <h3>code ninjas</h3>
+                    <span class="meta">volunteer, summer 2026, sienna, tx</span>
+                  </div>
                 </div>
-                <p class="row-detail">pioneered a tech-in-medicine curriculum taught with ai tools such as alphafold, and ran a diabetes awareness session with university students reaching over 60 students.</p>
-              </article>
-            </div>
+                <ul class="points">
+                  <li>coached 50+ elementary schoolers in robotics, game design, 3d modeling, and python/java</li>
+                  <li>100 volunteer hours logged over 3 months</li>
+                </ul>
+              </div>
+            </article>
           </div>
         </div>
       </section>
 
-      <!-- Life & Interactive Games Arcade -->
-      <section class="life-section" id="life" data-theme="light" aria-labelledby="life-heading">
+      <!-- Dedicated Record Section (Top Row: Logo Credentials; Bottom Row: Awards & Honours) -->
+      <section class="record-section" id="record" aria-labelledby="record-heading">
         <div class="container">
-          <h2 id="life-heading" data-split-heading>life outside the terminal</h2>
+          <h2 id="record-heading" data-split-heading>record</h2>
+
+          <div class="record-grid">
+            <!-- Top Row -->
+            <article class="record-card" id="datacamp" data-reveal>
+              <div class="record-card-head">
+                <h3>associate ai engineer for data scientists</h3>
+                <img class="mark" src="/images/logosicons/datacamp.png" alt="" width="256" height="256" />
+              </div>
+              <p class="record-desc">hands-on ml engineering track covering llms, embeddings, evaluation, and production ai workflows.</p>
+              <div class="record-foot">
+                <span>datacamp</span>
+                <span>in progress · 2026</span>
+              </div>
+            </article>
+
+            <article class="record-card" id="ap-exams" data-reveal>
+              <div class="record-card-head">
+                <h3>four self-studied ap exams</h3>
+                <img class="mark" src="/images/logosicons/ap.png" alt="" width="256" height="256" />
+              </div>
+              <ul class="score-list">
+                <li><span>precalculus</span><span class="score-val">5</span></li>
+                <li><span>cs principles</span><span class="score-val">5</span></li>
+                <li><span>cs a</span><span class="score-val">4</span></li>
+                <li><span>psychology</span><span class="score-val">4</span></li>
+              </ul>
+              <div class="record-foot">
+                <span>college board</span>
+                <span>self-studied</span>
+              </div>
+            </article>
+
+            <article class="record-card" id="ib" data-reveal>
+              <div class="record-card-head">
+                <h3>full ib diploma</h3>
+                <img class="mark" src="/images/logosicons/ib.png" alt="" width="256" height="256" />
+              </div>
+              <p class="record-desc">enrolled in the full international baccalaureate diploma programme at the american international school riyadh.</p>
+              <div class="record-foot">
+                <span>ais-r</span>
+                <span>class of 2028</span>
+              </div>
+            </article>
+
+            <!-- Bottom Row -->
+            <article class="record-card" id="inquisitive-learner" data-reveal>
+              <div class="record-card-head">
+                <h3>inquisitive learner award</h3>
+              </div>
+              <p class="record-desc">awarded to one of five students across the entire high school for independent inquiry and curiosity.</p>
+              <div class="record-foot">
+                <span>ais-r</span>
+                <span>2026</span>
+              </div>
+            </article>
+
+            <article class="record-card" id="science-award" data-reveal>
+              <div class="record-card-head">
+                <h3>grade 10 science achievement award</h3>
+              </div>
+              <p class="record-desc">recognized for academic distinction in science as one of three recipients in the grade.</p>
+              <div class="record-foot">
+                <span>ais-r</span>
+                <span>2026</span>
+              </div>
+            </article>
+
+            <article class="record-card" id="maths" data-reveal>
+              <div class="record-card-head">
+                <h3>maths three grades ahead</h3>
+              </div>
+              <p class="record-desc">placed in the highest mathematics course offered at school, three grade levels above standard track.</p>
+              <div class="record-foot">
+                <span>ais-r</span>
+                <span>highest track</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Life Section (Equal-Sized Rectangles + Auto-Looping Games Arcade) -->
+      <section class="life-section" id="life" aria-labelledby="life-heading">
+        <div class="container">
+          <h2 id="life-heading" data-split-heading>life</h2>
 
           <div class="life-block">
             <h3 class="sub-heading">where i've lived</h3>
             <ul class="places-grid">
               <li class="place-card" data-reveal>
-                <div class="place-media" data-parallax>
+                <div class="place-media">
                   <img loading="lazy" decoding="async" src="/images/facts/manhattan.jpg" width="640" height="474" alt="the lower manhattan skyline at dusk, one world trade at the right" />
                 </div>
                 <div class="place-meta">
@@ -580,7 +554,7 @@
                 </div>
               </li>
               <li class="place-card" data-reveal>
-                <div class="place-media" data-parallax>
+                <div class="place-media">
                   <img loading="lazy" decoding="async" src="/images/facts/dhahran.jpg" width="1024" height="576" alt="the ithra building in dhahran at sunset, desert hills behind it" />
                 </div>
                 <div class="place-meta">
@@ -589,7 +563,7 @@
                 </div>
               </li>
               <li class="place-card" data-reveal>
-                <div class="place-media" data-parallax>
+                <div class="place-media">
                   <img loading="lazy" decoding="async" src="/images/facts/shorthills.jpg" width="650" height="433" alt="an aerial view of a new jersey suburb, brick houses with green roofs and bare trees" />
                 </div>
                 <div class="place-meta">
@@ -598,7 +572,7 @@
                 </div>
               </li>
               <li class="place-card" data-reveal>
-                <div class="place-media" data-parallax>
+                <div class="place-media">
                   <img loading="lazy" decoding="async" src="/images/facts/riyadh.jpg" width="1024" height="575" alt="the riyadh skyline at dusk, the kingdom centre tower at the right" />
                 </div>
                 <div class="place-meta">
@@ -665,67 +639,83 @@
             <h3 class="sub-heading">stupid games i made</h3>
             <ul class="arcade-grid">
               <li data-reveal>
-                <a class="arcade-card" href="https://parselands.grok.me" target="_blank" rel="noopener noreferrer" data-arcade-video="/videos/parselands.mp4">
+                <a class="arcade-card" href="https://parselands.grok.me" target="_blank" rel="noopener noreferrer">
                   <div class="arcade-media">
-                    <img loading="lazy" decoding="async" src="/images/games/parselands.webp" width="1024" height="584" alt="parselands game preview" />
+                    <video muted loop playsinline preload="none" poster="/images/games/parselands.webp" data-arcade-loop>
+                      <source src="/videos/parselands.mp4" type="video/mp4" />
+                    </video>
                   </div>
-                  <span class="arcade-name">parselands</span>
+                  <span class="place-name">parselands</span>
                 </a>
               </li>
               <li data-reveal>
-                <a class="arcade-card" href="https://flipside-game.grok.me" target="_blank" rel="noopener noreferrer" data-arcade-video="/videos/flipside.mp4">
+                <a class="arcade-card" href="https://flipside-game.grok.me" target="_blank" rel="noopener noreferrer">
                   <div class="arcade-media">
-                    <img loading="lazy" decoding="async" src="/images/games/flipside.webp" width="1024" height="584" alt="flipside game preview" />
+                    <video muted loop playsinline preload="none" poster="/images/games/flipside.webp" data-arcade-loop>
+                      <source src="/videos/flipside.mp4" type="video/mp4" />
+                    </video>
                   </div>
-                  <span class="arcade-name">flipside</span>
+                  <span class="place-name">flipside</span>
                 </a>
               </li>
               <li data-reveal>
-                <a class="arcade-card" href="https://saudisurfers.grok.me" target="_blank" rel="noopener noreferrer" data-arcade-video="/videos/saudisurfers.mp4">
+                <a class="arcade-card" href="https://saudisurfers.grok.me" target="_blank" rel="noopener noreferrer">
                   <div class="arcade-media">
-                    <img loading="lazy" decoding="async" src="/images/games/saudi-surfers.webp" width="1024" height="584" alt="saudi surfers game preview" />
+                    <video muted loop playsinline preload="none" poster="/images/games/saudi-surfers.webp" data-arcade-loop>
+                      <source src="/videos/saudisurfers.mp4" type="video/mp4" />
+                    </video>
                   </div>
-                  <span class="arcade-name">saudi surfers</span>
+                  <span class="place-name">saudi surfers</span>
                 </a>
               </li>
               <li data-reveal>
-                <a class="arcade-card" href="https://teslatricks.grok.me" target="_blank" rel="noopener noreferrer" data-arcade-video="/videos/tesla.mp4">
+                <a class="arcade-card" href="https://teslatricks.grok.me" target="_blank" rel="noopener noreferrer">
                   <div class="arcade-media">
-                    <img loading="lazy" decoding="async" src="/images/games/tesla-tricks.webp" width="1024" height="584" alt="tesla tricks game preview" />
+                    <video muted loop playsinline preload="none" poster="/images/games/tesla-tricks.webp" data-arcade-loop>
+                      <source src="/videos/tesla.mp4" type="video/mp4" />
+                    </video>
                   </div>
-                  <span class="arcade-name">tesla tricks</span>
+                  <span class="place-name">tesla tricks</span>
                 </a>
               </li>
               <li data-reveal>
-                <a class="arcade-card" href="https://fnaa.grok.me" target="_blank" rel="noopener noreferrer" data-arcade-video="/videos/fnaa.mp4">
+                <a class="arcade-card" href="https://fnaa.grok.me" target="_blank" rel="noopener noreferrer">
                   <div class="arcade-media">
-                    <img loading="lazy" decoding="async" src="/images/games/five-nights-at-altmans.webp" width="1024" height="584" alt="five nights at altman's game preview" />
+                    <video muted loop playsinline preload="none" poster="/images/games/five-nights-at-altmans.webp" data-arcade-loop>
+                      <source src="/videos/fnaa.mp4" type="video/mp4" />
+                    </video>
                   </div>
-                  <span class="arcade-name">five nights at altman's</span>
+                  <span class="place-name">five nights at altman's</span>
                 </a>
               </li>
               <li data-reveal>
-                <a class="arcade-card" href="https://f1butitsminecraft.grok.me" target="_blank" rel="noopener noreferrer" data-arcade-video="/videos/f1butitsminecraft.mp4">
+                <a class="arcade-card" href="https://f1butitsminecraft.grok.me" target="_blank" rel="noopener noreferrer">
                   <div class="arcade-media">
-                    <img loading="lazy" decoding="async" src="/images/games/f1-but-its-minecraft.webp" width="1024" height="584" alt="f1 but it's minecraft game preview" />
+                    <video muted loop playsinline preload="none" poster="/images/games/f1-but-its-minecraft.webp" data-arcade-loop>
+                      <source src="/videos/f1butitsminecraft.mp4" type="video/mp4" />
+                    </video>
                   </div>
-                  <span class="arcade-name">f1 but it's minecraft</span>
+                  <span class="place-name">f1 but it's minecraft</span>
                 </a>
               </li>
               <li data-reveal>
-                <a class="arcade-card" href="https://flappyjay.grok.me" target="_blank" rel="noopener noreferrer" data-arcade-video="/videos/flappyjay.mp4">
+                <a class="arcade-card" href="https://flappyjay.grok.me" target="_blank" rel="noopener noreferrer">
                   <div class="arcade-media">
-                    <img loading="lazy" decoding="async" src="/images/games/flappy-j.webp" width="1024" height="584" alt="flappy jay game preview" />
+                    <video muted loop playsinline preload="none" poster="/images/games/flappy-j.webp" data-arcade-loop>
+                      <source src="/videos/flappyjay.mp4" type="video/mp4" />
+                    </video>
                   </div>
-                  <span class="arcade-name">flappy jay</span>
+                  <span class="place-name">flappy jay</span>
                 </a>
               </li>
               <li data-reveal>
-                <a class="arcade-card" href="https://off-course.grok.me" target="_blank" rel="noopener noreferrer" data-arcade-video="/videos/offcourse.mp4">
+                <a class="arcade-card" href="https://off-course.grok.me" target="_blank" rel="noopener noreferrer">
                   <div class="arcade-media">
-                    <img loading="lazy" decoding="async" src="/images/games/off-course.webp" width="1024" height="584" alt="off course game preview" />
+                    <video muted loop playsinline preload="none" poster="/images/games/off-course.webp" data-arcade-loop>
+                      <source src="/videos/offcourse.mp4" type="video/mp4" />
+                    </video>
                   </div>
-                  <span class="arcade-name">off course</span>
+                  <span class="place-name">off course</span>
                 </a>
               </li>
             </ul>
@@ -733,33 +723,56 @@
         </div>
       </section>
 
-      <!-- Obsidian Finale -->
-      <section class="finale" id="contact" data-theme="dark" aria-labelledby="contact-title">
-        <div class="container finale-inner">
-          <h2 id="contact-title" class="finale-title" data-split-heading>coffee chat?</h2>
-          <p class="finale-sub" data-reveal>chat about tech, ask about me, or let me intern with you.</p>
-          <div data-reveal>
-            <a class="btn-primary btn-large" href="https://cal.com/amsultan2010" target="_blank" rel="noopener noreferrer">
-              <span>book a meeting</span>
-              <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M6.5 4H12v5.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </a>
+      <!-- Inverted Pure-Monochrome Ink Finale + Centered Footer with Smooth White Waves & Shapes -->
+      <div class="closing-band" id="contact">
+        <div class="closing-ambient" aria-hidden="true">
+          <div class="wave-layer wave-layer-inv"></div>
+          <div class="shape-field">
+            <span class="gutter-shape gutter-shape-inv ring" style="top:10%;left:6%;width:5.4rem;height:5.4rem"></span>
+            <span class="gutter-shape gutter-shape-inv block" style="top:16%;left:87%;width:4.2rem;height:4.2rem"></span>
+            <span class="gutter-shape gutter-shape-inv pill" style="top:44%;left:11%;width:5.2rem;height:1.15rem"></span>
+            <span class="gutter-shape gutter-shape-inv slash" style="top:36%;left:81%;width:5.6rem"></span>
+            <span class="gutter-shape gutter-shape-inv dot" style="top:68%;left:89%;width:1.15rem;height:1.15rem"></span>
+            <span class="gutter-shape gutter-shape-inv ring" style="top:74%;left:8%;width:4.6rem;height:4.6rem"></span>
+            <span class="gutter-shape gutter-shape-inv dot" style="top:22%;left:26%;width:1rem;height:1rem"></span>
+            <span class="gutter-shape gutter-shape-inv block" style="top:78%;left:73%;width:3.5rem;height:3.5rem"></span>
           </div>
         </div>
-      </section>
-    </main>
 
-    <footer class="colophon" data-theme="dark">
-      <div class="container colophon-inner">
-        <span class="colophon-copy">© 2026 abdullah sultan</span>
-        <nav aria-label="elsewhere">
-          <a href="/resume">resume</a>
-          <a href="/links">links</a>
-          <a href="https://www.linkedin.com/in/amsultan2010" target="_blank" rel="noopener noreferrer">linkedin</a>
-          <a href="https://github.com/amsultan2010" target="_blank" rel="noopener noreferrer">github</a>
-          <a href="https://x.com/amsultan2010" target="_blank" rel="noopener noreferrer">x</a>
-          <a href="https://instagram.com/sultanlearnsml" target="_blank" rel="noopener noreferrer">instagram</a>
-        </nav>
+        <section class="finale" aria-labelledby="contact-title">
+          <div class="container finale-inner">
+            <h2 id="contact-title" class="finale-title" data-split-chars>coffee chat?</h2>
+            <p class="finale-sub" data-reveal>chat about tech, ask about me, or let me intern with you</p>
+            <div data-reveal>
+              <a class="btn-starlight" href="https://cal.com/amsultan2010" target="_blank" rel="noopener noreferrer">
+                <span><span class="btn-serif">book a</span> meeting</span>
+                <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M6.5 4H12v5.5" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <footer class="colophon">
+          <div class="container colophon-inner">
+            <nav class="colophon-links" aria-label="elsewhere">
+              <a href="/resume"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M7 3.5h7.2L19 8.3V20.5H7z"/><path fill="none" stroke="currentColor" stroke-width="1.6" d="M14.1 3.6V8.4H19M9.2 12.5h5.6M9.2 16h5.6"/></svg>resume</a>
+              <a href="/links"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M10.2 13.6a3.6 3.6 0 0 0 5.2.4l1.7-1.7a3.6 3.6 0 0 0-5.1-5.1l-1 1"/><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M13.8 10.4a3.6 3.6 0 0 0-5.2-.4l-1.7 1.7a3.6 3.6 0 0 0 5.1 5.1l1-1"/></svg>links</a>
+              <a href="https://www.linkedin.com/in/amsultan2010" target="_blank" rel="noopener noreferrer"><img src="/images/contact/linkedin.png" alt="" width="192" height="192">linkedin</a>
+              <a href="https://github.com/amsultan2010" target="_blank" rel="noopener noreferrer"><img src="/images/contact/github.png" alt="" width="192" height="192">github</a>
+              <a href="https://x.com/amsultan2010" target="_blank" rel="noopener noreferrer"><img src="/images/contact/x.png" alt="" width="192" height="192">x</a>
+              <a href="https://instagram.com/sultanlearnsml" target="_blank" rel="noopener noreferrer"><img src="/images/contact/instagram.jpg" alt="" width="192" height="192">instagram</a>
+            </nav>
+
+            <div class="colophon-meta">
+              <span>© 2026 abdullah sultan</span>
+              <span aria-hidden="true">·</span>
+              <time data-clock aria-label="current time in riyadh">--:--</time>
+              <span aria-hidden="true">·</span>
+              <a class="back-top" href="#top">back to top ↑</a>
+            </div>
+          </div>
+        </footer>
       </div>
-    </footer>
+    </main>
   </body>
 </html>

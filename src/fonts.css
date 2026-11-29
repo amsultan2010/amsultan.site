@@ -1,18 +1,50 @@
-/* Two self-hosted families: Cabinet Grotesk (variable 400-800) for monumental
-   display & crisp UI, and Geist Serif (roman 400-500) for editorial prose. */
+/* Google Sans variable (400-700, tuned to medium/semibold 500-600 for crisp balance)
+   paired with Anthropic Serif Display & Text (primarily light 300 / regular 400). */
 
 @font-face {
-  font-family: "Cabinet Grotesk";
-  src: url("/fonts/cabinet-grotesk-variable.woff2") format("woff2");
-  font-weight: 100 900;
+  font-family: "Google Sans";
+  src: url("/fonts/google-sans-variable.ttf") format("truetype");
+  font-weight: 400 700;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "Geist Serif";
-  src: url("/fonts/geist-serif-regular.woff2") format("woff2");
-  font-weight: 400 500;
+  font-family: "Anthropic Serif Display";
+  src: url("/fonts/anthropic-serif-display-light.otf") format("opentype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Anthropic Serif Display";
+  src: url("/fonts/anthropic-serif-display-regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Anthropic Serif";
+  src: url("/fonts/anthropic-serif-text-light.otf") format("opentype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Anthropic Serif";
+  src: url("/fonts/anthropic-serif-text-regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Anthropic Serif";
+  src: url("/fonts/anthropic-serif-text-medium.otf") format("opentype");
+  font-weight: 500;
   font-style: normal;
   font-display: swap;
 }
