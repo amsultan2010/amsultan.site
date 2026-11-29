@@ -254,3 +254,27 @@ export function initBgField(canvas) {
   };
 
   const onScrollReduced = () => {
+    if (reduced) draw();
+  };
+
+  resize();
+  window.addEventListener("resize", resize);
+  document.addEventListener("visibilitychange", onVisibility);
+
+  if (finePointer && !reduced) {
+    window.addEventListener("pointermove", onMove, { passive: true });
+  }
+  if (reduced) {
+    window.addEventListener("scroll", onScrollReduced, { passive: true });
+  } else {
+    start();
+  }
+
+  return () => {
+    cancelAnimationFrame(rafId);
+    window.removeEventListener("resize", resize);
+    document.removeEventListener("visibilitychange", onVisibility);
+    window.removeEventListener("pointermove", onMove);
+    window.removeEventListener("scroll", onScrollReduced);
+  };
+}
