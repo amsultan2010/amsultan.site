@@ -1172,3 +1172,11 @@ h2 {
   font-weight: 400;
   color: var(--ink);
 }
+
+.place-years {
+  font-family: var(--serif);
+  font-size: var(--text-sm);
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
