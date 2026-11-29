@@ -1482,3 +1482,13 @@ h2 {
   font-family: var(--sans);
   font-weight: 500;
 }
+
+.resume-frame {
+  margin-top: 1.75rem;
+  height: min(76svh, 62rem);
+  overflow: hidden;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--bg-2);
+  corner-shape: squircle;
+}
