@@ -1523,3 +1523,10 @@ h2 {
   gap: 0.4rem;
   min-height: 44px;
 }
+
+.page .colophon svg,
+.page .colophon img {
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 4px;
+}
