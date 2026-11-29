@@ -993,3 +993,11 @@ h2 {
   box-shadow: 0.3rem 0.3rem 0 color-mix(in srgb, var(--ink) 16%, transparent);
   transition: transform 200ms var(--ease-out), border-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
 }
+
+@media (hover: hover) and (pointer: fine) {
+  .record-card:hover {
+    transform: translate(-2px, -2px);
+    border-color: var(--ink);
+    box-shadow: 0.42rem 0.42rem 0 color-mix(in srgb, var(--ink) 24%, transparent);
+  }
+}
