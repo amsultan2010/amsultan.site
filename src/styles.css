@@ -178,3 +178,7 @@ button:focus-visible {
 .skip:focus {
   top: max(0.75rem, env(safe-area-inset-top));
 }
+
+.nowrap {
+  white-space: nowrap;
+}
