@@ -182,3 +182,10 @@ button:focus-visible {
 .nowrap {
   white-space: nowrap;
 }
+
+.container {
+  position: relative;
+  z-index: 1;
+  width: var(--container);
+  margin-inline: auto;
+}
