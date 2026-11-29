@@ -1378,3 +1378,9 @@ h2 {
   text-underline-offset: 4px;
   transition: opacity 180ms var(--ease-out);
 }
+
+@media (hover: hover) and (pointer: fine) {
+  .back-top:hover {
+    opacity: 0.72;
+  }
+}
