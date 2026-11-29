@@ -1647,3 +1647,71 @@ h2 {
 .link-btn.is-site img {
   filter: grayscale(1) brightness(1.9);
 }
+
+/* ==========================================================================
+   Responsive & Mobile Fallbacks
+   ========================================================================== */
+
+@media (max-width: 960px) {
+  .hero-top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .story-grid {
+    grid-template-columns: 1fr;
+    gap: 2.25rem;
+  }
+
+  .hscroll-pin {
+    min-height: 0;
+    padding-block: 3.5rem 2rem;
+  }
+
+  .hscroll-status {
+    display: none;
+  }
+
+  .hscroll-track {
+    flex-direction: column;
+    width: 100%;
+    padding-inline: clamp(1rem, 4vw, 2rem);
+    gap: 2rem;
+  }
+
+  .work-card {
+    width: 100%;
+  }
+
+  .work-card-media img {
+    width: 100%;
+  }
+
+  .leadership-grid,
+  .lead-featured {
+    grid-template-columns: 1fr;
+  }
+
+  .lead-featured {
+    grid-column: auto;
+  }
+
+  .lead-featured-media {
+    border-right: 0;
+    border-bottom: 1.5px solid color-mix(in srgb, var(--ink) 16%, transparent);
+    aspect-ratio: 16 / 9;
+  }
+
+  .record-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .play-grid,
+  .arcade-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .finale-sub {
+    white-space: normal;
+  }
+}
