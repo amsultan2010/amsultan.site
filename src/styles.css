@@ -1262,3 +1262,9 @@ h2 {
   background: rgba(239, 236, 228, 0.75);
   box-shadow: 0.16rem 0.16rem 0 rgba(239, 236, 228, 0.3);
 }
+
+.finale {
+  position: relative;
+  z-index: 1;
+  padding-block: clamp(6rem, 11vw, 9.5rem) clamp(4rem, 7vw, 6rem);
+}
