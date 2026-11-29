@@ -1276,3 +1276,12 @@ h2 {
   text-align: center;
   gap: 1.55rem;
 }
+
+.finale-title {
+  font-family: var(--sans);
+  font-size: clamp(3rem, 8.8vw, 7.5rem);
+  font-weight: 600;
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+  color: var(--starlight);
+}
