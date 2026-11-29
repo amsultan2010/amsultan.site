@@ -33,3 +33,11 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Anthropic Serif";
+  src: url("/fonts/anthropic-serif-text-regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
