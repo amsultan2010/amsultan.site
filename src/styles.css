@@ -52,3 +52,9 @@ html {
   -webkit-tap-highlight-color: color-mix(in srgb, var(--ink) 12%, transparent);
   overflow-x: clip;
 }
+
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
+  }
+}
