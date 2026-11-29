@@ -102,23 +102,19 @@ function initScrubBio() {
     const frag = document.createDocumentFragment();
     const parts = textNode.nodeValue.split(/(\s+)/);
     parts.forEach((part) => {
-            trigger: aperture,
-            start: "top 92%",
-            end: "top 24%",
-            scrub: 0.6,
-          },
-        },
-      );
-      if (img) {
-        gsap.fromTo(
-          img,
-          { scale: 1.12, yPercent: -4 },
-          {
-            scale: 1,
-            yPercent: 4,
-            ease: "none",
-            scrollTrigger: {
-              trigger: aperture,
+      if (!part) return;
+      if (/^\s+$/.test(part)) {
+        frag.appendChild(document.createTextNode(part));
+      } else {
+        const span = document.createElement("span");
+        span.className = "bio-token";
+        span.textContent = part;
+        frag.appendChild(span);
+      }
+    });
+    textNode.parentNode.replaceChild(frag, textNode);
+  });
+
               start: "top bottom",
               end: "bottom top",
               scrub: 0.6,
