@@ -749,3 +749,16 @@ h2 {
   width: max-content;
   will-change: transform;
 }
+
+.work-card {
+  width: clamp(34rem, 60vw, 54rem);
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  border: 1.5px solid color-mix(in srgb, var(--ink) 28%, transparent);
+  border-radius: var(--radius-lg);
+  background: var(--starlight);
+  box-shadow: 0.35rem 0.35rem 0 color-mix(in srgb, var(--ink) 18%, transparent);
+  overflow: hidden;
+  contain: layout paint;
+}
