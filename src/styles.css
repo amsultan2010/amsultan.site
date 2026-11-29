@@ -237,14 +237,12 @@ button:focus-visible {
 }
 
 .site-header.is-scrolled {
-  background-color: rgba(9, 10, 13, 0.78);
+  background-color: rgba(9, 10, 13, 0.96);
   border-bottom-color: var(--border-dark);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
 }
 
 body[data-surface="light"] .site-header.is-scrolled {
-  background-color: rgba(245, 244, 240, 0.84);
+  background-color: rgba(245, 244, 240, 0.97);
   border-bottom-color: var(--border-light);
 }
 
@@ -408,8 +406,6 @@ body[data-surface="light"] .site-header.is-scrolled {
   z-index: 45;
   padding: calc(var(--header-h) + 2rem) max(1.5rem, env(safe-area-inset-right)) max(2.5rem, env(safe-area-inset-bottom)) max(1.5rem, env(safe-area-inset-left));
   background: rgba(9, 10, 13, 0.96);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
   color: var(--ink-dark);
   overscroll-behavior: contain;
   overflow-y: auto;
