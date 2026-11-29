@@ -600,3 +600,12 @@ main {
   box-shadow: 0.35rem 0.35rem 0 color-mix(in srgb, var(--ink) 14%, transparent);
   corner-shape: squircle;
 }
+
+.manifesto {
+  font-family: var(--serif);
+  font-size: clamp(1.42rem, 2.4vw, 1.95rem);
+  font-weight: 300;
+  line-height: 1.55;
+  color: var(--ink);
+  text-wrap: pretty;
+}
