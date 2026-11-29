@@ -331,3 +331,18 @@ main {
   width: 1.18rem;
   height: 1.18rem;
 }
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-ink:hover {
+    background: var(--black);
+    box-shadow: 0.36rem 0.36rem 0 color-mix(in srgb, var(--ink) 34%, transparent);
+  }
+  .btn-starlight:hover {
+    background: #ffffff;
+    box-shadow: 0.34rem 0.34rem 0 rgba(239, 236, 228, 0.36);
+  }
+  .btn-ink:hover .arrow,
+  .btn-starlight:hover .arrow {
+    transform: translate(3px, -3px);
+  }
+}
