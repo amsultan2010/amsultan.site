@@ -971,3 +971,11 @@ h2 {
 .record-section {
   padding-block: clamp(3.5rem, 7vw, 5.5rem);
 }
+
+.record-grid {
+  margin-top: clamp(2rem, 4vw, 3rem);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.15rem, 2.2vw, 1.65rem);
+  align-items: stretch;
+}
