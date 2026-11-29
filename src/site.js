@@ -76,24 +76,19 @@ function initAutoLoopArcade() {
     (entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) playVideoSafe(entry.target);
-  mm.add("(prefers-reduced-motion: reduce)", () => {
-    gsap.set("[data-reveal]", { y: 0, autoAlpha: 1 });
-    initThemeMorph();
-  });
+        else pauseVideoSafe(entry.target);
+      });
+    },
+    { rootMargin: "120px 0px", threshold: 0.05 },
+  );
 
-  // Full motion choreography
-  mm.add("(prefers-reduced-motion: no-preference)", () => {
-    const smooth = new Lenis({
-      duration: 1.25,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      wheelMultiplier: 0.9,
-      touchMultiplier: 1.0,
-      smoothWheel: true,
-    });
-    lenis = smooth;
-    smooth.on("scroll", ScrollTrigger.update);
+  videos.forEach((v) => observer.observe(v));
+}
 
-    const tick = (time) => smooth.raf(time * 1000);
+function initScrubBio() {
+  const el = document.querySelector("[data-scrub-bio]");
+  if (!el) return;
+
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
