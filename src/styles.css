@@ -238,3 +238,9 @@ main {
 .gutter-shape.block {
   border-radius: 0.25rem;
 }
+
+.gutter-shape.pill {
+  border-radius: 999px;
+  border-color: var(--text-2);
+  box-shadow: 0.18rem 0.18rem 0 var(--text-2);
+}
