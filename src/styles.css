@@ -1373,298 +1373,146 @@ h2 {
 }
 
 /* ==========================================================================
-   Dedicated Record Section (Asymmetric Editorial Bento + Visual Score Meters)
+   Dedicated Record Section (Swiss Editorial Honours Folio)
    ========================================================================== */
 
 .record-section {
   padding-block: clamp(3.5rem, 7vw, 5.5rem);
 }
 
-.record-grid {
+.record-folio {
   margin-top: clamp(2rem, 4vw, 3rem);
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: clamp(1.15rem, 2.2vw, 1.55rem);
-  align-items: stretch;
-}
-
-.record-ap {
-  grid-column: span 7;
-}
-
-.record-maths {
-  grid-column: span 5;
-}
-
-.record-award,
-.record-ib {
-  grid-column: span 4;
-}
-
-.record-wide {
-  grid-column: span 12;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
-  gap: clamp(1.5rem, 3vw, 2.5rem);
-  align-items: center;
-}
-
-.record-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 1.15rem;
-  height: 100%;
-  padding: clamp(1.5rem, 2.4vw, 2rem);
-  border: 1.5px solid color-mix(in srgb, var(--ink) 28%, transparent);
+  border: 2px solid var(--ink);
   border-radius: var(--radius-lg);
   background: var(--starlight);
-  box-shadow: 0.3rem 0.3rem 0 color-mix(in srgb, var(--ink) 16%, transparent);
-  transition: transform 200ms var(--ease-out), border-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
+  box-shadow: 0.42rem 0.42rem 0 color-mix(in srgb, var(--ink) 22%, transparent);
+  overflow: hidden;
 }
 
-.record-card--tinted {
+.record-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+}
+
+.record-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.record-col--academics {
+  background: var(--starlight);
+  border-right: 1.5px solid var(--ink);
+}
+
+.record-col--honours {
   background: var(--bg-2);
 }
 
-.record-card--ink {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--starlight);
-  box-shadow: 0.38rem 0.38rem 0 color-mix(in srgb, var(--ink) 32%, transparent);
+.record-block {
+  padding: clamp(1.6rem, 3vw, 2.35rem);
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .record-card:hover {
-    transform: translate(-2px, -2px);
-    border-color: var(--ink);
-    box-shadow: 0.42rem 0.42rem 0 color-mix(in srgb, var(--ink) 24%, transparent);
-  }
-  .record-card--ink:hover {
-    box-shadow: 0.5rem 0.5rem 0 color-mix(in srgb, var(--ink) 38%, transparent);
-  }
+.record-block--ib {
+  margin-top: auto;
+  border-top: 1.5px solid color-mix(in srgb, var(--ink) 20%, transparent);
 }
 
-.record-card-head {
+.record-block-head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
 }
 
-.record-head-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-}
-
-.record-kicker {
+.record-block h3,
+.honour-entry h3,
+.record-ml-band h3 {
   font-family: var(--sans);
-  font-size: 0.84rem;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  color: var(--muted);
-}
-
-.record-card h3 {
-  font-family: var(--sans);
-  font-size: clamp(1.25rem, 1.8vw, 1.45rem);
+  font-size: clamp(1.24rem, 1.75vw, 1.44rem);
   font-weight: 600;
-  letter-spacing: -0.024em;
+  letter-spacing: -0.022em;
+  line-height: 1.22;
   color: var(--ink);
-  line-height: 1.2;
   text-wrap: balance;
 }
 
-.record-card--ink h3 {
-  color: var(--starlight);
+.record-sub {
+  display: block;
+  margin-top: 0.25rem;
+  font-family: var(--serif);
+  font-size: 0.96rem;
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
 }
 
-.record-card .mark {
-  width: 2.65rem;
-  height: 2.65rem;
+.record-folio .mark {
+  width: 2.55rem;
+  height: 2.55rem;
   border-radius: 8px;
 }
 
-.record-stat-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
+.ap-ledger {
+  margin: 0;
+  border-top: 1.5px solid var(--ink);
 }
 
-.record-big-num {
-  font-family: var(--serif-display);
-  font-size: clamp(3.1rem, 5.2vw, 4.4rem);
-  font-weight: 300;
-  line-height: 0.9;
-  letter-spacing: -0.04em;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink);
-}
-
-.record-card--ink .record-big-num {
-  color: var(--starlight);
-}
-
-.record-slash {
-  color: var(--muted);
-  margin-inline: 0.04em;
-}
-
-.record-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.3rem 0.72rem;
-  border-radius: 999px;
-  border: 1.25px solid color-mix(in srgb, var(--ink) 26%, transparent);
-  background: var(--starlight);
-  font-family: var(--sans);
-  font-size: 0.82rem;
-  font-weight: 500;
-  color: var(--ink);
-  white-space: nowrap;
-}
-
-.record-pill--inv {
-  border-color: rgba(239, 236, 228, 0.34);
-  background: rgba(239, 236, 228, 0.12);
-  color: var(--starlight);
-}
-
-.record-stat-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-  flex: 1 1 auto;
-}
-
-.record-desc {
-  font-family: var(--serif);
-  font-size: 1.06rem;
-  font-weight: 300;
-  color: var(--text);
-  line-height: 1.56;
-  text-wrap: pretty;
-}
-
-.record-card--ink .record-desc {
-  color: rgba(239, 236, 228, 0.84);
-}
-
-.score-list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.85rem;
-}
-
-.score-tile {
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-  padding: 0.9rem 1rem;
-  border-radius: var(--radius-md);
-  border: 1.25px solid color-mix(in srgb, var(--ink) 18%, transparent);
-  background: var(--bg-2);
-}
-
-.score-tile-top {
+.ap-row {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: 1rem;
+  padding-block: 0.72rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
 }
 
-.score-subject {
+.ap-row:last-child {
+  border-bottom-color: var(--ink);
+}
+
+.ap-row dt {
   font-family: var(--serif);
-  font-size: 1.06rem;
-  font-weight: 400;
-  color: var(--ink);
+  font-size: 1.1rem;
+  font-weight: 300;
+  color: var(--text);
 }
 
-.score-val {
+.ap-row dd {
+  margin: 0;
   font-family: var(--sans);
-  font-size: 1.38rem;
+  font-size: 1.4rem;
   font-weight: 600;
   line-height: 1;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
 }
 
-.score-max {
-  font-size: 0.85rem;
-  font-weight: 400;
-  color: var(--muted);
-}
-
-.score-pips {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 4px;
-}
-
-.score-pips i {
-  display: block;
-  height: 5px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--ink) 16%, transparent);
-}
-
-.score-pips i.filled {
-  background: var(--ink);
-}
-
-.record-wide-main {
+.honour-entry {
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: clamp(1.45rem, 2.6vw, 2rem) clamp(1.6rem, 3vw, 2.35rem);
+  border-bottom: 1.5px solid color-mix(in srgb, var(--ink) 18%, transparent);
 }
 
-.record-certs {
-  display: flex;
-  flex-direction: column;
-  gap: 0.8rem;
-  padding-left: clamp(1.25rem, 2.5vw, 2.25rem);
-  border-left: 1.5px solid var(--line);
+.honour-entry:last-child {
+  border-bottom: 0;
 }
 
-.cert-list {
+.honour-top {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.55rem;
-}
-
-.cert-list li {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.45rem;
-  padding: 0.48rem 0.82rem;
-  border-radius: var(--radius-sm);
-  border: 1.25px solid color-mix(in srgb, var(--ink) 22%, transparent);
-  background: var(--bg-2);
-}
-
-.cert-org {
-  font-family: var(--sans);
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.cert-name {
-  font-family: var(--serif);
-  font-size: 0.96rem;
-  font-weight: 300;
-  color: var(--text-2);
-}
-
-.record-foot {
-  display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 0.75rem;
-  padding-top: 0.85rem;
-  border-top: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  gap: 0.25rem 1rem;
+}
+
+.honour-note {
   font-family: var(--sans);
   font-size: 0.88rem;
   font-weight: 500;
@@ -1672,9 +1520,97 @@ h2 {
   color: var(--text-2);
 }
 
-.record-card--ink .record-foot {
-  border-top-color: rgba(239, 236, 228, 0.2);
+.record-desc {
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  font-weight: 300;
+  line-height: 1.56;
+  color: var(--text);
+  text-wrap: pretty;
+}
+
+.record-ml-band {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: clamp(1.5rem, 3vw, 2.75rem);
+  padding: clamp(1.65rem, 3vw, 2.35rem);
+  border-top: 2px solid var(--ink);
+  background: var(--ink);
+  color: var(--starlight);
+}
+
+.record-ml-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.record-ml-band h3 {
+  color: var(--starlight);
+}
+
+.record-ml-band .record-sub {
   color: rgba(239, 236, 228, 0.72);
+}
+
+.record-ml-band .record-desc {
+  color: rgba(239, 236, 228, 0.86);
+}
+
+.record-ml-band .mark {
+  border-color: rgba(239, 236, 228, 0.28);
+  background: rgba(239, 236, 228, 0.08);
+}
+
+.record-certs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-left: clamp(1.25rem, 2.6vw, 2.35rem);
+  border-left: 1px solid rgba(239, 236, 228, 0.22);
+}
+
+.certs-heading {
+  font-family: var(--sans);
+  font-size: 0.88rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: rgba(239, 236, 228, 0.68);
+}
+
+.cert-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.cert-rows li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.45rem;
+  border-bottom: 1px solid rgba(239, 236, 228, 0.14);
+}
+
+.cert-rows li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.cert-org {
+  font-family: var(--sans);
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--starlight);
+  white-space: nowrap;
+}
+
+.cert-name {
+  font-family: var(--serif);
+  font-size: 0.98rem;
+  font-weight: 300;
+  color: rgba(239, 236, 228, 0.82);
+  text-align: right;
 }
 
 /* ==========================================================================
@@ -2597,30 +2533,21 @@ h2 {
     aspect-ratio: 16 / 9;
   }
 
-  .record-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .record-ap,
-  .record-wide {
-    grid-column: span 2;
-  }
-
-  .record-maths,
-  .record-award,
-  .record-ib {
-    grid-column: span 1;
-  }
-
-  .record-wide {
+  .record-split,
+  .record-ml-band {
     grid-template-columns: 1fr;
+  }
+
+  .record-col--academics {
+    border-right: 0;
+    border-bottom: 1.5px solid var(--ink);
   }
 
   .record-certs {
     padding-left: 0;
     padding-top: 1.25rem;
     border-left: 0;
-    border-top: 1.5px solid var(--line);
+    border-top: 1px solid rgba(239, 236, 228, 0.22);
   }
 
   .places-grid {
@@ -2669,12 +2596,10 @@ h2 {
     height: clamp(14rem, 38vh, 22rem);
   }
 
-  .record-grid,
   .places-grid,
   .visit-grid,
   .play-grid,
-  .zc-speaker-grid,
-  .score-list {
+  .zc-speaker-grid {
     grid-template-columns: 1fr;
   }
 
@@ -2683,12 +2608,13 @@ h2 {
     aspect-ratio: 16 / 10;
   }
 
-  .record-ap,
-  .record-maths,
-  .record-award,
-  .record-ib,
-  .record-wide {
-    grid-column: auto;
+  .cert-rows li {
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .cert-name {
+    text-align: left;
   }
 
   .page:not(.links-page) {
