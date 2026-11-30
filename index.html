@@ -500,7 +500,7 @@
         </div>
       </section>
 
-      <!-- Dedicated Record Section (Top Row: Logo Credentials; Bottom Row: Awards & Honours) -->
+      <!-- Dedicated Record Section (Asymmetric Editorial Bento: AP Meters, Inverted +3 Stat, Honours Ratios, IB, DataCamp + Certs) -->
       <section class="record-section" id="record" aria-labelledby="record-heading">
         <div class="container">
           <div class="section-head">
@@ -509,79 +509,142 @@
           </div>
 
           <div class="record-grid">
-            <!-- Top Row -->
-            <article class="record-card" id="datacamp" data-reveal>
+            <!-- Row 1 Left (7 cols): Self-Studied AP Exams with 5-Pip Score Meters -->
+            <article class="record-card record-ap" id="ap-exams" data-reveal>
               <div class="record-card-head">
-                <h3>associate ai engineer for data scientists</h3>
-                <img class="mark" src="/images/logosicons/datacamp.png" alt="" width="256" height="256" />
-              </div>
-              <p class="record-desc">hands-on ml engineering track covering llms, embeddings, evaluation, and production ai workflows.</p>
-              <div class="record-foot">
-                <span>datacamp</span>
-                <span>in progress · 2026</span>
-              </div>
-            </article>
-
-            <article class="record-card" id="ap-exams" data-reveal>
-              <div class="record-card-head">
-                <h3>four self-studied ap exams</h3>
+                <div class="record-head-copy">
+                  <span class="record-kicker">college board · self-studied</span>
+                  <h3>four self-studied ap exams</h3>
+                </div>
                 <img class="mark" src="/images/logosicons/ap.png" alt="" width="256" height="256" />
               </div>
+
               <ul class="score-list">
-                <li><span>precalculus</span><span class="score-val">5</span></li>
-                <li><span>cs principles</span><span class="score-val">5</span></li>
-                <li><span>cs a</span><span class="score-val">4</span></li>
-                <li><span>psychology</span><span class="score-val">4</span></li>
+                <li class="score-tile">
+                  <div class="score-tile-top">
+                    <span class="score-subject">precalculus</span>
+                    <span class="score-val">5<span class="score-max">/5</span></span>
+                  </div>
+                  <span class="score-pips" aria-hidden="true">
+                    <i class="filled"></i><i class="filled"></i><i class="filled"></i><i class="filled"></i><i class="filled"></i>
+                  </span>
+                </li>
+                <li class="score-tile">
+                  <div class="score-tile-top">
+                    <span class="score-subject">cs principles</span>
+                    <span class="score-val">5<span class="score-max">/5</span></span>
+                  </div>
+                  <span class="score-pips" aria-hidden="true">
+                    <i class="filled"></i><i class="filled"></i><i class="filled"></i><i class="filled"></i><i class="filled"></i>
+                  </span>
+                </li>
+                <li class="score-tile">
+                  <div class="score-tile-top">
+                    <span class="score-subject">cs a</span>
+                    <span class="score-val">4<span class="score-max">/5</span></span>
+                  </div>
+                  <span class="score-pips" aria-hidden="true">
+                    <i class="filled"></i><i class="filled"></i><i class="filled"></i><i class="filled"></i><i></i>
+                  </span>
+                </li>
+                <li class="score-tile">
+                  <div class="score-tile-top">
+                    <span class="score-subject">psychology</span>
+                    <span class="score-val">4<span class="score-max">/5</span></span>
+                  </div>
+                  <span class="score-pips" aria-hidden="true">
+                    <i class="filled"></i><i class="filled"></i><i class="filled"></i><i class="filled"></i><i></i>
+                  </span>
+                </li>
               </ul>
+            </article>
+
+            <!-- Row 1 Right (5 cols): High-Contrast Inverted Ink Stat Card -->
+            <article class="record-card record-card--ink record-maths" id="maths" data-reveal>
+              <div class="record-stat-top">
+                <span class="record-big-num">+3</span>
+                <span class="record-pill record-pill--inv">highest track</span>
+              </div>
+              <div class="record-stat-copy">
+                <h3>maths three grades ahead</h3>
+                <p class="record-desc">placed in the highest mathematics course offered at school, three grade levels above standard track.</p>
+              </div>
               <div class="record-foot">
-                <span>college board</span>
-                <span>self-studied</span>
+                <span>ais-r</span>
+                <span>mathematics</span>
               </div>
             </article>
 
-            <article class="record-card" id="ib" data-reveal>
-              <div class="record-card-head">
-                <h3>full ib diploma</h3>
+            <!-- Row 2 Left (4 cols): Award with 1/5 Selectivity Display -->
+            <article class="record-card record-card--tinted record-award" id="inquisitive-learner" data-reveal>
+              <div class="record-stat-top">
+                <span class="record-big-num">1<span class="record-slash">/</span>5</span>
+                <span class="record-pill">high school</span>
+              </div>
+              <div class="record-stat-copy">
+                <h3>inquisitive learner award</h3>
+                <p class="record-desc">awarded to one of five students across the entire high school for independent inquiry and curiosity.</p>
+              </div>
+              <div class="record-foot">
+                <span>ais-r</span>
+                <span>2026</span>
+              </div>
+            </article>
+
+            <!-- Row 2 Center (4 cols): Award with 1/3 Selectivity Display -->
+            <article class="record-card record-card--tinted record-award" id="science-award" data-reveal>
+              <div class="record-stat-top">
+                <span class="record-big-num">1<span class="record-slash">/</span>3</span>
+                <span class="record-pill">grade 10</span>
+              </div>
+              <div class="record-stat-copy">
+                <h3>science achievement award</h3>
+                <p class="record-desc">recognized for academic distinction in science as one of three recipients in the grade.</p>
+              </div>
+              <div class="record-foot">
+                <span>ais-r</span>
+                <span>2026</span>
+              </div>
+            </article>
+
+            <!-- Row 2 Right (4 cols): IB Diploma -->
+            <article class="record-card record-ib" id="ib" data-reveal>
+              <div class="record-stat-top">
+                <span class="record-big-num">'28</span>
                 <img class="mark" src="/images/logosicons/ib.png" alt="" width="256" height="256" />
               </div>
-              <p class="record-desc">enrolled in the full international baccalaureate diploma programme at the american international school riyadh.</p>
+              <div class="record-stat-copy">
+                <h3>full ib diploma</h3>
+                <p class="record-desc">enrolled in the full international baccalaureate diploma programme at the american international school riyadh.</p>
+              </div>
               <div class="record-foot">
                 <span>ais-r</span>
                 <span>class of 2028</span>
               </div>
             </article>
 
-            <!-- Bottom Row -->
-            <article class="record-card" id="inquisitive-learner" data-reveal>
-              <div class="record-card-head">
-                <h3>inquisitive learner award</h3>
+            <!-- Row 3 Full Width (12 cols): DataCamp Track + Tech Certifications -->
+            <article class="record-card record-wide" id="datacamp" data-reveal>
+              <div class="record-wide-main">
+                <div class="record-card-head">
+                  <div class="record-head-copy">
+                    <span class="record-kicker">datacamp · in progress · 2026</span>
+                    <h3>associate ai engineer for data scientists</h3>
+                  </div>
+                  <img class="mark" src="/images/logosicons/datacamp.png" alt="" width="256" height="256" />
+                </div>
+                <p class="record-desc">hands-on ml engineering track covering llms, embeddings, evaluation, and production ai workflows.</p>
               </div>
-              <p class="record-desc">awarded to one of five students across the entire high school for independent inquiry and curiosity.</p>
-              <div class="record-foot">
-                <span>ais-r</span>
-                <span>2026</span>
-              </div>
-            </article>
 
-            <article class="record-card" id="science-award" data-reveal>
-              <div class="record-card-head">
-                <h3>grade 10 science achievement award</h3>
-              </div>
-              <p class="record-desc">recognized for academic distinction in science as one of three recipients in the grade.</p>
-              <div class="record-foot">
-                <span>ais-r</span>
-                <span>2026</span>
-              </div>
-            </article>
-
-            <article class="record-card" id="maths" data-reveal>
-              <div class="record-card-head">
-                <h3>maths three grades ahead</h3>
-              </div>
-              <p class="record-desc">placed in the highest mathematics course offered at school, three grade levels above standard track.</p>
-              <div class="record-foot">
-                <span>ais-r</span>
-                <span>highest track</span>
+              <div class="record-certs">
+                <span class="record-kicker">completed certifications · 2026</span>
+                <ul class="cert-list">
+                  <li><span class="cert-org">anthropic</span><span class="cert-name">ai fluency</span></li>
+                  <li><span class="cert-org">openai</span><span class="cert-name">applied ai workflows</span></li>
+                  <li><span class="cert-org">aws</span><span class="cert-name">intro to generative ai</span></li>
+                  <li><span class="cert-org">kaggle</span><span class="cert-name">intro to programming</span></li>
+                  <li><span class="cert-org">google</span><span class="cert-name">introduction to ai</span></li>
+                </ul>
               </div>
             </article>
           </div>
