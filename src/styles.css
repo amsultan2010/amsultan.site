@@ -19,7 +19,6 @@
   --fschool-blue: #0b71ad;
   --downforce-teal: #153b44;
   --downforce-neon: #c6de41;
-  --downforce-cream: #f2ecdf;
   --zc-purple: #5e0fea;
 
   /* 2-family typography: Google Sans (500-600) + airy Anthropic Serif Light (300) */
@@ -791,7 +790,8 @@ h2 {
 
 .work-card-media {
   position: relative;
-  aspect-ratio: 16 / 8.4;
+  flex: 1 1 auto;
+  aspect-ratio: 16 / 8.5;
   max-height: 44svh;
   overflow: hidden;
   border-bottom: 1.5px solid color-mix(in srgb, var(--ink) 16%, transparent);
@@ -806,11 +806,11 @@ h2 {
 }
 
 .work-card-body {
-  flex: 1 1 auto;
-  padding: clamp(1.25rem, 2.1vw, 1.85rem);
+  flex: 0 0 auto;
+  padding: clamp(1rem, 1.6vw, 1.35rem) clamp(1.25rem, 2vw, 1.75rem);
   display: flex;
   flex-direction: column;
-  gap: 0.8rem;
+  gap: 0.6rem;
 }
 
 .work-card--flip .work-card-media {
@@ -898,42 +898,42 @@ h2 {
 }
 
 .work-card--downforce {
-  background: var(--downforce-teal);
-  border-color: var(--ink);
-  color: var(--downforce-cream);
-  box-shadow: 0.35rem 0.35rem 0 color-mix(in srgb, var(--ink) 28%, transparent);
+  background: var(--downforce-neon);
+  border-color: var(--downforce-teal);
+  color: var(--downforce-teal);
+  box-shadow: 0.35rem 0.35rem 0 color-mix(in srgb, var(--downforce-teal) 45%, transparent);
 }
 
 .work-card--downforce .work-card-media {
-  border-color: color-mix(in srgb, var(--downforce-neon) 45%, transparent);
-  background: #0d272e;
+  border-color: color-mix(in srgb, var(--downforce-teal) 45%, transparent);
+  background: var(--downforce-teal);
 }
 
 .work-card--downforce .mark {
-  border-color: var(--downforce-neon);
+  border-color: var(--downforce-teal);
   background: var(--downforce-neon);
 }
 
 .work-card--downforce .work-card-inline h3,
 .work-card--downforce .work-card-inline h3 a {
-  color: var(--downforce-neon);
-  text-decoration-color: var(--downforce-neon);
+  color: var(--downforce-teal);
+  text-decoration-color: var(--downforce-teal);
 }
 
 .work-card--downforce .work-card-inline .meta {
-  color: color-mix(in srgb, var(--downforce-neon) 84%, #ffffff);
+  color: color-mix(in srgb, var(--downforce-teal) 82%, transparent);
 }
 
 .work-card--downforce .points {
-  color: var(--downforce-cream);
+  color: #0e2a31;
 }
 
 .work-card--downforce .points li::before {
-  background: var(--downforce-neon);
+  background: var(--downforce-teal);
 }
 
 .work-card--downforce a:focus-visible {
-  outline-color: var(--downforce-neon);
+  outline-color: var(--downforce-teal);
 }
 
 .work-card-head {
