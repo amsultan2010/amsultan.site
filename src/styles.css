@@ -397,13 +397,6 @@ main {
   box-shadow: 0.3rem 0.3rem 0 var(--ink);
   corner-shape: squircle;
   flex: none;
-  transition: transform 220ms var(--ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .hero-portrait:hover {
-    transform: scale(1.03);
-  }
 }
 
 .hero-portrait img {
@@ -1053,15 +1046,6 @@ h2 {
   background: var(--starlight);
   box-shadow: 0.3rem 0.3rem 0 color-mix(in srgb, var(--ink) 16%, transparent);
   overflow: hidden;
-  transition: transform 200ms var(--ease-out), border-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .lead-card:hover {
-    transform: translate(-2px, -2px);
-    border-color: var(--ink);
-    box-shadow: 0.4rem 0.4rem 0 color-mix(in srgb, var(--ink) 22%, transparent);
-  }
 }
 
 .lead-featured {
@@ -1133,14 +1117,6 @@ h2 {
   border: 2px solid var(--ink);
   color: var(--ink);
   box-shadow: 0.45rem 0.45rem 0 var(--ink);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .lead-zc:hover {
-    transform: translate(-2px, -2px);
-    border-color: var(--ink);
-    box-shadow: 0.56rem 0.56rem 0 var(--ink);
-  }
 }
 
 .zc-hero-copy {
@@ -1264,27 +1240,20 @@ h2 {
 .zc-tracks {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(0.95rem, 1.8vw, 1.35rem);
+  gap: clamp(1rem, 2vw, 1.65rem);
+  padding-top: 1.25rem;
+  border-top: 2px solid var(--zc-purple);
 }
 
 .zc-track {
   display: flex;
   align-items: flex-start;
-  gap: 0.9rem;
-  padding: 1.15rem 1.2rem;
-  border: 1.5px solid var(--ink);
-  border-top: 4px solid var(--zc-purple);
-  border-radius: var(--radius-md);
-  background: #faf9ff;
-  box-shadow: 0.22rem 0.22rem 0 color-mix(in srgb, var(--zc-purple) 32%, transparent);
-  transition: transform 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+  gap: 0.85rem;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .zc-track:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 0.34rem 0.34rem 0 color-mix(in srgb, var(--zc-purple) 48%, transparent);
-  }
+.zc-track + .zc-track {
+  padding-left: clamp(1rem, 2vw, 1.65rem);
+  border-left: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
 }
 
 .zc-track-num {
@@ -1650,12 +1619,11 @@ h2 {
   display: flex;
   flex-direction: column;
   gap: 0.72rem;
-  padding: 0.6rem 0.6rem 0.9rem;
+  padding: 0.5rem 0.5rem 0.85rem;
   border: 1.5px solid var(--ink);
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--starlight);
   box-shadow: 0.28rem 0.28rem 0 color-mix(in srgb, var(--ink) 18%, transparent);
-  transition: rotate 220ms var(--ease-out), transform 220ms var(--ease-out), box-shadow 220ms var(--ease-out);
 }
 
 .place-card:nth-child(1) {
@@ -1679,21 +1647,10 @@ h2 {
   box-shadow: 0.34rem 0.34rem 0 var(--ink);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .place-card:hover {
-    rotate: 0deg;
-    transform: translateY(-4px);
-    box-shadow: 0.4rem 0.4rem 0 color-mix(in srgb, var(--ink) 26%, transparent);
-  }
-  .place-card:hover .place-media img {
-    transform: scale(1.04);
-  }
-}
-
 .place-media {
   position: relative;
   aspect-ratio: 4 / 3;
-  border-radius: 7px;
+  border-radius: 6px;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
   background: var(--bg-2);
@@ -1703,7 +1660,6 @@ h2 {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 260ms var(--ease-out);
 }
 
 .place-meta {
@@ -1750,7 +1706,6 @@ h2 {
   background: var(--bg-2);
   box-shadow: 0.28rem 0.28rem 0 color-mix(in srgb, var(--ink) 16%, transparent);
   overflow: hidden;
-  transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
 }
 
 .visit-media {
@@ -1764,17 +1719,6 @@ h2 {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 260ms var(--ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .visit-card:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 0.38rem 0.38rem 0 color-mix(in srgb, var(--ink) 24%, transparent);
-  }
-  .visit-card:hover .visit-media img {
-    transform: scale(1.04);
-  }
 }
 
 .visit-meta {
@@ -1816,7 +1760,6 @@ h2 {
   border: 1.5px solid var(--ink);
   background: var(--bg-2);
   box-shadow: 0.3rem 0.3rem 0 color-mix(in srgb, var(--ink) 18%, transparent);
-  transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
 }
 
 .play-card--wide {
@@ -1834,17 +1777,6 @@ h2 {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 260ms var(--ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .play-card:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 0.42rem 0.42rem 0 color-mix(in srgb, var(--ink) 26%, transparent);
-  }
-  .play-card:hover img {
-    transform: scale(1.04);
-  }
 }
 
 .play-tag {
@@ -2407,6 +2339,15 @@ h2 {
 
   .zc-tracks {
     grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .zc-track + .zc-track {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
   }
 
   .zc-speaker-grid {
