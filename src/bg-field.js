@@ -35,13 +35,21 @@ export function initBgField(canvas) {
   let pointerX = 0;
   let targetPointerX = 0;
 
-  // Generate 160 deterministic, randomly scattered shapes across ~6500px of scroll world
+  // Generate 140 deterministic shapes biased toward the outer gutters so headings stay crisp
   const rand = mulberry32(20261129);
   const WORLD_HEIGHT = 6400;
-  const shapes = Array.from({ length: 160 }, (_, i) => {
+  const shapes = Array.from({ length: 140 }, (_, i) => {
     const type = SHAPE_TYPES[i % SHAPE_TYPES.length];
-    const xNorm = 0.02 + rand() * 0.96;
-    const yWorld = (i / 160) * WORLD_HEIGHT + (rand() - 0.5) * 140;
+    let xNorm;
+    const lane = rand();
+    if (lane < 0.36) {
+      xNorm = 0.015 + rand() * 0.155;
+    } else if (lane < 0.72) {
+      xNorm = 0.83 + rand() * 0.155;
+    } else {
+      xNorm = 0.19 + rand() * 0.62;
+    }
+    const yWorld = (i / 140) * WORLD_HEIGHT + (rand() - 0.5) * 140;
     const depth = [0.22, 0.42, 0.68][i % 3];
     const angle = (rand() - 0.5) * 0.9;
     const size =
@@ -97,21 +105,21 @@ export function initBgField(canvas) {
       }
 
       if (i % 3 === 0) {
-        ctx.strokeStyle = "rgba(15, 15, 14, 0.24)";
-        ctx.lineWidth = 1.45;
+        ctx.strokeStyle = "rgba(15, 15, 14, 0.16)";
+        ctx.lineWidth = 1.35;
       } else if (i % 3 === 1) {
-        ctx.strokeStyle = "rgba(68, 67, 64, 0.18)";
-        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = "rgba(68, 67, 64, 0.12)";
+        ctx.lineWidth = 1.15;
       } else {
-        ctx.strokeStyle = "rgba(90, 88, 83, 0.15)";
-        ctx.lineWidth = 1.05;
+        ctx.strokeStyle = "rgba(90, 88, 83, 0.09)";
+        ctx.lineWidth = 1;
       }
       ctx.stroke();
     }
     ctx.restore();
   }
 
-  function drawShape(s, x, y) {
+  function drawShape(s, x, y, alpha) {
     const stroke = s.darkStroke ? "#0f0f0e" : "#444340";
     const fill = "#efece4";
     const off = 3.5;
@@ -119,7 +127,7 @@ export function initBgField(canvas) {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(s.angle);
-    ctx.globalAlpha = 0.72;
+    ctx.globalAlpha = alpha;
     ctx.lineWidth = 1.65;
 
     if (s.type === "ring" || s.type === "dot") {
@@ -212,15 +220,20 @@ export function initBgField(canvas) {
 
     drawParallelWaves(scrollY);
 
-    // Draw only shapes currently inside viewport (modulo-wrapped so shapes never run out at any scroll depth)
+    // Draw only shapes currently inside viewport, softening opacity inside the central reading lane
     const span = WORLD_HEIGHT;
+    const invHalf = 2 / Math.max(1, vw);
     for (let i = 0; i < shapes.length; i++) {
       const s = shapes[i];
       const rawY = s.yWorld - scrollY * (0.45 + s.depth * 0.55);
       const y = (((rawY % span) + span) % span) - 100;
       if (y > vh + 100) continue;
       const x = s.xNorm * vw + pointerX * s.depth * 26;
-      drawShape(s, x, y);
+      const dist = Math.min(1, Math.abs(x - vw * 0.5) * invHalf);
+      const t = Math.max(0, Math.min(1, (dist - 0.35) / 0.52));
+      const smooth = t * t * (3 - 2 * t);
+      const alpha = 0.18 + smooth * 0.5;
+      drawShape(s, x, y, alpha);
     }
   }
 
@@ -253,10 +266,6 @@ export function initBgField(canvas) {
     }
   };
 
-  const onScrollReduced = () => {
-    if (reduced) draw();
-  };
-
   resize();
   window.addEventListener("resize", resize);
   document.addEventListener("visibilitychange", onVisibility);
@@ -264,9 +273,7 @@ export function initBgField(canvas) {
   if (finePointer && !reduced) {
     window.addEventListener("pointermove", onMove, { passive: true });
   }
-  if (reduced) {
-    window.addEventListener("scroll", onScrollReduced, { passive: true });
-  } else {
+  if (!reduced) {
     start();
   }
 
@@ -275,6 +282,5 @@ export function initBgField(canvas) {
     window.removeEventListener("resize", resize);
     document.removeEventListener("visibilitychange", onVisibility);
     window.removeEventListener("pointermove", onMove);
-    window.removeEventListener("scroll", onScrollReduced);
   };
 }

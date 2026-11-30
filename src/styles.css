@@ -16,7 +16,7 @@
 
   /* Brand card themes */
   --cycls-bg: #0a0a0a;
-  --fschool-blue: #0b71ad;
+  --fschool-blue: #0a689f;
   --downforce-teal: #153b44;
   --downforce-neon: #c6de41;
   --zc-purple: #5e0fea;
@@ -322,9 +322,14 @@ main {
   box-shadow: 0.25rem 0.25rem 0 rgba(239, 236, 228, 0.26);
 }
 
-.btn-ink:active,
+.btn-ink:active {
+  transform: translate(2px, 2px) scale(0.985);
+  box-shadow: 0.14rem 0.14rem 0 color-mix(in srgb, var(--ink) 26%, transparent);
+}
+
 .btn-starlight:active {
-  transform: scale(0.97);
+  transform: translate(2px, 2px) scale(0.985);
+  box-shadow: 0.12rem 0.12rem 0 rgba(239, 236, 228, 0.26);
 }
 
 .arrow {
@@ -397,13 +402,6 @@ main {
   box-shadow: 0.3rem 0.3rem 0 var(--ink);
   corner-shape: squircle;
   flex: none;
-  transition: transform 220ms var(--ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .hero-portrait:hover {
-    transform: scale(1.03);
-  }
 }
 
 .hero-portrait img {
@@ -522,8 +520,12 @@ main {
   transition: transform 150ms var(--ease-out);
 }
 
-.hero-down:active {
-  transform: scale(0.97);
+.hero-down:active .hero-down-face {
+  transform: translate(4px, 4px);
+}
+
+.hero-down:active .hero-down-shadow {
+  transform: translate(4px, 4px);
 }
 
 .hero-down-badge {
@@ -882,7 +884,7 @@ h2 {
 }
 
 .work-card--fschoolai .work-card-inline .meta {
-  color: rgba(255, 255, 255, 0.84);
+  color: rgba(255, 255, 255, 0.92);
 }
 
 .work-card--fschoolai .points {
@@ -1053,15 +1055,6 @@ h2 {
   background: var(--starlight);
   box-shadow: 0.3rem 0.3rem 0 color-mix(in srgb, var(--ink) 16%, transparent);
   overflow: hidden;
-  transition: transform 200ms var(--ease-out), border-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .lead-card:hover {
-    transform: translate(-2px, -2px);
-    border-color: var(--ink);
-    box-shadow: 0.4rem 0.4rem 0 color-mix(in srgb, var(--ink) 22%, transparent);
-  }
 }
 
 .lead-featured {
@@ -1135,14 +1128,6 @@ h2 {
   box-shadow: 0.45rem 0.45rem 0 var(--ink);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .lead-zc:hover {
-    transform: translate(-2px, -2px);
-    border-color: var(--ink);
-    box-shadow: 0.56rem 0.56rem 0 var(--ink);
-  }
-}
-
 .zc-hero-copy {
   padding: clamp(1.75rem, 3vw, 2.45rem);
   display: flex;
@@ -1205,7 +1190,8 @@ h2 {
 }
 
 .zc-cta:active {
-  transform: scale(0.97);
+  transform: translate(1px, 1px) scale(0.975);
+  box-shadow: none;
 }
 
 .zc-cta .arrow {
@@ -1264,27 +1250,20 @@ h2 {
 .zc-tracks {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(0.95rem, 1.8vw, 1.35rem);
+  gap: clamp(1rem, 2vw, 1.65rem);
+  padding-top: 1.25rem;
+  border-top: 2px solid var(--zc-purple);
 }
 
 .zc-track {
   display: flex;
   align-items: flex-start;
-  gap: 0.9rem;
-  padding: 1.15rem 1.2rem;
-  border: 1.5px solid var(--ink);
-  border-top: 4px solid var(--zc-purple);
-  border-radius: var(--radius-md);
-  background: #faf9ff;
-  box-shadow: 0.22rem 0.22rem 0 color-mix(in srgb, var(--zc-purple) 32%, transparent);
-  transition: transform 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+  gap: 0.85rem;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .zc-track:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 0.34rem 0.34rem 0 color-mix(in srgb, var(--zc-purple) 48%, transparent);
-  }
+.zc-track + .zc-track {
+  padding-left: clamp(1rem, 2vw, 1.65rem);
+  border-left: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
 }
 
 .zc-track-num {
@@ -1650,12 +1629,11 @@ h2 {
   display: flex;
   flex-direction: column;
   gap: 0.72rem;
-  padding: 0.6rem 0.6rem 0.9rem;
+  padding: 0.5rem 0.5rem 0.85rem;
   border: 1.5px solid var(--ink);
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--starlight);
   box-shadow: 0.28rem 0.28rem 0 color-mix(in srgb, var(--ink) 18%, transparent);
-  transition: rotate 220ms var(--ease-out), transform 220ms var(--ease-out), box-shadow 220ms var(--ease-out);
 }
 
 .place-card:nth-child(1) {
@@ -1679,21 +1657,10 @@ h2 {
   box-shadow: 0.34rem 0.34rem 0 var(--ink);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .place-card:hover {
-    rotate: 0deg;
-    transform: translateY(-4px);
-    box-shadow: 0.4rem 0.4rem 0 color-mix(in srgb, var(--ink) 26%, transparent);
-  }
-  .place-card:hover .place-media img {
-    transform: scale(1.04);
-  }
-}
-
 .place-media {
   position: relative;
   aspect-ratio: 4 / 3;
-  border-radius: 7px;
+  border-radius: 6px;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
   background: var(--bg-2);
@@ -1703,7 +1670,6 @@ h2 {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 260ms var(--ease-out);
 }
 
 .place-meta {
@@ -1750,7 +1716,6 @@ h2 {
   background: var(--bg-2);
   box-shadow: 0.28rem 0.28rem 0 color-mix(in srgb, var(--ink) 16%, transparent);
   overflow: hidden;
-  transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
 }
 
 .visit-media {
@@ -1764,17 +1729,6 @@ h2 {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 260ms var(--ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .visit-card:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 0.38rem 0.38rem 0 color-mix(in srgb, var(--ink) 24%, transparent);
-  }
-  .visit-card:hover .visit-media img {
-    transform: scale(1.04);
-  }
 }
 
 .visit-meta {
@@ -1816,7 +1770,6 @@ h2 {
   border: 1.5px solid var(--ink);
   background: var(--bg-2);
   box-shadow: 0.3rem 0.3rem 0 color-mix(in srgb, var(--ink) 18%, transparent);
-  transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
 }
 
 .play-card--wide {
@@ -1834,17 +1787,6 @@ h2 {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 260ms var(--ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .play-card:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 0.42rem 0.42rem 0 color-mix(in srgb, var(--ink) 26%, transparent);
-  }
-  .play-card:hover img {
-    transform: scale(1.04);
-  }
 }
 
 .play-tag {
@@ -1884,7 +1826,8 @@ h2 {
 }
 
 .arcade-card:active {
-  transform: scale(0.97);
+  transform: translate(2px, 2px) scale(0.985);
+  box-shadow: 0.12rem 0.12rem 0 color-mix(in srgb, var(--ink) 18%, transparent);
 }
 
 .arcade-media {
@@ -2045,7 +1988,7 @@ h2 {
   text-decoration-color: transparent;
   text-decoration-thickness: 1.5px;
   text-underline-offset: 5px;
-  transition: opacity 180ms var(--ease-out), text-decoration-color 180ms var(--ease-out), transform 140ms var(--ease-out);
+  transition: text-decoration-color 180ms var(--ease-out), transform 140ms var(--ease-out);
 }
 
 .colophon-links a:active {
@@ -2101,26 +2044,6 @@ h2 {
 /* ==========================================================================
    Subpages (/links, /resume, 404)
    ========================================================================== */
-
-.gutters {
-  display: block;
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.lane {
-  position: absolute;
-  inset: 0;
-}
-
-.lane .waves {
-  width: 100%;
-  height: 100%;
-  opacity: 0.35;
-}
 
 .page:not(.links-page) {
   position: relative;
@@ -2407,6 +2330,15 @@ h2 {
 
   .zc-tracks {
     grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .zc-track + .zc-track {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
   }
 
   .zc-speaker-grid {
@@ -2462,11 +2394,6 @@ h2 {
     aspect-ratio: 16 / 10;
   }
 
-  .play-card--wide {
-    grid-column: span 2;
-    aspect-ratio: 16 / 7;
-  }
-
   .arcade-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -2493,11 +2420,6 @@ h2 {
     grid-template-columns: 1fr;
   }
 
-  .play-card--wide {
-    grid-column: auto;
-    aspect-ratio: 16 / 10;
-  }
-
   .cert-rows li {
     flex-direction: column;
     gap: 0.15rem;
@@ -2517,7 +2439,7 @@ h2 {
 @media (prefers-reduced-motion: no-preference) {
   .js [data-reveal] {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(12px);
   }
 }
 
