@@ -14,6 +14,14 @@
   --accent: #141413;
   --accent-hover: #000000;
 
+  /* Brand card themes */
+  --cycls-bg: #0a0a0a;
+  --fschool-blue: #0b71ad;
+  --downforce-teal: #153b44;
+  --downforce-neon: #c6de41;
+  --downforce-cream: #f2ecdf;
+  --zc-purple: #5e0fea;
+
   /* 2-family typography: Google Sans (500-600) + airy Anthropic Serif Light (300) */
   --sans: "Google Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
   --serif-display: "Anthropic Serif Display", "Anthropic Serif", Georgia, serif;
@@ -797,10 +805,134 @@ h2 {
 }
 
 .work-card-body {
+  flex: 1 1 auto;
   padding: clamp(1.45rem, 2.5vw, 2.15rem);
   display: flex;
   flex-direction: column;
   gap: 0.95rem;
+}
+
+.work-card--flip .work-card-media {
+  border-bottom: 0;
+  border-top: 1.5px solid color-mix(in srgb, var(--ink) 16%, transparent);
+}
+
+/* Brand-themed work cards */
+.work-card--cycls {
+  background: var(--cycls-bg);
+  border-color: #242422;
+  color: #ffffff;
+  box-shadow: 0.35rem 0.35rem 0 color-mix(in srgb, var(--ink) 28%, transparent);
+}
+
+.work-card--cycls .work-card-media {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: #000000;
+}
+
+.work-card--cycls .mark {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: #000000;
+}
+
+.work-card--cycls .work-card-inline h3,
+.work-card--cycls .work-card-inline h3 a {
+  color: #ffffff;
+  text-decoration-color: #ffffff;
+}
+
+.work-card--cycls .work-card-inline .meta {
+  color: rgba(255, 255, 255, 0.74);
+}
+
+.work-card--cycls .points {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.work-card--cycls .points li::before {
+  background: #ffffff;
+}
+
+.work-card--cycls a:focus-visible {
+  outline-color: #ffffff;
+}
+
+.work-card--fschoolai {
+  background: var(--fschool-blue);
+  border-color: var(--ink);
+  color: #ffffff;
+  box-shadow: 0.35rem 0.35rem 0 color-mix(in srgb, var(--ink) 26%, transparent);
+}
+
+.work-card--fschoolai .work-card-media {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: #085d90;
+}
+
+.work-card--fschoolai .mark {
+  border-color: rgba(255, 255, 255, 0.45);
+  background: #0a0a0a;
+}
+
+.work-card--fschoolai .work-card-inline h3,
+.work-card--fschoolai .work-card-inline h3 a {
+  color: #ffffff;
+  text-decoration-color: #ffffff;
+}
+
+.work-card--fschoolai .work-card-inline .meta {
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.work-card--fschoolai .points {
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.work-card--fschoolai .points li::before {
+  background: #ffffff;
+}
+
+.work-card--fschoolai a:focus-visible {
+  outline-color: #ffffff;
+}
+
+.work-card--downforce {
+  background: var(--downforce-teal);
+  border-color: var(--ink);
+  color: var(--downforce-cream);
+  box-shadow: 0.35rem 0.35rem 0 color-mix(in srgb, var(--ink) 28%, transparent);
+}
+
+.work-card--downforce .work-card-media {
+  border-color: color-mix(in srgb, var(--downforce-neon) 45%, transparent);
+  background: #0d272e;
+}
+
+.work-card--downforce .mark {
+  border-color: var(--downforce-neon);
+  background: var(--downforce-neon);
+}
+
+.work-card--downforce .work-card-inline h3,
+.work-card--downforce .work-card-inline h3 a {
+  color: var(--downforce-neon);
+  text-decoration-color: var(--downforce-neon);
+}
+
+.work-card--downforce .work-card-inline .meta {
+  color: color-mix(in srgb, var(--downforce-neon) 84%, #ffffff);
+}
+
+.work-card--downforce .points {
+  color: var(--downforce-cream);
+}
+
+.work-card--downforce .points li::before {
+  background: var(--downforce-neon);
+}
+
+.work-card--downforce a:focus-visible {
+  outline-color: var(--downforce-neon);
 }
 
 .work-card-head {
