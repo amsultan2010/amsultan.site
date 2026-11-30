@@ -137,7 +137,7 @@ function initScrubBio() {
 
 /**
  * Desktop Pinned Horizontal Scroll Cinema — zero double-scrub lag:
- * Uses scrub: true with Lenis + single force3D track tween (no nested scrub triggers).
+ * Uses scrub: true with Lenis + single force3D track tween + subtle containerAnimation media parallax.
  */
 function initHorizontalWorkCinema() {
   const pin = document.querySelector("[data-hscroll-pin]");
@@ -145,7 +145,7 @@ function initHorizontalWorkCinema() {
   const fill = document.querySelector("[data-hscroll-fill]");
   if (!pin || !track) return () => {};
 
-  const getDistance = () => Math.max(0, track.scrollWidth - window.innerWidth + 48);
+  const getDistance = () => Math.max(0, track.scrollWidth - window.innerWidth);
 
   const horizontalTween = gsap.to(track, {
     x: () => -getDistance(),
@@ -158,7 +158,6 @@ function initHorizontalWorkCinema() {
       pin: true,
       scrub: true,
       anticipatePin: 1,
-      fastScrollEnd: true,
       invalidateOnRefresh: true,
       onUpdate: (self) => {
         if (fill) {
@@ -169,7 +168,34 @@ function initHorizontalWorkCinema() {
     },
   });
 
+  const mediaTweens = [...track.querySelectorAll("[data-hcard]")].map((card) => {
+    const img = card.querySelector("[data-hmedia]");
+    if (!img) return null;
+    return gsap.fromTo(
+      img,
+      { xPercent: -3.5, scale: 1.08 },
+      {
+        xPercent: 3.5,
+        scale: 1.08,
+        ease: "none",
+        force3D: true,
+        scrollTrigger: {
+          trigger: card,
+          containerAnimation: horizontalTween,
+          start: "left right",
+          end: "right left",
+          scrub: true,
+        },
+      },
+    );
+  }).filter(Boolean);
+
   return () => {
+    mediaTweens.forEach((t) => {
+      t.scrollTrigger?.kill();
+      t.kill();
+    });
+    gsap.set(track.querySelectorAll("[data-hmedia]"), { clearProps: "transform" });
     horizontalTween.scrollTrigger?.kill();
     horizontalTween.kill();
   };
@@ -248,31 +274,48 @@ function initMotion() {
       );
     });
 
-    // 3. SplitText Word & Character Reveals
-    document.querySelectorAll("[data-split-heading]").forEach((heading) => {
-      const split = new SplitText(heading, { type: "words", mask: "words" });
-      gsap.from(split.words, {
-        yPercent: 108,
-        opacity: 0,
-        duration: 0.64,
-        stagger: 0.05,
-        ease: "power3.out",
-        scrollTrigger: { trigger: heading, start: "top 88%", once: true },
+    // 3. SplitText Word & Character Reveals (reverted on cleanup)
+    const splits = [];
+    const initSplits = () => {
+      document.querySelectorAll("[data-split-heading]").forEach((heading) => {
+        const split = new SplitText(heading, { type: "words", mask: "words" });
+        splits.push(split);
+        gsap.from(split.words, {
+          yPercent: 105,
+          opacity: 0,
+          duration: 0.56,
+          stagger: 0.045,
+          ease: "power3.out",
+          scrollTrigger: { trigger: heading, start: "top 93%", once: true },
+        });
       });
-    });
 
-    document.querySelectorAll("[data-split-chars]").forEach((heading) => {
-      const split = new SplitText(heading, { type: "chars", mask: "chars" });
-      gsap.from(split.chars, {
-        yPercent: 112,
-        rotateZ: 3,
-        opacity: 0,
-        duration: 0.68,
-        stagger: 0.025,
-        ease: "power3.out",
-        scrollTrigger: { trigger: heading, start: "top 90%", once: true },
+      document.querySelectorAll("[data-split-chars]").forEach((heading) => {
+        const split = new SplitText(heading, { type: "chars", mask: "chars" });
+        splits.push(split);
+        gsap.from(split.chars, {
+          yPercent: 108,
+          rotateZ: 2.5,
+          opacity: 0,
+          duration: 0.62,
+          stagger: 0.022,
+          ease: "power3.out",
+          scrollTrigger: { trigger: heading, start: "top 92%", once: true },
+        });
       });
-    });
+
+      ScrollTrigger.sort();
+      ScrollTrigger.refresh();
+    };
+
+    let cancelled = false;
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (!cancelled) initSplits();
+      });
+    } else {
+      initSplits();
+    }
 
     // 4. Batched Reveals for Leadership, Record, Life & Finale
     ScrollTrigger.batch("[data-reveal]", {
@@ -282,7 +325,7 @@ function initMotion() {
         gsap.to(batch, {
           y: 0,
           autoAlpha: 1,
-          duration: 0.55,
+          duration: 0.46,
           stagger: 0.04,
           ease: "power3.out",
           overwrite: true,
@@ -295,16 +338,18 @@ function initMotion() {
     if (subEnter.length) {
       gsap.fromTo(
         subEnter,
-        { y: 16, autoAlpha: 0 },
-        { y: 0, autoAlpha: 1, duration: 0.62, stagger: 0.05, ease: "power3.out" },
+        { y: 14, autoAlpha: 0 },
+        { y: 0, autoAlpha: 1, duration: 0.54, stagger: 0.045, ease: "power3.out" },
       );
     }
 
-    if (document.fonts?.ready) {
-      document.fonts.ready.then(() => ScrollTrigger.refresh());
-    }
+    const onLoad = () => ScrollTrigger.refresh();
+    window.addEventListener("load", onLoad, { once: true });
 
     return () => {
+      cancelled = true;
+      window.removeEventListener("load", onLoad);
+      splits.forEach((s) => s.revert());
       gsap.ticker.remove(tick);
       smooth.destroy();
       if (lenis === smooth) lenis = null;
