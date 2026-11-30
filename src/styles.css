@@ -703,7 +703,7 @@ img[src$="fschoolai-icon.png"] {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding-block: 2.75rem;
+  padding-block: clamp(1.4rem, 2.5vh, 2.2rem);
   overflow: hidden;
 }
 
@@ -731,7 +731,7 @@ img[src$="fschoolai-icon.png"] {
 }
 
 .hscroll-top {
-  margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
+  margin-bottom: clamp(1.15rem, 2vh, 1.65rem);
 }
 
 h2 {
@@ -777,7 +777,7 @@ h2 {
 }
 
 .work-card {
-  width: clamp(34rem, 60vw, 54rem);
+  width: clamp(32rem, 54vw, 48rem);
   flex: none;
   display: flex;
   flex-direction: column;
@@ -791,7 +791,8 @@ h2 {
 
 .work-card-media {
   position: relative;
-  aspect-ratio: 16 / 8.8;
+  aspect-ratio: 16 / 8.4;
+  max-height: 44svh;
   overflow: hidden;
   border-bottom: 1.5px solid color-mix(in srgb, var(--ink) 16%, transparent);
   background: var(--bg-2);
@@ -806,10 +807,10 @@ h2 {
 
 .work-card-body {
   flex: 1 1 auto;
-  padding: clamp(1.45rem, 2.5vw, 2.15rem);
+  padding: clamp(1.25rem, 2.1vw, 1.85rem);
   display: flex;
   flex-direction: column;
-  gap: 0.95rem;
+  gap: 0.8rem;
 }
 
 .work-card--flip .work-card-media {
