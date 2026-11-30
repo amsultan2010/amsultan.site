@@ -2045,26 +2045,6 @@ h2 {
    Subpages (/links, /resume, 404)
    ========================================================================== */
 
-.gutters {
-  display: block;
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.lane {
-  position: absolute;
-  inset: 0;
-}
-
-.lane .waves {
-  width: 100%;
-  height: 100%;
-  opacity: 0.35;
-}
-
 .page:not(.links-page) {
   position: relative;
   z-index: 1;
