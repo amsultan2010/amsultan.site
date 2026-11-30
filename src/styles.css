@@ -699,12 +699,30 @@ img[src$="fschoolai-icon.png"] {
   overflow: hidden;
 }
 
-.hscroll-top {
+.section-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.section-head-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 1rem 2rem;
+}
+
+.section-rule {
+  display: block;
+  width: 100%;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--ink);
+  transform-origin: left center;
+}
+
+.hscroll-top {
   margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
 }
 
