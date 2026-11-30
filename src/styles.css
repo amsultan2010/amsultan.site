@@ -16,7 +16,7 @@
 
   /* Brand card themes */
   --cycls-bg: #0a0a0a;
-  --fschool-blue: #0b71ad;
+  --fschool-blue: #0a689f;
   --downforce-teal: #153b44;
   --downforce-neon: #c6de41;
   --zc-purple: #5e0fea;
@@ -884,7 +884,7 @@ h2 {
 }
 
 .work-card--fschoolai .work-card-inline .meta {
-  color: rgba(255, 255, 255, 0.84);
+  color: rgba(255, 255, 255, 0.92);
 }
 
 .work-card--fschoolai .points {
@@ -2414,11 +2414,6 @@ h2 {
     aspect-ratio: 16 / 10;
   }
 
-  .play-card--wide {
-    grid-column: span 2;
-    aspect-ratio: 16 / 7;
-  }
-
   .arcade-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -2443,11 +2438,6 @@ h2 {
   .play-grid,
   .zc-speaker-grid {
     grid-template-columns: 1fr;
-  }
-
-  .play-card--wide {
-    grid-column: auto;
-    aspect-ratio: 16 / 10;
   }
 
   .cert-rows li {
