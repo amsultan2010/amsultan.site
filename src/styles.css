@@ -322,9 +322,14 @@ main {
   box-shadow: 0.25rem 0.25rem 0 rgba(239, 236, 228, 0.26);
 }
 
-.btn-ink:active,
+.btn-ink:active {
+  transform: translate(2px, 2px) scale(0.985);
+  box-shadow: 0.14rem 0.14rem 0 color-mix(in srgb, var(--ink) 26%, transparent);
+}
+
 .btn-starlight:active {
-  transform: scale(0.97);
+  transform: translate(2px, 2px) scale(0.985);
+  box-shadow: 0.12rem 0.12rem 0 rgba(239, 236, 228, 0.26);
 }
 
 .arrow {
@@ -515,8 +520,12 @@ main {
   transition: transform 150ms var(--ease-out);
 }
 
-.hero-down:active {
-  transform: scale(0.97);
+.hero-down:active .hero-down-face {
+  transform: translate(4px, 4px);
+}
+
+.hero-down:active .hero-down-shadow {
+  transform: translate(4px, 4px);
 }
 
 .hero-down-badge {
@@ -1181,7 +1190,8 @@ h2 {
 }
 
 .zc-cta:active {
-  transform: scale(0.97);
+  transform: translate(1px, 1px) scale(0.975);
+  box-shadow: none;
 }
 
 .zc-cta .arrow {
@@ -1816,7 +1826,8 @@ h2 {
 }
 
 .arcade-card:active {
-  transform: scale(0.97);
+  transform: translate(2px, 2px) scale(0.985);
+  box-shadow: 0.12rem 0.12rem 0 color-mix(in srgb, var(--ink) 18%, transparent);
 }
 
 .arcade-media {
@@ -1977,7 +1988,7 @@ h2 {
   text-decoration-color: transparent;
   text-decoration-thickness: 1.5px;
   text-underline-offset: 5px;
-  transition: opacity 180ms var(--ease-out), text-decoration-color 180ms var(--ease-out), transform 140ms var(--ease-out);
+  transition: text-decoration-color 180ms var(--ease-out), transform 140ms var(--ease-out);
 }
 
 .colophon-links a:active {
@@ -2458,7 +2469,7 @@ h2 {
 @media (prefers-reduced-motion: no-preference) {
   .js [data-reveal] {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(12px);
   }
 }
 
