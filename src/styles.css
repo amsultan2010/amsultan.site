@@ -1618,7 +1618,7 @@ h2 {
 }
 
 /* ==========================================================================
-   Life Section (Equal-Sized Rectangles + Auto-Looping Games Arcade)
+   Life Section (Timeline Places, Postcards, Poster Games Bento & Arcade Cabinet)
    ========================================================================== */
 
 .life-section {
@@ -1629,54 +1629,122 @@ h2 {
   margin-top: clamp(3rem, 6vw, 4.5rem);
 }
 
+.sub-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  margin-bottom: 1.35rem;
+}
+
+.sub-head-row--spaced {
+  margin-top: clamp(3rem, 5.5vw, 4.25rem);
+}
+
 .sub-heading {
   font-family: var(--sans);
-  font-size: 1.35rem;
+  font-size: clamp(1.32rem, 2vw, 1.55rem);
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.022em;
   color: var(--ink);
-  margin-bottom: 1.25rem;
 }
 
-.life-block .sub-heading + ul + .sub-heading {
-  margin-top: clamp(2.75rem, 5vw, 4rem);
+.sub-meta {
+  font-family: var(--serif);
+  font-size: var(--text-sm);
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
 }
 
-/* 4 equally-sized rectangles (2x2 on desktop) */
+/* 1. Connected 4-Chapter Places Timeline */
 .places-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(1.25rem, 2.5vw, 1.85rem);
-}
-
-/* 3 equally-sized rectangles */
-.visit-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(1.1rem, 2vw, 1.5rem);
-}
-
-.play-grid {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(1rem, 2vw, 1.4rem);
+  gap: clamp(1rem, 2vw, 1.45rem);
 }
 
-.place-card,
-.play-card {
+.places-grid::before {
+  content: "";
+  position: absolute;
+  left: 1.5rem;
+  right: 1.5rem;
+  top: 1.65rem;
+  height: 2px;
+  background: var(--line);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.place-card {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
+  border: 1.5px solid color-mix(in srgb, var(--ink) 26%, transparent);
+  border-radius: var(--radius-lg);
+  background: var(--starlight);
+  box-shadow: 0.28rem 0.28rem 0 color-mix(in srgb, var(--ink) 16%, transparent);
+  overflow: hidden;
+  transition: transform 200ms var(--ease-out), border-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
+}
+
+.place-card--current {
+  border-color: var(--ink);
+  box-shadow: 0.34rem 0.34rem 0 var(--ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .place-card:hover {
+    transform: translate(-2px, -2px);
+    border-color: var(--ink);
+    box-shadow: 0.38rem 0.38rem 0 color-mix(in srgb, var(--ink) 24%, transparent);
+  }
+  .place-card:hover .place-media img {
+    transform: scale(1.05);
+  }
+}
+
+.place-step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.72rem 0.95rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  background: var(--bg-2);
+}
+
+.place-num {
+  font-family: var(--sans);
+  font-size: 0.84rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.place-years {
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+}
+
+.place-years--now {
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--starlight);
 }
 
 .place-media {
   position: relative;
-  aspect-ratio: 16 / 10;
-  border-radius: var(--radius-md);
+  aspect-ratio: 4 / 3;
   overflow: hidden;
-  border: 1.5px solid color-mix(in srgb, var(--ink) 20%, transparent);
   background: var(--bg-2);
-  corner-shape: squircle;
 }
 
 .place-media img {
@@ -1686,63 +1754,251 @@ h2 {
   transition: transform 280ms var(--ease-out);
 }
 
+.place-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.85rem 0.95rem 0.95rem;
+}
+
+.place-name {
+  font-family: var(--sans);
+  font-size: 1.08rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.place-region {
+  font-family: var(--serif);
+  font-size: 0.95rem;
+  font-weight: 300;
+  color: var(--text-2);
+}
+
+/* 2. Full-Bleed City Postcards */
+.visit-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.1rem, 2vw, 1.5rem);
+}
+
+.postcard {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1.5px solid var(--ink);
+  background: var(--ink);
+  box-shadow: 0.3rem 0.3rem 0 color-mix(in srgb, var(--ink) 20%, transparent);
+  transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
+}
+
+.postcard img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 320ms var(--ease-out);
+}
+
+.postcard::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(15, 15, 14, 0.08) 0%, rgba(15, 15, 14, 0.14) 48%, rgba(15, 15, 14, 0.84) 100%);
+  pointer-events: none;
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .place-card:hover .place-media img,
-  .play-card:hover .place-media img {
-    transform: scale(1.04);
+  .postcard:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 0.42rem 0.42rem 0 color-mix(in srgb, var(--ink) 28%, transparent);
+  }
+  .postcard:hover img {
+    transform: scale(1.05);
   }
 }
 
-.place-meta {
+.postcard-code {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.85rem;
+  z-index: 2;
+  padding: 0.22rem 0.62rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(15, 15, 14, 0.56);
+  backdrop-filter: blur(6px);
+  color: #ffffff;
+  font-family: var(--sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.postcard-overlay {
+  position: absolute;
+  left: 1.15rem;
+  right: 1.15rem;
+  bottom: 1rem;
+  z-index: 2;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 0.75rem;
-  min-width: 0;
 }
 
-.place-name {
-  font-family: var(--serif);
-  font-size: var(--text-body);
-  font-weight: 400;
-  color: var(--ink);
+.postcard-name {
+  font-family: var(--sans);
+  font-size: clamp(1.25rem, 2vw, 1.55rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  line-height: 1.1;
 }
 
-.place-years {
+.postcard-sub {
   font-family: var(--serif);
-  font-size: var(--text-sm);
+  font-size: 0.94rem;
   font-weight: 300;
-  font-variant-numeric: tabular-nums;
-  color: var(--muted);
+  color: rgba(255, 255, 255, 0.84);
 }
 
-/* Auto-Looping Games Arcade (Smooth 60fps — no skew distortion) */
+/* 3. Poster-Proportioned Asymmetric Games Bento */
+.play-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-rows: minmax(14rem, auto);
+  gap: clamp(1rem, 2vw, 1.45rem);
+}
+
+.play-card {
+  position: relative;
+  grid-column: span 4;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1.5px solid var(--ink);
+  background: var(--ink);
+  box-shadow: 0.3rem 0.3rem 0 color-mix(in srgb, var(--ink) 20%, transparent);
+  transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
+}
+
+.play-card--wide {
+  grid-column: 1 / span 8;
+  grid-row: 1;
+  min-height: 16.5rem;
+}
+
+.play-card--tall {
+  grid-column: 9 / span 4;
+  grid-row: 1 / span 2;
+}
+
+.play-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 320ms var(--ease-out);
+}
+
+.play-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(15, 15, 14, 0) 45%, rgba(15, 15, 14, 0.86) 100%);
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .play-card:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 0.42rem 0.42rem 0 color-mix(in srgb, var(--ink) 28%, transparent);
+  }
+  .play-card:hover img {
+    transform: scale(1.04);
+  }
+}
+
+.play-overlay {
+  position: absolute;
+  left: 1.1rem;
+  right: 1.1rem;
+  bottom: 0.95rem;
+  z-index: 2;
+}
+
+.play-title {
+  font-family: var(--sans);
+  font-size: clamp(1.18rem, 1.7vw, 1.42rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+/* 4. Dark Ink Arcade Cabinet */
+.arcade-cabinet {
+  padding: clamp(1.5rem, 3vw, 2.35rem);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-lg);
+  background: var(--ink);
+  color: var(--starlight);
+  box-shadow: 0.45rem 0.45rem 0 color-mix(in srgb, var(--ink) 26%, transparent);
+}
+
+.arcade-cabinet-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding-bottom: 1.25rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid rgba(239, 236, 228, 0.18);
+}
+
+.arcade-cabinet .sub-heading {
+  color: var(--starlight);
+}
+
+.arcade-count {
+  font-family: var(--serif);
+  font-size: 0.95rem;
+  font-weight: 300;
+  color: rgba(239, 236, 228, 0.72);
+}
+
 .arcade-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(1rem, 2vw, 1.45rem);
+  gap: clamp(0.95rem, 1.8vw, 1.35rem);
 }
 
 .arcade-card {
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
-  transition: transform 140ms var(--ease-out);
+  height: 100%;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(239, 236, 228, 0.18);
+  background: #171715;
+  overflow: hidden;
+  transition: transform 180ms var(--ease-out), border-color 180ms var(--ease-out), background-color 180ms var(--ease-out);
 }
 
 .arcade-card:active {
   transform: scale(0.97);
 }
 
+.arcade-card:focus-visible {
+  outline-color: var(--starlight);
+}
+
 .arcade-media {
   position: relative;
   aspect-ratio: 16 / 10;
-  border-radius: var(--radius-md);
   overflow: hidden;
-  border: 1.5px solid color-mix(in srgb, var(--ink) 20%, transparent);
-  background: var(--bg-2);
-  corner-shape: squircle;
-  transition: border-color 180ms var(--ease-out), transform 200ms var(--ease-out);
+  background: #0b0b0a;
+  border-bottom: 1px solid rgba(239, 236, 228, 0.12);
 }
 
 .arcade-media video {
@@ -1751,10 +2007,46 @@ h2 {
   object-fit: cover;
 }
 
+.arcade-foot {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.72rem 0.85rem;
+}
+
+.arcade-num {
+  font-family: var(--sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: rgba(239, 236, 228, 0.52);
+}
+
+.arcade-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--sans);
+  font-size: 0.96rem;
+  font-weight: 500;
+  color: var(--starlight);
+  line-height: 1.25;
+}
+
+.arcade-foot .arrow {
+  width: 0.92rem;
+  height: 0.92rem;
+  color: rgba(239, 236, 228, 0.7);
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .arcade-card:hover .arcade-media {
-    border-color: var(--ink);
-    transform: translateY(-2px);
+  .arcade-card:hover {
+    border-color: rgba(239, 236, 228, 0.65);
+    background: #1f1f1c;
+    transform: translateY(-3px);
+  }
+  .arcade-card:hover .arcade-foot .arrow {
+    color: var(--starlight);
+    transform: translate(2px, -2px);
   }
 }
 
@@ -2275,7 +2567,33 @@ h2 {
     border-top: 1.5px solid var(--line);
   }
 
-  .play-grid,
+  .places-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .places-grid::before {
+    display: none;
+  }
+
+  .play-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: auto;
+  }
+
+  .play-card,
+  .play-card--wide,
+  .play-card--tall {
+    grid-column: auto;
+    grid-row: auto;
+    min-height: 0;
+    aspect-ratio: 16 / 10;
+  }
+
+  .play-card--wide {
+    grid-column: span 2;
+    aspect-ratio: 16 / 7;
+  }
+
   .arcade-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -2298,9 +2616,15 @@ h2 {
   .record-grid,
   .places-grid,
   .visit-grid,
+  .play-grid,
   .zc-speaker-grid,
   .score-list {
     grid-template-columns: 1fr;
+  }
+
+  .play-card--wide {
+    grid-column: auto;
+    aspect-ratio: 16 / 10;
   }
 
   .record-ap,
