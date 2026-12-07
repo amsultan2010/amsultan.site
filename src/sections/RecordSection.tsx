@@ -130,7 +130,7 @@ export function RecordSection() {
         </div>
 
         {/* Refined SAT 1590 Monochrome Clear Liquid Glass Showcase */}
-        <article id="sat-score" className="relative">
+        <article id="sat-score" data-glisse-refraction="off" className="relative">
           <Glass
             variant="clear"
             style={{

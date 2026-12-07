@@ -29,21 +29,40 @@ export function HomeApp() {
     let smooth: Lenis | null = null;
     let tick: ((time: number) => void) | null = null;
 
+    let scrollIdleTimer = 0;
+    let isScrollingClass = false;
+    const markScrolling = () => {
+      if (!isScrollingClass) {
+        isScrollingClass = true;
+        document.documentElement.classList.add("is-scrolling");
+      }
+      window.clearTimeout(scrollIdleTimer);
+      scrollIdleTimer = window.setTimeout(() => {
+        isScrollingClass = false;
+        document.documentElement.classList.remove("is-scrolling");
+      }, 140);
+    };
+
     if (!reduced) {
       ScrollTrigger.config({ ignoreMobileResize: true });
       smooth = new Lenis({
-        lerp: 0.072,
-        wheelMultiplier: 0.72,
-        touchMultiplier: 0.85,
+        lerp: 0.085,
+        wheelMultiplier: 0.78,
+        touchMultiplier: 0.9,
         smoothWheel: true,
         syncTouch: false,
       });
       lenisRef.current = smooth;
-      smooth.on("scroll", ScrollTrigger.update);
+      smooth.on("scroll", () => {
+        markScrolling();
+        ScrollTrigger.update();
+      });
 
       tick = (time: number) => smooth?.raf(time * 1000);
       gsap.ticker.add(tick);
-      gsap.ticker.lagSmoothing(0);
+      gsap.ticker.lagSmoothing(500, 33);
+    } else {
+      window.addEventListener("scroll", markScrolling, { passive: true });
     }
 
     // Track active chapter without re-rendering HomeApp or any of its 7 sections
@@ -85,6 +104,9 @@ export function HomeApp() {
 
     return () => {
       window.removeEventListener("load", refresh);
+      window.removeEventListener("scroll", markScrolling);
+      window.clearTimeout(scrollIdleTimer);
+      document.documentElement.classList.remove("is-scrolling");
       triggers.forEach((t) => t.kill());
       if (tick) gsap.ticker.remove(tick);
       smooth?.destroy();

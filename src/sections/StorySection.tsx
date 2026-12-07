@@ -49,7 +49,7 @@ export function StorySection() {
             start: "top top",
             end: "+=95%",
             pin: true,
-            scrub: 0.28,
+            scrub: true,
             anticipatePin: 1,
             invalidateOnRefresh: true,
           },

@@ -55,7 +55,7 @@ export function LifeSection() {
               yPercent: shift,
               ease: "none",
               force3D: true,
-              scrollTrigger: { trigger: img.parentElement, start: "top bottom", end: "bottom top", scrub: 0.35 },
+              scrollTrigger: { trigger: img.parentElement, start: "top bottom", end: "bottom top", scrub: true },
             },
           );
         });
@@ -117,6 +117,7 @@ export function LifeSection() {
       id="life"
       data-chapter="life"
       data-theme="light"
+      data-glisse-refraction="off"
       aria-labelledby="life-heading"
       className="relative starlight-chapter py-24 sm:py-32 overflow-hidden"
     >

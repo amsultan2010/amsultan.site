@@ -21,7 +21,7 @@ const SHAPE_TYPES = ["ring", "square", "rect", "triangle", "line", "pill", "dot"
 
 export function initBgField(canvas, options = {}) {
   if (!canvas) return () => {};
-  const ctx = canvas.getContext("2d", { alpha: true, desynchronized: true });
+  const ctx = canvas.getContext("2d", { alpha: true });
   if (!ctx) return () => {};
 
   const isDark = options.theme === "dark";
@@ -38,7 +38,7 @@ export function initBgField(canvas, options = {}) {
   let targetPointerX = 0;
 
   const rand = mulberry32(isDark ? 20261208 : 20261129);
-  const shapeCount = isLocal ? 54 : 108;
+  const shapeCount = isLocal ? 42 : 78;
   const WORLD_HEIGHT = isLocal ? 2000 : 5400;
   const cols = 6;
   const rows = Math.ceil(shapeCount / cols);
@@ -69,7 +69,8 @@ export function initBgField(canvas, options = {}) {
   });
 
   const resize = () => {
-    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const rawDpr = window.devicePixelRatio || 1;
+    dpr = window.innerWidth >= 1440 ? 1 : Math.min(rawDpr, 1.25);
     if (isLocal && canvas.parentElement) {
       const rect = canvas.parentElement.getBoundingClientRect();
       vw = Math.max(1, Math.round(rect.width));
@@ -85,39 +86,46 @@ export function initBgField(canvas, options = {}) {
   };
 
   function drawParallelWaves(scrollY) {
-    const spacing = Math.max(104, Math.min(150, vh / 5.8));
+    const spacing = Math.max(112, Math.min(156, vh / 5.5));
     const waveCount = Math.ceil(vh / spacing) + 2;
     const wavelength = Math.max(640, vw * 0.68);
     const amplitude = 30;
-    const step = 38;
+    const step = 52;
     const baseScrollShift = (scrollY * 0.14) % spacing;
+
+    const styles = isDark
+      ? [
+          { stroke: "rgba(239, 236, 228, 0.17)", width: 1.35 },
+          { stroke: "rgba(239, 236, 228, 0.12)", width: 1.15 },
+          { stroke: "rgba(239, 236, 228, 0.08)", width: 1 },
+        ]
+      : [
+          { stroke: "rgba(15, 15, 14, 0.16)", width: 1.35 },
+          { stroke: "rgba(68, 67, 64, 0.12)", width: 1.15 },
+          { stroke: "rgba(90, 88, 83, 0.09)", width: 1 },
+        ];
 
     ctx.save();
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
 
-    for (let i = -1; i <= waveCount; i++) {
-      const yBase = i * spacing - baseScrollShift + 60;
-      const xOffset = i * 48;
-      const tilt = ((i % 3) - 1) * 0.012;
-
+    // Batch all waves of the same tier into 3 stroke() calls instead of 12+
+    for (let tier = 0; tier < 3; tier++) {
       ctx.beginPath();
-      for (let x = -40; x <= vw + 40; x += step) {
-        const theta = ((x - phase + xOffset) / wavelength) * Math.PI * 2;
-        const y = yBase + Math.sin(theta) * amplitude + (x - vw * 0.5) * tilt;
-        if (x === -40) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+      for (let i = -1; i <= waveCount; i++) {
+        if (((i % 3) + 3) % 3 !== tier) continue;
+        const yBase = i * spacing - baseScrollShift + 60;
+        const xOffset = i * 48;
+        const tilt = (tier - 1) * 0.012;
+        for (let x = -40; x <= vw + 40; x += step) {
+          const theta = ((x - phase + xOffset) / wavelength) * Math.PI * 2;
+          const y = yBase + Math.sin(theta) * amplitude + (x - vw * 0.5) * tilt;
+          if (x === -40) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
       }
-
-      if (isDark) {
-        ctx.strokeStyle =
-          i % 3 === 0 ? "rgba(239, 236, 228, 0.17)" : i % 3 === 1 ? "rgba(239, 236, 228, 0.12)" : "rgba(239, 236, 228, 0.08)";
-        ctx.lineWidth = i % 3 === 0 ? 1.35 : i % 3 === 1 ? 1.15 : 1;
-      } else {
-        ctx.strokeStyle =
-          i % 3 === 0 ? "rgba(15, 15, 14, 0.16)" : i % 3 === 1 ? "rgba(68, 67, 64, 0.12)" : "rgba(90, 88, 83, 0.09)";
-        ctx.lineWidth = i % 3 === 0 ? 1.35 : i % 3 === 1 ? 1.15 : 1;
-      }
+      ctx.strokeStyle = styles[tier].stroke;
+      ctx.lineWidth = styles[tier].width;
       ctx.stroke();
     }
     ctx.restore();
@@ -253,17 +261,36 @@ export function initBgField(canvas, options = {}) {
     io.observe(canvas);
   }
 
+  const obsidianChapters = !isLocal ? Array.from(document.querySelectorAll(".obsidian-chapter")) : [];
+  const isOccludedByDark = () => {
+    for (let i = 0; i < obsidianChapters.length; i++) {
+      const r = obsidianChapters[i].getBoundingClientRect();
+      if (r.top <= -2 && r.bottom >= vh + 2) return true;
+    }
+    return false;
+  };
+
   let lastPaint = 0;
+  let lastScrollY = -1;
   const loop = (now) => {
     if (document.hidden || !isVisible) {
       rafId = 0;
       return;
     }
-    if (now - lastPaint >= 15.5) {
+    const currentScrollY = window.scrollY || 0;
+    const scrolling = Math.abs(currentScrollY - lastScrollY) > 0.25;
+    // Smooth 60fps while scrolling so parallax tracks scroll 1:1; calm 28fps when idle
+    // so full-screen canvas repaints don't constantly invalidate Chromium backdrop-filters.
+    const interval = scrolling ? 16 : 34;
+    if (now - lastPaint >= interval) {
+      const dtScale = Math.min(2.5, (now - lastPaint) / 16.67 || 1);
       lastPaint = now;
-      phase += 0.52;
-      pointerX += (targetPointerX - pointerX) * 0.06;
-      draw();
+      lastScrollY = currentScrollY;
+      if (!isOccludedByDark()) {
+        phase += 0.45 * dtScale;
+        pointerX += (targetPointerX - pointerX) * Math.min(1, 0.06 * dtScale);
+        draw();
+      }
     }
     rafId = requestAnimationFrame(loop);
   };

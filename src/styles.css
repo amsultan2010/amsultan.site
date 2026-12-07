@@ -218,7 +218,6 @@
   display: flex;
   width: max-content;
   white-space: nowrap;
-  will-change: transform;
   user-select: none;
   pointer-events: none;
 }
@@ -435,6 +434,15 @@ a.bio-inline:active {
 
 .slide-chevron {
   animation: chevron-wave 1.8s var(--ease-in-out) infinite;
+}
+
+/* Scroll-active compositor fast path: drop Chromium's multi-pass SVG displacement
+   only while actively scrolling so every frame stays locked at 60-120fps, while
+   preserving native GPU frost, saturation, translucency, and Glisse's lit rim.
+   Full live optical refraction restores automatically once scrolling settles. */
+html.is-scrolling .lg-glass {
+  -webkit-backdrop-filter: blur(var(--lg-blur, 5px)) var(--lg-finish, saturate(1.5)) !important;
+  backdrop-filter: blur(var(--lg-blur, 5px)) var(--lg-finish, saturate(1.5)) !important;
 }
 
 /* Reduced motion overrides */
