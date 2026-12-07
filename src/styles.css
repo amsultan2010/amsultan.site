@@ -36,7 +36,7 @@
   --lg-blur: 5px;
   --lg-glass-bend: 1.45;
   --lg-glass-dispersion: 0;
-  --lg-corner-shape: squircle;
+  --lg-corner-shape: round;
   --lg-rim-shine: 1;
 
   /* 2-family typography: Google Sans + Anthropic Serif */
@@ -203,7 +203,7 @@
   top: max(0.75rem, env(safe-area-inset-top));
 }
 
-/* Ambient viewport-fixed geometric wave canvas */
+/* Ambient viewport-fixed geometric wave backdrop (pure GPU compositor, zero canvas redraws) */
 .bg-field {
   position: fixed;
   inset: 0;
@@ -211,6 +211,39 @@
   height: 100vh;
   z-index: 0;
   pointer-events: none;
+}
+
+@keyframes bg-wave-drift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-720px, 0, 0);
+  }
+}
+
+.bg-waves-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: calc(100% + 720px);
+  background-size: 720px 390px;
+  background-repeat: repeat;
+  animation: bg-wave-drift 28s linear infinite;
+  will-change: transform;
+}
+
+/* Pause ambient wave drift during active scroll so Chromium never invalidates
+   backdrop-filters from background wave movement while scrolling */
+html.is-scrolling .bg-waves-layer {
+  animation-play-state: paused;
+}
+
+/* Nested glass buttons inside a glass panel skip redundant double backdrop-filter */
+.lg-glass[data-within] {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
 }
 
 /* Giant kinetic backdrop typography behind liquid glass */
@@ -225,16 +258,16 @@
 .kinetic-word-giant {
   font-family: var(--sans);
   font-weight: 600;
-  font-size: clamp(5.5rem, 16vw, 15rem);
-  line-height: 0.88;
+  font-size: clamp(4.4rem, 11.5vw, 10.5rem);
+  line-height: 0.9;
   letter-spacing: -0.055em;
 }
 
 .kinetic-word-serif {
   font-family: var(--serif-display);
   font-weight: 300;
-  font-size: clamp(5.5rem, 16vw, 15rem);
-  line-height: 0.88;
+  font-size: clamp(4.4rem, 11.5vw, 10.5rem);
+  line-height: 0.9;
   letter-spacing: -0.03em;
 }
 
@@ -451,6 +484,9 @@ html.is-scrolling .lg-glass {
   *::before,
   *::after {
     scroll-behavior: auto !important;
+  }
+  .bg-waves-layer {
+    animation: none;
   }
   .photo-zoom {
     transition: none;
