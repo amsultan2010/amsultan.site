@@ -38,7 +38,6 @@ export function StorySection() {
     () => {
       const mm = gsap.matchMedia();
 
-      // Desktop pinned scrollytelling stage
       mm.add("(min-width: 961px) and (prefers-reduced-motion: no-preference)", () => {
         const tokens = gsap.utils.toArray<HTMLElement>("[data-story-token]");
         const factItems = gsap.utils.toArray<HTMLElement>("[data-story-fact]");
@@ -76,7 +75,6 @@ export function StorySection() {
           );
       });
 
-      // Mobile / tablet non-pinned smooth scrub
       mm.add("(max-width: 960px) and (prefers-reduced-motion: no-preference)", () => {
         const tokens = gsap.utils.toArray<HTMLElement>("[data-story-token]");
         gsap.fromTo(
@@ -111,17 +109,15 @@ export function StorySection() {
         ref={pinRef}
         className="relative min-h-[82vh] lg:min-h-[100dvh] flex flex-col justify-center py-20 lg:py-16"
       >
-        {/* Giant kinetic typography backdrop for Glisse refraction */}
         <div
           data-glisse-backdrop=""
-          className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 flex flex-col gap-2 opacity-[0.085] text-[#0f0f0e]"
+          className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 flex flex-col gap-2 opacity-[0.075] text-[#0f0f0e]"
         >
           <KineticMarquee words={["machine learning", "building", "shipping", "riyadh"]} direction="left" speed={18} />
-          <KineticMarquee words={["cycls", "crosscode", "z combinator", "1590 sat"]} direction="right" speed={16} />
+          <KineticMarquee words={["cycls", "crosscode", "z combinator", "pytorch"]} direction="right" speed={16} />
         </div>
 
         <div className="site-container grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-12">
-          {/* Manifesto column */}
           <div className="lg:col-span-7">
             <p className="font-serif-display font-light text-[clamp(1.95rem,3.8vw,3.35rem)] leading-[1.24] tracking-[-0.018em] text-[#0f0f0e] text-pretty">
               {MANIFESTO_SEGMENTS.map((seg, i) => {
@@ -178,10 +174,9 @@ export function StorySection() {
             </p>
           </div>
 
-          {/* Refracting Glisse Liquid Glass Facts Card */}
           <div className="lg:col-span-5">
             <Glass
-              variant="regular"
+              variant="clear"
               style={{ borderRadius: 28, padding: "clamp(1.75rem, 3vw, 2.35rem)" }}
             >
               <ul className="flex flex-col gap-7">
@@ -189,7 +184,7 @@ export function StorySection() {
                   <li key={idx} className="flex flex-col gap-3">
                     <span
                       data-story-rule
-                      className="section-rule bg-[#0f0f0e]/22"
+                      className="section-rule bg-[#0f0f0e]/24"
                       aria-hidden="true"
                     />
                     <span
@@ -197,7 +192,7 @@ export function StorySection() {
                       className={
                         fact.emphasis
                           ? "font-sans-display font-semibold text-[1.22rem] sm:text-[1.35rem] leading-[1.35] tracking-[-0.02em] text-[#0f0f0e]"
-                          : "font-serif-body font-light text-[1.125rem] leading-[1.52] text-[#1c1c1a]"
+                          : "font-serif-body font-light text-[1.125rem] leading-[1.52] text-[#0f0f0e]"
                       }
                     >
                       {fact.text}

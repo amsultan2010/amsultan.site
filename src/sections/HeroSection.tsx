@@ -24,7 +24,6 @@ export function HeroSection({ onScrollToStory }: { onScrollToStory: () => void }
           .from("[data-hero-cta]", { y: 10, opacity: 0, duration: 0.38 }, "-=0.34")
           .from("[data-hero-stage]", { y: 18, scale: 0.985, duration: 0.56 }, "-=0.34");
 
-        // Kinetic split parallax as you scroll out of the hero
         gsap.to("[data-hero-left-word]", {
           xPercent: -6,
           ease: "none",
@@ -38,20 +37,18 @@ export function HeroSection({ onScrollToStory }: { onScrollToStory: () => void }
           scrollTrigger: { trigger: sectionRef.current, start: "top top", end: "bottom top", scrub: true },
         });
 
-        // Stage image depth & cinematic zoom parallax
         gsap.fromTo(
           "[data-hero-stage-img]",
-          { scale: 1.09, yPercent: -4 },
+          { scale: 1.14, yPercent: -4 },
           {
-            scale: 1.0,
-            yPercent: 5,
+            scale: 1.08,
+            yPercent: 4,
             ease: "none",
             force3D: true,
             scrollTrigger: { trigger: sectionRef.current, start: "top top", end: "bottom top", scrub: true },
           },
         );
 
-        // Subtle kinetic backdrop drift
         gsap.to("[data-hero-bg-type]", {
           xPercent: -14,
           ease: "none",
@@ -77,7 +74,6 @@ export function HeroSection({ onScrollToStory }: { onScrollToStory: () => void }
       data-theme="light"
       className="relative min-h-[100dvh] flex flex-col justify-between pt-[max(1.75rem,env(safe-area-inset-top))] pb-24 sm:pb-28 overflow-hidden"
     >
-      {/* Oversized kinetic watermark behind hero */}
       <div
         data-hero-bg-type
         data-glisse-backdrop=""
@@ -88,7 +84,6 @@ export function HeroSection({ onScrollToStory }: { onScrollToStory: () => void }
       </div>
 
       <div className="site-container flex flex-col gap-7 sm:gap-9 pt-2 sm:pt-5">
-        {/* Top editorial row */}
         <header className="flex flex-wrap items-center justify-between gap-6">
           <div className="flex items-center gap-4 sm:gap-6 min-w-0">
             <span
@@ -101,7 +96,7 @@ export function HeroSection({ onScrollToStory }: { onScrollToStory: () => void }
                 width={HERO_DATA.portrait.width}
                 height={HERO_DATA.portrait.height}
                 fetchPriority="high"
-                className="size-full object-cover object-[center_22%]"
+                className="absolute inset-0 size-full object-cover object-[center_22%]"
               />
             </span>
 
@@ -143,7 +138,6 @@ export function HeroSection({ onScrollToStory }: { onScrollToStory: () => void }
             </div>
           </div>
 
-          {/* Primary Glisse Filled Liquid Glass CTA */}
           <div data-hero-cta className="shrink-0">
             <Button
               variant="filled"
@@ -172,7 +166,7 @@ export function HeroSection({ onScrollToStory }: { onScrollToStory: () => void }
             width={HERO_DATA.stage.width}
             height={HERO_DATA.stage.height}
             fetchPriority="high"
-            className="size-full object-cover object-[center_32%]"
+            className="absolute inset-0 size-full object-cover object-[center_32%]"
           />
 
           <div
@@ -180,7 +174,6 @@ export function HeroSection({ onScrollToStory }: { onScrollToStory: () => void }
             className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-black/78 via-black/38 to-transparent"
           />
 
-          {/* Glisse Liquid Glass controls directly refracting the live stage photo */}
           <div
             data-theme="dark"
             className="absolute inset-x-4 sm:inset-x-6 bottom-4 sm:bottom-6 flex flex-wrap items-center justify-between gap-3"
@@ -200,7 +193,7 @@ export function HeroSection({ onScrollToStory }: { onScrollToStory: () => void }
               style={{ borderRadius: 999, padding: "9px 18px" }}
               className="hidden sm:inline-flex items-center font-sans-display text-[0.9rem] font-semibold text-white tracking-[-0.01em]"
             >
-              1590 sat · cycls · fschoolai · crosscode · z combinator
+              {HERO_DATA.stage.caption}
             </Glass>
           </div>
         </figure>

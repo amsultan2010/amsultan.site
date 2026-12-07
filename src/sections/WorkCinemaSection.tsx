@@ -4,6 +4,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
 import { Button, Glass } from "glisse";
+import { BgField } from "@/components/BgField";
 import { ArrowUpRightIcon } from "@/components/Icons";
 import { KineticMarquee } from "@/components/KineticMarquee";
 import { WORK_ITEMS, type WorkItem } from "@/data/portfolio";
@@ -19,42 +20,39 @@ const THEME_STYLES: Record<
     bullet: string;
     glassTheme: "dark" | "light";
     glassTint?: string;
-    btnTint: string;
   }
 > = {
   cycls: {
     cardBg: "bg-[#0d0d10] border border-white/15",
     text: "text-[#efece4]",
-    muted: "text-[#efece4]/74",
-    bullet: "bg-[#efece4]/55",
+    muted: "text-[#efece4]/78",
+    bullet: "bg-[#efece4]/60",
     glassTheme: "dark",
-    btnTint: "#efece4",
+    glassTint: "rgba(10, 10, 14, 0.42)",
   },
   fschoolai: {
     cardBg: "bg-[#0a689f] border border-white/20",
     text: "text-white",
-    muted: "text-white/86",
+    muted: "text-white/88",
     bullet: "bg-white/75",
     glassTheme: "dark",
-    glassTint: "rgba(10, 104, 159, 0.35)",
-    btnTint: "#0a689f",
+    glassTint: "rgba(8, 72, 114, 0.36)",
   },
   crosscode: {
     cardBg: "bg-[#efece4] border border-[#0f0f0e]/20",
     text: "text-[#0f0f0e]",
-    muted: "text-[#444340]",
-    bullet: "bg-[#0f0f0e]/60",
+    muted: "text-[#3a3936]",
+    bullet: "bg-[#0f0f0e]/65",
     glassTheme: "light",
-    btnTint: "#0f0f0e",
+    glassTint: "rgba(239, 236, 228, 0.44)",
   },
   downforce: {
     cardBg: "bg-[#c6de41] border border-[#11343c]/25",
     text: "text-[#11343c]",
-    muted: "text-[#11343c]/85",
+    muted: "text-[#11343c]/88",
     bullet: "bg-[#11343c]/70",
     glassTheme: "light",
-    glassTint: "rgba(198, 222, 65, 0.38)",
-    btnTint: "#11343c",
+    glassTint: "rgba(198, 222, 65, 0.42)",
   },
 };
 
@@ -99,7 +97,6 @@ export function WorkCinemaSection() {
         return () => split?.revert();
       });
 
-      // Desktop pinned horizontal cinema with velocity skew & counter-parallax media
       mm.add("(min-width: 961px) and (prefers-reduced-motion: no-preference)", () => {
         const pin = pinRef.current;
         const track = trackRef.current;
@@ -141,9 +138,9 @@ export function WorkCinemaSection() {
           if (!media) return;
           gsap.fromTo(
             media,
-            { xPercent: -5, scale: 1.12 },
+            { xPercent: -4, scale: 1.12 },
             {
-              xPercent: 5,
+              xPercent: 4,
               scale: 1.12,
               ease: "none",
               force3D: true,
@@ -171,10 +168,12 @@ export function WorkCinemaSection() {
       aria-labelledby="work-heading"
       className="relative obsidian-chapter rounded-t-[36px] sm:rounded-t-[48px] overflow-hidden"
     >
-      {/* Kinetic background typography streaming behind the cinema */}
+      {/* Crisp white waves & geometric shapes flowing across the dark Work chapter */}
+      <BgField theme="dark" local />
+
       <div
         data-glisse-backdrop=""
-        className="pointer-events-none absolute inset-x-0 top-24 opacity-[0.065] text-[#efece4]"
+        className="pointer-events-none absolute inset-x-0 top-24 opacity-[0.06] text-[#efece4] z-[1]"
       >
         <KineticMarquee
           words={["work", "shipped", "cycls", "fschoolai", "crosscode", "downforce"]}
@@ -183,7 +182,7 @@ export function WorkCinemaSection() {
         />
       </div>
 
-      <div ref={pinRef} className="relative min-h-[100dvh] flex flex-col justify-center py-16 lg:py-12 gap-8">
+      <div ref={pinRef} className="relative z-10 min-h-[100dvh] flex flex-col justify-center py-16 lg:py-12 gap-8">
         <div className="site-container flex flex-col gap-4">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <h2 id="work-heading" data-work-heading className="section-heading text-[#efece4]">
@@ -191,7 +190,7 @@ export function WorkCinemaSection() {
             </h2>
 
             <div className="hidden lg:flex items-center gap-4" aria-hidden="true">
-              <span className="font-sans-display text-[0.9375rem] font-medium text-[#efece4]/72 tabular-nums-strict">
+              <span className="font-sans-display text-[0.9375rem] font-medium text-[#efece4]/76 tabular-nums-strict">
                 {WORK_ITEMS[activeIndex]?.name}
               </span>
               <span className="w-36 h-[3px] rounded-full bg-white/15 overflow-hidden block">
@@ -218,34 +217,37 @@ export function WorkCinemaSection() {
                   data-hcard
                   className={`work-stage-card ${s.cardBg} shadow-[0_28px_80px_rgba(0,0,0,0.45)]`}
                 >
-                  {/* Full-bleed parallax preview media marked as Glisse backdrop */}
-                  <div className="relative min-h-[16rem] sm:min-h-[21rem] overflow-hidden">
+                  {/* Full-bleed parallax preview media — eager loaded & absolute inset-0 so all 4 thumbnails fill edge-to-edge */}
+                  <div className="relative min-h-[17rem] sm:min-h-[22rem] overflow-hidden bg-black/20">
                     <img
                       data-hmedia
                       data-glisse-backdrop=""
-                      loading="lazy"
                       decoding="async"
                       src={item.image}
                       width={1024}
                       height={512}
                       alt={item.imageAlt}
-                      className="size-full object-cover"
+                      className="absolute inset-0 size-full object-cover"
                     />
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-black/15"
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/10"
                     />
                   </div>
 
-                  {/* Glisse Liquid Glass overlapping dock bending the project media */}
+                  {/* Translucent clear Glisse Liquid Glass overlapping dock */}
                   <div
                     data-theme={s.glassTheme}
                     className="relative -mt-12 mx-3 sm:mx-5 mb-4 sm:mb-5 z-10"
                   >
                     <Glass
-                      variant="regular"
+                      variant="clear"
                       tint={s.glassTint}
-                      style={{ borderRadius: 22, padding: "clamp(1.25rem, 2.2vw, 1.75rem)" }}
+                      style={{
+                        borderRadius: 22,
+                        padding: "clamp(1.25rem, 2.2vw, 1.75rem)",
+                        "--lg-blur": "8px",
+                      } as React.CSSProperties}
                       className="flex flex-col gap-5"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-4">

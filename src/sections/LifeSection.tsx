@@ -44,13 +44,14 @@ export function LifeSection() {
           );
         }
 
+        // Safe full-bleed parallax: scale 1.18 guarantees zero gaps during ±5% travel
         gsap.utils.toArray<HTMLElement>("[data-parallax-img]").forEach((img, idx) => {
-          const shift = idx % 2 === 0 ? 7 : -7;
+          const shift = idx % 2 === 0 ? 5 : -5;
           gsap.fromTo(
             img,
-            { scale: 1.12, yPercent: -shift },
+            { scale: 1.18, yPercent: -shift },
             {
-              scale: 1.04,
+              scale: 1.18,
               yPercent: shift,
               ease: "none",
               force3D: true,
@@ -127,7 +128,7 @@ export function LifeSection() {
           <span data-life-rule className="section-rule bg-[#0f0f0e]/18" aria-hidden="true" />
         </div>
 
-        {/* Where I've Lived — Parallax skyline postcards with Glisse Liquid Glass captions */}
+        {/* Where I've Lived — Edge-to-edge full-bleed skyline postcards with clear Liquid Glass captions */}
         <div className="flex flex-col gap-6">
           <h3 className="font-sans-display font-semibold text-[1.45rem] tracking-[-0.025em] text-[#0f0f0e]">
             where i&apos;ve lived
@@ -141,17 +142,16 @@ export function LifeSection() {
                 <img
                   data-parallax-img
                   data-glisse-backdrop=""
-                  loading="lazy"
                   decoding="async"
                   src={place.image}
                   width={place.width}
                   height={place.height}
                   alt={place.alt}
-                  className="size-full object-cover"
+                  className="absolute inset-0 size-full object-cover"
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/60 via-black/20 to-transparent"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/62 via-black/22 to-transparent"
                 />
                 <div data-theme="dark" className="absolute inset-x-3 bottom-3">
                   <Glass
@@ -186,17 +186,16 @@ export function LifeSection() {
                 <img
                   data-parallax-img
                   data-glisse-backdrop=""
-                  loading="lazy"
                   decoding="async"
                   src={v.image}
                   width={v.width}
                   height={v.height}
                   alt={v.alt}
-                  className="size-full object-cover"
+                  className="absolute inset-0 size-full object-cover"
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/55 to-transparent"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/58 to-transparent"
                 />
                 <div data-theme="dark" className="absolute inset-x-3 bottom-3">
                   <Glass
@@ -234,13 +233,12 @@ export function LifeSection() {
                 >
                   <img
                     data-glisse-backdrop=""
-                    loading="lazy"
                     decoding="async"
                     src={g.image}
                     width={g.width}
                     height={g.height}
                     alt={g.alt}
-                    className="size-full object-cover"
+                    className="absolute inset-0 size-full object-cover"
                   />
                   <div
                     aria-hidden="true"
@@ -261,7 +259,7 @@ export function LifeSection() {
           </ul>
         </div>
 
-        {/* Stupid Games I Made — Playable Arcade with Glisse Liquid Glass buttons over live video */}
+        {/* Stupid Games I Made */}
         <div className="flex flex-col gap-6">
           <h3 className="font-sans-display font-semibold text-[1.45rem] tracking-[-0.025em] text-[#0f0f0e]">
             stupid games i made
@@ -282,13 +280,13 @@ export function LifeSection() {
                     poster={game.poster}
                     aria-hidden="true"
                     data-arcade-loop
-                    className="size-full object-cover photo-zoom"
+                    className="absolute inset-0 size-full object-cover photo-zoom"
                   >
                     <source src={game.video} type="video/mp4" />
                   </video>
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/65 to-transparent"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/68 to-transparent"
                   />
                   <div
                     data-theme="dark"

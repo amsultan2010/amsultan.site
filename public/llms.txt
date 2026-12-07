@@ -1,8 +1,8 @@
 # Abdullah Sultan
 
 > Abdullah Sultan is a student founder based in Riyadh, Saudi Arabia. He is
-> self-learning machine learning and artificial intelligence through
-> DataCamp, Kaggle, and StatQuest. He has shipped AI products at an
+> self-learning machine learning, artificial intelligence, and PyTorch through
+> Kaggle, papers, and StatQuest. He has shipped AI products at an
 > early-stage startup, builds developer tools, and runs a student-run startup
 > incubator.
 > He is an 11th-grade junior at the American International School Riyadh (AIS-R).
@@ -60,8 +60,7 @@ Canonical site: https://abdullahsultan.tech/
   ahead, in the highest course on offer. Four self-studied AP exams:
   Precalculus 5, Computer Science Principles 5, Computer Science A 4,
   Psychology 4.
-- Certifications (2026): Associate AI Engineer for Data Scientists career
-  track (DataCamp, in progress), AI Fluency: Framework and Foundations
+- Certifications & Study (2026): Self-studying PyTorch, AI Fluency: Framework and Foundations
   (Anthropic), Applied AI Workflow Foundations (OpenAI), Intro to Generative AI
   (AWS), Intro to Programming (Kaggle), Introduction to AI (Google).
 

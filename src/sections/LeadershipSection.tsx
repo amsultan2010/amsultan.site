@@ -47,24 +47,15 @@ export function LeadershipSection() {
 
         gsap.fromTo(
           "[data-zc-img]",
-          { scale: 1.1, yPercent: -5 },
+          { scale: 1.16, yPercent: -4 },
           {
-            scale: 1.0,
-            yPercent: 5,
+            scale: 1.12,
+            yPercent: 4,
             ease: "none",
             force3D: true,
             scrollTrigger: { trigger: "#z-combinator", start: "top bottom", end: "bottom top", scrub: true },
           },
         );
-
-        gsap.from("[data-zc-speaker]", {
-          y: 18,
-          opacity: 0,
-          duration: 0.5,
-          stagger: 0.06,
-          ease: "power3.out",
-          scrollTrigger: { trigger: "[data-zc-speakers]", start: "top 88%", once: true },
-        });
 
         return () => split?.revert();
       });
@@ -94,22 +85,21 @@ export function LeadershipSection() {
           id={Z_COMBINATOR.id}
           className="rounded-[32px] overflow-hidden border-2 border-[#0f0f0e] bg-white shadow-[0.45rem_0.45rem_0_#0f0f0e]"
         >
-          {/* Vibrant purple architectural grid + parallax presentation stage */}
+          {/* Vibrant purple architectural grid + edge-to-edge presentation photo */}
           <div
             data-glisse-backdrop=""
             className="zc-grid-surface grid grid-cols-1 lg:grid-cols-12 items-stretch"
           >
-            <div className="lg:col-span-5 relative min-h-[16rem] lg:min-h-[24rem] overflow-hidden border-b-2 lg:border-b-0 lg:border-r-2 border-[#0f0f0e] bg-[#220858]">
+            <div className="lg:col-span-5 relative min-h-[18rem] lg:min-h-[25rem] overflow-hidden border-b-2 lg:border-b-0 lg:border-r-2 border-[#0f0f0e] bg-[#220858]">
               <img
                 data-zc-img
                 data-glisse-backdrop=""
-                loading="lazy"
                 decoding="async"
                 src={Z_COMBINATOR.image}
                 width={1024}
                 height={512}
                 alt={Z_COMBINATOR.imageAlt}
-                className="size-full object-cover"
+                className="absolute inset-0 size-full object-cover"
               />
             </div>
 
@@ -150,10 +140,8 @@ export function LeadershipSection() {
                 </Button>
               </div>
 
-              {/* Glisse Liquid Glass statement bending the purple architectural grid */}
               <Glass
-                variant="regular"
-                tint="rgba(94, 15, 234, 0.25)"
+                variant="clear"
                 style={{ borderRadius: 22, padding: "clamp(1.25rem, 2.2vw, 1.65rem)" }}
               >
                 <p className="font-serif-body font-light text-[clamp(1.15rem,1.7vw,1.38rem)] leading-[1.46] text-white text-pretty">
@@ -174,9 +162,9 @@ export function LeadershipSection() {
             </div>
           </div>
 
-          {/* Crisp lower editorial band: 3 tracks + guest speakers */}
-          <div className="p-6 sm:p-9 lg:p-10 bg-white text-[#0f0f0e] border-t-2 border-[#0f0f0e] flex flex-col gap-9">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 pt-6 border-t-2 border-[#5e0fea]">
+          {/* Crisp lower editorial band: 3 tracks (guest speakers removed) */}
+          <div className="p-6 sm:p-9 lg:p-10 bg-white text-[#0f0f0e] border-t-2 border-[#0f0f0e]">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
               {Z_COMBINATOR.tracks.map((track, idx) => (
                 <div
                   key={track.num}
@@ -199,36 +187,14 @@ export function LeadershipSection() {
                 </div>
               ))}
             </div>
-
-            <div data-zc-speakers className="flex flex-col gap-4 pt-6 border-t border-[#0f0f0e]/14">
-              <span className="font-sans-display text-[0.9375rem] font-semibold text-[#5e0fea]">
-                guest speakers
-              </span>
-              <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                {Z_COMBINATOR.speakers.map((sp) => (
-                  <li
-                    key={sp.name}
-                    data-zc-speaker
-                    className="flex flex-col gap-1 pl-3.5 border-l-2 border-[#5e0fea]/55"
-                  >
-                    <span className="font-sans-display font-semibold text-[1rem] text-[#0f0f0e] leading-[1.25]">
-                      {sp.name}
-                    </span>
-                    <span className="font-serif-body font-light text-[0.9375rem] leading-[1.42] text-[#444340]">
-                      {sp.role}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
           </div>
         </article>
 
-        {/* Secondary Leadership over kinetic background typography with Glisse Liquid Glass */}
+        {/* Secondary Leadership over kinetic background typography + live waves with translucent clear Glisse */}
         <div className="relative py-4">
           <div
             data-glisse-backdrop=""
-            className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 opacity-[0.075] text-[#0f0f0e]"
+            className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 opacity-[0.065] text-[#0f0f0e]"
           >
             <KineticMarquee
               words={["community", "teaching", "alphafold", "robotics", "mentoring"]}
@@ -242,7 +208,7 @@ export function LeadershipSection() {
               <Glass
                 key={item.id}
                 id={item.id}
-                variant="regular"
+                variant="clear"
                 style={{ borderRadius: 26, padding: "clamp(1.5rem, 2.8vw, 2.2rem)" }}
                 className="flex flex-col gap-4"
               >
@@ -253,7 +219,7 @@ export function LeadershipSection() {
                   <span className="font-serif-body text-[0.95rem] text-[#444340]">{item.meta}</span>
                 </div>
 
-                <ul className="flex flex-col gap-2.5 font-serif-body font-light text-[1.06rem] leading-[1.52] text-[#1c1c1a]">
+                <ul className="flex flex-col gap-2.5 font-serif-body font-light text-[1.06rem] leading-[1.52] text-[#0f0f0e]">
                   {item.points.map((pt, idx) => (
                     <li key={idx} className="flex items-baseline gap-2.5">
                       <span className="size-1.5 rounded-full bg-[#0f0f0e]/55 shrink-0 translate-y-[-2px]" aria-hidden="true" />

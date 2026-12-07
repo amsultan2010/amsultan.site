@@ -1,9 +1,11 @@
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
-import { Button, Glass, Sheet, Slider, Toolbar } from "glisse";
+import { Glass, Toolbar } from "glisse";
+import { BgField } from "@/components/BgField";
+import { GlassSlideToBook } from "@/components/GlassSlideToBook";
 import {
   ArrowUpRightIcon,
   CalendarIcon,
@@ -14,15 +16,12 @@ import {
 } from "@/components/Icons";
 import { KineticMarquee } from "@/components/KineticMarquee";
 import { RiyadhClock } from "@/components/RiyadhClock";
-import { HERO_DATA, PUBLIC_LINKS, SOCIAL_LINKS } from "@/data/portfolio";
+import { HERO_DATA, SOCIAL_LINKS } from "@/data/portfolio";
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 
 export function FinaleSection({ onBackToTop }: { onBackToTop: () => void }) {
   const sectionRef = useRef<HTMLDivElement>(null);
-  const [slideVal, setSlideVal] = useState(0);
-  const [bookedToast, setBookedToast] = useState(false);
-  const [sheetOpen, setSheetOpen] = useState(false);
 
   useGSAP(
     () => {
@@ -52,18 +51,6 @@ export function FinaleSection({ onBackToTop }: { onBackToTop: () => void }) {
 
   const openCal = () => {
     window.open(HERO_DATA.calHref, "_blank", "noopener,noreferrer");
-    setBookedToast(true);
-    window.setTimeout(() => {
-      setBookedToast(false);
-      setSlideVal(0);
-    }, 2200);
-  };
-
-  const handleSlide = (v: number) => {
-    setSlideVal(v);
-    if (v >= 96 && !bookedToast) {
-      openCal();
-    }
   };
 
   const toolbarItems = [
@@ -87,10 +74,12 @@ export function FinaleSection({ onBackToTop }: { onBackToTop: () => void }) {
       data-theme="dark"
       className="relative obsidian-chapter rounded-t-[36px] sm:rounded-t-[48px] overflow-hidden pb-28 sm:pb-32"
     >
-      {/* Kinetic backdrop behind Glisse Liquid Glass controls */}
+      {/* Crisp white waves & geometric shapes flowing across the Finale & Footer */}
+      <BgField theme="dark" local />
+
       <div
         data-glisse-backdrop=""
-        className="pointer-events-none absolute inset-x-0 top-16 flex flex-col gap-3 opacity-[0.075] text-[#efece4]"
+        className="pointer-events-none absolute inset-x-0 top-16 flex flex-col gap-3 opacity-[0.06] text-[#efece4] z-[1]"
       >
         <KineticMarquee words={["coffee chat", "riyadh", "cal.com", "let's talk"]} direction="left" speed={18} />
       </div>
@@ -105,63 +94,60 @@ export function FinaleSection({ onBackToTop }: { onBackToTop: () => void }) {
             coffee chat?
           </h2>
 
-          <p className="font-serif-body font-light text-[clamp(1.15rem,2vw,1.45rem)] text-[#efece4]/82 max-w-[34rem]">
+          <p className="font-serif-body font-light text-[clamp(1rem,1.75vw,1.35rem)] text-[#efece4]/84 md:whitespace-nowrap">
             chat about tech, ask about me, or let me intern with you
           </p>
 
-          {/* Interactive Glisse Liquid Glass booking panel: tactile Slider + Filled Button */}
-          <Glass
-            variant="regular"
-            style={{ borderRadius: 28, padding: "clamp(1.5rem, 3vw, 2.25rem)", width: "min(30rem, 100%)" }}
-            className="flex flex-col items-center gap-5"
-          >
-            <div className="w-full flex flex-col gap-2.5 text-left">
-              <div className="flex items-center justify-between font-sans-display text-[0.9375rem] text-[#efece4]/84">
-                <span aria-live="polite">{bookedToast ? "opened cal.com/amsultan2010" : "slide the lens to book"}</span>
-                <span className="tabular-nums-strict text-[#efece4]/60">{slideVal}%</span>
-              </div>
-              <Slider
-                aria-label="slide to book a coffee chat on cal.com"
-                value={slideVal}
-                min={0}
-                max={100}
-                onValueChange={handleSlide}
-              />
-            </div>
+          {/* Upgraded Large Monochrome Liquid Glass Slide-to-Book */}
+          <div className="w-full flex flex-col items-center gap-5 pt-2">
+            <GlassSlideToBook onConfirm={openCal} />
 
-            <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-              <Button
-                variant="filled"
-                size="lg"
-                tint="#5e0fea"
-                icon={<CalendarIcon />}
-                onClick={openCal}
-                className="font-sans-display"
+            {/* Crisp Monochrome Black/White Secondary Row: Direct Cal Link + /links Page */}
+            <div className="flex flex-wrap items-center justify-center gap-3.5 pt-1">
+              <a
+                href={HERO_DATA.calHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex items-center gap-2.5 rounded-full bg-[#efece4] text-[#0a0a0c] px-6 py-3 font-sans-display font-semibold text-[0.98rem] transition-transform duration-150 active:scale-[0.97] hover:bg-white"
               >
-                book a meeting
-              </Button>
-              <Button
-                variant="glass"
-                size="lg"
-                icon={<LinkChainIcon />}
-                onClick={() => setSheetOpen(true)}
-                className="font-sans-display"
-              >
-                all links
-              </Button>
+                <span className="size-4 inline-flex items-center justify-center">
+                  <CalendarIcon />
+                </span>
+                <span>book a meeting</span>
+                <span className="size-4 inline-flex items-center justify-center transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                  <ArrowUpRightIcon />
+                </span>
+              </a>
+
+              <a href="/links" className="group outline-none">
+                <Glass
+                  variant="clear"
+                  interactive
+                  style={{ borderRadius: 999, padding: "11px 22px" }}
+                  className="inline-flex items-center gap-2 font-sans-display font-medium text-[0.98rem] text-[#efece4]"
+                >
+                  <span className="size-4 inline-flex items-center justify-center">
+                    <LinkChainIcon />
+                  </span>
+                  <span>all links</span>
+                </Glass>
+              </a>
             </div>
-          </Glass>
+          </div>
         </div>
       </section>
 
-      {/* Colophon with Glisse Liquid Glass Toolbar */}
+      {/* Colophon with Translucent Glisse Liquid Glass Toolbar */}
       <footer className="relative z-10 pt-8 border-t border-white/12">
         <div className="site-container flex flex-col items-center gap-7">
           <div className="max-w-full overflow-x-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <Toolbar aria-label="elsewhere" items={toolbarItems} />
           </div>
 
-          <nav aria-label="elsewhere text links" className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-sans-display text-[0.9375rem] text-[#efece4]/78">
+          <nav
+            aria-label="elsewhere text links"
+            className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-sans-display text-[0.9375rem] text-[#efece4]/78"
+          >
             {SOCIAL_LINKS.map((item) => (
               <a
                 key={item.label}
@@ -190,37 +176,6 @@ export function FinaleSection({ onBackToTop }: { onBackToTop: () => void }) {
           </div>
         </div>
       </footer>
-
-      {/* Draggable Glisse Liquid Glass Bottom Sheet for quick links */}
-      <Sheet
-        open={sheetOpen}
-        onOpenChange={setSheetOpen}
-        title="abdullah sultan"
-        closeButton
-      >
-        <div className="flex flex-col gap-3 p-4 pb-6">
-          {PUBLIC_LINKS.map((link) => (
-            <Button
-              key={link.label}
-              variant={link.primary ? "filled" : "glass"}
-              size="lg"
-              tint={link.primary ? "#5e0fea" : undefined}
-              icon={<ArrowUpRightIcon />}
-              onClick={() => {
-                if (link.external) {
-                  window.open(link.href, "_blank", "noopener,noreferrer");
-                } else {
-                  window.location.href = link.href;
-                }
-              }}
-              style={{ width: "100%", justifyContent: "space-between" }}
-              className="font-sans-display"
-            >
-              {link.label}
-            </Button>
-          ))}
-        </div>
-      </Sheet>
     </div>
   );
 }

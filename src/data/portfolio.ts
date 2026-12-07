@@ -62,12 +62,13 @@ export const HERO_DATA = {
     alt: "abdullah sultan speaking on stage",
     width: 1182,
     height: 665,
+    caption: "giving a talk about my startup incubator to 80 people",
   },
   calHref: "https://cal.com/amsultan2010",
 };
 
 export const STORY_FACTS = [
-  { text: "self-studying machine learning through datacamp, kaggle, and statquest.", emphasis: false },
+  { text: "self-studying machine learning and pytorch through kaggle, papers, and statquest.", emphasis: false },
   { text: "full ib diploma alongside multiple ap exams and a 1590 sat.", emphasis: false },
   { text: "the most cracked 16 year-old ever.", emphasis: true },
 ];
@@ -156,7 +157,7 @@ export const Z_COMBINATOR = {
     {
       num: "1",
       title: "get technical with ai tools",
-      body: "ship in claude code, cursor, openclaw, grok bot, and agent workflows, with claude pro covered for active builders.",
+      body: "learn relevant ai tools and workflows, and use them to augment your business",
     },
     {
       num: "2",
@@ -167,24 +168,6 @@ export const Z_COMBINATOR = {
       num: "3",
       title: "get involved with startups",
       body: "weekly guest talks and workshops with founders, engineers, and investors from notable startups and universities.",
-    },
-  ],
-  speakers: [
-    {
-      name: "imaan sultan",
-      role: "growth marketing lead, llamaindex · uc berkeley haas · ex-amazon, mastercard, 11x, persona",
-    },
-    {
-      name: "faraz siddiqi",
-      role: "co-founder & cto, bluejay (yc x25) · ex-microsoft azure, intel · uiuc",
-    },
-    {
-      name: "zaid farekh",
-      role: "managing partner, propeller ($30m vc) · ceo, sitech",
-    },
-    {
-      name: "spacex intern",
-      role: "university of michigan · engineering guest session",
     },
   ],
 };
@@ -219,6 +202,14 @@ export const SAT_RECORD = {
   percentile: "99th+ percentile",
   logo: "/images/logosicons/sat.png",
   logoAlt: "college board sat logo",
+};
+
+export const PYTORCH_RECORD = {
+  title: "self-studying pytorch",
+  sub: "deep learning & ml/rl · 2026",
+  desc: "self-studying pytorch from first principles: tensors, autograd, neural architectures, training loops, and hands-on ml/rl experiments.",
+  logo: "/images/logosicons/pytorch.png",
+  logoAlt: "pytorch logo",
 };
 
 export const AP_EXAMS = [
