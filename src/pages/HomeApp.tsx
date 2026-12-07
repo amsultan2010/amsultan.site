@@ -22,6 +22,22 @@ export function HomeApp() {
 
   useEffect(() => {
     inject({ mode: import.meta.env.DEV ? "development" : "production" });
+
+    // Pre-decode below-the-fold images while idle so Chromium never stalls mid-scroll decoding JPEGs/PNGs
+    const predecode = () => {
+      document.querySelectorAll<HTMLImageElement>("main img").forEach((img) => {
+        if (img.complete && typeof img.decode === "function") {
+          img.decode().catch(() => {});
+        }
+      });
+    };
+    const ric = window.requestIdleCallback as ((cb: IdleRequestCallback, opts?: IdleRequestOptions) => number) | undefined;
+    const cic = window.cancelIdleCallback as ((id: number) => void) | undefined;
+    const idleId = ric ? ric(predecode, { timeout: 1500 }) : window.setTimeout(predecode, 400);
+    return () => {
+      if (cic) cic(idleId);
+      else window.clearTimeout(idleId);
+    };
   }, []);
 
   useEffect(() => {

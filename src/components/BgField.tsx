@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 function mulberry32(seed: number) {
   let a = seed >>> 0;
@@ -153,22 +153,44 @@ export function BgField({
   const isDark = theme === "dark";
   const waveBg = useMemo(() => (isDark ? DARK_WAVES : LIGHT_WAVES), [isDark]);
   const shapeBg = useMemo(() => (isDark ? DARK_SHAPES : LIGHT_SHAPES), [isDark]);
+  const hostRef = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(!local);
+
+  useEffect(() => {
+    if (!local || !hostRef.current || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        setActive(entries[0]?.isIntersecting ?? false);
+      },
+      { rootMargin: "240px 0px" },
+    );
+    io.observe(hostRef.current);
+    return () => io.disconnect();
+  }, [local]);
 
   if (local) {
     return (
       <div
+        ref={hostRef}
         aria-hidden="true"
         className={`pointer-events-none absolute inset-0 overflow-hidden z-0 ${className}`}
-        style={{ contain: "strict" }}
+        style={{ contain: "layout paint" }}
       >
-        <div
-          className="bg-waves-layer"
-          style={{ backgroundImage: waveBg }}
-        />
-        <div
-          className="absolute inset-0"
-          style={{ backgroundImage: shapeBg, backgroundSize: "1440px 960px", backgroundRepeat: "repeat" }}
-        />
+        {active && (
+          <div
+            className="sticky top-0 w-full h-[100vh] overflow-hidden"
+            style={{ contain: "strict" }}
+          >
+            <div
+              className="bg-waves-layer"
+              style={{ backgroundImage: waveBg }}
+            />
+            <div
+              className="absolute inset-0"
+              style={{ backgroundImage: shapeBg, backgroundSize: "1440px 960px", backgroundRepeat: "repeat" }}
+            />
+          </div>
+        )}
       </div>
     );
   }

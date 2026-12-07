@@ -57,7 +57,7 @@ export function KineticMarquee({
       ref={wrapRef}
       aria-hidden="true"
       className={`overflow-hidden pointer-events-none select-none ${className}`}
-      style={{ contain: "layout paint" }}
+      style={{ contain: "layout paint", contentVisibility: "auto" }}
     >
       <div ref={trackRef} className="kinetic-marquee-strip items-baseline gap-10">
         {repeated.map((w, idx) => (
