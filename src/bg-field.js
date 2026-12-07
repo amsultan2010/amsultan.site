@@ -38,21 +38,18 @@ export function initBgField(canvas, options = {}) {
   let targetPointerX = 0;
 
   const rand = mulberry32(isDark ? 20261208 : 20261129);
-  const shapeCount = isLocal ? 48 : 96;
+  const shapeCount = isLocal ? 54 : 108;
   const WORLD_HEIGHT = isLocal ? 2000 : 5400;
+  const cols = 6;
+  const rows = Math.ceil(shapeCount / cols);
 
   const shapes = Array.from({ length: shapeCount }, (_, i) => {
     const type = SHAPE_TYPES[i % SHAPE_TYPES.length];
-    let xNorm;
-    const lane = rand();
-    if (lane < 0.38) {
-      xNorm = 0.015 + rand() * 0.155;
-    } else if (lane < 0.76) {
-      xNorm = 0.83 + rand() * 0.155;
-    } else {
-      xNorm = 0.19 + rand() * 0.62;
-    }
-    const yWorld = (i / shapeCount) * WORLD_HEIGHT + (rand() - 0.5) * 120;
+    const col = i % cols;
+    const row = Math.floor(i / cols);
+    // Stratified jittered scatter across full viewport width & height (corners, top, center, sides evenly)
+    const xNorm = Math.min(0.97, Math.max(0.03, (col + 0.12 + rand() * 0.76) / cols));
+    const yWorld = ((row + 0.1 + rand() * 0.8) / rows) * WORLD_HEIGHT;
     const depth = [0.22, 0.42, 0.68][i % 3];
     const angle = (rand() - 0.5) * 0.9;
     const size =
@@ -232,17 +229,13 @@ export function initBgField(canvas, options = {}) {
     drawParallelWaves(scrollY);
 
     const span = WORLD_HEIGHT;
-    const invHalf = 2 / Math.max(1, vw);
     for (let i = 0; i < shapes.length; i++) {
       const s = shapes[i];
       const rawY = s.yWorld - scrollY * (isLocal ? 0.18 + s.depth * 0.25 : 0.45 + s.depth * 0.55);
       const y = (((rawY % span) + span) % span) - 90;
       if (y > vh + 90) continue;
       const x = s.xNorm * vw + pointerX * s.depth * 24;
-      const dist = Math.min(1, Math.abs(x - vw * 0.5) * invHalf);
-      const t = Math.max(0, Math.min(1, (dist - 0.35) / 0.52));
-      const smooth = t * t * (3 - 2 * t);
-      const alpha = isDark ? 0.14 + smooth * 0.42 : 0.18 + smooth * 0.5;
+      const alpha = isDark ? 0.24 + s.depth * 0.22 : 0.28 + s.depth * 0.24;
       drawShape(s, x, y, alpha);
     }
   }
