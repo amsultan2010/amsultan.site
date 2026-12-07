@@ -1,15 +1,16 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { GlassActionButton, GlassBadge, GlassButton } from "@/components/liquid-glass";
-import { ArrowDownIcon, ArrowUpRightIcon, PinIcon } from "@/components/Icons";
+import { Button, Glass } from "glisse";
+import { ArrowDownIcon, CalendarIcon, PinIcon } from "@/components/Icons";
 import { HERO_DATA } from "@/data/portfolio";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 export function HeroSection({ onScrollToStory }: { onScrollToStory: () => void }) {
   const sectionRef = useRef<HTMLElement>(null);
+  const [openingCal, setOpeningCal] = useState(false);
 
   useGSAP(
     () => {
@@ -23,7 +24,7 @@ export function HeroSection({ onScrollToStory }: { onScrollToStory: () => void }
           .from("[data-hero-cta]", { y: 14, opacity: 0, duration: 0.5 }, "-=0.42")
           .from("[data-hero-stage]", { y: 26, opacity: 0, scale: 0.975, duration: 0.72 }, "-=0.4");
 
-        // Kinetic split parallax as you leave the hero
+        // Kinetic split parallax as you scroll out of the hero
         gsap.to("[data-hero-left-word]", {
           xPercent: -6,
           ease: "none",
@@ -62,9 +63,10 @@ export function HeroSection({ onScrollToStory }: { onScrollToStory: () => void }
     { scope: sectionRef },
   );
 
-  const openCoffeeChat = async () => {
+  const openCoffeeChat = () => {
+    setOpeningCal(true);
     window.open(HERO_DATA.calHref, "_blank", "noopener,noreferrer");
-    await new Promise((r) => setTimeout(r, 420));
+    window.setTimeout(() => setOpeningCal(false), 650);
   };
 
   return (
@@ -72,14 +74,15 @@ export function HeroSection({ onScrollToStory }: { onScrollToStory: () => void }
       ref={sectionRef}
       id="top"
       data-chapter="top"
-      data-chapter-theme="light"
+      data-theme="light"
       className="relative min-h-[100dvh] flex flex-col justify-between pt-[max(1.75rem,env(safe-area-inset-top))] pb-24 sm:pb-28 overflow-hidden"
     >
-      {/* Oversized kinetic watermark behind hero for glass depth */}
+      {/* Oversized kinetic watermark behind hero */}
       <div
         data-hero-bg-type
+        data-glisse-backdrop=""
         aria-hidden="true"
-        className="pointer-events-none select-none absolute top-[14%] -left-[6%] whitespace-nowrap opacity-[0.045] text-[#0f0f0e]"
+        className="pointer-events-none select-none absolute top-[14%] -left-[6%] whitespace-nowrap opacity-[0.048] text-[#0f0f0e]"
       >
         <span className="kinetic-word-giant">abdullah sultan · riyadh · ml/rl · founder · </span>
       </div>
@@ -140,33 +143,30 @@ export function HeroSection({ onScrollToStory }: { onScrollToStory: () => void }
             </div>
           </div>
 
-          {/* Primary Liquid Glass Droplet-Merge CTA */}
+          {/* Primary Glisse Filled Liquid Glass CTA */}
           <div data-hero-cta className="shrink-0">
-            <GlassActionButton
-              material="tinted"
+            <Button
+              variant="filled"
               size="lg"
-              className="bg-[#0f0f0e] text-[#efece4] font-sans-display text-[1rem] sm:text-[1.08rem]"
-              pendingLabel="opening cal"
-              successLabel="opened cal.com"
-              resetAfter={2200}
-              icon={<ArrowUpRightIcon className="size-[18px]" />}
-              onAction={openCoffeeChat}
-              aria-label="book a coffee chat on cal.com"
+              tint="#0f0f0e"
+              loading={openingCal}
+              icon={<CalendarIcon />}
+              onClick={openCoffeeChat}
+              className="font-sans-display"
             >
-              <span>
-                <span className="font-serif-body font-light">book a </span>coffee chat
-              </span>
-            </GlassActionButton>
+              book a coffee chat
+            </Button>
           </div>
         </div>
 
-        {/* Full-bleed architectural stage photo with real refracting Liquid Glass controls */}
+        {/* Full-bleed architectural stage photo marked as Glisse backdrop */}
         <figure
           data-hero-stage
           className="relative w-full aspect-[16/10] sm:aspect-[16/8.6] max-h-[66vh] rounded-[28px] overflow-hidden border border-[#0f0f0e]/20 bg-[#121215] shadow-[0_24px_70px_rgba(15,15,14,0.16)]"
         >
           <img
             data-hero-stage-img
+            data-glisse-backdrop=""
             src={HERO_DATA.stage.src}
             alt={HERO_DATA.stage.alt}
             width={HERO_DATA.stage.width}
@@ -175,36 +175,33 @@ export function HeroSection({ onScrollToStory }: { onScrollToStory: () => void }
             className="size-full object-cover object-[center_32%]"
           />
 
-          {/* Subtle bottom gradient for crisp contrast under floating glass */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/55 via-black/20 to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/55 via-black/15 to-transparent"
           />
 
-          {/* Floating Liquid Glass controls directly over moving photography */}
+          {/* Glisse Liquid Glass controls directly refracting the live stage photo */}
           <div
-            data-chapter-theme="dark"
+            data-theme="dark"
             className="absolute inset-x-4 sm:inset-x-6 bottom-4 sm:bottom-6 flex flex-wrap items-center justify-between gap-3"
           >
-            <GlassButton
-              material="clear"
-              tint={0.34}
-              size="md"
+            <Button
+              variant="glass"
+              size="lg"
+              icon={<ArrowDownIcon />}
               onClick={onScrollToStory}
-              icon={<ArrowDownIcon className="size-4" />}
-              iconPosition="end"
-              className="font-sans-display text-white"
+              className="font-sans-display"
             >
               learn more about me
-            </GlassButton>
+            </Button>
 
-            <GlassBadge
-              tint={0.44}
-              speed={0.22}
-              className="hidden sm:inline-flex items-center rounded-full bg-black/55 px-5 py-2 font-sans-display text-[0.875rem] font-medium text-[#efece4] max-w-[19rem]"
+            <Glass
+              variant="clear"
+              style={{ borderRadius: 999, padding: "9px 18px" }}
+              className="hidden sm:inline-flex items-center font-sans-display text-[0.9rem] font-semibold text-white tracking-[-0.01em]"
             >
               1590 sat · cycls · fschoolai · crosscode · z combinator
-            </GlassBadge>
+            </Glass>
           </div>
         </figure>
       </div>

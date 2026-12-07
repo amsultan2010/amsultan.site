@@ -3,7 +3,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
-import { GlassActionButton, GlassCard } from "@/components/liquid-glass";
+import { Button, Glass } from "glisse";
 import { ArrowUpRightIcon } from "@/components/Icons";
 import { KineticMarquee } from "@/components/KineticMarquee";
 import { WORK_ITEMS, type WorkItem } from "@/data/portfolio";
@@ -18,27 +18,26 @@ const THEME_STYLES: Record<
     muted: string;
     bullet: string;
     glassTheme: "dark" | "light";
-    glassTint: number;
-    btnClass: string;
+    glassTint?: string;
+    btnTint: string;
   }
 > = {
   cycls: {
     cardBg: "bg-[#0d0d10] border border-white/15",
     text: "text-[#efece4]",
-    muted: "text-[#efece4]/72",
+    muted: "text-[#efece4]/74",
     bullet: "bg-[#efece4]/55",
     glassTheme: "dark",
-    glassTint: 0.54,
-    btnClass: "bg-white text-[#0a0a0c]",
+    btnTint: "#efece4",
   },
   fschoolai: {
     cardBg: "bg-[#0a689f] border border-white/20",
     text: "text-white",
-    muted: "text-white/84",
+    muted: "text-white/86",
     bullet: "bg-white/75",
     glassTheme: "dark",
-    glassTint: 0.42,
-    btnClass: "bg-white text-[#0a689f]",
+    glassTint: "rgba(10, 104, 159, 0.35)",
+    btnTint: "#0a689f",
   },
   crosscode: {
     cardBg: "bg-[#efece4] border border-[#0f0f0e]/20",
@@ -46,8 +45,7 @@ const THEME_STYLES: Record<
     muted: "text-[#444340]",
     bullet: "bg-[#0f0f0e]/60",
     glassTheme: "light",
-    glassTint: 0.68,
-    btnClass: "bg-[#0f0f0e] text-[#efece4]",
+    btnTint: "#0f0f0e",
   },
   downforce: {
     cardBg: "bg-[#c6de41] border border-[#11343c]/25",
@@ -55,8 +53,8 @@ const THEME_STYLES: Record<
     muted: "text-[#11343c]/85",
     bullet: "bg-[#11343c]/70",
     glassTheme: "light",
-    glassTint: 0.56,
-    btnClass: "bg-[#11343c] text-[#c6de41]",
+    glassTint: "rgba(198, 222, 65, 0.38)",
+    btnTint: "#11343c",
   },
 };
 
@@ -71,7 +69,6 @@ export function WorkCinemaSection() {
     () => {
       const mm = gsap.matchMedia();
 
-      // Split heading reveal
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         const heading = sectionRef.current?.querySelector<HTMLElement>("[data-work-heading]");
         const rule = sectionRef.current?.querySelector<HTMLElement>("[data-work-rule]");
@@ -170,12 +167,15 @@ export function WorkCinemaSection() {
       ref={sectionRef}
       id="work"
       data-chapter="work"
-      data-chapter-theme="dark"
+      data-theme="dark"
       aria-labelledby="work-heading"
       className="relative obsidian-chapter rounded-t-[36px] sm:rounded-t-[48px] overflow-hidden"
     >
       {/* Kinetic background typography streaming behind the cinema */}
-      <div className="pointer-events-none absolute inset-x-0 top-24 opacity-[0.06] text-[#efece4]">
+      <div
+        data-glisse-backdrop=""
+        className="pointer-events-none absolute inset-x-0 top-24 opacity-[0.065] text-[#efece4]"
+      >
         <KineticMarquee
           words={["work", "shipped", "cycls", "fschoolai", "crosscode", "downforce"]}
           direction="left"
@@ -191,7 +191,7 @@ export function WorkCinemaSection() {
             </h2>
 
             <div className="hidden lg:flex items-center gap-4" aria-hidden="true">
-              <span className="font-sans-display text-[0.9375rem] font-medium text-[#efece4]/70 tabular-nums-strict">
+              <span className="font-sans-display text-[0.9375rem] font-medium text-[#efece4]/72 tabular-nums-strict">
                 {WORK_ITEMS[activeIndex]?.name}
               </span>
               <span className="w-36 h-[3px] rounded-full bg-white/15 overflow-hidden block">
@@ -218,10 +218,11 @@ export function WorkCinemaSection() {
                   data-hcard
                   className={`work-stage-card ${s.cardBg} shadow-[0_28px_80px_rgba(0,0,0,0.45)]`}
                 >
-                  {/* Full-bleed parallax preview media */}
+                  {/* Full-bleed parallax preview media marked as Glisse backdrop */}
                   <div className="relative min-h-[16rem] sm:min-h-[21rem] overflow-hidden">
                     <img
                       data-hmedia
+                      data-glisse-backdrop=""
                       loading="lazy"
                       decoding="async"
                       src={item.image}
@@ -236,16 +237,16 @@ export function WorkCinemaSection() {
                     />
                   </div>
 
-                  {/* Liquid Glass overlapping body panel bending the project media */}
+                  {/* Glisse Liquid Glass overlapping dock bending the project media */}
                   <div
-                    data-chapter-theme={s.glassTheme}
+                    data-theme={s.glassTheme}
                     className="relative -mt-12 mx-3 sm:mx-5 mb-4 sm:mb-5 z-10"
                   >
-                    <GlassCard
-                      live
-                      blur={7}
+                    <Glass
+                      variant="regular"
                       tint={s.glassTint}
-                      className="rounded-[22px] p-5 sm:p-7 flex flex-col gap-5"
+                      style={{ borderRadius: 22, padding: "clamp(1.25rem, 2.2vw, 1.75rem)" }}
+                      className="flex flex-col gap-5"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-4">
                         <div className="flex items-center gap-3.5 min-w-0">
@@ -273,22 +274,16 @@ export function WorkCinemaSection() {
                           </div>
                         </div>
 
-                        <GlassActionButton
-                          material="tinted"
-                          size="sm"
-                          className={`font-sans-display ${s.btnClass}`}
-                          pendingLabel="opening"
-                          successLabel="opened"
-                          resetAfter={1800}
-                          icon={<ArrowUpRightIcon className="size-3.5" />}
-                          onAction={async () => {
-                            window.open(item.href, "_blank", "noopener,noreferrer");
-                            await new Promise((r) => setTimeout(r, 320));
-                          }}
+                        <Button
+                          variant="glass"
+                          size="md"
+                          icon={<ArrowUpRightIcon />}
+                          onClick={() => window.open(item.href, "_blank", "noopener,noreferrer")}
                           aria-label={`visit ${item.name}`}
+                          className="font-sans-display"
                         >
                           visit
-                        </GlassActionButton>
+                        </Button>
                       </div>
 
                       <ul className={`flex flex-col gap-2 font-serif-body text-[1rem] sm:text-[1.08rem] leading-[1.48] ${s.text}`}>
@@ -299,7 +294,7 @@ export function WorkCinemaSection() {
                           </li>
                         ))}
                       </ul>
-                    </GlassCard>
+                    </Glass>
                   </div>
                 </article>
               );

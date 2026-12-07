@@ -2,7 +2,7 @@ import { useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { GlassCard } from "@/components/liquid-glass";
+import { Glass } from "glisse";
 import { KineticMarquee } from "@/components/KineticMarquee";
 import { STORY_FACTS } from "@/data/portfolio";
 
@@ -104,15 +104,18 @@ export function StorySection() {
       ref={sectionRef}
       id="about"
       data-chapter="about"
-      data-chapter-theme="light"
+      data-theme="light"
       className="relative starlight-chapter overflow-hidden"
     >
       <div
         ref={pinRef}
         className="relative min-h-[82vh] lg:min-h-[100dvh] flex flex-col justify-center py-20 lg:py-16"
       >
-        {/* Giant kinetic typography sliding behind the clear Liquid Glass facts panel */}
-        <div className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 flex flex-col gap-2 opacity-[0.075] text-[#0f0f0e]">
+        {/* Giant kinetic typography backdrop for Glisse refraction */}
+        <div
+          data-glisse-backdrop=""
+          className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 flex flex-col gap-2 opacity-[0.085] text-[#0f0f0e]"
+        >
           <KineticMarquee words={["machine learning", "building", "shipping", "riyadh"]} direction="left" speed={18} />
           <KineticMarquee words={["cycls", "crosscode", "z combinator", "1590 sat"]} direction="right" speed={16} />
         </div>
@@ -175,20 +178,18 @@ export function StorySection() {
             </p>
           </div>
 
-          {/* Refracting Liquid Glass Facts Card floating over kinetic backdrop */}
+          {/* Refracting Glisse Liquid Glass Facts Card */}
           <div className="lg:col-span-5">
-            <GlassCard
-              live
-              blur={5}
-              tint={0.58}
-              className="p-7 sm:p-9 rounded-[28px]"
+            <Glass
+              variant="regular"
+              style={{ borderRadius: 28, padding: "clamp(1.75rem, 3vw, 2.35rem)" }}
             >
               <ul className="flex flex-col gap-7">
                 {STORY_FACTS.map((fact, idx) => (
                   <li key={idx} className="flex flex-col gap-3">
                     <span
                       data-story-rule
-                      className="section-rule bg-[#0f0f0e]/25"
+                      className="section-rule bg-[#0f0f0e]/22"
                       aria-hidden="true"
                     />
                     <span
@@ -204,7 +205,7 @@ export function StorySection() {
                   </li>
                 ))}
               </ul>
-            </GlassCard>
+            </Glass>
           </div>
         </div>
       </div>
