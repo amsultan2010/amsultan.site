@@ -167,8 +167,10 @@ export function GlassSlideToBook({
           borderRadius: 999,
           height: THUMB + PAD * 2,
           padding: PAD,
-          "--lg-glass": "rgb(255 255 255 / 0.08)",
+          "--lg-glass": "rgb(255 255 255 / 0.16)",
+          "--lg-glass-clear": "rgb(255 255 255 / 0.16)",
           "--lg-blur": "5px",
+          "--lg-glass-bend": 1.5,
           "--lg-rim-shine": 1,
         } as React.CSSProperties}
         className="relative flex items-center overflow-hidden"
@@ -230,12 +232,13 @@ export function GlassSlideToBook({
                 width: THUMB,
                 height: THUMB,
                 borderRadius: "50%",
-                "--lg-glass": "rgb(255 255 255 / 0.22)",
-                "--lg-blur": "0px",
+                "--lg-glass": "rgb(255 255 255 / 0.28)",
+                "--lg-glass-clear": "rgb(255 255 255 / 0.28)",
+                "--lg-blur": "0.5px",
                 "--lg-glass-depth": 1,
                 "--lg-glass-zoom": 1.28,
                 "--lg-glass-bend": 1.75,
-                "--lg-glass-dispersion": 1,
+                "--lg-glass-dispersion": 0.45,
                 "--lg-rim-shine": 1,
               } as React.CSSProperties
             }

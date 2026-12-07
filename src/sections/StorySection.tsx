@@ -173,7 +173,7 @@ export function StorySection() {
             </p>
           </div>
 
-          <div className="lg:col-span-5">
+          <div data-glisse-refraction="off" className="lg:col-span-5">
             <Glass
               variant="clear"
               style={{ borderRadius: 28, padding: "clamp(1.75rem, 3vw, 2.35rem)" }}

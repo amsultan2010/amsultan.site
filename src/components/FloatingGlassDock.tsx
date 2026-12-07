@@ -74,11 +74,13 @@ export function FloatingGlassDock({
       style={
         {
           "--lg-fill": isDark ? "#efece4" : "#0f0f0e",
-          "--lg-glass": isDark ? "rgb(255 255 255 / 0.10)" : "rgb(255 255 255 / 0.16)",
-          "--lg-field-glass": isDark ? "rgb(255 255 255 / 0.10)" : "rgb(255 255 255 / 0.16)",
-          "--lg-glass-active": isDark ? "rgb(255 255 255 / 0.22)" : "rgb(255 255 255 / 0.30)",
+          "--lg-glass": isDark ? "rgb(255 255 255 / 0.18)" : "rgb(255 255 255 / 0.34)",
+          "--lg-field-glass": isDark ? "rgb(255 255 255 / 0.18)" : "rgb(255 255 255 / 0.32)",
+          "--lg-glass-active": isDark ? "rgb(255 255 255 / 0.30)" : "rgb(255 255 255 / 0.48)",
           "--lg-tab-well": "transparent",
-          "--lg-blur": "6px",
+          "--lg-blur": "5px",
+          "--lg-glass-bend": 1.45,
+          "--lg-glass-dispersion": 0,
         } as React.CSSProperties
       }
     >

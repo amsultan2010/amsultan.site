@@ -25,15 +25,17 @@
   --downforce-neon: #c6de41;
   --zc-purple: #5e0fea;
 
-  /* Glisse Liquid Glass theme tokens — translucent monochrome crystal glass */
+  /* Glisse Liquid Glass theme tokens — calibrated real liquid glass sweet spot */
   --lg-fill: #0f0f0e;
-  --lg-glass: rgb(255 255 255 / 0.18);
-  --lg-glass-active: rgb(255 255 255 / 0.32);
-  --lg-glass-clear: rgb(255 255 255 / 0.16);
-  --lg-glass-clear-active: rgb(255 255 255 / 0.30);
-  --lg-field-glass: rgb(255 255 255 / 0.18);
-  --lg-field-glass-active: rgb(255 255 255 / 0.30);
-  --lg-blur: 6px;
+  --lg-glass: rgb(255 255 255 / 0.34);
+  --lg-glass-active: rgb(255 255 255 / 0.48);
+  --lg-glass-clear: rgb(255 255 255 / 0.28);
+  --lg-glass-clear-active: rgb(255 255 255 / 0.42);
+  --lg-field-glass: rgb(255 255 255 / 0.32);
+  --lg-field-glass-active: rgb(255 255 255 / 0.46);
+  --lg-blur: 5px;
+  --lg-glass-bend: 1.45;
+  --lg-glass-dispersion: 0;
   --lg-corner-shape: squircle;
   --lg-rim-shine: 1;
 
@@ -63,22 +65,26 @@
 
 [data-theme="light"] {
   --lg-fill: #0f0f0e;
-  --lg-glass: rgb(255 255 255 / 0.18);
-  --lg-glass-active: rgb(255 255 255 / 0.32);
-  --lg-field-glass: rgb(255 255 255 / 0.18);
-  --lg-field-glass-active: rgb(255 255 255 / 0.30);
+  --lg-glass: rgb(255 255 255 / 0.34);
+  --lg-glass-active: rgb(255 255 255 / 0.48);
+  --lg-glass-clear: rgb(255 255 255 / 0.28);
+  --lg-field-glass: rgb(255 255 255 / 0.32);
+  --lg-field-glass-active: rgb(255 255 255 / 0.46);
   --lg-tab-well: transparent;
-  --lg-blur: 6px;
+  --lg-blur: 5px;
+  --lg-glass-bend: 1.45;
 }
 
 [data-theme="dark"] {
   --lg-fill: #efece4;
-  --lg-glass: rgb(255 255 255 / 0.12);
-  --lg-glass-active: rgb(255 255 255 / 0.24);
-  --lg-field-glass: rgb(255 255 255 / 0.12);
-  --lg-field-glass-active: rgb(255 255 255 / 0.24);
+  --lg-glass: rgb(255 255 255 / 0.18);
+  --lg-glass-active: rgb(255 255 255 / 0.30);
+  --lg-glass-clear: rgb(255 255 255 / 0.16);
+  --lg-field-glass: rgb(255 255 255 / 0.18);
+  --lg-field-glass-active: rgb(255 255 255 / 0.30);
   --lg-tab-well: transparent;
-  --lg-blur: 6px;
+  --lg-blur: 5px;
+  --lg-glass-bend: 1.45;
 }
 
 @layer base {

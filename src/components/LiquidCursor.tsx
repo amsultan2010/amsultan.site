@@ -95,12 +95,16 @@ export function LiquidCursor() {
         variant="clear"
         style={
           {
-            width: 52,
-            height: 52,
+            width: 54,
+            height: 54,
             borderRadius: "50%",
-            "--lg-glass": "rgb(255 255 255 / 0.14)",
-            "--lg-glass-clear": "rgb(255 255 255 / 0.14)",
-            "--lg-blur": "1.5px",
+            "--lg-glass": "rgb(255 255 255 / 0.16)",
+            "--lg-glass-clear": "rgb(255 255 255 / 0.16)",
+            "--lg-blur": "0.5px",
+            "--lg-glass-depth": 1,
+            "--lg-glass-zoom": 1.2,
+            "--lg-glass-bend": 1.65,
+            "--lg-glass-dispersion": 0.4,
             "--lg-rim-shine": 1,
           } as React.CSSProperties
         }

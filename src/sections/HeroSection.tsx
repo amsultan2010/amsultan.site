@@ -188,7 +188,15 @@ export function HeroSection({ onScrollToStory }: { onScrollToStory: () => void }
 
             <Glass
               variant="clear"
-              style={{ borderRadius: 999, padding: "9px 18px" }}
+              style={
+                {
+                  borderRadius: 999,
+                  padding: "9px 18px",
+                  "--lg-glass-bend": 1.6,
+                  "--lg-glass-dispersion": 0.45,
+                  "--lg-blur": "4px",
+                } as React.CSSProperties
+              }
               className="hidden sm:inline-flex items-center font-sans-display text-[0.9rem] font-semibold text-white tracking-[-0.01em]"
             >
               {HERO_DATA.stage.caption}
