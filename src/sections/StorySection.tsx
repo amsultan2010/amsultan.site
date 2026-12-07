@@ -112,8 +112,8 @@ export function StorySection() {
         <div
           className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 flex flex-col gap-2 opacity-[0.075] text-[#0f0f0e]"
         >
-          <KineticMarquee words={["machine learning", "building", "shipping", "riyadh"]} direction="left" speed={18} />
-          <KineticMarquee words={["cycls", "crosscode", "z combinator", "pytorch"]} direction="right" speed={16} />
+          <KineticMarquee words={["learning", "building", "growing", "working"]} direction="left" speed={18} />
+          <KineticMarquee words={["z combinator", "crosscode", "downforce", "cycls", "fschoolai"]} direction="right" speed={16} />
         </div>
 
         <div className="site-container grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-12">
