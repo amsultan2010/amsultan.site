@@ -1,4 +1,6 @@
 import { resolve } from "node:path";
+import tailwindcss from "@tailwindcss/vite";
+import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
 const ORIGIN = "https://abdullahsultan.tech";
@@ -59,7 +61,12 @@ function siteRoutes() {
 
 export default defineConfig({
   appType: "mpa",
-  plugins: [siteRoutes()],
+  plugins: [react(), tailwindcss(), siteRoutes()],
+  resolve: {
+    alias: {
+      "@": resolve(import.meta.dirname, "src"),
+    },
+  },
   build: {
     sourcemap: false,
     rollupOptions: {
