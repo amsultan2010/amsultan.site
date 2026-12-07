@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
@@ -61,7 +61,7 @@ export function WorkCinemaSection() {
   const pinRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const fillRef = useRef<HTMLSpanElement>(null);
-  const [activeIndex, setActiveIndex] = useState(0);
+  const activeNameRef = useRef<HTMLSpanElement>(null);
 
   useGSAP(
     () => {
@@ -104,6 +104,7 @@ export function WorkCinemaSection() {
 
         const getDistance = () => Math.max(0, track.scrollWidth - window.innerWidth);
         const skewTo = gsap.quickTo(track, "skewX", { duration: 0.3, ease: "power3.out" });
+        let lastIdx = 0;
 
         const horizontalTween = gsap.to(track, {
           x: () => -getDistance(),
@@ -122,8 +123,11 @@ export function WorkCinemaSection() {
                 fillRef.current.style.transform = `scaleX(${Math.max(0.06, self.progress).toFixed(4)})`;
               }
               const idx = Math.min(WORK_ITEMS.length - 1, Math.round(self.progress * (WORK_ITEMS.length - 1)));
-              setActiveIndex(idx);
-              const vel = gsap.utils.clamp(-3.5, 3.5, self.getVelocity() / -420);
+              if (idx !== lastIdx) {
+                lastIdx = idx;
+                if (activeNameRef.current) activeNameRef.current.textContent = WORK_ITEMS[idx]?.name ?? "";
+              }
+              const vel = gsap.utils.clamp(-3.2, 3.2, self.getVelocity() / -460);
               skewTo(vel);
             },
             onScrubComplete: () => skewTo(0),
@@ -189,8 +193,11 @@ export function WorkCinemaSection() {
             </h2>
 
             <div className="hidden lg:flex items-center gap-4" aria-hidden="true">
-              <span className="font-sans-display text-[0.9375rem] font-medium text-[#efece4]/76 tabular-nums-strict">
-                {WORK_ITEMS[activeIndex]?.name}
+              <span
+                ref={activeNameRef}
+                className="font-sans-display text-[0.9375rem] font-medium text-[#efece4]/76 tabular-nums-strict"
+              >
+                {WORK_ITEMS[0]?.name}
               </span>
               <span className="w-36 h-[3px] rounded-full bg-white/15 overflow-hidden block">
                 <span
@@ -234,9 +241,10 @@ export function WorkCinemaSection() {
                     />
                   </div>
 
-                  {/* Translucent clear Glisse Liquid Glass overlapping dock */}
+                  {/* Translucent clear Glisse Liquid Glass overlapping dock (refraction off during fast horizontal scrub for 60fps) */}
                   <div
                     data-theme={s.glassTheme}
+                    data-glisse-refraction="off"
                     className="relative -mt-12 mx-3 sm:mx-5 mb-4 sm:mb-5 z-10"
                   >
                     <Glass

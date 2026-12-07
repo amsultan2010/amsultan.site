@@ -17,11 +17,25 @@ export function BgField({
     return initBgField(canvasRef.current, { theme, local });
   }, [theme, local]);
 
+  if (local) {
+    return (
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden z-0"
+      >
+        <canvas
+          ref={canvasRef}
+          className={`sticky top-0 block w-full h-[100vh] ${className}`}
+        />
+      </div>
+    );
+  }
+
   return (
     <canvas
       ref={canvasRef}
-      className={local ? `pointer-events-none absolute inset-0 size-full z-0 ${className}` : `bg-field ${className}`}
-      id={local ? undefined : "bg-field"}
+      className={`bg-field ${className}`}
+      id="bg-field"
       aria-hidden="true"
     />
   );

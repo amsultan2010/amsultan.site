@@ -65,26 +65,21 @@ export function RecordSection() {
           total: SAT_RECORD.total,
           rw: SAT_RECORD.readingWriting,
           math: SAT_RECORD.math,
-          duration: 1.15,
+          duration: 1.05,
           ease: "power3.out",
           scrollTrigger: {
             trigger: "#sat-score",
             start: "top 84%",
             once: true,
             onEnter: () => {
-              setRwBar(580);
-              setMathBar(580);
+              setRwBar(SAT_RECORD.readingWriting);
+              setMathBar(SAT_RECORD.math);
             },
           },
           onUpdate: () => {
-            const t = Math.round(counters.total);
-            const r = Math.round(counters.rw);
-            const m = Math.round(counters.math);
-            if (satNumRef.current) satNumRef.current.textContent = t.toString();
-            if (rwNumRef.current) rwNumRef.current.textContent = r.toString();
-            if (mathNumRef.current) mathNumRef.current.textContent = m.toString();
-            setRwBar(r);
-            setMathBar(m);
+            if (satNumRef.current) satNumRef.current.textContent = Math.round(counters.total).toString();
+            if (rwNumRef.current) rwNumRef.current.textContent = Math.round(counters.rw).toString();
+            if (mathNumRef.current) mathNumRef.current.textContent = Math.round(counters.math).toString();
           },
         });
 
@@ -220,8 +215,8 @@ export function RecordSection() {
           </Glass>
         </article>
 
-        {/* Filtered Folio Grid — Translucent Clear Liquid Glass */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+        {/* Filtered Folio Grid — Translucent Clear Liquid Glass (refraction off on large text panels for locked 60fps) */}
+        <div data-glisse-refraction="off" className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
           {showAcademics && (
             <div className={`${tab === "academics" ? "lg:col-span-12" : "lg:col-span-6"} flex flex-col gap-6`}>
               <Glass

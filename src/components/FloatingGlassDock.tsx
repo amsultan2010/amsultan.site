@@ -39,15 +39,20 @@ function mapMobileActive(id: ChapterId): ChapterId {
 }
 
 export function FloatingGlassDock({
-  active,
+  registerSetter,
   onNavigate,
 }: {
-  active: ChapterId;
+  registerSetter: (setter: (id: ChapterId) => void) => void;
   onNavigate: (id: ChapterId) => void;
 }) {
+  const [active, setActive] = useState<ChapterId>("top");
   const [compact, setCompact] = useState(() =>
     typeof window !== "undefined" ? window.matchMedia("(max-width: 639px)").matches : false,
   );
+
+  useEffect(() => {
+    registerSetter(setActive);
+  }, [registerSetter]);
 
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 639px)");

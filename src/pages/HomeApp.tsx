@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { inject } from "@vercel/analytics";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -17,8 +17,8 @@ import { FinaleSection } from "@/sections/FinaleSection";
 gsap.registerPlugin(ScrollTrigger);
 
 export function HomeApp() {
-  const [activeChapter, setActiveChapter] = useState<ChapterId>("top");
   const lenisRef = useRef<Lenis | null>(null);
+  const dockSetterRef = useRef<((id: ChapterId) => void) | null>(null);
 
   useEffect(() => {
     inject({ mode: import.meta.env.DEV ? "development" : "production" });
@@ -31,7 +31,7 @@ export function HomeApp() {
 
     if (!reduced) {
       smooth = new Lenis({
-        duration: 1.05,
+        duration: 1.0,
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         wheelMultiplier: 1.0,
         touchMultiplier: 1.0,
@@ -45,7 +45,7 @@ export function HomeApp() {
       gsap.ticker.lagSmoothing(0);
     }
 
-    // Track active chapter for the floating Glisse TabBar
+    // Track active chapter without re-rendering HomeApp or any of its 7 sections
     const chapterIds: ChapterId[] = ["top", "about", "work", "leadership", "record", "life", "contact"];
     const triggers = chapterIds
       .map((id) => {
@@ -55,8 +55,8 @@ export function HomeApp() {
           trigger: el,
           start: "top 48%",
           end: "bottom 48%",
-          onEnter: () => setActiveChapter(id),
-          onEnterBack: () => setActiveChapter(id),
+          onEnter: () => dockSetterRef.current?.(id),
+          onEnterBack: () => dockSetterRef.current?.(id),
         });
       })
       .filter((t): t is ScrollTrigger => t !== null);
@@ -71,7 +71,6 @@ export function HomeApp() {
     }
     window.addEventListener("load", refresh, { once: true });
 
-    // Handle initial hash if navigated via /#life etc.
     if (window.location.hash) {
       const targetId = window.location.hash.slice(1);
       const targetEl = document.getElementById(targetId);
@@ -95,7 +94,7 @@ export function HomeApp() {
   const scrollToChapter = useCallback((id: ChapterId) => {
     const el = document.getElementById(id);
     if (!el) return;
-    setActiveChapter(id);
+    dockSetterRef.current?.(id);
     if (lenisRef.current) {
       lenisRef.current.scrollTo(el, { offset: id === "top" ? 0 : -12 });
     } else {
@@ -123,7 +122,12 @@ export function HomeApp() {
         <FinaleSection onBackToTop={() => scrollToChapter("top")} />
       </main>
 
-      <FloatingGlassDock active={activeChapter} onNavigate={scrollToChapter} />
+      <FloatingGlassDock
+        registerSetter={(fn) => {
+          dockSetterRef.current = fn;
+        }}
+        onNavigate={scrollToChapter}
+      />
     </>
   );
 }
