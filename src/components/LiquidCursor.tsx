@@ -98,12 +98,9 @@ export function LiquidCursor() {
             width: 52,
             height: 52,
             borderRadius: "50%",
-            "--lg-glass": "rgb(255 255 255 / 0.08)",
-            "--lg-blur": "0px",
-            "--lg-glass-depth": 1,
-            "--lg-glass-zoom": 1.16,
-            "--lg-glass-bend": 1.55,
-            "--lg-glass-dispersion": 0.9,
+            "--lg-glass": "rgb(255 255 255 / 0.14)",
+            "--lg-glass-clear": "rgb(255 255 255 / 0.14)",
+            "--lg-blur": "1.5px",
             "--lg-rim-shine": 1,
           } as React.CSSProperties
         }

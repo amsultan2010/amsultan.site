@@ -243,7 +243,6 @@ export function WorkCinemaSection() {
                   {/* Translucent clear Glisse Liquid Glass overlapping dock (refraction off during fast horizontal scrub for 60fps) */}
                   <div
                     data-theme={s.glassTheme}
-                    data-glisse-refraction="off"
                     className="relative -mt-12 mx-3 sm:mx-5 mb-4 sm:mb-5 z-10"
                   >
                     <Glass

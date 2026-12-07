@@ -216,7 +216,7 @@ export function RecordSection() {
         </article>
 
         {/* Filtered Folio Grid — Translucent Clear Liquid Glass (refraction off on large text panels for locked 60fps) */}
-        <div data-glisse-refraction="off" className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
           {showAcademics && (
             <div className={`${tab === "academics" ? "lg:col-span-12" : "lg:col-span-6"} flex flex-col gap-6`}>
               <Glass
