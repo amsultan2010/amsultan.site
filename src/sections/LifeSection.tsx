@@ -6,6 +6,7 @@ import { useGSAP } from "@gsap/react";
 import { Button, Glass } from "glisse";
 import { ArrowUpRightIcon } from "@/components/Icons";
 import { ARCADE_GAMES, GAMES_PLAYED, PLACES, VISITS } from "@/data/portfolio";
+import { attachSpringTilt } from "@/lib/springs";
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 
@@ -109,6 +110,23 @@ export function LifeSection() {
 
     videos.forEach((v) => observer.observe(v));
     return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const root = sectionRef.current;
+    if (!root) return;
+    const cards = [...root.querySelectorAll<HTMLElement>("[data-arcade-card]")];
+    const cleanups = cards.map((el) =>
+      attachSpringTilt(el, {
+        maxTilt: 4.5,
+        maxShift: 4,
+        hoverScale: 1.022,
+        pressScale: 0.968,
+        omega: 23,
+        zeta: 0.66,
+      }),
+    );
+    return () => cleanups.forEach((fn) => fn());
   }, []);
 
   return (
@@ -266,6 +284,7 @@ export function LifeSection() {
             {ARCADE_GAMES.map((game) => (
               <li
                 key={game.title}
+                data-arcade-card
                 className="group relative rounded-[24px] overflow-hidden border border-[#0f0f0e]/18 bg-[#121215] shadow-[0_14px_32px_rgba(15,15,14,0.1)]"
               >
                 <div className="relative aspect-[16/10.5] overflow-hidden bg-[#0a0a0c]">
