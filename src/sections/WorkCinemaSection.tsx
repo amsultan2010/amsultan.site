@@ -227,7 +227,6 @@ export function WorkCinemaSection() {
                   <div className="relative min-h-[17rem] sm:min-h-[22rem] overflow-hidden bg-black/20">
                     <img
                       data-hmedia
-                      data-glisse-backdrop=""
                       decoding="async"
                       src={item.image}
                       width={1024}

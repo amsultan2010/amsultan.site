@@ -272,7 +272,6 @@ export function LifeSection() {
               >
                 <div className="relative aspect-[16/10.5] overflow-hidden bg-[#0a0a0c]">
                   <video
-                    data-glisse-backdrop=""
                     muted
                     loop
                     playsInline
