@@ -3,6 +3,7 @@ import { inject } from "@vercel/analytics";
 import { Button, Glass, Toolbar, ToolbarTitle } from "glisse";
 import { BgField } from "@/components/BgField";
 import { ArrowLeftIcon, DownloadIcon, LinkChainIcon } from "@/components/Icons";
+import { LiquidCursor } from "@/components/LiquidCursor";
 import { RiyadhClock } from "@/components/RiyadhClock";
 import { SOCIAL_LINKS } from "@/data/portfolio";
 
@@ -22,6 +23,7 @@ export function ResumeApp() {
         skip to content
       </a>
       <BgField />
+      <LiquidCursor />
 
       <main id="content" data-theme="light" className="relative z-10 min-h-[100dvh] py-8 sm:py-12">
         <div className="site-container max-w-[62rem] flex flex-col gap-7">
@@ -39,7 +41,7 @@ export function ResumeApp() {
           />
 
           <Glass
-            variant="regular"
+            variant="clear"
             style={{ borderRadius: 28, padding: "clamp(1.5rem, 3vw, 2.25rem)" }}
             className="flex flex-col gap-5"
           >

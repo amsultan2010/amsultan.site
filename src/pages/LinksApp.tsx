@@ -2,10 +2,11 @@ import { useEffect, useRef } from "react";
 import { inject } from "@vercel/analytics";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import { Button } from "glisse";
+import { Glass } from "glisse";
 import { BgField } from "@/components/BgField";
 import { ArrowUpRightIcon, CalendarIcon } from "@/components/Icons";
 import { KineticMarquee } from "@/components/KineticMarquee";
+import { LiquidCursor } from "@/components/LiquidCursor";
 import { HERO_DATA, PUBLIC_LINKS } from "@/data/portfolio";
 
 gsap.registerPlugin(useGSAP);
@@ -24,8 +25,8 @@ export function LinksApp() {
         gsap.from("[data-links-enter]", {
           y: 16,
           opacity: 0,
-          duration: 0.55,
-          stagger: 0.05,
+          duration: 0.5,
+          stagger: 0.045,
           ease: "power3.out",
         });
       });
@@ -39,23 +40,22 @@ export function LinksApp() {
         skip to content
       </a>
       <BgField />
+      <LiquidCursor />
 
       <main
         ref={rootRef}
         id="content"
         data-theme="light"
-        className="relative z-10 min-h-[100dvh] flex items-center justify-center px-4 py-12 overflow-hidden"
+        className="relative z-10 min-h-[100dvh] flex items-center justify-center px-4 py-14 overflow-hidden"
       >
         <div
           data-glisse-backdrop=""
-          className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 opacity-[0.07] text-[#0f0f0e]"
+          className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 opacity-[0.06] text-[#0f0f0e]"
         >
-          <KineticMarquee words={["abdullah sultan", "links", "riyadh", "1590 sat", "ml/rl"]} direction="left" speed={14} />
+          <KineticMarquee words={["abdullah sultan", "links", "riyadh", "ml/rl"]} direction="left" speed={14} />
         </div>
 
-        <div
-          className="relative z-10 w-full max-w-[29rem] flex flex-col items-center gap-6 text-center rounded-[32px] p-7 sm:p-10 bg-[#efece4]/72 border border-[#0f0f0e]/12 shadow-[0_24px_60px_rgba(15,15,14,0.08)]"
-        >
+        <div className="relative z-10 w-full max-w-[28rem] flex flex-col items-center gap-6 text-center">
           <span
             data-links-enter
             className="inline-flex size-24 overflow-hidden rounded-[26%] border-2 border-[#0f0f0e] shadow-[0.25rem_0.25rem_0_#0f0f0e]"
@@ -70,14 +70,14 @@ export function LinksApp() {
           </span>
 
           <div data-links-enter className="flex flex-col gap-1">
-            <h1 id="name" className="text-[2.45rem] leading-[0.98] text-[#0f0f0e]">
+            <h1 id="name" className="text-[2.5rem] leading-[0.98] text-[#0f0f0e]">
               <span className="font-sans-display font-semibold tracking-[-0.04em]">abdullah </span>
               <span className="font-serif-display font-light relative inline-block pb-[0.06em]">
                 sultan
                 <span className="sig-pen" aria-hidden="true" />
               </span>
             </h1>
-            <p className="font-serif-body text-[0.95rem] text-[#444340]">
+            <p className="font-serif-body text-[0.96rem] text-[#444340]">
               riyadh, saudi arabia · 11th grade future ml engineer
             </p>
           </div>
@@ -85,31 +85,44 @@ export function LinksApp() {
           <nav aria-label="links" className="w-full flex flex-col gap-3">
             {PUBLIC_LINKS.map((item) => (
               <div key={item.label} data-links-enter>
-                <Button
-                  variant={item.primary ? "filled" : "glass"}
-                  size="lg"
-                  tint={item.primary ? "#0f0f0e" : undefined}
-                  icon={item.kind === "calendar" ? <CalendarIcon /> : <ArrowUpRightIcon />}
-                  onClick={() => {
-                    if (item.external) window.open(item.href, "_blank", "noopener,noreferrer");
-                    else window.location.href = item.href;
-                  }}
-                  style={{ width: "100%", justifyContent: "space-between" }}
-                  className="font-sans-display"
+                <a
+                  href={item.href}
+                  target={item.external ? "_blank" : undefined}
+                  rel={item.external ? "noopener noreferrer" : undefined}
+                  className="block group outline-none"
                 >
-                  <span className="inline-flex items-center gap-2.5">
-                    {"icon" in item && item.icon && (
-                      <img
-                        src={item.icon}
-                        alt=""
-                        width={20}
-                        height={20}
-                        className="size-5 rounded-[5px] object-cover"
-                      />
-                    )}
-                    {item.label}
-                  </span>
-                </Button>
+                  <Glass
+                    variant="clear"
+                    interactive
+                    tint={item.primary ? "rgba(15, 15, 14, 0.88)" : undefined}
+                    style={{
+                      borderRadius: 999,
+                      padding: "13px 20px",
+                      color: item.primary ? "#efece4" : "#0f0f0e",
+                    }}
+                    className="flex items-center justify-between gap-3 font-sans-display font-medium text-[1.02rem]"
+                  >
+                    <span className="inline-flex items-center gap-3 min-w-0">
+                      {"icon" in item && item.icon ? (
+                        <img
+                          src={item.icon}
+                          alt=""
+                          width={22}
+                          height={22}
+                          className="size-5 rounded-[5px] object-cover shrink-0"
+                        />
+                      ) : (
+                        <span className="size-5 inline-flex items-center justify-center shrink-0">
+                          <CalendarIcon />
+                        </span>
+                      )}
+                      <span className="truncate">{item.label}</span>
+                    </span>
+                    <span className="size-4 inline-flex items-center justify-center opacity-70 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                      <ArrowUpRightIcon />
+                    </span>
+                  </Glass>
+                </a>
               </div>
             ))}
           </nav>

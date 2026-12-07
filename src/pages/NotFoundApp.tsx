@@ -4,6 +4,7 @@ import { Button, Glass, Toolbar, ToolbarTitle } from "glisse";
 import { BgField } from "@/components/BgField";
 import { ArrowLeftIcon, LinkChainIcon, ResumeDocIcon } from "@/components/Icons";
 import { KineticMarquee } from "@/components/KineticMarquee";
+import { LiquidCursor } from "@/components/LiquidCursor";
 import { RiyadhClock } from "@/components/RiyadhClock";
 
 export function NotFoundApp() {
@@ -17,6 +18,7 @@ export function NotFoundApp() {
         skip to content
       </a>
       <BgField />
+      <LiquidCursor />
 
       <main
         id="content"
@@ -47,7 +49,7 @@ export function NotFoundApp() {
 
         <div className="site-container max-w-[40rem] my-auto py-12">
           <Glass
-            variant="regular"
+            variant="clear"
             style={{ borderRadius: 30, padding: "clamp(2rem, 4vw, 3rem)" }}
             className="flex flex-col items-start gap-5"
           >

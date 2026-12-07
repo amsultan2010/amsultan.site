@@ -66,6 +66,14 @@ export function FloatingGlassDock({
       aria-label="page chapters"
       className="glass-dock-wrap"
       data-theme={isDark ? "dark" : "light"}
+      style={
+        {
+          "--lg-glass": isDark ? "rgb(255 255 255 / 0.10)" : "rgb(255 255 255 / 0.22)",
+          "--lg-glass-active": isDark ? "rgb(255 255 255 / 0.22)" : "rgb(255 255 255 / 0.38)",
+          "--lg-tab-well": "transparent",
+          "--lg-blur": "4px",
+        } as React.CSSProperties
+      }
     >
       <TabBar
         aria-label="jump to section"

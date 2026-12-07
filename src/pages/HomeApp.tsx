@@ -5,6 +5,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { BgField } from "@/components/BgField";
 import { FloatingGlassDock, type ChapterId } from "@/components/FloatingGlassDock";
+import { LiquidCursor } from "@/components/LiquidCursor";
 import { HeroSection } from "@/sections/HeroSection";
 import { StorySection } from "@/sections/StorySection";
 import { WorkCinemaSection } from "@/sections/WorkCinemaSection";
@@ -110,6 +111,7 @@ export function HomeApp() {
       </a>
 
       <BgField />
+      <LiquidCursor />
 
       <main id="content" className="relative z-10">
         <HeroSection onScrollToStory={() => scrollToChapter("about")} />

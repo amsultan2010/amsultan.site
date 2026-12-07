@@ -25,12 +25,14 @@
   --downforce-neon: #c6de41;
   --zc-purple: #5e0fea;
 
-  /* Glisse Liquid Glass theme tokens */
+  /* Glisse Liquid Glass theme tokens — translucent monochrome crystal glass */
   --lg-fill: #0f0f0e;
-  --lg-glass: rgb(255 255 255 / 0.72);
+  --lg-glass: rgb(255 255 255 / 0.22);
+  --lg-glass-active: rgb(255 255 255 / 0.36);
+  --lg-blur: 4px;
   --lg-corner-shape: squircle;
-  --lg-glass-dispersion: 0.72;
-  --lg-rim-shine: 0.85;
+  --lg-glass-dispersion: 0.92;
+  --lg-rim-shine: 1;
 
   /* 2-family typography: Google Sans + Anthropic Serif */
   --sans: "Google Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
@@ -57,8 +59,11 @@
 }
 
 [data-theme="dark"] {
-  --lg-fill: #5e0fea;
-  --lg-glass: rgb(22 22 28 / 0.54);
+  --lg-fill: #efece4;
+  --lg-glass: rgb(255 255 255 / 0.11);
+  --lg-glass-active: rgb(255 255 255 / 0.22);
+  --lg-tab-well: transparent;
+  --lg-blur: 4px;
 }
 
 @layer base {
@@ -304,7 +309,7 @@ a.bio-inline:active {
 }
 
 .starlight-chapter {
-  background-color: var(--starlight);
+  background-color: transparent;
   color: var(--ink);
 }
 
