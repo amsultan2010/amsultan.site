@@ -90,11 +90,11 @@ export function attachSpringTilt(
     const dt = Math.min(0.032, Math.max(0.001, (now - lastT) / 1000));
     lastT = now;
     const moving =
-      stepSpring(rx, dt) |
-      stepSpring(ry, dt) |
-      stepSpring(tx, dt) |
-      stepSpring(ty, dt) |
-      stepSpring(sc, dt);
+      Number(stepSpring(rx, dt)) |
+      Number(stepSpring(ry, dt)) |
+      Number(stepSpring(tx, dt)) |
+      Number(stepSpring(ty, dt)) |
+      Number(stepSpring(sc, dt));
     paint();
     if (moving) {
       rafId = requestAnimationFrame(loop);
