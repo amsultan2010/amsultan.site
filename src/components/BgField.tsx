@@ -9,5 +9,5 @@ export function BgField() {
     return initBgField(canvasRef.current);
   }, []);
 
-  return <canvas ref={canvasRef} className="bg-field" id="bg-field" aria-hidden="true" />;
+  return <canvas ref={canvasRef} data-glisse-backdrop="" className="bg-field" id="bg-field" aria-hidden="true" />;
 }

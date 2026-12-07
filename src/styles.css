@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@custom-variant dark (&:where(.dark, .dark *, [data-chapter-theme="dark"], [data-chapter-theme="dark"] *));
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 
 :root {
   /* Core Starlight & Obsidian chapter tokens */
@@ -25,6 +25,12 @@
   --downforce-neon: #c6de41;
   --zc-purple: #5e0fea;
 
+  /* Glisse Liquid Glass theme tokens */
+  --lg-fill: #0f0f0e;
+  --lg-corner-shape: squircle;
+  --lg-glass-dispersion: 0.72;
+  --lg-rim-shine: 0.85;
+
   /* 2-family typography: Google Sans + Anthropic Serif */
   --sans: "Google Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
   --serif-display: "Anthropic Serif Display", "Anthropic Serif", Georgia, serif;
@@ -47,6 +53,10 @@
 
   color-scheme: light;
   background: var(--bg);
+}
+
+[data-theme="dark"] {
+  --lg-fill: #efece4;
 }
 
 @layer base {
@@ -112,19 +122,13 @@
     color: var(--starlight);
   }
 
-  [data-chapter-theme="dark"] ::selection {
+  [data-theme="dark"] ::selection {
     background: var(--starlight);
     color: var(--obsidian);
   }
 
   [id] {
     scroll-margin-top: 2rem;
-  }
-
-  a:focus-visible,
-  button:focus-visible {
-    outline: 2px solid #3291ff;
-    outline-offset: 3px;
   }
 }
 
@@ -277,8 +281,8 @@ a.bio-inline:active {
 .zc-grid-surface {
   background-color: var(--zc-purple);
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+    linear-gradient(rgba(255, 255, 255, 0.11) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.11) 1px, transparent 1px);
   background-size: 32px 32px;
 }
 
@@ -286,12 +290,11 @@ a.bio-inline:active {
 .sat-grid-surface {
   background-color: #0b0d14;
   background-image:
-    linear-gradient(rgba(239, 236, 228, 0.055) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(239, 236, 228, 0.055) 1px, transparent 1px);
+    linear-gradient(rgba(239, 236, 228, 0.065) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(239, 236, 228, 0.065) 1px, transparent 1px);
   background-size: 40px 40px;
 }
 
-/* Dark chapter architectural dot/grid subtlety */
 .obsidian-chapter {
   background-color: var(--obsidian);
   color: var(--starlight);
@@ -342,7 +345,7 @@ a.bio-inline:active {
   }
 }
 
-/* Floating liquid glass dock */
+/* Floating Glisse TabBar dock */
 .glass-dock-wrap {
   position: fixed;
   left: 50%;
@@ -352,7 +355,7 @@ a.bio-inline:active {
   max-width: calc(100vw - 1.25rem);
 }
 
-/* Smooth hover zoom for photo frames only on fine pointer */
+/* Smooth hover zoom for photo frames on fine pointer */
 .photo-zoom {
   transition: transform 420ms var(--ease-out);
 }
@@ -361,14 +364,6 @@ a.bio-inline:active {
   .group:hover .photo-zoom {
     transform: scale(1.045);
   }
-}
-
-/* Press scale for interactive tiles */
-.press-scale {
-  transition: transform 160ms var(--ease-out);
-}
-.press-scale:active {
-  transform: scale(0.975);
 }
 
 /* Reduced motion overrides */

@@ -1,18 +1,27 @@
-import { GlassCard, GlassTabs } from "@/components/liquid-glass";
+import { TabBar } from "glisse";
+import {
+  AwardIcon,
+  BookOpenIcon,
+  BriefcaseIcon,
+  ChatIcon,
+  CompassIcon,
+  HomeIcon,
+  UsersIcon,
+} from "@/components/Icons";
 
 export type ChapterId = "top" | "about" | "work" | "leadership" | "record" | "life" | "contact";
 
-const CHAPTER_OPTIONS: readonly { value: ChapterId; label: string }[] = [
-  { value: "top", label: "top" },
-  { value: "about", label: "story" },
-  { value: "work", label: "work" },
-  { value: "leadership", label: "lead" },
-  { value: "record", label: "record" },
-  { value: "life", label: "life" },
-  { value: "contact", label: "chat" },
-];
-
 const DARK_CHAPTERS = new Set<ChapterId>(["work", "record", "contact"]);
+
+const CHAPTER_ITEMS = [
+  { value: "top", label: "top", icon: <HomeIcon /> },
+  { value: "about", label: "story", icon: <BookOpenIcon /> },
+  { value: "work", label: "work", icon: <BriefcaseIcon /> },
+  { value: "leadership", label: "lead", icon: <UsersIcon /> },
+  { value: "record", label: "record", icon: <AwardIcon /> },
+  { value: "life", label: "life", icon: <CompassIcon /> },
+  { value: "contact", label: "chat", icon: <ChatIcon /> },
+];
 
 export function FloatingGlassDock({
   active,
@@ -27,26 +36,14 @@ export function FloatingGlassDock({
     <nav
       aria-label="page chapters"
       className="glass-dock-wrap"
-      data-chapter-theme={isDark ? "dark" : "light"}
+      data-theme={isDark ? "dark" : "light"}
     >
-      <GlassCard
-        live
-        blur={6}
-        tint={isDark ? 0.56 : 0.62}
-        className="rounded-full px-1.5 py-1.5"
-      >
-        <div className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <GlassTabs<ChapterId>
-            aria-label="jump to section"
-            value={active}
-            onValueChange={onNavigate}
-            options={CHAPTER_OPTIONS}
-            size="sm"
-            className="bg-black/[0.04] dark:bg-white/[0.07]"
-            highlightClassName="bg-white text-neutral-950 dark:bg-white/20 dark:text-white"
-          />
-        </div>
-      </GlassCard>
+      <TabBar
+        aria-label="jump to section"
+        value={active}
+        onValueChange={(val) => onNavigate(val as ChapterId)}
+        items={CHAPTER_ITEMS}
+      />
     </nav>
   );
 }
