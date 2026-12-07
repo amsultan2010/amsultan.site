@@ -52,6 +52,7 @@ Canonical site: https://abdullahsultan.tech/
 
 ## Record
 
+- SAT: 1590 out of 1600 (800 Reading & Writing, 790 Math).
 - Awards (AIS-R, 2026): Inquisitive Learner Award, one of five students in the
   high school; Grade 10 Science Outstanding Achievement, one of three in the
   grade.
