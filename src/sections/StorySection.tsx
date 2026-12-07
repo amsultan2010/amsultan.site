@@ -48,7 +48,7 @@ export function StorySection() {
           scrollTrigger: {
             trigger: pinRef.current,
             start: "top top",
-            end: "+=115%",
+            end: "+=75%",
             pin: true,
             scrub: true,
             anticipatePin: 1,
@@ -58,21 +58,21 @@ export function StorySection() {
 
         tl.fromTo(
           tokens,
-          { opacity: 0.16, y: 10 },
-          { opacity: 1, y: 0, stagger: 0.035, ease: "none", duration: 1 },
+          { opacity: 0.36, y: 8 },
+          { opacity: 1, y: 0, stagger: 0.03, ease: "none", duration: 0.85 },
           0,
         )
           .fromTo(
             factRules,
             { scaleX: 0 },
-            { scaleX: 1, stagger: 0.16, ease: "none", duration: 0.45 },
-            0.35,
+            { scaleX: 1, stagger: 0.14, ease: "none", duration: 0.4 },
+            0.2,
           )
           .fromTo(
             factItems,
-            { opacity: 0.2, x: 18 },
-            { opacity: 1, x: 0, stagger: 0.16, ease: "none", duration: 0.45 },
-            0.38,
+            { opacity: 0.68, x: 14 },
+            { opacity: 1, x: 0, stagger: 0.14, ease: "none", duration: 0.4 },
+            0.22,
           );
       });
 
@@ -81,15 +81,15 @@ export function StorySection() {
         const tokens = gsap.utils.toArray<HTMLElement>("[data-story-token]");
         gsap.fromTo(
           tokens,
-          { opacity: 0.2 },
+          { opacity: 0.38 },
           {
             opacity: 1,
-            stagger: 0.03,
+            stagger: 0.025,
             ease: "none",
             scrollTrigger: {
               trigger: sectionRef.current,
-              start: "top 78%",
-              end: "bottom 55%",
+              start: "top 82%",
+              end: "bottom 60%",
               scrub: true,
             },
           },

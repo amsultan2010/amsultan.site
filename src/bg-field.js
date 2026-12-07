@@ -232,7 +232,8 @@ export function initBgField(canvas) {
       const dist = Math.min(1, Math.abs(x - vw * 0.5) * invHalf);
       const t = Math.max(0, Math.min(1, (dist - 0.35) / 0.52));
       const smooth = t * t * (3 - 2 * t);
-      const alpha = 0.18 + smooth * 0.5;
+      const topClear = scrollY < 120 && y < 190 ? 0.12 : 1;
+      const alpha = (0.14 + smooth * 0.42) * topClear;
       drawShape(s, x, y, alpha);
     }
   }

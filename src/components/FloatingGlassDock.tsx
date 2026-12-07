@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { TabBar } from "glisse";
 import {
   AwardIcon,
@@ -13,7 +14,7 @@ export type ChapterId = "top" | "about" | "work" | "leadership" | "record" | "li
 
 const DARK_CHAPTERS = new Set<ChapterId>(["work", "record", "contact"]);
 
-const CHAPTER_ITEMS = [
+const DESKTOP_ITEMS = [
   { value: "top", label: "top", icon: <HomeIcon /> },
   { value: "about", label: "story", icon: <BookOpenIcon /> },
   { value: "work", label: "work", icon: <BriefcaseIcon /> },
@@ -23,6 +24,20 @@ const CHAPTER_ITEMS = [
   { value: "contact", label: "chat", icon: <ChatIcon /> },
 ];
 
+const MOBILE_ITEMS = [
+  { value: "top", label: "top", icon: <HomeIcon /> },
+  { value: "work", label: "work", icon: <BriefcaseIcon /> },
+  { value: "record", label: "record", icon: <AwardIcon /> },
+  { value: "life", label: "life", icon: <CompassIcon /> },
+  { value: "contact", label: "chat", icon: <ChatIcon /> },
+];
+
+function mapMobileActive(id: ChapterId): ChapterId {
+  if (id === "about") return "top";
+  if (id === "leadership") return "work";
+  return id;
+}
+
 export function FloatingGlassDock({
   active,
   onNavigate,
@@ -30,7 +45,21 @@ export function FloatingGlassDock({
   active: ChapterId;
   onNavigate: (id: ChapterId) => void;
 }) {
+  const [compact, setCompact] = useState(() =>
+    typeof window !== "undefined" ? window.matchMedia("(max-width: 639px)").matches : false,
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 639px)");
+    const onChange = () => setCompact(mq.matches);
+    onChange();
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
   const isDark = DARK_CHAPTERS.has(active);
+  const items = compact ? MOBILE_ITEMS : DESKTOP_ITEMS;
+  const value = compact ? mapMobileActive(active) : active;
 
   return (
     <nav
@@ -40,9 +69,9 @@ export function FloatingGlassDock({
     >
       <TabBar
         aria-label="jump to section"
-        value={active}
+        value={value}
         onValueChange={(val) => onNavigate(val as ChapterId)}
-        items={CHAPTER_ITEMS}
+        items={items}
       />
     </nav>
   );

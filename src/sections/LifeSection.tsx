@@ -242,6 +242,10 @@ export function LifeSection() {
                     alt={g.alt}
                     className="size-full object-cover"
                   />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/68 via-black/24 to-transparent"
+                  />
                   <div data-theme="dark" className="absolute left-3 bottom-3">
                     <Glass
                       variant="clear"

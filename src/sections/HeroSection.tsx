@@ -17,12 +17,12 @@ export function HeroSection({ onScrollToStory }: { onScrollToStory: () => void }
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-        tl.from("[data-hero-portrait]", { scale: 0.9, opacity: 0, duration: 0.58 })
-          .from("[data-hero-word]", { yPercent: 28, opacity: 0, duration: 0.7, stagger: 0.08 }, "-=0.42")
-          .fromTo("[data-sig-pen]", { scaleX: 0 }, { scaleX: 1, duration: 0.62 }, "-=0.4")
-          .from("[data-hero-meta]", { y: 14, opacity: 0, duration: 0.5 }, "-=0.38")
-          .from("[data-hero-cta]", { y: 14, opacity: 0, duration: 0.5 }, "-=0.42")
-          .from("[data-hero-stage]", { y: 26, opacity: 0, scale: 0.975, duration: 0.72 }, "-=0.4");
+        tl.from("[data-hero-portrait]", { scale: 0.94, opacity: 0, duration: 0.42 })
+          .from("[data-hero-word]", { yPercent: 20, opacity: 0, duration: 0.52, stagger: 0.06 }, "-=0.32")
+          .fromTo("[data-sig-pen]", { scaleX: 0 }, { scaleX: 1, duration: 0.48 }, "-=0.32")
+          .from("[data-hero-meta]", { y: 10, opacity: 0, duration: 0.38 }, "-=0.32")
+          .from("[data-hero-cta]", { y: 10, opacity: 0, duration: 0.38 }, "-=0.34")
+          .from("[data-hero-stage]", { y: 18, scale: 0.985, duration: 0.56 }, "-=0.34");
 
         // Kinetic split parallax as you scroll out of the hero
         gsap.to("[data-hero-left-word]", {
@@ -177,7 +177,7 @@ export function HeroSection({ onScrollToStory }: { onScrollToStory: () => void }
 
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/55 via-black/15 to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-black/78 via-black/38 to-transparent"
           />
 
           {/* Glisse Liquid Glass controls directly refracting the live stage photo */}

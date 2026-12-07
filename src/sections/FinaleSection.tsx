@@ -133,11 +133,10 @@ export function FinaleSection({ onBackToTop }: { onBackToTop: () => void }) {
               <Button
                 variant="filled"
                 size="lg"
-                tint="#efece4"
+                tint="#5e0fea"
                 icon={<CalendarIcon />}
                 onClick={openCal}
                 className="font-sans-display"
-                style={{ "--lg-foreground": "#0a0a0c" } as React.CSSProperties}
               >
                 book a meeting
               </Button>
@@ -205,6 +204,7 @@ export function FinaleSection({ onBackToTop }: { onBackToTop: () => void }) {
               key={link.label}
               variant={link.primary ? "filled" : "glass"}
               size="lg"
+              tint={link.primary ? "#5e0fea" : undefined}
               icon={<ArrowUpRightIcon />}
               onClick={() => {
                 if (link.external) {
