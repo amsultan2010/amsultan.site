@@ -153,7 +153,7 @@ export function HeroSection({ onScrollToStory }: { onScrollToStory: () => void }
             </div>
           </div>
 
-          <div data-hero-cta className="shrink-0">
+          <div data-hero-cta data-glisse-refraction="off" className="shrink-0">
             <Button
               variant="filled"
               size="lg"

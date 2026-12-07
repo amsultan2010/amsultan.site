@@ -45,18 +45,6 @@ export function LeadershipSection() {
           );
         }
 
-        gsap.fromTo(
-          "[data-zc-img]",
-          { scale: 1.16, yPercent: -4 },
-          {
-            scale: 1.12,
-            yPercent: 4,
-            ease: "none",
-            force3D: true,
-            scrollTrigger: { trigger: "#z-combinator", start: "top bottom", end: "bottom top", scrub: true },
-          },
-        );
-
         return () => split?.revert();
       });
     },

@@ -149,7 +149,7 @@ export function WorkCinemaSection() {
           }
         };
 
-        const horizontalTween = gsap.to(track, {
+        gsap.to(track, {
           x: () => -getDistance(),
           ease: "none",
           force3D: true,
@@ -177,29 +177,6 @@ export function WorkCinemaSection() {
             onLeave: () => setSkewTarget(0),
             onLeaveBack: () => setSkewTarget(0),
           },
-        });
-
-        const cards = gsap.utils.toArray<HTMLElement>("[data-hcard]");
-        cards.forEach((card) => {
-          const media = card.querySelector<HTMLElement>("[data-hmedia]");
-          if (!media) return;
-          gsap.fromTo(
-            media,
-            { xPercent: -4, scale: 1.12 },
-            {
-              xPercent: 4,
-              scale: 1.12,
-              ease: "none",
-              force3D: true,
-              scrollTrigger: {
-                trigger: card,
-                containerAnimation: horizontalTween,
-                start: "left right",
-                end: "right left",
-                scrub: true,
-              },
-            },
-          );
         });
 
         return () => {
@@ -270,7 +247,7 @@ export function WorkCinemaSection() {
                     <article
                       id={item.id}
                       data-work-tilt
-                      className={`work-stage-card ${s.cardBg} shadow-[0_28px_80px_rgba(0,0,0,0.45)]`}
+                      className={`work-stage-card ${s.cardBg} shadow-[0_14px_32px_rgba(0,0,0,0.34)]`}
                     >
                   {/* Full-bleed parallax preview media — eager loaded & absolute inset-0 so all 4 thumbnails fill edge-to-edge */}
                   <div className="relative min-h-[17rem] sm:min-h-[22rem] overflow-hidden bg-black/20">

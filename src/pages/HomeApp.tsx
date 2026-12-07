@@ -40,7 +40,7 @@ export function HomeApp() {
       scrollIdleTimer = window.setTimeout(() => {
         isScrollingClass = false;
         document.documentElement.classList.remove("is-scrolling");
-      }, 140);
+      }, 260);
     };
 
     if (!reduced) {

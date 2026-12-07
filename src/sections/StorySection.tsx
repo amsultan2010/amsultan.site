@@ -32,66 +32,48 @@ const MANIFESTO_SEGMENTS: TokenSegment[] = [
 
 export function StorySection() {
   const sectionRef = useRef<HTMLElement>(null);
-  const pinRef = useRef<HTMLDivElement>(null);
 
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
 
-      mm.add("(min-width: 961px) and (prefers-reduced-motion: no-preference)", () => {
-        const tokens = gsap.utils.toArray<HTMLElement>("[data-story-token]");
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const manifesto = sectionRef.current?.querySelector<HTMLElement>("[data-story-manifesto]");
         const factItems = gsap.utils.toArray<HTMLElement>("[data-story-fact]");
         const factRules = gsap.utils.toArray<HTMLElement>("[data-story-rule]");
 
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: pinRef.current,
-            start: "top top",
-            end: "+=95%",
-            pin: true,
-            scrub: true,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-          },
-        });
-
-        tl.fromTo(
-          tokens,
-          { opacity: 0.52, y: 8 },
-          { opacity: 1, y: 0, stagger: 0.025, ease: "none", duration: 0.65 },
-          0,
-        )
-          .fromTo(
+        if (manifesto) {
+          gsap.from(manifesto, {
+            y: 22,
+            opacity: 0,
+            duration: 0.72,
+            ease: "power3.out",
+            scrollTrigger: { trigger: manifesto, start: "top 86%", once: true },
+          });
+        }
+        if (factRules.length) {
+          gsap.fromTo(
             factRules,
             { scaleX: 0 },
-            { scaleX: 1, stagger: 0.12, ease: "none", duration: 0.35 },
-            0.15,
-          )
-          .fromTo(
-            factItems,
-            { opacity: 0.78, x: 12 },
-            { opacity: 1, x: 0, stagger: 0.12, ease: "none", duration: 0.35 },
-            0.18,
-          );
-      });
-
-      mm.add("(max-width: 960px) and (prefers-reduced-motion: no-preference)", () => {
-        const tokens = gsap.utils.toArray<HTMLElement>("[data-story-token]");
-        gsap.fromTo(
-          tokens,
-          { opacity: 0.55 },
-          {
-            opacity: 1,
-            stagger: 0.02,
-            ease: "none",
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: "top 84%",
-              end: "bottom 65%",
-              scrub: true,
+            {
+              scaleX: 1,
+              stagger: 0.1,
+              duration: 0.65,
+              ease: "power3.out",
+              scrollTrigger: { trigger: factRules[0], start: "top 86%", once: true },
             },
-          },
-        );
+          );
+        }
+        if (factItems.length) {
+          gsap.from(factItems, {
+            y: 12,
+            opacity: 0,
+            stagger: 0.1,
+            duration: 0.6,
+            ease: "power3.out",
+            scrollTrigger: { trigger: factItems[0], start: "top 86%", once: true },
+          });
+        }
       });
     },
     { scope: sectionRef },
@@ -106,8 +88,7 @@ export function StorySection() {
       className="relative starlight-chapter overflow-hidden"
     >
       <div
-        ref={pinRef}
-        className="relative min-h-[82vh] lg:min-h-[100dvh] flex flex-col justify-center py-20 lg:py-16"
+        className="relative py-24 sm:py-32 flex flex-col justify-center"
       >
         <div
           className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 flex flex-col gap-2 opacity-[0.075] text-[#0f0f0e]"
@@ -118,18 +99,15 @@ export function StorySection() {
 
         <div className="site-container grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-12">
           <div className="lg:col-span-7">
-            <p className="font-serif-display font-light text-[clamp(1.95rem,3.8vw,3.35rem)] leading-[1.24] tracking-[-0.018em] text-[#0f0f0e] text-pretty">
+            <p
+              data-story-manifesto
+              className="font-serif-display font-light text-[clamp(1.95rem,3.8vw,3.35rem)] leading-[1.24] tracking-[-0.018em] text-[#0f0f0e] text-pretty"
+            >
               {MANIFESTO_SEGMENTS.map((seg, i) => {
                 if (seg.kind === "strong") {
                   return (
                     <span key={i} className="font-sans-display font-semibold tracking-[-0.03em]">
-                      {seg.text.split(" ").map((word, wIdx) => (
-                        <span key={wIdx}>
-                          <span data-story-token className="inline-block">
-                            {word}
-                          </span>{" "}
-                        </span>
-                      ))}
+                      {seg.text}
                     </span>
                   );
                 }
@@ -137,7 +115,6 @@ export function StorySection() {
                   return (
                     <a
                       key={i}
-                      data-story-token
                       href={seg.href}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -150,25 +127,13 @@ export function StorySection() {
                 }
                 if (seg.kind === "school") {
                   return (
-                    <span key={i} data-story-token className="bio-inline">
+                    <span key={i} className="bio-inline">
                       {seg.icon && <img src={seg.icon} alt="" width={64} height={64} />}
                       {seg.text}
                     </span>
                   );
                 }
-                return (
-                  <span key={i}>
-                    {seg.text.split(/(\s+)/).map((part, pIdx) =>
-                      /^\s+$/.test(part) || !part ? (
-                        part
-                      ) : (
-                        <span key={pIdx} data-story-token className="inline-block">
-                          {part}
-                        </span>
-                      ),
-                    )}
-                  </span>
-                );
+                return <span key={i}>{seg.text}</span>;
               })}
             </p>
           </div>
