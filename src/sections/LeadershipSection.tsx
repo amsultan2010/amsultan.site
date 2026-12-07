@@ -200,7 +200,7 @@ export function LeadershipSection() {
             />
           </div>
 
-          <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+          <div data-glisse-refraction="off" className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
             {OTHER_LEADERSHIP.map((item) => (
               <Glass
                 key={item.id}

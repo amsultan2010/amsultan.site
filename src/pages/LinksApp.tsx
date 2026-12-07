@@ -98,9 +98,12 @@ export function LinksApp() {
                         borderRadius: 999,
                         padding: "13px 20px",
                         color: "#0f0f0e",
-                        "--lg-glass-clear": item.primary ? "rgb(255 255 255 / 0.34)" : "rgb(255 255 255 / 0.16)",
-                        "--lg-glass": item.primary ? "rgb(255 255 255 / 0.34)" : "rgb(255 255 255 / 0.16)",
-                        "--lg-blur": "3px",
+                        "--lg-glass-clear": item.primary ? "rgb(255 255 255 / 0.44)" : "rgb(255 255 255 / 0.30)",
+                        "--lg-glass": item.primary ? "rgb(255 255 255 / 0.44)" : "rgb(255 255 255 / 0.30)",
+                        "--lg-blur": "4px",
+                        "--lg-glass-bend": 1.55,
+                        "--lg-glass-dispersion": 0.45,
+                        "--lg-rim-shine": 1,
                       } as React.CSSProperties
                     }
                     className={`flex items-center justify-between gap-3 font-sans-display text-[1.02rem] ${item.primary ? "font-semibold" : "font-medium"}`}
