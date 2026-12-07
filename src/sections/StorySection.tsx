@@ -58,21 +58,21 @@ export function StorySection() {
 
         tl.fromTo(
           tokens,
-          { opacity: 0.36, y: 8 },
-          { opacity: 1, y: 0, stagger: 0.03, ease: "none", duration: 0.85 },
+          { opacity: 0.52, y: 8 },
+          { opacity: 1, y: 0, stagger: 0.025, ease: "none", duration: 0.65 },
           0,
         )
           .fromTo(
             factRules,
             { scaleX: 0 },
-            { scaleX: 1, stagger: 0.14, ease: "none", duration: 0.4 },
-            0.2,
+            { scaleX: 1, stagger: 0.12, ease: "none", duration: 0.35 },
+            0.15,
           )
           .fromTo(
             factItems,
-            { opacity: 0.68, x: 14 },
-            { opacity: 1, x: 0, stagger: 0.14, ease: "none", duration: 0.4 },
-            0.22,
+            { opacity: 0.78, x: 12 },
+            { opacity: 1, x: 0, stagger: 0.12, ease: "none", duration: 0.35 },
+            0.18,
           );
       });
 
@@ -81,15 +81,15 @@ export function StorySection() {
         const tokens = gsap.utils.toArray<HTMLElement>("[data-story-token]");
         gsap.fromTo(
           tokens,
-          { opacity: 0.38 },
+          { opacity: 0.55 },
           {
             opacity: 1,
-            stagger: 0.025,
+            stagger: 0.02,
             ease: "none",
             scrollTrigger: {
               trigger: sectionRef.current,
-              start: "top 82%",
-              end: "bottom 60%",
+              start: "top 84%",
+              end: "bottom 65%",
               scrub: true,
             },
           },

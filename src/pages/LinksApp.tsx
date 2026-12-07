@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { inject } from "@vercel/analytics";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import { Button, Glass } from "glisse";
+import { Button } from "glisse";
 import { BgField } from "@/components/BgField";
 import { ArrowUpRightIcon, CalendarIcon } from "@/components/Icons";
 import { KineticMarquee } from "@/components/KineticMarquee";
@@ -53,10 +53,8 @@ export function LinksApp() {
           <KineticMarquee words={["abdullah sultan", "links", "riyadh", "1590 sat", "ml/rl"]} direction="left" speed={14} />
         </div>
 
-        <Glass
-          variant="regular"
-          style={{ borderRadius: 32, padding: "clamp(1.75rem, 4vw, 2.75rem)", width: "min(29rem, 100%)" }}
-          className="relative z-10 flex flex-col items-center gap-6 text-center"
+        <div
+          className="relative z-10 w-full max-w-[29rem] flex flex-col items-center gap-6 text-center rounded-[32px] p-7 sm:p-10 bg-[#efece4]/72 border border-[#0f0f0e]/12 shadow-[0_24px_60px_rgba(15,15,14,0.08)]"
         >
           <span
             data-links-enter
@@ -115,7 +113,7 @@ export function LinksApp() {
               </div>
             ))}
           </nav>
-        </Glass>
+        </div>
       </main>
     </>
   );
