@@ -44,7 +44,7 @@ export function LifeSection() {
           );
         }
 
-        // Safe full-bleed parallax: scale 1.18 guarantees zero gaps during ±5% travel
+        // Safe full-bleed parallax with smooth scrub damping
         gsap.utils.toArray<HTMLElement>("[data-parallax-img]").forEach((img, idx) => {
           const shift = idx % 2 === 0 ? 5 : -5;
           gsap.fromTo(
@@ -55,7 +55,7 @@ export function LifeSection() {
               yPercent: shift,
               ease: "none",
               force3D: true,
-              scrollTrigger: { trigger: img.parentElement, start: "top bottom", end: "bottom top", scrub: true },
+              scrollTrigger: { trigger: img.parentElement, start: "top bottom", end: "bottom top", scrub: 0.35 },
             },
           );
         });

@@ -30,12 +30,13 @@ export function HomeApp() {
     let tick: ((time: number) => void) | null = null;
 
     if (!reduced) {
+      ScrollTrigger.config({ ignoreMobileResize: true });
       smooth = new Lenis({
-        duration: 0.85,
-        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-        wheelMultiplier: 1.05,
-        touchMultiplier: 1.0,
+        lerp: 0.072,
+        wheelMultiplier: 0.72,
+        touchMultiplier: 0.85,
         smoothWheel: true,
+        syncTouch: false,
       });
       lenisRef.current = smooth;
       smooth.on("scroll", ScrollTrigger.update);

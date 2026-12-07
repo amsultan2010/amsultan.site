@@ -103,7 +103,7 @@ export function WorkCinemaSection() {
         if (!pin || !track) return;
 
         const getDistance = () => Math.max(0, track.scrollWidth - window.innerWidth);
-        const skewTo = gsap.quickTo(track, "skewX", { duration: 0.3, ease: "power3.out" });
+        const skewTo = gsap.quickTo(track, "skewX", { duration: 0.45, ease: "power3.out" });
         let lastIdx = 0;
 
         const horizontalTween = gsap.to(track, {
@@ -113,9 +113,9 @@ export function WorkCinemaSection() {
           scrollTrigger: {
             trigger: pin,
             start: "top top",
-            end: () => `+=${Math.max(1200, getDistance() * 1.15)}`,
+            end: () => `+=${Math.max(1500, getDistance() * 1.5)}`,
             pin: true,
-            scrub: true,
+            scrub: 0.25,
             anticipatePin: 1,
             invalidateOnRefresh: true,
             onUpdate: (self) => {
@@ -127,7 +127,7 @@ export function WorkCinemaSection() {
                 lastIdx = idx;
                 if (activeNameRef.current) activeNameRef.current.textContent = WORK_ITEMS[idx]?.name ?? "";
               }
-              const vel = gsap.utils.clamp(-3.2, 3.2, self.getVelocity() / -460);
+              const vel = gsap.utils.clamp(-1.8, 1.8, self.getVelocity() / -720);
               skewTo(vel);
             },
             onScrubComplete: () => skewTo(0),
