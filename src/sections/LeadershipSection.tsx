@@ -87,13 +87,11 @@ export function LeadershipSection() {
         >
           {/* Vibrant purple architectural grid + edge-to-edge presentation photo */}
           <div
-            data-glisse-backdrop=""
             className="zc-grid-surface grid grid-cols-1 lg:grid-cols-12 items-stretch"
           >
             <div className="lg:col-span-5 relative min-h-[18rem] lg:min-h-[25rem] overflow-hidden border-b-2 lg:border-b-0 lg:border-r-2 border-[#0f0f0e] bg-[#220858]">
               <img
                 data-zc-img
-                data-glisse-backdrop=""
                 decoding="async"
                 src={Z_COMBINATOR.image}
                 width={1024}
@@ -202,7 +200,7 @@ export function LeadershipSection() {
             />
           </div>
 
-          <div data-glisse-refraction="off" className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+          <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
             {OTHER_LEADERSHIP.map((item) => (
               <Glass
                 key={item.id}

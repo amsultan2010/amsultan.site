@@ -260,14 +260,18 @@ export function initBgField(canvas, options = {}) {
     io.observe(canvas);
   }
 
-  const loop = () => {
+  let lastPaint = 0;
+  const loop = (now) => {
     if (document.hidden || !isVisible) {
       rafId = 0;
       return;
     }
-    phase += 0.52;
-    pointerX += (targetPointerX - pointerX) * 0.06;
-    draw();
+    if (now - lastPaint >= 15.5) {
+      lastPaint = now;
+      phase += 0.52;
+      pointerX += (targetPointerX - pointerX) * 0.06;
+      draw();
+    }
     rafId = requestAnimationFrame(loop);
   };
 

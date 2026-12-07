@@ -31,9 +31,9 @@ export function HomeApp() {
 
     if (!reduced) {
       smooth = new Lenis({
-        duration: 1.0,
+        duration: 0.85,
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-        wheelMultiplier: 1.0,
+        wheelMultiplier: 1.05,
         touchMultiplier: 1.0,
         smoothWheel: true,
       });

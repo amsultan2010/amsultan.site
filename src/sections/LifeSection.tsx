@@ -141,7 +141,6 @@ export function LifeSection() {
               >
                 <img
                   data-parallax-img
-                  data-glisse-backdrop=""
                   decoding="async"
                   src={place.image}
                   width={place.width}
@@ -185,7 +184,6 @@ export function LifeSection() {
               >
                 <img
                   data-parallax-img
-                  data-glisse-backdrop=""
                   decoding="async"
                   src={v.image}
                   width={v.width}
@@ -232,7 +230,6 @@ export function LifeSection() {
                   className={`relative rounded-[22px] overflow-hidden border border-[#0f0f0e]/18 bg-[#121215] ${spanClass}`}
                 >
                   <img
-                    data-glisse-backdrop=""
                     decoding="async"
                     src={g.image}
                     width={g.width}

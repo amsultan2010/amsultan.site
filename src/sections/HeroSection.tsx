@@ -159,7 +159,6 @@ export function HeroSection({ onScrollToStory }: { onScrollToStory: () => void }
         >
           <img
             data-hero-stage-img
-            data-glisse-backdrop=""
             src={HERO_DATA.stage.src}
             alt={HERO_DATA.stage.alt}
             width={HERO_DATA.stage.width}
