@@ -146,13 +146,25 @@ export function GlassSlideToBook({
     measure();
     window.addEventListener("resize", measure, { passive: true });
 
-    // Gentle idle hint nudge every 4.6s until user touches the slider
+    // Gentle idle hint nudge every 4.6s ONLY when the slider is actually in the viewport
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let inView = false;
+    let io: IntersectionObserver | null = null;
+    if (trackRef.current && typeof IntersectionObserver !== "undefined") {
+      io = new IntersectionObserver(
+        (entries) => {
+          inView = entries[0]?.isIntersecting ?? false;
+        },
+        { threshold: 0.15 },
+      );
+      io.observe(trackRef.current);
+    }
+
     let hintTimer = 0;
     if (!reduced) {
       hintTimer = window.setInterval(() => {
         const s = sim.current;
-        if (s.touched || s.dragging || s.confirmed || document.hidden) return;
+        if (!inView || s.touched || s.dragging || s.confirmed || document.hidden) return;
         s.v = 260;
         s.targetX = 0;
         ensureLoop();
@@ -161,6 +173,7 @@ export function GlassSlideToBook({
 
     return () => {
       window.removeEventListener("resize", measure);
+      io?.disconnect();
       window.clearInterval(hintTimer);
       cancelAnimationFrame(sim.current.rafId);
       sim.current.rafId = 0;

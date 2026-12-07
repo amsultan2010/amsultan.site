@@ -70,14 +70,22 @@ export function FloatingGlassDock({
     <nav
       aria-label="page chapters"
       className="glass-dock-wrap"
-      data-theme={isDark ? "dark" : "light"}
       style={
         {
+          // Never mutate data-theme dynamically on scroll — Glisse watches data-theme
+          // globally via MutationObserver and synchronously repaints every Glass element!
+          "--lg-foreground": isDark ? "#efece4" : "#0f0f0e",
+          "--lg-muted": isDark ? "rgba(239, 236, 228, 0.68)" : "rgba(15, 15, 14, 0.62)",
           "--lg-fill": isDark ? "#efece4" : "#0f0f0e",
           "--lg-glass": isDark ? "rgb(255 255 255 / 0.18)" : "rgb(255 255 255 / 0.34)",
           "--lg-field-glass": isDark ? "rgb(255 255 255 / 0.18)" : "rgb(255 255 255 / 0.32)",
           "--lg-glass-active": isDark ? "rgb(255 255 255 / 0.30)" : "rgb(255 255 255 / 0.48)",
+          "--lg-selection": isDark ? "rgba(255, 255, 255, 0.16)" : "rgba(15, 15, 14, 0.10)",
+          "--lg-tab-selection": isDark ? "rgba(255, 255, 255, 0.14)" : "rgba(15, 15, 14, 0.10)",
+          "--lg-tab-vivid": isDark ? "#fff 18%" : "#000 8%",
           "--lg-tab-well": "transparent",
+          "--lg-field-outline": isDark ? "rgba(255, 255, 255, 0.16)" : "rgba(0, 0, 0, 0.08)",
+          "--lg-field-shade": isDark ? "rgba(0, 0, 0, 0.22)" : "rgba(0, 0, 0, 0.08)",
           "--lg-blur": "5px",
           "--lg-glass-bend": 1.45,
           "--lg-glass-dispersion": 0,

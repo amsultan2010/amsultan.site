@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
@@ -8,6 +8,7 @@ import { BgField } from "@/components/BgField";
 import { ArrowUpRightIcon } from "@/components/Icons";
 import { KineticMarquee } from "@/components/KineticMarquee";
 import { WORK_ITEMS, type WorkItem } from "@/data/portfolio";
+import { attachSpringTilt, createSpring, stepSpring } from "@/lib/springs";
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 
@@ -60,8 +61,27 @@ export function WorkCinemaSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const railRef = useRef<HTMLDivElement>(null);
   const fillRef = useRef<HTMLSpanElement>(null);
   const activeNameRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const root = sectionRef.current;
+    if (!root) return;
+    const cards = [...root.querySelectorAll<HTMLElement>("[data-work-tilt]")];
+    const cleanups = cards.map((el) =>
+      attachSpringTilt(el, {
+        maxTilt: 2.1,
+        maxShift: 4,
+        hoverScale: 1.008,
+        pressScale: 0.99,
+        perspective: 1400,
+        omega: 20,
+        zeta: 0.72,
+      }),
+    );
+    return () => cleanups.forEach((fn) => fn());
+  }, []);
 
   useGSAP(
     () => {
@@ -100,22 +120,45 @@ export function WorkCinemaSection() {
       mm.add("(min-width: 961px) and (prefers-reduced-motion: no-preference)", () => {
         const pin = pinRef.current;
         const track = trackRef.current;
-        if (!pin || !track) return;
+        const rail = railRef.current;
+        if (!pin || !track || !rail) return;
 
         const getDistance = () => Math.max(0, track.scrollWidth - window.innerWidth);
-        const skewTo = gsap.quickTo(track, "skewX", { duration: 0.45, ease: "power3.out" });
         let lastIdx = 0;
 
-        const horizontalTween = gsap.to(track, {
+        // Auto-sleeping damped harmonic spring for elastic horizontal velocity lean
+        const skewSpring = createSpring(0, 18, 0.56);
+        let skewRaf = 0;
+        let skewLastT = 0;
+        const stepSkew = (now: number) => {
+          const dt = Math.min(0.032, Math.max(0.001, (now - skewLastT) / 1000));
+          skewLastT = now;
+          const moving = stepSpring(skewSpring, dt);
+          rail.style.transform = Math.abs(skewSpring.x) < 0.01 ? "" : `skewX(${skewSpring.x.toFixed(3)}deg)`;
+          if (moving) {
+            skewRaf = requestAnimationFrame(stepSkew);
+          } else {
+            skewRaf = 0;
+          }
+        };
+        const setSkewTarget = (deg: number) => {
+          skewSpring.target = deg;
+          if (!skewRaf) {
+            skewLastT = performance.now();
+            skewRaf = requestAnimationFrame(stepSkew);
+          }
+        };
+
+        gsap.to(track, {
           x: () => -getDistance(),
           ease: "none",
           force3D: true,
           scrollTrigger: {
             trigger: pin,
             start: "top top",
-            end: () => `+=${Math.max(1500, getDistance() * 1.5)}`,
+            end: () => `+=${Math.max(1500, getDistance() * 1.45)}`,
             pin: true,
-            scrub: 0.25,
+            scrub: true,
             anticipatePin: 1,
             invalidateOnRefresh: true,
             onUpdate: (self) => {
@@ -127,37 +170,19 @@ export function WorkCinemaSection() {
                 lastIdx = idx;
                 if (activeNameRef.current) activeNameRef.current.textContent = WORK_ITEMS[idx]?.name ?? "";
               }
-              const vel = gsap.utils.clamp(-1.8, 1.8, self.getVelocity() / -720);
-              skewTo(vel);
+              const vel = gsap.utils.clamp(-2.6, 2.6, self.getVelocity() / -650);
+              setSkewTarget(vel);
             },
-            onScrubComplete: () => skewTo(0),
-            onLeave: () => skewTo(0),
-            onLeaveBack: () => skewTo(0),
+            onScrubComplete: () => setSkewTarget(0),
+            onLeave: () => setSkewTarget(0),
+            onLeaveBack: () => setSkewTarget(0),
           },
         });
 
-        const cards = gsap.utils.toArray<HTMLElement>("[data-hcard]");
-        cards.forEach((card) => {
-          const media = card.querySelector<HTMLElement>("[data-hmedia]");
-          if (!media) return;
-          gsap.fromTo(
-            media,
-            { xPercent: -4, scale: 1.12 },
-            {
-              xPercent: 4,
-              scale: 1.12,
-              ease: "none",
-              force3D: true,
-              scrollTrigger: {
-                trigger: card,
-                containerAnimation: horizontalTween,
-                start: "left right",
-                end: "right left",
-                scrub: true,
-              },
-            },
-          );
-        });
+        return () => {
+          cancelAnimationFrame(skewRaf);
+          rail.style.transform = "";
+        };
       });
     },
     { scope: sectionRef },
@@ -214,15 +239,16 @@ export function WorkCinemaSection() {
 
         <div className="hscroll-viewport">
           <div ref={trackRef} className="hscroll-track">
-            {WORK_ITEMS.map((item) => {
-              const s = THEME_STYLES[item.theme];
-              return (
-                <article
-                  key={item.id}
-                  id={item.id}
-                  data-hcard
-                  className={`work-stage-card ${s.cardBg} shadow-[0_28px_80px_rgba(0,0,0,0.45)]`}
-                >
+            <div ref={railRef} className="flex flex-col lg:flex-row gap-[inherit] w-full lg:w-max">
+              {WORK_ITEMS.map((item) => {
+                const s = THEME_STYLES[item.theme];
+                return (
+                  <div key={item.id} data-hcard className="shrink-0">
+                    <article
+                      id={item.id}
+                      data-work-tilt
+                      className={`work-stage-card ${s.cardBg} shadow-[0_14px_32px_rgba(0,0,0,0.34)]`}
+                    >
                   {/* Full-bleed parallax preview media — eager loaded & absolute inset-0 so all 4 thumbnails fill edge-to-edge */}
                   <div className="relative min-h-[17rem] sm:min-h-[22rem] overflow-hidden bg-black/20">
                     <img
@@ -305,8 +331,10 @@ export function WorkCinemaSection() {
                     </Glass>
                   </div>
                 </article>
-              );
-            })}
+              </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>

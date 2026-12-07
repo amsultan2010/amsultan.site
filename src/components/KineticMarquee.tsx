@@ -41,7 +41,7 @@ export function KineticMarquee({
               trigger: wrapRef.current,
               start: "top bottom",
               end: "bottom top",
-              scrub: 0.35,
+              scrub: true,
             },
           },
         );
@@ -50,10 +50,15 @@ export function KineticMarquee({
     { scope: wrapRef, dependencies: [direction, speed] },
   );
 
-  const repeated = [...words, ...words, ...words];
+  const repeated = [...words, ...words];
 
   return (
-    <div ref={wrapRef} aria-hidden="true" className={`overflow-hidden pointer-events-none select-none ${className}`}>
+    <div
+      ref={wrapRef}
+      aria-hidden="true"
+      className={`overflow-hidden pointer-events-none select-none ${className}`}
+      style={{ contain: "layout paint", contentVisibility: "auto" }}
+    >
       <div ref={trackRef} className="kinetic-marquee-strip items-baseline gap-10">
         {repeated.map((w, idx) => (
           <span

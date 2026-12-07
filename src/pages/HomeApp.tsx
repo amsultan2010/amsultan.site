@@ -22,6 +22,22 @@ export function HomeApp() {
 
   useEffect(() => {
     inject({ mode: import.meta.env.DEV ? "development" : "production" });
+
+    // Pre-decode below-the-fold images while idle so Chromium never stalls mid-scroll decoding JPEGs/PNGs
+    const predecode = () => {
+      document.querySelectorAll<HTMLImageElement>("main img").forEach((img) => {
+        if (img.complete && typeof img.decode === "function") {
+          img.decode().catch(() => {});
+        }
+      });
+    };
+    const ric = window.requestIdleCallback as ((cb: IdleRequestCallback, opts?: IdleRequestOptions) => number) | undefined;
+    const cic = window.cancelIdleCallback as ((id: number) => void) | undefined;
+    const idleId = ric ? ric(predecode, { timeout: 1500 }) : window.setTimeout(predecode, 400);
+    return () => {
+      if (cic) cic(idleId);
+      else window.clearTimeout(idleId);
+    };
   }, []);
 
   useEffect(() => {
@@ -29,21 +45,40 @@ export function HomeApp() {
     let smooth: Lenis | null = null;
     let tick: ((time: number) => void) | null = null;
 
+    let scrollIdleTimer = 0;
+    let isScrollingClass = false;
+    const markScrolling = () => {
+      if (!isScrollingClass) {
+        isScrollingClass = true;
+        document.documentElement.classList.add("is-scrolling");
+      }
+      window.clearTimeout(scrollIdleTimer);
+      scrollIdleTimer = window.setTimeout(() => {
+        isScrollingClass = false;
+        document.documentElement.classList.remove("is-scrolling");
+      }, 260);
+    };
+
     if (!reduced) {
       ScrollTrigger.config({ ignoreMobileResize: true });
       smooth = new Lenis({
-        lerp: 0.072,
-        wheelMultiplier: 0.72,
-        touchMultiplier: 0.85,
+        lerp: 0.085,
+        wheelMultiplier: 0.78,
+        touchMultiplier: 0.9,
         smoothWheel: true,
         syncTouch: false,
       });
       lenisRef.current = smooth;
-      smooth.on("scroll", ScrollTrigger.update);
+      smooth.on("scroll", () => {
+        markScrolling();
+        ScrollTrigger.update();
+      });
 
       tick = (time: number) => smooth?.raf(time * 1000);
       gsap.ticker.add(tick);
-      gsap.ticker.lagSmoothing(0);
+      gsap.ticker.lagSmoothing(500, 33);
+    } else {
+      window.addEventListener("scroll", markScrolling, { passive: true });
     }
 
     // Track active chapter without re-rendering HomeApp or any of its 7 sections
@@ -85,6 +120,9 @@ export function HomeApp() {
 
     return () => {
       window.removeEventListener("load", refresh);
+      window.removeEventListener("scroll", markScrolling);
+      window.clearTimeout(scrollIdleTimer);
+      document.documentElement.classList.remove("is-scrolling");
       triggers.forEach((t) => t.kill());
       if (tick) gsap.ticker.remove(tick);
       smooth?.destroy();

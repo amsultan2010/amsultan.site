@@ -1,16 +1,30 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { Button, Glass } from "glisse";
 import { ArrowDownIcon, CalendarIcon, PinIcon } from "@/components/Icons";
 import { HERO_DATA } from "@/data/portfolio";
+import { attachSpringTilt } from "@/lib/springs";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 export function HeroSection({ onScrollToStory }: { onScrollToStory: () => void }) {
   const sectionRef = useRef<HTMLElement>(null);
+  const portraitTiltRef = useRef<HTMLSpanElement>(null);
   const [openingCal, setOpeningCal] = useState(false);
+
+  useEffect(() => {
+    if (!portraitTiltRef.current) return;
+    return attachSpringTilt(portraitTiltRef.current, {
+      maxTilt: 8,
+      maxShift: 6,
+      hoverScale: 1.05,
+      pressScale: 0.92,
+      omega: 24,
+      zeta: 0.62,
+    });
+  }, []);
 
   useGSAP(
     () => {
@@ -28,13 +42,13 @@ export function HeroSection({ onScrollToStory }: { onScrollToStory: () => void }
           xPercent: -6,
           ease: "none",
           force3D: true,
-          scrollTrigger: { trigger: sectionRef.current, start: "top top", end: "bottom top", scrub: 0.3 },
+          scrollTrigger: { trigger: sectionRef.current, start: "top top", end: "bottom top", scrub: true },
         });
         gsap.to("[data-hero-right-word]", {
           xPercent: 6,
           ease: "none",
           force3D: true,
-          scrollTrigger: { trigger: sectionRef.current, start: "top top", end: "bottom top", scrub: 0.3 },
+          scrollTrigger: { trigger: sectionRef.current, start: "top top", end: "bottom top", scrub: true },
         });
 
         gsap.fromTo(
@@ -45,7 +59,7 @@ export function HeroSection({ onScrollToStory }: { onScrollToStory: () => void }
             yPercent: 4,
             ease: "none",
             force3D: true,
-            scrollTrigger: { trigger: sectionRef.current, start: "top top", end: "bottom top", scrub: 0.3 },
+            scrollTrigger: { trigger: sectionRef.current, start: "top top", end: "bottom top", scrub: true },
           },
         );
 
@@ -53,7 +67,7 @@ export function HeroSection({ onScrollToStory }: { onScrollToStory: () => void }
           xPercent: -14,
           ease: "none",
           force3D: true,
-          scrollTrigger: { trigger: sectionRef.current, start: "top top", end: "bottom top", scrub: 0.3 },
+          scrollTrigger: { trigger: sectionRef.current, start: "top top", end: "bottom top", scrub: true },
         });
       });
     },
@@ -85,18 +99,20 @@ export function HeroSection({ onScrollToStory }: { onScrollToStory: () => void }
       <div className="site-container flex flex-col gap-7 sm:gap-9 pt-2 sm:pt-5">
         <header className="flex flex-wrap items-center justify-between gap-6">
           <div className="flex items-center gap-4 sm:gap-6 min-w-0">
-            <span
-              data-hero-portrait
-              className="relative inline-flex size-16 sm:size-24 md:size-28 shrink-0 overflow-hidden rounded-[24%] border-2 border-[#0f0f0e] bg-[#e4dfd3] shadow-[0.28rem_0.28rem_0_#0f0f0e]"
-            >
-              <img
-                src={HERO_DATA.portrait.src}
-                alt={HERO_DATA.portrait.alt}
-                width={HERO_DATA.portrait.width}
-                height={HERO_DATA.portrait.height}
-                fetchPriority="high"
-                className="absolute inset-0 size-full object-cover object-[center_22%]"
-              />
+            <span ref={portraitTiltRef} className="inline-flex shrink-0 cursor-pointer">
+              <span
+                data-hero-portrait
+                className="relative inline-flex size-16 sm:size-24 md:size-28 shrink-0 overflow-hidden rounded-[24%] border-2 border-[#0f0f0e] bg-[#e4dfd3] shadow-[0.28rem_0.28rem_0_#0f0f0e]"
+              >
+                <img
+                  src={HERO_DATA.portrait.src}
+                  alt={HERO_DATA.portrait.alt}
+                  width={HERO_DATA.portrait.width}
+                  height={HERO_DATA.portrait.height}
+                  fetchPriority="high"
+                  className="absolute inset-0 size-full object-cover object-[center_22%]"
+                />
+              </span>
             </span>
 
             <div className="flex flex-col gap-1.5 min-w-0">
@@ -137,7 +153,7 @@ export function HeroSection({ onScrollToStory }: { onScrollToStory: () => void }
             </div>
           </div>
 
-          <div data-hero-cta className="shrink-0">
+          <div data-hero-cta data-glisse-refraction="off" className="shrink-0">
             <Button
               variant="filled"
               size="lg"

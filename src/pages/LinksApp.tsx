@@ -8,6 +8,7 @@ import { ArrowUpRightIcon, CalendarIcon } from "@/components/Icons";
 import { KineticMarquee } from "@/components/KineticMarquee";
 import { LiquidCursor } from "@/components/LiquidCursor";
 import { HERO_DATA, PUBLIC_LINKS } from "@/data/portfolio";
+import { attachSpringTilt } from "@/lib/springs";
 
 gsap.registerPlugin(useGSAP);
 
@@ -16,6 +17,23 @@ export function LinksApp() {
 
   useEffect(() => {
     inject({ mode: import.meta.env.DEV ? "development" : "production" });
+  }, []);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const pills = [...root.querySelectorAll<HTMLElement>("[data-link-spring]")];
+    const cleanups = pills.map((el) =>
+      attachSpringTilt(el, {
+        maxTilt: 3.5,
+        maxShift: 5,
+        hoverScale: 1.018,
+        pressScale: 0.965,
+        omega: 24,
+        zeta: 0.66,
+      }),
+    );
+    return () => cleanups.forEach((fn) => fn());
   }, []);
 
   useGSAP(
@@ -85,6 +103,7 @@ export function LinksApp() {
             {PUBLIC_LINKS.map((item) => (
               <div key={item.label} data-links-enter>
                 <a
+                  data-link-spring
                   href={item.href}
                   target={item.external ? "_blank" : undefined}
                   rel={item.external ? "noopener noreferrer" : undefined}

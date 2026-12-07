@@ -1,47 +1,85 @@
 import { useEffect, useRef, useState } from "react";
-import gsap from "gsap";
 import { Glass } from "glisse";
+import { canUsePointerPhysics, createSpring, stepSpring } from "@/lib/springs";
 
 /**
- * Floating circular Glisse Liquid Glass lens that trails the pointer on fine-pointer desktops.
- * Optimized: only updates scale on hover state transitions (not every pointermove frame)
- * and uses GPU-composited quickTo transforms.
+ * Floating circular Glisse Liquid Glass lens with damped harmonic spring physics:
+ * - Smooth spring tracking + velocity-driven directional droplet stretch/squash
+ * - Elastic swell over interactive controls & tactile squeeze on press
+ * - Auto-sleeping rAF loop: 0ms CPU/GPU work the instant the cursor rests
  */
 export function LiquidCursor() {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [enabled, setEnabled] = useState(false);
 
   useEffect(() => {
-    const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!fine || reduced) return;
-    setEnabled(true);
+    if (canUsePointerPhysics()) setEnabled(true);
   }, []);
 
   useEffect(() => {
     if (!enabled || !wrapRef.current) return;
     const el = wrapRef.current;
 
-    const xTo = gsap.quickTo(el, "x", { duration: 0.2, ease: "power3.out" });
-    const yTo = gsap.quickTo(el, "y", { duration: 0.2, ease: "power3.out" });
-    const scaleTo = gsap.quickTo(el, "scale", { duration: 0.22, ease: "power3.out" });
-    const opacityTo = gsap.quickTo(el, "opacity", { duration: 0.18, ease: "power2.out" });
+    const sx = createSpring(-100, 30, 0.8);
+    const sy = createSpring(-100, 30, 0.8);
+    const sc = createSpring(0.8, 28, 0.68);
+    const op = createSpring(0, 22, 0.92);
 
-    gsap.set(el, { xPercent: -50, yPercent: -50, opacity: 0, scale: 0.8, force3D: true });
-
+    let rafId = 0;
+    let lastT = 0;
     let shown = false;
     let isInteractive = false;
     let isPressed = false;
 
+    el.style.opacity = "0";
+    el.style.transform = "translate3d(-100px, -100px, 0) translate(-50%, -50%)";
+
+    const paint = () => {
+      // Axis-aligned velocity squash/stretch keeps Chromium's GPU backdrop-filter fast path
+      const stretchX = Math.min(0.18, Math.abs(sx.v) / 4800);
+      const stretchY = Math.min(0.18, Math.abs(sy.v) / 4800);
+      const scaleX = sc.x * (1 + stretchX - stretchY * 0.45);
+      const scaleY = sc.x * (1 + stretchY - stretchX * 0.45);
+      el.style.opacity = op.x.toFixed(3);
+      el.style.transform = `translate3d(${sx.x.toFixed(2)}px, ${sy.x.toFixed(2)}px, 0) translate(-50%, -50%) scale(${scaleX.toFixed(4)}, ${scaleY.toFixed(4)})`;
+    };
+
+    const loop = (now: number) => {
+      const dt = Math.min(0.032, Math.max(0.001, (now - lastT) / 1000));
+      lastT = now;
+
+      const moving =
+        Number(stepSpring(sx, dt)) |
+        Number(stepSpring(sy, dt)) |
+        Number(stepSpring(sc, dt)) |
+        Number(stepSpring(op, dt));
+
+      paint();
+
+      if (moving) {
+        rafId = requestAnimationFrame(loop);
+      } else {
+        rafId = 0;
+      }
+    };
+
+    const wake = () => {
+      if (rafId) return;
+      lastT = performance.now();
+      rafId = requestAnimationFrame(loop);
+    };
+
     const onMove = (e: PointerEvent) => {
       if (!shown) {
         shown = true;
-        gsap.set(el, { x: e.clientX, y: e.clientY });
-        opacityTo(1);
-        scaleTo(1);
+        sx.x = sx.target = e.clientX;
+        sy.x = sy.target = e.clientY;
+        sx.v = sy.v = 0;
+        op.target = 1;
+        sc.target = 1;
       } else {
-        xTo(e.clientX);
-        yTo(e.clientY);
+        sx.target = e.clientX;
+        sy.target = e.clientY;
       }
 
       if (!isPressed) {
@@ -49,24 +87,33 @@ export function LiquidCursor() {
         const nextInteractive = Boolean(target?.closest("a, button, [role='slider'], [role='tab'], input"));
         if (nextInteractive !== isInteractive) {
           isInteractive = nextInteractive;
-          scaleTo(isInteractive ? 1.22 : 1);
+          sc.target = isInteractive ? 1.24 : 1;
         }
       }
+      wake();
     };
 
     const onDown = () => {
       isPressed = true;
-      scaleTo(0.88);
+      sc.target = 0.84;
+      sc.v -= 1.8;
+      wake();
     };
+
     const onUp = () => {
       isPressed = false;
-      scaleTo(isInteractive ? 1.22 : 1);
+      sc.target = isInteractive ? 1.24 : 1;
+      sc.v += 0.8;
+      wake();
     };
+
     const onLeave = () => {
       shown = false;
       isInteractive = false;
       isPressed = false;
-      opacityTo(0);
+      op.target = 0;
+      sc.target = 0.8;
+      wake();
     };
 
     window.addEventListener("pointermove", onMove, { passive: true });
@@ -75,6 +122,7 @@ export function LiquidCursor() {
     document.addEventListener("pointerleave", onLeave);
 
     return () => {
+      cancelAnimationFrame(rafId);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointerup", onUp);

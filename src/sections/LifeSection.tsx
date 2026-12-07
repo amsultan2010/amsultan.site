@@ -6,6 +6,7 @@ import { useGSAP } from "@gsap/react";
 import { Button, Glass } from "glisse";
 import { ArrowUpRightIcon } from "@/components/Icons";
 import { ARCADE_GAMES, GAMES_PLAYED, PLACES, VISITS } from "@/data/portfolio";
+import { attachSpringTilt } from "@/lib/springs";
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 
@@ -44,31 +45,15 @@ export function LifeSection() {
           );
         }
 
-        // Safe full-bleed parallax with smooth scrub damping
-        gsap.utils.toArray<HTMLElement>("[data-parallax-img]").forEach((img, idx) => {
-          const shift = idx % 2 === 0 ? 5 : -5;
-          gsap.fromTo(
-            img,
-            { scale: 1.18, yPercent: -shift },
-            {
-              scale: 1.18,
-              yPercent: shift,
-              ease: "none",
-              force3D: true,
-              scrollTrigger: { trigger: img.parentElement, start: "top bottom", end: "bottom top", scrub: 0.35 },
-            },
-          );
-        });
-
         gsap.utils.toArray<HTMLElement>("[data-poster-reveal]").forEach((card, idx) => {
           gsap.fromTo(
             card,
-            { clipPath: "inset(14% 0% 0% 0% round 22px)", opacity: 0.65 },
+            { opacity: 0, y: 18 },
             {
-              clipPath: "inset(0% 0% 0% 0% round 22px)",
               opacity: 1,
-              duration: 0.75,
-              delay: idx * 0.05,
+              y: 0,
+              duration: 0.65,
+              delay: idx * 0.04,
               ease: "power3.out",
               scrollTrigger: { trigger: card, start: "top 88%", once: true },
             },
@@ -111,12 +96,30 @@ export function LifeSection() {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    const root = sectionRef.current;
+    if (!root) return;
+    const cards = [...root.querySelectorAll<HTMLElement>("[data-arcade-card]")];
+    const cleanups = cards.map((el) =>
+      attachSpringTilt(el, {
+        maxTilt: 4.5,
+        maxShift: 4,
+        hoverScale: 1.022,
+        pressScale: 0.968,
+        omega: 23,
+        zeta: 0.66,
+      }),
+    );
+    return () => cleanups.forEach((fn) => fn());
+  }, []);
+
   return (
     <section
       ref={sectionRef}
       id="life"
       data-chapter="life"
       data-theme="light"
+      data-glisse-refraction="off"
       aria-labelledby="life-heading"
       className="relative starlight-chapter py-24 sm:py-32 overflow-hidden"
     >
@@ -137,16 +140,15 @@ export function LifeSection() {
             {PLACES.map((place) => (
               <li
                 key={place.name}
-                className="relative rounded-[24px] overflow-hidden aspect-[4/4.6] border border-[#0f0f0e]/18 bg-[#121215] shadow-[0_18px_40px_rgba(15,15,14,0.12)]"
+                className="group relative rounded-[24px] overflow-hidden aspect-[4/4.6] border border-[#0f0f0e]/18 bg-[#121215] shadow-[0_12px_28px_rgba(15,15,14,0.1)]"
               >
                 <img
-                  data-parallax-img
                   decoding="async"
                   src={place.image}
                   width={place.width}
                   height={place.height}
                   alt={place.alt}
-                  className="absolute inset-0 size-full object-cover"
+                  className="absolute inset-0 size-full object-cover photo-zoom"
                 />
                 <div
                   aria-hidden="true"
@@ -180,16 +182,15 @@ export function LifeSection() {
             {VISITS.map((v) => (
               <li
                 key={v.city}
-                className="relative rounded-[24px] overflow-hidden aspect-[16/10.5] border border-[#0f0f0e]/18 bg-[#121215] shadow-[0_16px_36px_rgba(15,15,14,0.1)]"
+                className="group relative rounded-[24px] overflow-hidden aspect-[16/10.5] border border-[#0f0f0e]/18 bg-[#121215] shadow-[0_12px_26px_rgba(15,15,14,0.09)]"
               >
                 <img
-                  data-parallax-img
                   decoding="async"
                   src={v.image}
                   width={v.width}
                   height={v.height}
                   alt={v.alt}
-                  className="absolute inset-0 size-full object-cover"
+                  className="absolute inset-0 size-full object-cover photo-zoom"
                 />
                 <div
                   aria-hidden="true"
@@ -265,6 +266,7 @@ export function LifeSection() {
             {ARCADE_GAMES.map((game) => (
               <li
                 key={game.title}
+                data-arcade-card
                 className="group relative rounded-[24px] overflow-hidden border border-[#0f0f0e]/18 bg-[#121215] shadow-[0_14px_32px_rgba(15,15,14,0.1)]"
               >
                 <div className="relative aspect-[16/10.5] overflow-hidden bg-[#0a0a0c]">

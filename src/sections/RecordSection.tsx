@@ -130,7 +130,7 @@ export function RecordSection() {
         </div>
 
         {/* Refined SAT 1590 Monochrome Clear Liquid Glass Showcase */}
-        <article id="sat-score" className="relative">
+        <article id="sat-score" data-glisse-refraction="off" className="relative">
           <Glass
             variant="clear"
             style={{
@@ -164,6 +164,7 @@ export function RecordSection() {
                 <div className="flex items-baseline gap-3">
                   <span
                     ref={satNumRef}
+                    style={{ contain: "layout style" }}
                     className="font-sans-display font-semibold tabular-nums-strict text-[clamp(3.6rem,8.2vw,5.8rem)] leading-[0.9] tracking-[-0.05em] text-white"
                   >
                     {SAT_RECORD.total}
@@ -183,6 +184,7 @@ export function RecordSection() {
                     <div className="flex items-baseline gap-1.5 tabular-nums-strict">
                       <span
                         ref={rwNumRef}
+                        style={{ contain: "layout style" }}
                         className="font-sans-display font-semibold text-[1.55rem] sm:text-[1.85rem] leading-none text-white"
                       >
                         {SAT_RECORD.readingWriting}
@@ -201,6 +203,7 @@ export function RecordSection() {
                     <div className="flex items-baseline gap-1.5 tabular-nums-strict">
                       <span
                         ref={mathNumRef}
+                        style={{ contain: "layout style" }}
                         className="font-sans-display font-semibold text-[1.55rem] sm:text-[1.85rem] leading-none text-white"
                       >
                         {SAT_RECORD.math}
