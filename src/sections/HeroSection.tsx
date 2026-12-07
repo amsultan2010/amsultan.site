@@ -76,7 +76,6 @@ export function HeroSection({ onScrollToStory }: { onScrollToStory: () => void }
     >
       <div
         data-hero-bg-type
-        data-glisse-backdrop=""
         aria-hidden="true"
         className="pointer-events-none select-none absolute top-[14%] -left-[6%] whitespace-nowrap opacity-[0.048] text-[#0f0f0e]"
       >

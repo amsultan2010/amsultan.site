@@ -193,7 +193,6 @@ export function LeadershipSection() {
         {/* Secondary Leadership over kinetic background typography + live waves with translucent clear Glisse */}
         <div className="relative py-4">
           <div
-            data-glisse-backdrop=""
             className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 opacity-[0.065] text-[#0f0f0e]"
           >
             <KineticMarquee

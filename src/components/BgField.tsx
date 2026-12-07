@@ -20,7 +20,6 @@ export function BgField({
   return (
     <canvas
       ref={canvasRef}
-      data-glisse-backdrop=""
       className={local ? `pointer-events-none absolute inset-0 size-full z-0 ${className}` : `bg-field ${className}`}
       id={local ? undefined : "bg-field"}
       aria-hidden="true"

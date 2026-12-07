@@ -26,7 +26,6 @@ export function NotFoundApp() {
         className="relative z-10 min-h-[100dvh] flex flex-col justify-between py-8 sm:py-12 overflow-hidden"
       >
         <div
-          data-glisse-backdrop=""
           className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 opacity-[0.07] text-[#0f0f0e]"
         >
           <KineticMarquee words={["404", "not found", "abdullahsultan.tech"]} direction="left" speed={14} />

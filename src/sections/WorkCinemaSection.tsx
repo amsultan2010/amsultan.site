@@ -172,7 +172,6 @@ export function WorkCinemaSection() {
       <BgField theme="dark" local />
 
       <div
-        data-glisse-backdrop=""
         className="pointer-events-none absolute inset-x-0 top-24 opacity-[0.06] text-[#efece4] z-[1]"
       >
         <KineticMarquee

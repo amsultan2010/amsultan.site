@@ -68,10 +68,12 @@ export function FloatingGlassDock({
       data-theme={isDark ? "dark" : "light"}
       style={
         {
-          "--lg-glass": isDark ? "rgb(255 255 255 / 0.10)" : "rgb(255 255 255 / 0.22)",
-          "--lg-glass-active": isDark ? "rgb(255 255 255 / 0.22)" : "rgb(255 255 255 / 0.38)",
+          "--lg-fill": isDark ? "#efece4" : "#0f0f0e",
+          "--lg-glass": isDark ? "rgb(255 255 255 / 0.10)" : "rgb(255 255 255 / 0.16)",
+          "--lg-field-glass": isDark ? "rgb(255 255 255 / 0.10)" : "rgb(255 255 255 / 0.16)",
+          "--lg-glass-active": isDark ? "rgb(255 255 255 / 0.22)" : "rgb(255 255 255 / 0.30)",
           "--lg-tab-well": "transparent",
-          "--lg-blur": "4px",
+          "--lg-blur": "3px",
         } as React.CSSProperties
       }
     >

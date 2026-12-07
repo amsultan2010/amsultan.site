@@ -78,7 +78,6 @@ export function FinaleSection({ onBackToTop }: { onBackToTop: () => void }) {
       <BgField theme="dark" local />
 
       <div
-        data-glisse-backdrop=""
         className="pointer-events-none absolute inset-x-0 top-16 flex flex-col gap-3 opacity-[0.06] text-[#efece4] z-[1]"
       >
         <KineticMarquee words={["coffee chat", "riyadh", "cal.com", "let's talk"]} direction="left" speed={18} />

@@ -110,7 +110,6 @@ export function StorySection() {
         className="relative min-h-[82vh] lg:min-h-[100dvh] flex flex-col justify-center py-20 lg:py-16"
       >
         <div
-          data-glisse-backdrop=""
           className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 flex flex-col gap-2 opacity-[0.075] text-[#0f0f0e]"
         >
           <KineticMarquee words={["machine learning", "building", "shipping", "riyadh"]} direction="left" speed={18} />

@@ -27,9 +27,13 @@
 
   /* Glisse Liquid Glass theme tokens — translucent monochrome crystal glass */
   --lg-fill: #0f0f0e;
-  --lg-glass: rgb(255 255 255 / 0.22);
-  --lg-glass-active: rgb(255 255 255 / 0.36);
-  --lg-blur: 4px;
+  --lg-glass: rgb(255 255 255 / 0.16);
+  --lg-glass-active: rgb(255 255 255 / 0.3);
+  --lg-glass-clear: rgb(255 255 255 / 0.14);
+  --lg-glass-clear-active: rgb(255 255 255 / 0.28);
+  --lg-field-glass: rgb(255 255 255 / 0.16);
+  --lg-field-glass-active: rgb(255 255 255 / 0.28);
+  --lg-blur: 3px;
   --lg-corner-shape: squircle;
   --lg-glass-dispersion: 0.92;
   --lg-rim-shine: 1;
@@ -58,12 +62,24 @@
   background: var(--bg);
 }
 
+[data-theme="light"] {
+  --lg-fill: #0f0f0e;
+  --lg-glass: rgb(255 255 255 / 0.16);
+  --lg-glass-active: rgb(255 255 255 / 0.3);
+  --lg-field-glass: rgb(255 255 255 / 0.16);
+  --lg-field-glass-active: rgb(255 255 255 / 0.28);
+  --lg-tab-well: transparent;
+  --lg-blur: 3px;
+}
+
 [data-theme="dark"] {
   --lg-fill: #efece4;
-  --lg-glass: rgb(255 255 255 / 0.11);
+  --lg-glass: rgb(255 255 255 / 0.10);
   --lg-glass-active: rgb(255 255 255 / 0.22);
+  --lg-field-glass: rgb(255 255 255 / 0.10);
+  --lg-field-glass-active: rgb(255 255 255 / 0.22);
   --lg-tab-well: transparent;
-  --lg-blur: 4px;
+  --lg-blur: 3px;
 }
 
 @layer base {

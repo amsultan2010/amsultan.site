@@ -151,7 +151,7 @@ export function LifeSection() {
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/62 via-black/22 to-transparent"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/75 via-black/32 to-transparent"
                 />
                 <div data-theme="dark" className="absolute inset-x-3 bottom-3">
                   <Glass
@@ -195,7 +195,7 @@ export function LifeSection() {
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/58 to-transparent"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/72 via-black/28 to-transparent"
                 />
                 <div data-theme="dark" className="absolute inset-x-3 bottom-3">
                   <Glass

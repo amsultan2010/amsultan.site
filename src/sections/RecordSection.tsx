@@ -111,7 +111,6 @@ export function RecordSection() {
       <BgField theme="dark" local />
 
       <div
-        data-glisse-backdrop=""
         className="pointer-events-none absolute inset-x-0 top-24 sm:top-28 flex flex-col gap-3 opacity-[0.06] text-[#efece4] z-[1]"
       >
         <KineticMarquee words={["academics", "honours", "pytorch", "ib diploma", "ap 5"]} direction="left" speed={18} />

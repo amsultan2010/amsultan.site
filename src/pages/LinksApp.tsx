@@ -49,7 +49,6 @@ export function LinksApp() {
         className="relative z-10 min-h-[100dvh] flex items-center justify-center px-4 py-14 overflow-hidden"
       >
         <div
-          data-glisse-backdrop=""
           className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 opacity-[0.06] text-[#0f0f0e]"
         >
           <KineticMarquee words={["abdullah sultan", "links", "riyadh", "ml/rl"]} direction="left" speed={14} />
@@ -94,13 +93,17 @@ export function LinksApp() {
                   <Glass
                     variant="clear"
                     interactive
-                    tint={item.primary ? "rgba(15, 15, 14, 0.88)" : undefined}
-                    style={{
-                      borderRadius: 999,
-                      padding: "13px 20px",
-                      color: item.primary ? "#efece4" : "#0f0f0e",
-                    }}
-                    className="flex items-center justify-between gap-3 font-sans-display font-medium text-[1.02rem]"
+                    style={
+                      {
+                        borderRadius: 999,
+                        padding: "13px 20px",
+                        color: "#0f0f0e",
+                        "--lg-glass-clear": item.primary ? "rgb(255 255 255 / 0.34)" : "rgb(255 255 255 / 0.16)",
+                        "--lg-glass": item.primary ? "rgb(255 255 255 / 0.34)" : "rgb(255 255 255 / 0.16)",
+                        "--lg-blur": "3px",
+                      } as React.CSSProperties
+                    }
+                    className={`flex items-center justify-between gap-3 font-sans-display text-[1.02rem] ${item.primary ? "font-semibold" : "font-medium"}`}
                   >
                     <span className="inline-flex items-center gap-3 min-w-0">
                       {"icon" in item && item.icon ? (
