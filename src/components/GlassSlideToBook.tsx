@@ -278,6 +278,7 @@ export function GlassSlideToBook({
             "--lg-glass-clear": "rgb(255 255 255 / 0.16)",
             "--lg-blur": "6px",
             "--lg-glass-bend": 1.55,
+            "--lg-corner-shape": "round",
             "--lg-rim-shine": 1,
             boxShadow:
               "inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(255, 255, 255, 0.08), 0 22px 54px rgba(0, 0, 0, 0.45)",
@@ -396,6 +397,7 @@ export function GlassSlideToBook({
                 "--lg-glass-zoom": 1.32,
                 "--lg-glass-bend": 1.85,
                 "--lg-glass-dispersion": 0.5,
+                "--lg-corner-shape": "round",
                 "--lg-rim-shine": 1,
                 boxShadow:
                   "inset 0 1.5px 1px rgba(255, 255, 255, 0.55), 0 8px 24px rgba(0, 0, 0, 0.38)",
