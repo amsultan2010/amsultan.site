@@ -290,9 +290,14 @@ export function LifeSection() {
                     data-theme="dark"
                     className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2"
                   >
-                    <span className="font-sans-display font-semibold text-[0.98rem] text-white truncate drop-shadow-sm">
+                    <a
+                      href={game.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-sans-display font-semibold text-[0.98rem] text-white truncate drop-shadow-sm hover:underline underline-offset-4"
+                    >
                       {game.title}
-                    </span>
+                    </a>
                     <Button
                       variant="glass"
                       size="sm"

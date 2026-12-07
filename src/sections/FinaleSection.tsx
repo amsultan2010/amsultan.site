@@ -117,7 +117,7 @@ export function FinaleSection({ onBackToTop }: { onBackToTop: () => void }) {
           >
             <div className="w-full flex flex-col gap-2.5 text-left">
               <div className="flex items-center justify-between font-sans-display text-[0.9375rem] text-[#efece4]/84">
-                <span>{bookedToast ? "opened cal.com/amsultan2010" : "slide the lens to book"}</span>
+                <span aria-live="polite">{bookedToast ? "opened cal.com/amsultan2010" : "slide the lens to book"}</span>
                 <span className="tabular-nums-strict text-[#efece4]/60">{slideVal}%</span>
               </div>
               <Slider

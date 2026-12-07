@@ -89,7 +89,7 @@ export function HeroSection({ onScrollToStory }: { onScrollToStory: () => void }
 
       <div className="site-container flex flex-col gap-7 sm:gap-9 pt-2 sm:pt-5">
         {/* Top editorial row */}
-        <div className="flex flex-wrap items-center justify-between gap-6">
+        <header className="flex flex-wrap items-center justify-between gap-6">
           <div className="flex items-center gap-4 sm:gap-6 min-w-0">
             <span
               data-hero-portrait
@@ -157,7 +157,7 @@ export function HeroSection({ onScrollToStory }: { onScrollToStory: () => void }
               book a coffee chat
             </Button>
           </div>
-        </div>
+        </header>
 
         {/* Full-bleed architectural stage photo marked as Glisse backdrop */}
         <figure
