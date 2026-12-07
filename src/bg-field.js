@@ -1,9 +1,9 @@
 /**
- * Ultra-lightweight (<0.6ms/frame) viewport-fixed 2D canvas rendering:
- * 1) Larger, parallel monochrome sine waves all drifting smoothly in one direction.
- * 2) 150+ randomly scattered geometric shapes (squares, rectangles, triangles,
- *    circles/rings, pills, diagonal lines, dots) with hard offset ink shadows
- *    gliding at 3 parallax depth speeds as you scroll — zero DOM/VRAM bloat.
+ * Ultra-lightweight viewport-sized 2D canvas rendering:
+ * 1) Parallel monochrome sine waves drifting smoothly in one direction.
+ * 2) Scattered geometric shapes with hard offset shadows gliding at 3 parallax speeds.
+ * Tuned for locked 60-120fps: capped DPR (1.5x), viewport-clamped height,
+ * IntersectionObserver culling, and coarser wave tessellation (imperceptible visually).
  */
 
 function mulberry32(seed) {
@@ -19,11 +19,13 @@ function mulberry32(seed) {
 
 const SHAPE_TYPES = ["ring", "square", "rect", "triangle", "line", "pill", "dot"];
 
-export function initBgField(canvas) {
+export function initBgField(canvas, options = {}) {
   if (!canvas) return () => {};
-  const ctx = canvas.getContext("2d");
+  const ctx = canvas.getContext("2d", { alpha: true, desynchronized: true });
   if (!ctx) return () => {};
 
+  const isDark = options.theme === "dark";
+  const isLocal = Boolean(options.local);
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
@@ -31,25 +33,26 @@ export function initBgField(canvas) {
   let vh = 0;
   let dpr = 1;
   let rafId = 0;
-  let phase = 0;
+  let phase = isDark ? 180 : 0;
   let pointerX = 0;
   let targetPointerX = 0;
 
-  // Generate 140 deterministic shapes biased toward the outer gutters so headings stay crisp
-  const rand = mulberry32(20261129);
-  const WORLD_HEIGHT = 6400;
-  const shapes = Array.from({ length: 140 }, (_, i) => {
+  const rand = mulberry32(isDark ? 20261208 : 20261129);
+  const shapeCount = isLocal ? 48 : 96;
+  const WORLD_HEIGHT = isLocal ? 2000 : 5400;
+
+  const shapes = Array.from({ length: shapeCount }, (_, i) => {
     const type = SHAPE_TYPES[i % SHAPE_TYPES.length];
     let xNorm;
     const lane = rand();
-    if (lane < 0.36) {
+    if (lane < 0.38) {
       xNorm = 0.015 + rand() * 0.155;
-    } else if (lane < 0.72) {
+    } else if (lane < 0.76) {
       xNorm = 0.83 + rand() * 0.155;
     } else {
       xNorm = 0.19 + rand() * 0.62;
     }
-    const yWorld = (i / 140) * WORLD_HEIGHT + (rand() - 0.5) * 140;
+    const yWorld = (i / shapeCount) * WORLD_HEIGHT + (rand() - 0.5) * 120;
     const depth = [0.22, 0.42, 0.68][i % 3];
     const angle = (rand() - 0.5) * 0.9;
     const size =
@@ -69,9 +72,15 @@ export function initBgField(canvas) {
   });
 
   const resize = () => {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    vw = window.innerWidth;
-    vh = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    if (isLocal && canvas.parentElement) {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      vw = Math.max(1, Math.round(rect.width));
+      vh = Math.max(1, Math.min(window.innerHeight, Math.round(rect.height)));
+    } else {
+      vw = window.innerWidth;
+      vh = window.innerHeight;
+    }
     canvas.width = Math.floor(vw * dpr);
     canvas.height = Math.floor(vh * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -79,12 +88,11 @@ export function initBgField(canvas) {
   };
 
   function drawParallelWaves(scrollY) {
-    // 8 large, graceful, parallel cloned sine waves moving smoothly in ONE direction (rightward)
-    const waveCount = 8;
-    const spacing = Math.max(96, vh / 6.2);
+    const spacing = Math.max(104, Math.min(150, vh / 5.8));
+    const waveCount = Math.ceil(vh / spacing) + 2;
     const wavelength = Math.max(640, vw * 0.68);
     const amplitude = 30;
-    const step = 24;
+    const step = 38;
     const baseScrollShift = (scrollY * 0.14) % spacing;
 
     ctx.save();
@@ -93,8 +101,8 @@ export function initBgField(canvas) {
 
     for (let i = -1; i <= waveCount; i++) {
       const yBase = i * spacing - baseScrollShift + 60;
-      const xOffset = i * 48; // slight parallel forward shift per cloned wave
-      const tilt = (i % 3 - 1) * 0.012; // subtle angle variation while remaining parallel family
+      const xOffset = i * 48;
+      const tilt = ((i % 3) - 1) * 0.012;
 
       ctx.beginPath();
       for (let x = -40; x <= vw + 40; x += step) {
@@ -104,15 +112,14 @@ export function initBgField(canvas) {
         else ctx.lineTo(x, y);
       }
 
-      if (i % 3 === 0) {
-        ctx.strokeStyle = "rgba(15, 15, 14, 0.16)";
-        ctx.lineWidth = 1.35;
-      } else if (i % 3 === 1) {
-        ctx.strokeStyle = "rgba(68, 67, 64, 0.12)";
-        ctx.lineWidth = 1.15;
+      if (isDark) {
+        ctx.strokeStyle =
+          i % 3 === 0 ? "rgba(239, 236, 228, 0.17)" : i % 3 === 1 ? "rgba(239, 236, 228, 0.12)" : "rgba(239, 236, 228, 0.08)";
+        ctx.lineWidth = i % 3 === 0 ? 1.35 : i % 3 === 1 ? 1.15 : 1;
       } else {
-        ctx.strokeStyle = "rgba(90, 88, 83, 0.09)";
-        ctx.lineWidth = 1;
+        ctx.strokeStyle =
+          i % 3 === 0 ? "rgba(15, 15, 14, 0.16)" : i % 3 === 1 ? "rgba(68, 67, 64, 0.12)" : "rgba(90, 88, 83, 0.09)";
+        ctx.lineWidth = i % 3 === 0 ? 1.35 : i % 3 === 1 ? 1.15 : 1;
       }
       ctx.stroke();
     }
@@ -120,8 +127,14 @@ export function initBgField(canvas) {
   }
 
   function drawShape(s, x, y, alpha) {
-    const stroke = s.darkStroke ? "#0f0f0e" : "#444340";
-    const fill = "#efece4";
+    const stroke = isDark
+      ? s.darkStroke
+        ? "#efece4"
+        : "#b7b2a6"
+      : s.darkStroke
+        ? "#0f0f0e"
+        : "#444340";
+    const fill = isDark ? "#0a0a0c" : "#efece4";
     const off = 3.5;
 
     ctx.save();
@@ -132,12 +145,10 @@ export function initBgField(canvas) {
 
     if (s.type === "ring" || s.type === "dot") {
       const r = s.size * 0.5;
-      // Offset shadow
       ctx.beginPath();
       ctx.arc(off, off, r, 0, Math.PI * 2);
       ctx.fillStyle = stroke;
       ctx.fill();
-      // Main circle
       ctx.beginPath();
       ctx.arc(0, 0, r, 0, Math.PI * 2);
       ctx.fillStyle = fill;
@@ -163,17 +174,19 @@ export function initBgField(canvas) {
       ctx.strokeRect(-w / 2, -h / 2, w, h);
     } else if (s.type === "triangle") {
       const r = s.size * 0.58;
-      const drawTri = (dx, dy) => {
-        ctx.beginPath();
-        ctx.moveTo(dx, dy - r);
-        ctx.lineTo(dx + r * 0.88, dy + r * 0.68);
-        ctx.lineTo(dx - r * 0.88, dy + r * 0.68);
-        ctx.closePath();
-      };
-      drawTri(off, off);
+      ctx.beginPath();
+      ctx.moveTo(off, off - r);
+      ctx.lineTo(off + r * 0.88, off + r * 0.68);
+      ctx.lineTo(off - r * 0.88, off + r * 0.68);
+      ctx.closePath();
       ctx.fillStyle = stroke;
       ctx.fill();
-      drawTri(0, 0);
+
+      ctx.beginPath();
+      ctx.moveTo(0, -r);
+      ctx.lineTo(r * 0.88, r * 0.68);
+      ctx.lineTo(-r * 0.88, r * 0.68);
+      ctx.closePath();
       ctx.fillStyle = fill;
       ctx.fill();
       ctx.strokeStyle = stroke;
@@ -182,14 +195,12 @@ export function initBgField(canvas) {
       const w = s.size;
       const h = Math.max(14, s.size * 0.28);
       const r = h / 2;
-      const drawPill = (dx, dy) => {
-        ctx.beginPath();
-        ctx.roundRect(-w / 2 + dx, -h / 2 + dy, w, h, r);
-      };
-      drawPill(off, off);
+      ctx.beginPath();
+      ctx.roundRect(-w / 2 + off, -h / 2 + off, w, h, r);
       ctx.fillStyle = stroke;
       ctx.fill();
-      drawPill(0, 0);
+      ctx.beginPath();
+      ctx.roundRect(-w / 2, -h / 2, w, h, r);
       ctx.fillStyle = fill;
       ctx.fill();
       ctx.strokeStyle = stroke;
@@ -199,7 +210,7 @@ export function initBgField(canvas) {
       ctx.beginPath();
       ctx.moveTo(-half + off * 0.7, off * 0.7);
       ctx.lineTo(half + off * 0.7, off * 0.7);
-      ctx.strokeStyle = "rgba(68, 67, 64, 0.55)";
+      ctx.strokeStyle = isDark ? "rgba(239, 236, 228, 0.35)" : "rgba(68, 67, 64, 0.55)";
       ctx.lineWidth = 3;
       ctx.stroke();
 
@@ -220,41 +231,53 @@ export function initBgField(canvas) {
 
     drawParallelWaves(scrollY);
 
-    // Draw only shapes currently inside viewport, softening opacity inside the central reading lane
     const span = WORLD_HEIGHT;
     const invHalf = 2 / Math.max(1, vw);
     for (let i = 0; i < shapes.length; i++) {
       const s = shapes[i];
-      const rawY = s.yWorld - scrollY * (0.45 + s.depth * 0.55);
-      const y = (((rawY % span) + span) % span) - 100;
-      if (y > vh + 100) continue;
-      const x = s.xNorm * vw + pointerX * s.depth * 26;
+      const rawY = s.yWorld - scrollY * (isLocal ? 0.18 + s.depth * 0.25 : 0.45 + s.depth * 0.55);
+      const y = (((rawY % span) + span) % span) - 90;
+      if (y > vh + 90) continue;
+      const x = s.xNorm * vw + pointerX * s.depth * 24;
       const dist = Math.min(1, Math.abs(x - vw * 0.5) * invHalf);
       const t = Math.max(0, Math.min(1, (dist - 0.35) / 0.52));
       const smooth = t * t * (3 - 2 * t);
-      const alpha = 0.18 + smooth * 0.5;
+      const alpha = isDark ? 0.14 + smooth * 0.42 : 0.18 + smooth * 0.5;
       drawShape(s, x, y, alpha);
     }
   }
 
+  let isVisible = !isLocal;
+  let io = null;
+  if (isLocal && typeof IntersectionObserver !== "undefined") {
+    io = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries[0]?.isIntersecting ?? false;
+        if (isVisible && !reduced && !rafId && !document.hidden) start();
+      },
+      { rootMargin: "120px 0px" },
+    );
+    io.observe(canvas);
+  }
+
   const loop = () => {
-    if (document.hidden) {
+    if (document.hidden || !isVisible) {
       rafId = 0;
       return;
     }
-    phase += 0.55; // single consistent rightward wave motion
+    phase += 0.52;
     pointerX += (targetPointerX - pointerX) * 0.06;
     draw();
     rafId = requestAnimationFrame(loop);
   };
 
   const start = () => {
-    if (reduced || rafId || document.hidden) return;
+    if (reduced || rafId || document.hidden || !isVisible) return;
     rafId = requestAnimationFrame(loop);
   };
 
   const onMove = (e) => {
-    targetPointerX = e.clientX / Math.max(1, vw) - 0.5;
+    targetPointerX = e.clientX / Math.max(1, window.innerWidth) - 0.5;
   };
 
   const onVisibility = () => {
@@ -266,20 +289,28 @@ export function initBgField(canvas) {
     }
   };
 
+  let resizeTimer = 0;
+  const onResize = () => {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(resize, 120);
+  };
+
   resize();
-  window.addEventListener("resize", resize);
+  window.addEventListener("resize", onResize, { passive: true });
   document.addEventListener("visibilitychange", onVisibility);
 
   if (finePointer && !reduced) {
     window.addEventListener("pointermove", onMove, { passive: true });
   }
-  if (!reduced) {
+  if (!reduced && isVisible) {
     start();
   }
 
   return () => {
     cancelAnimationFrame(rafId);
-    window.removeEventListener("resize", resize);
+    window.clearTimeout(resizeTimer);
+    io?.disconnect();
+    window.removeEventListener("resize", onResize);
     document.removeEventListener("visibilitychange", onVisibility);
     window.removeEventListener("pointermove", onMove);
   };

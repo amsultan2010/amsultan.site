@@ -1,0 +1,133 @@
+import { useCallback, useEffect, useRef } from "react";
+import { inject } from "@vercel/analytics";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Lenis from "lenis";
+import { BgField } from "@/components/BgField";
+import { FloatingGlassDock, type ChapterId } from "@/components/FloatingGlassDock";
+import { LiquidCursor } from "@/components/LiquidCursor";
+import { HeroSection } from "@/sections/HeroSection";
+import { StorySection } from "@/sections/StorySection";
+import { WorkCinemaSection } from "@/sections/WorkCinemaSection";
+import { LeadershipSection } from "@/sections/LeadershipSection";
+import { RecordSection } from "@/sections/RecordSection";
+import { LifeSection } from "@/sections/LifeSection";
+import { FinaleSection } from "@/sections/FinaleSection";
+
+gsap.registerPlugin(ScrollTrigger);
+
+export function HomeApp() {
+  const lenisRef = useRef<Lenis | null>(null);
+  const dockSetterRef = useRef<((id: ChapterId) => void) | null>(null);
+
+  useEffect(() => {
+    inject({ mode: import.meta.env.DEV ? "development" : "production" });
+  }, []);
+
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let smooth: Lenis | null = null;
+    let tick: ((time: number) => void) | null = null;
+
+    if (!reduced) {
+      smooth = new Lenis({
+        duration: 1.0,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        wheelMultiplier: 1.0,
+        touchMultiplier: 1.0,
+        smoothWheel: true,
+      });
+      lenisRef.current = smooth;
+      smooth.on("scroll", ScrollTrigger.update);
+
+      tick = (time: number) => smooth?.raf(time * 1000);
+      gsap.ticker.add(tick);
+      gsap.ticker.lagSmoothing(0);
+    }
+
+    // Track active chapter without re-rendering HomeApp or any of its 7 sections
+    const chapterIds: ChapterId[] = ["top", "about", "work", "leadership", "record", "life", "contact"];
+    const triggers = chapterIds
+      .map((id) => {
+        const el = document.getElementById(id);
+        if (!el) return null;
+        return ScrollTrigger.create({
+          trigger: el,
+          start: "top 48%",
+          end: "bottom 48%",
+          onEnter: () => dockSetterRef.current?.(id),
+          onEnterBack: () => dockSetterRef.current?.(id),
+        });
+      })
+      .filter((t): t is ScrollTrigger => t !== null);
+
+    const refresh = () => {
+      ScrollTrigger.sort();
+      ScrollTrigger.refresh();
+    };
+
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(refresh);
+    }
+    window.addEventListener("load", refresh, { once: true });
+
+    if (window.location.hash) {
+      const targetId = window.location.hash.slice(1);
+      const targetEl = document.getElementById(targetId);
+      if (targetEl) {
+        window.setTimeout(() => {
+          if (smooth) smooth.scrollTo(targetEl, { offset: -12 });
+          else targetEl.scrollIntoView({ behavior: "auto" });
+        }, 120);
+      }
+    }
+
+    return () => {
+      window.removeEventListener("load", refresh);
+      triggers.forEach((t) => t.kill());
+      if (tick) gsap.ticker.remove(tick);
+      smooth?.destroy();
+      lenisRef.current = null;
+    };
+  }, []);
+
+  const scrollToChapter = useCallback((id: ChapterId) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    dockSetterRef.current?.(id);
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(el, { offset: id === "top" ? 0 : -12 });
+    } else {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    window.history.replaceState(null, "", id === "top" ? "/" : `#${id}`);
+  }, []);
+
+  return (
+    <>
+      <a className="skip-link" href="#content">
+        skip to content
+      </a>
+
+      <BgField />
+      <LiquidCursor />
+
+      <main id="content" className="relative z-10">
+        <HeroSection onScrollToStory={() => scrollToChapter("about")} />
+        <StorySection />
+        <WorkCinemaSection />
+        <LeadershipSection />
+        <RecordSection />
+        <LifeSection />
+        <FinaleSection onBackToTop={() => scrollToChapter("top")} />
+      </main>
+
+      <FloatingGlassDock
+        registerSetter={(fn) => {
+          dockSetterRef.current = fn;
+        }}
+        onNavigate={scrollToChapter}
+      />
+    </>
+  );
+}

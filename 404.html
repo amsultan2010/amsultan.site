@@ -1,10 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#efece4" />
-    <script>document.documentElement.classList.add("js");</script>
     <meta name="robots" content="noindex" />
     <meta
       name="description"
@@ -29,33 +28,17 @@
     <link rel="preload" href="/fonts/anthropic-serif-display-light.otf" as="font" type="font/otf" crossorigin />
     <link rel="preload" href="/fonts/anthropic-serif-text-light.otf" as="font" type="font/otf" crossorigin />
     <title>Page not found | Abdullah Sultan</title>
-    <script type="module" src="/src/site.js"></script>
   </head>
   <body>
-    <a class="skip" href="#content">skip to content</a>
-    <canvas class="bg-field" id="bg-field" aria-hidden="true"></canvas>
-
-    <main id="content">
-      <div class="page" data-enter>
-        <header class="page-top">
-          <a class="wordmark" href="/">abdullahsultan.tech</a>
-          <time class="clock" data-clock aria-label="current time in riyadh">--:--</time>
-          <span class="year">© 2026</span>
-        </header>
+    <div id="root">
+      <main id="content">
+        <header><a href="/">abdullahsultan.tech</a></header>
         <h1>page not found</h1>
-        <p class="lede">nothing lives at this address.</p>
-        <p class="contact-links"><a href="/">back to the homepage</a></p>
-        <footer class="colophon">
-          <nav aria-label="elsewhere">
-            <a href="/resume"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M7 3.5h7.2L19 8.3V20.5H7z"/><path fill="none" stroke="currentColor" stroke-width="1.6" d="M14.1 3.6V8.4H19M9.2 12.5h5.6M9.2 16h5.6"/></svg>resume</a>
-            <a href="/links"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M10.2 13.6a3.6 3.6 0 0 0 5.2.4l1.7-1.7a3.6 3.6 0 0 0-5.1-5.1l-1 1"/><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M13.8 10.4a3.6 3.6 0 0 0-5.2-.4l-1.7 1.7a3.6 3.6 0 0 0 5.1 5.1l1-1"/></svg>links</a>
-            <a href="https://www.linkedin.com/in/amsultan2010" target="_blank" rel="noopener noreferrer"><img src="/images/contact/linkedin.png" alt="" width="192" height="192">linkedin</a>
-            <a href="https://github.com/amsultan2010" target="_blank" rel="noopener noreferrer"><img src="/images/contact/github.png" alt="" width="192" height="192">github</a>
-            <a href="https://x.com/amsultan2010" target="_blank" rel="noopener noreferrer"><img src="/images/contact/x.png" alt="" width="192" height="192">x</a>
-            <a href="https://instagram.com/sultanlearnsml" target="_blank" rel="noopener noreferrer"><img src="/images/contact/instagram.jpg" alt="" width="192" height="192">instagram</a>
-          </nav>
-        </footer>
-      </div>
-    </main>
+        <p>nothing lives at this address.</p>
+        <a href="/">back to the homepage</a>
+        <footer><nav aria-label="elsewhere"><a href="/resume">resume</a> <a href="/links">links</a></nav></footer>
+      </main>
+    </div>
+    <script type="module" src="/src/entries/not-found.tsx"></script>
   </body>
 </html>
