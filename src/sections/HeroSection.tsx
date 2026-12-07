@@ -28,13 +28,13 @@ export function HeroSection({ onScrollToStory }: { onScrollToStory: () => void }
           xPercent: -6,
           ease: "none",
           force3D: true,
-          scrollTrigger: { trigger: sectionRef.current, start: "top top", end: "bottom top", scrub: true },
+          scrollTrigger: { trigger: sectionRef.current, start: "top top", end: "bottom top", scrub: 0.3 },
         });
         gsap.to("[data-hero-right-word]", {
           xPercent: 6,
           ease: "none",
           force3D: true,
-          scrollTrigger: { trigger: sectionRef.current, start: "top top", end: "bottom top", scrub: true },
+          scrollTrigger: { trigger: sectionRef.current, start: "top top", end: "bottom top", scrub: 0.3 },
         });
 
         gsap.fromTo(
@@ -45,7 +45,7 @@ export function HeroSection({ onScrollToStory }: { onScrollToStory: () => void }
             yPercent: 4,
             ease: "none",
             force3D: true,
-            scrollTrigger: { trigger: sectionRef.current, start: "top top", end: "bottom top", scrub: true },
+            scrollTrigger: { trigger: sectionRef.current, start: "top top", end: "bottom top", scrub: 0.3 },
           },
         );
 
@@ -53,7 +53,7 @@ export function HeroSection({ onScrollToStory }: { onScrollToStory: () => void }
           xPercent: -14,
           ease: "none",
           force3D: true,
-          scrollTrigger: { trigger: sectionRef.current, start: "top top", end: "bottom top", scrub: true },
+          scrollTrigger: { trigger: sectionRef.current, start: "top top", end: "bottom top", scrub: 0.3 },
         });
       });
     },

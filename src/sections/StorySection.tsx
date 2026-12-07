@@ -47,9 +47,9 @@ export function StorySection() {
           scrollTrigger: {
             trigger: pinRef.current,
             start: "top top",
-            end: "+=75%",
+            end: "+=95%",
             pin: true,
-            scrub: true,
+            scrub: 0.28,
             anticipatePin: 1,
             invalidateOnRefresh: true,
           },
