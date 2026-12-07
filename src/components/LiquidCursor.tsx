@@ -30,26 +30,18 @@ export function LiquidCursor() {
     let shown = false;
     let isInteractive = false;
     let isPressed = false;
-    let angle = 0;
 
     el.style.opacity = "0";
     el.style.transform = "translate3d(-100px, -100px, 0) translate(-50%, -50%)";
 
     const paint = () => {
-      const speed = Math.hypot(sx.v, sy.v);
-      const stretch = Math.min(0.24, speed / 4200);
-      if (speed > 28) {
-        angle = Math.atan2(sy.v, sx.v);
-      }
-      const scaleX = sc.x * (1 + stretch);
-      const scaleY = sc.x * (1 - stretch * 0.45);
+      // Axis-aligned velocity squash/stretch keeps Chromium's GPU backdrop-filter fast path
+      const stretchX = Math.min(0.18, Math.abs(sx.v) / 4800);
+      const stretchY = Math.min(0.18, Math.abs(sy.v) / 4800);
+      const scaleX = sc.x * (1 + stretchX - stretchY * 0.45);
+      const scaleY = sc.x * (1 + stretchY - stretchX * 0.45);
       el.style.opacity = op.x.toFixed(3);
-      if (stretch > 0.004) {
-        const deg = (angle * 180) / Math.PI;
-        el.style.transform = `translate3d(${sx.x.toFixed(2)}px, ${sy.x.toFixed(2)}px, 0) translate(-50%, -50%) rotate(${deg.toFixed(1)}deg) scale(${scaleX.toFixed(4)}, ${scaleY.toFixed(4)})`;
-      } else {
-        el.style.transform = `translate3d(${sx.x.toFixed(2)}px, ${sy.x.toFixed(2)}px, 0) translate(-50%, -50%) scale(${sc.x.toFixed(4)})`;
-      }
+      el.style.transform = `translate3d(${sx.x.toFixed(2)}px, ${sy.x.toFixed(2)}px, 0) translate(-50%, -50%) scale(${scaleX.toFixed(4)}, ${scaleY.toFixed(4)})`;
     };
 
     const loop = (now: number) => {

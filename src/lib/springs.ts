@@ -110,6 +110,7 @@ export function attachSpringTilt(
   };
 
   const onEnter = () => {
+    if (document.documentElement.classList.contains("is-scrolling")) return;
     hovering = true;
     rect = el.getBoundingClientRect();
     sc.target = hoverScale;
@@ -117,6 +118,7 @@ export function attachSpringTilt(
   };
 
   const onMove = (e: PointerEvent) => {
+    if (document.documentElement.classList.contains("is-scrolling")) return;
     if (!rect) rect = el.getBoundingClientRect();
     const nx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
     const ny = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
