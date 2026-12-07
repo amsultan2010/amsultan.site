@@ -1,16 +1,21 @@
-import { useCallback, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import gsap from "gsap";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { Glass } from "glisse";
 
+const THUMB = 68;
+const PAD = 8;
+const TRACK_H = THUMB + PAD * 2; // 84px precision capsule
+
 /**
- * Large, tactile monochrome Liquid Glass slide-to-confirm track built with Glisse:
- * - Translucent clear glass pill track bending the dark waves & typography behind it
- * - Chunky 64px circular Glisse Liquid Glass magnifying lens thumb that swells,
- *   stretches with drag velocity, pulls a crisp white trail, and springs to confirm.
+ * Apple-grade Liquid Glass Slide-to-Book control:
+ * - Real damped spring physics loop (velocity stretch/squash like a liquid droplet)
+ * - Rubber-band boundary damping at both track ends
+ * - Flick-to-confirm momentum (Emil Kowalski velocity threshold)
+ * - Magnetic finish zone + glowing liquid trail + Apple shimmer text + cascading chevrons
+ * - Gentle idle hint nudge until interacted with
  */
 export function GlassSlideToBook({
   label = "slide to book a coffee chat",
-  confirmedLabel = "opening cal.com",
+  confirmedLabel = "opening cal.com…",
   onConfirm,
 }: {
   label?: string;
@@ -20,194 +25,346 @@ export function GlassSlideToBook({
   const trackRef = useRef<HTMLDivElement>(null);
   const thumbRef = useRef<HTMLDivElement>(null);
   const trailRef = useRef<HTMLDivElement>(null);
+  const sheenRef = useRef<HTMLDivElement>(null);
   const labelRef = useRef<HTMLSpanElement>(null);
-  const dragRef = useRef<{
-    pointerId: number;
-    startX: number;
-    maxTravel: number;
-    lastX: number;
-    lastT: number;
-    x: number;
-  } | null>(null);
+  const chevronsRef = useRef<HTMLSpanElement>(null);
+  const goalRingRef = useRef<HTMLSpanElement>(null);
 
   const [confirmed, setConfirmed] = useState(false);
 
-  const THUMB = 64;
-  const PAD = 8;
+  // Spring physics state (mutated directly in rAF — zero React re-renders during drag)
+  const sim = useRef({
+    x: 0,
+    v: 0,
+    targetX: 0,
+    scale: 1,
+    scaleV: 0,
+    targetScale: 1,
+    dragging: false,
+    confirmed: false,
+    touched: false,
+    maxTravel: 320,
+    pointerId: -1,
+    startX: 0,
+    startThumbX: 0,
+    trail: [] as { x: number; t: number }[],
+    rafId: 0,
+    lastTime: 0,
+  });
 
-  const setVisuals = useCallback((x: number, maxTravel: number, stretch = 0) => {
-    const progress = maxTravel > 0 ? Math.min(1, Math.max(0, x / maxTravel)) : 0;
+  const paint = useCallback(() => {
+    const s = sim.current;
+    const progress = s.maxTravel > 0 ? Math.max(0, Math.min(1, s.x / s.maxTravel)) : 0;
+
+    // Velocity-driven liquid droplet stretch along drag axis
+    const speed = Math.min(1.6, Math.abs(s.v) / 1400);
+    const sx = s.scale * (1 + speed * 0.22);
+    const sy = s.scale * (1 - speed * 0.11);
+
     if (thumbRef.current) {
-      const sx = 1 + Math.min(0.18, Math.abs(stretch) * 0.14);
-      const sy = 1 - Math.min(0.1, Math.abs(stretch) * 0.08);
-      gsap.set(thumbRef.current, { x, scaleX: sx, scaleY: sy });
+      thumbRef.current.style.transform = `translate3d(${s.x.toFixed(2)}px, 0, 0) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
     }
     if (trailRef.current) {
-      gsap.set(trailRef.current, { width: Math.max(THUMB + PAD, x + THUMB + PAD) });
+      const fillW = s.confirmed ? s.maxTravel + THUMB + PAD * 2 : Math.max(0, s.x + THUMB * 0.65 + PAD);
+      trailRef.current.style.width = `${fillW.toFixed(1)}px`;
+      trailRef.current.style.opacity = s.confirmed ? "1" : `${(0.18 + progress * 0.82).toFixed(3)}`;
+    }
+    if (sheenRef.current) {
+      sheenRef.current.style.transform = `translate3d(${(s.x + THUMB * 0.5).toFixed(1)}px, 0, 0)`;
+      sheenRef.current.style.opacity = s.dragging || progress > 0.04 ? `${Math.min(1, 0.35 + progress * 0.65).toFixed(3)}` : "0";
     }
     if (labelRef.current) {
-      gsap.set(labelRef.current, { opacity: Math.max(0, 1 - progress * 1.45) });
+      labelRef.current.style.opacity = s.confirmed ? "1" : `${Math.max(0, 1 - progress * 1.35).toFixed(3)}`;
+    }
+    if (chevronsRef.current) {
+      chevronsRef.current.style.opacity = s.confirmed ? "0" : `${Math.max(0, 1 - progress * 2.2).toFixed(3)}`;
+    }
+    if (goalRingRef.current) {
+      const glow = Math.max(0, (progress - 0.55) / 0.45);
+      goalRingRef.current.style.opacity = s.confirmed ? "0" : `${(0.16 + glow * 0.72).toFixed(3)}`;
+      goalRingRef.current.style.transform = `scale(${(0.92 + glow * 0.12).toFixed(3)})`;
     }
   }, []);
 
-  const triggerConfirm = useCallback(
-    (maxTravel: number) => {
-      setConfirmed(true);
-      if (thumbRef.current) {
-        gsap.to(thumbRef.current, {
-          x: maxTravel,
-          scaleX: 1,
-          scaleY: 1,
-          duration: 0.34,
-          ease: "back.out(1.6)",
-        });
+  const ensureLoop = useCallback(() => {
+    const s = sim.current;
+    if (s.rafId) return;
+    s.lastTime = performance.now();
+
+    const step = (now: number) => {
+      const dt = Math.min(0.032, Math.max(0.001, (now - s.lastTime) / 1000));
+      s.lastTime = now;
+
+      // Damped harmonic spring for position
+      const omega = s.dragging ? 44 : s.confirmed ? 24 : 18;
+      const zeta = s.dragging ? 0.92 : s.confirmed ? 0.86 : 0.74;
+      const dx = s.x - s.targetX;
+      const ax = -omega * omega * dx - 2 * zeta * omega * s.v;
+      s.v += ax * dt;
+      s.x += s.v * dt;
+
+      // Damped harmonic spring for swell scale
+      const sOmega = 26;
+      const sZeta = 0.78;
+      const ds = s.scale - s.targetScale;
+      const as = -sOmega * sOmega * ds - 2 * sZeta * sOmega * s.scaleV;
+      s.scaleV += as * dt;
+      s.scale += s.scaleV * dt;
+
+      paint();
+
+      const settled =
+        !s.dragging &&
+        Math.abs(s.x - s.targetX) < 0.12 &&
+        Math.abs(s.v) < 0.8 &&
+        Math.abs(s.scale - s.targetScale) < 0.001 &&
+        Math.abs(s.scaleV) < 0.01;
+
+      if (settled) {
+        s.x = s.targetX;
+        s.v = 0;
+        s.scale = s.targetScale;
+        s.scaleV = 0;
+        paint();
+        s.rafId = 0;
+        return;
       }
-      if (trailRef.current) {
-        gsap.to(trailRef.current, {
-          width: "100%",
-          duration: 0.34,
-          ease: "power3.out",
-        });
-      }
-      onConfirm();
-      window.setTimeout(() => {
-        setConfirmed(false);
-        if (thumbRef.current) {
-          gsap.to(thumbRef.current, { x: 0, scaleX: 1, scaleY: 1, duration: 0.55, ease: "elastic.out(1, 0.72)" });
-        }
-        if (trailRef.current) {
-          gsap.to(trailRef.current, { width: 0, duration: 0.45, ease: "power3.out" });
-        }
-        if (labelRef.current) {
-          gsap.to(labelRef.current, { opacity: 1, duration: 0.35, ease: "power2.out" });
-        }
-      }, 2200);
-    },
-    [onConfirm],
-  );
+
+      s.rafId = requestAnimationFrame(step);
+    };
+
+    s.rafId = requestAnimationFrame(step);
+  }, [paint]);
+
+  const measure = useCallback(() => {
+    if (!trackRef.current) return;
+    const rect = trackRef.current.getBoundingClientRect();
+    sim.current.maxTravel = Math.max(1, rect.width - THUMB - PAD * 2);
+  }, []);
+
+  useEffect(() => {
+    measure();
+    window.addEventListener("resize", measure, { passive: true });
+
+    // Gentle idle hint nudge every 4.6s until user touches the slider
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let hintTimer = 0;
+    if (!reduced) {
+      hintTimer = window.setInterval(() => {
+        const s = sim.current;
+        if (s.touched || s.dragging || s.confirmed || document.hidden) return;
+        s.v = 260;
+        s.targetX = 0;
+        ensureLoop();
+      }, 4600);
+    }
+
+    return () => {
+      window.removeEventListener("resize", measure);
+      window.clearInterval(hintTimer);
+      cancelAnimationFrame(sim.current.rafId);
+      sim.current.rafId = 0;
+    };
+  }, [measure, ensureLoop]);
+
+  const triggerConfirm = useCallback(() => {
+    const s = sim.current;
+    if (s.confirmed) return;
+    measure();
+    s.confirmed = true;
+    s.dragging = false;
+    s.targetX = s.maxTravel;
+    s.targetScale = 1.04;
+    setConfirmed(true);
+    ensureLoop();
+    onConfirm();
+
+    window.setTimeout(() => {
+      s.confirmed = false;
+      s.targetX = 0;
+      s.targetScale = 1;
+      setConfirmed(false);
+      ensureLoop();
+    }, 2400);
+  }, [measure, ensureLoop, onConfirm]);
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
-    if (confirmed || e.button !== 0 || !trackRef.current) return;
-    const rect = trackRef.current.getBoundingClientRect();
-    const maxTravel = Math.max(1, rect.width - THUMB - PAD * 2);
+    const s = sim.current;
+    if (s.confirmed || e.button !== 0) return;
+    measure();
     e.currentTarget.setPointerCapture(e.pointerId);
-    dragRef.current = {
-      pointerId: e.pointerId,
-      startX: e.clientX,
-      maxTravel,
-      lastX: e.clientX,
-      lastT: performance.now(),
-      x: 0,
-    };
-    if (thumbRef.current) {
-      gsap.to(thumbRef.current, { scale: 1.09, duration: 0.2, ease: "power3.out" });
-    }
+    s.touched = true;
+    s.dragging = true;
+    s.pointerId = e.pointerId;
+    s.startX = e.clientX;
+    s.startThumbX = s.x;
+    s.targetScale = 1.1;
+    s.trail = [{ x: e.clientX, t: e.timeStamp }];
+    ensureLoop();
   };
 
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
-    const d = dragRef.current;
-    if (!d || e.pointerId !== d.pointerId) return;
-    const now = performance.now();
-    const dt = Math.max(1, now - d.lastT);
-    const vx = (e.clientX - d.lastX) / dt;
-    d.lastX = e.clientX;
-    d.lastT = now;
+    const s = sim.current;
+    if (!s.dragging || e.pointerId !== s.pointerId) return;
 
-    const raw = e.clientX - d.startX;
-    const clamped = Math.max(0, Math.min(d.maxTravel, raw));
-    d.x = clamped;
-    setVisuals(clamped, d.maxTravel, vx);
+    s.trail.push({ x: e.clientX, t: e.timeStamp });
+    while (s.trail.length > 2 && e.timeStamp - s.trail[0].t > 90) {
+      s.trail.shift();
+    }
 
-    if (clamped >= d.maxTravel * 0.94) {
-      dragRef.current = null;
-      triggerConfirm(d.maxTravel);
+    const raw = s.startThumbX + (e.clientX - s.startX);
+
+    // Soft rubber-band resistance at left and right track boundaries
+    let next: number;
+    if (raw < 0) {
+      next = raw * 0.22;
+    } else if (raw > s.maxTravel) {
+      next = s.maxTravel + (raw - s.maxTravel) * 0.22;
+    } else {
+      next = raw;
+    }
+
+    s.targetX = next;
+    ensureLoop();
+
+    if (raw >= s.maxTravel * 0.96) {
+      triggerConfirm();
     }
   };
 
   const onPointerUp = (e: PointerEvent<HTMLDivElement>) => {
-    const d = dragRef.current;
-    if (!d || e.pointerId !== d.pointerId) return;
-    dragRef.current = null;
-    if (d.x >= d.maxTravel * 0.72) {
-      triggerConfirm(d.maxTravel);
+    const s = sim.current;
+    if (!s.dragging || e.pointerId !== s.pointerId) return;
+    s.dragging = false;
+    s.pointerId = -1;
+
+    // Flick velocity (px/ms over last ~90ms)
+    const first = s.trail[0];
+    const last = s.trail[s.trail.length - 1];
+    const dt = last && first ? Math.max(1, last.t - first.t) : 100;
+    const flickVel = last && first ? (last.x - first.x) / dt : 0;
+
+    const progress = s.x / s.maxTravel;
+    const flicked = flickVel > 0.42 && progress > 0.36;
+
+    if (progress >= 0.72 || flicked) {
+      triggerConfirm();
     } else {
-      if (thumbRef.current) {
-        gsap.to(thumbRef.current, {
-          x: 0,
-          scale: 1,
-          scaleX: 1,
-          scaleY: 1,
-          duration: 0.52,
-          ease: "elastic.out(1, 0.72)",
-        });
-      }
-      if (trailRef.current) {
-        gsap.to(trailRef.current, { width: 0, duration: 0.4, ease: "power3.out" });
-      }
-      if (labelRef.current) {
-        gsap.to(labelRef.current, { opacity: 1, duration: 0.3, ease: "power2.out" });
-      }
+      s.targetX = 0;
+      s.targetScale = 1;
+      ensureLoop();
     }
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (confirmed || !trackRef.current) return;
+    if (sim.current.confirmed) return;
     if (e.key === "Enter" || e.key === " " || e.key === "ArrowRight") {
       e.preventDefault();
-      const maxTravel = Math.max(1, trackRef.current.getBoundingClientRect().width - THUMB - PAD * 2);
-      triggerConfirm(maxTravel);
+      sim.current.touched = true;
+      triggerConfirm();
     }
   };
 
   return (
-    <div ref={trackRef} className="relative w-full max-w-[34rem] select-none touch-none">
+    <div ref={trackRef} className="relative w-full max-w-[35rem] select-none touch-none">
       <Glass
         variant="clear"
-        style={{
-          borderRadius: 999,
-          height: THUMB + PAD * 2,
-          padding: PAD,
-          "--lg-glass": "rgb(255 255 255 / 0.16)",
-          "--lg-glass-clear": "rgb(255 255 255 / 0.16)",
-          "--lg-blur": "5px",
-          "--lg-glass-bend": 1.5,
-          "--lg-rim-shine": 1,
-        } as React.CSSProperties}
+        style={
+          {
+            borderRadius: 999,
+            height: TRACK_H,
+            padding: PAD,
+            "--lg-glass": "rgb(255 255 255 / 0.16)",
+            "--lg-glass-clear": "rgb(255 255 255 / 0.16)",
+            "--lg-blur": "6px",
+            "--lg-glass-bend": 1.55,
+            "--lg-rim-shine": 1,
+            boxShadow:
+              "inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(255, 255, 255, 0.08), 0 22px 54px rgba(0, 0, 0, 0.45)",
+          } as React.CSSProperties
+        }
         className="relative flex items-center overflow-hidden"
       >
-        {/* Crisp monochrome liquid trail pulled behind the lens */}
+        {/* Luminous monochrome liquid trail pulled behind the lens */}
         <div
           ref={trailRef}
           aria-hidden="true"
-          className="pointer-events-none absolute left-0 top-0 bottom-0 rounded-full bg-white/18"
-          style={{ width: 0 }}
+          className="pointer-events-none absolute left-0 top-0 bottom-0 rounded-full bg-gradient-to-r from-white/10 via-white/22 to-white/36"
+          style={{ width: 0, opacity: 0 }}
         />
 
-        {/* Centered shimmer prompt */}
+        {/* Soft specular light glow tracking under the lens */}
+        <div
+          ref={sheenRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 left-0 -translate-x-1/2 -translate-y-1/2 w-28 h-20 rounded-full bg-white/25 blur-xl"
+          style={{ opacity: 0, willChange: "transform, opacity" }}
+        />
+
+        {/* Subtle destination target ring at the right end */}
+        <span
+          ref={goalRingRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute right-[10px] size-[64px] rounded-full border border-dashed border-white/40 transition-colors"
+          style={{ opacity: 0.16, transform: "scale(0.92)" }}
+        />
+
+        {/* Apple-style shimmer text */}
         <span
           ref={labelRef}
           aria-live="polite"
-          className="pointer-events-none absolute inset-0 flex items-center justify-center pl-14 pr-6 font-sans-display font-medium text-[1.05rem] sm:text-[1.15rem] tracking-[-0.015em] text-[#efece4]/88"
+          className={`pointer-events-none absolute inset-0 flex items-center justify-center pl-16 pr-14 font-sans-display font-medium text-[1.06rem] sm:text-[1.16rem] tracking-[-0.015em] ${
+            confirmed ? "text-white" : "slide-shimmer-text"
+          }`}
         >
           {confirmed ? confirmedLabel : label}
         </span>
 
-        {/* Subtle end-of-track target chevrons */}
-        {!confirmed && (
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute right-6 flex items-center gap-0.5 text-[#efece4]/35"
+        {/* Cascading animated chevrons */}
+        <span
+          ref={chevronsRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute right-7 flex items-center text-white/75"
+        >
+          <svg
+            className="size-4 slide-chevron"
+            style={{ animationDelay: "0ms" }}
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           >
-            <svg className="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-              <path d="m6 3.5 4.5 4.5L6 12.5" />
-            </svg>
-            <svg className="size-4 -ml-2" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-              <path d="m6 3.5 4.5 4.5L6 12.5" />
-            </svg>
-          </span>
-        )}
+            <path d="m6 3.5 4.5 4.5L6 12.5" />
+          </svg>
+          <svg
+            className="size-4 -ml-2 slide-chevron"
+            style={{ animationDelay: "180ms" }}
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="m6 3.5 4.5 4.5L6 12.5" />
+          </svg>
+          <svg
+            className="size-4 -ml-2 slide-chevron"
+            style={{ animationDelay: "360ms" }}
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="m6 3.5 4.5 4.5L6 12.5" />
+          </svg>
+        </span>
 
-        {/* Draggable Circular Glisse Liquid Glass Magnifying Lens Thumb */}
+        {/* Draggable 68px Circular Glisse Liquid Glass Magnifying Droplet Thumb */}
         <div
           ref={thumbRef}
           role="slider"
@@ -232,24 +389,44 @@ export function GlassSlideToBook({
                 width: THUMB,
                 height: THUMB,
                 borderRadius: "50%",
-                "--lg-glass": "rgb(255 255 255 / 0.28)",
-                "--lg-glass-clear": "rgb(255 255 255 / 0.28)",
+                "--lg-glass": "rgb(255 255 255 / 0.32)",
+                "--lg-glass-clear": "rgb(255 255 255 / 0.32)",
                 "--lg-blur": "0.5px",
                 "--lg-glass-depth": 1,
-                "--lg-glass-zoom": 1.28,
-                "--lg-glass-bend": 1.75,
-                "--lg-glass-dispersion": 0.45,
+                "--lg-glass-zoom": 1.32,
+                "--lg-glass-bend": 1.85,
+                "--lg-glass-dispersion": 0.5,
                 "--lg-rim-shine": 1,
+                boxShadow:
+                  "inset 0 1.5px 1px rgba(255, 255, 255, 0.55), 0 8px 24px rgba(0, 0, 0, 0.38)",
               } as React.CSSProperties
             }
             className="flex items-center justify-center text-white"
           >
             {confirmed ? (
-              <svg className="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <svg
+                className="size-6"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
                 <path d="M5 13l4.5 4.5L19 7" />
               </svg>
             ) : (
-              <svg className="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <svg
+                className="size-6"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
                 <path d="M5 12h14m0 0-5.5-5.5M19 12l-5.5 5.5" />
               </svg>
             )}
