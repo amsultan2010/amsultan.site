@@ -159,7 +159,14 @@ export function HeroSection({
               tint="#0f0f0e"
               icon={<CalendarIcon />}
               onClick={onOpenCal}
-              className="font-sans-display"
+              style={
+                {
+                  "--lg-control-size": "54px",
+                  "--lg-control-pad": "24px",
+                  "--lg-control-font": "16px",
+                } as React.CSSProperties
+              }
+              className="font-sans-display font-semibold tracking-[-0.01em]"
             >
               book a coffee chat
             </Button>
@@ -169,7 +176,7 @@ export function HeroSection({
         {/* Full-bleed architectural stage photo marked as Glisse backdrop */}
         <figure
           data-hero-stage
-          className="relative w-full aspect-[16/10] sm:aspect-[16/8.6] max-h-[66vh] rounded-[28px] overflow-hidden border border-[#0f0f0e]/20 bg-[#121215] shadow-[0_24px_70px_rgba(15,15,14,0.16)]"
+          className="relative w-full aspect-[16/10] sm:aspect-[16/8.6] max-h-[66vh] rounded-[26px] overflow-hidden border border-[#0f0f0e]/20 bg-[#121215] shadow-[0_24px_70px_rgba(15,15,14,0.16)]"
         >
           <img
             data-hero-stage-img
