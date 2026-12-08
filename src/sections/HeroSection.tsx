@@ -170,7 +170,7 @@ export function HeroSection({
             </p>
           </div>
 
-          <div data-hero-cta data-glisse-refraction="off" className="w-full flex justify-center sm:w-auto sm:block shrink-0">
+          <div data-hero-cta className="w-full flex justify-center sm:w-auto sm:block shrink-0">
             <Button
               variant="filled"
               size="lg"
@@ -201,7 +201,7 @@ export function HeroSection({
 
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-black/78 via-black/38 to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-black/40 via-black/14 to-transparent"
           />
 
           <div
@@ -213,7 +213,18 @@ export function HeroSection({
               size="lg"
               icon={<ArrowDownIcon />}
               onClick={onScrollToStory}
-              className="font-sans-display"
+              style={
+                {
+                  "--lg-field-glass": "rgb(255 255 255 / 0.11)",
+                  "--lg-field-glass-active": "rgb(255 255 255 / 0.24)",
+                  "--lg-blur": "1.5px",
+                  "--lg-saturate": 1.9,
+                  "--lg-glass-bend": 1.85,
+                  "--lg-glass-dispersion": 0.45,
+                  "--lg-rim-shine": 1,
+                } as React.CSSProperties
+              }
+              className="font-sans-display [text-shadow:0_1px_8px_rgba(0,0,0,0.45)]"
             >
               learn more about me
             </Button>
@@ -224,12 +235,15 @@ export function HeroSection({
                 {
                   borderRadius: 999,
                   padding: "9px 18px",
-                  "--lg-glass-bend": 1.6,
-                  "--lg-glass-dispersion": 0.45,
-                  "--lg-blur": "4px",
+                  "--lg-glass-clear": "rgb(255 255 255 / 0.08)",
+                  "--lg-glass-bend": 1.85,
+                  "--lg-glass-dispersion": 0.5,
+                  "--lg-blur": "1px",
+                  "--lg-saturate": 1.9,
+                  "--lg-rim-shine": 1,
                 } as React.CSSProperties
               }
-              className="hidden sm:inline-flex items-center font-sans-display text-[0.9rem] font-semibold text-white tracking-[-0.01em]"
+              className="hidden sm:inline-flex items-center font-sans-display text-[0.9rem] font-semibold text-white tracking-[-0.01em] [text-shadow:0_1px_8px_rgba(0,0,0,0.55)]"
             >
               {HERO_DATA.stage.caption}
             </Glass>
