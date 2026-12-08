@@ -415,6 +415,30 @@ a.bio-inline:active {
   }
 }
 
+/* Hero CTA responsive sizing: compact on mobile, commanding 54px on desktop */
+.hero-cal-btn {
+  --lg-control-size: 40px;
+  --lg-control-pad: 16px;
+  --lg-control-font: 13.5px;
+}
+
+@media (min-width: 640px) {
+  .hero-cal-btn {
+    --lg-control-size: 54px;
+    --lg-control-pad: 24px;
+    --lg-control-font: 16px;
+  }
+}
+
+/* Hide scrollbars cleanly on horizontal mobile swipe shelves */
+.no-scrollbar {
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Floating Glisse TabBar dock */
 .glass-dock-wrap {
   position: fixed;
