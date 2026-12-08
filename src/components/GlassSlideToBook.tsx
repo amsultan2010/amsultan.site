@@ -65,12 +65,17 @@ export function GlassSlideToBook({
       thumbRef.current.style.transform = `translate3d(${s.x.toFixed(2)}px, 0, 0) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
     }
     if (trailRef.current) {
-      const fillW = s.confirmed ? s.maxTravel + THUMB + PAD * 2 : Math.max(0, s.x + THUMB * 0.65 + PAD);
+      const clampedX = Math.max(0, s.x);
+      const fillW = s.confirmed ? s.maxTravel + THUMB + PAD * 2 : clampedX + THUMB + PAD * 2;
       trailRef.current.style.width = `${fillW.toFixed(1)}px`;
-      trailRef.current.style.opacity = s.confirmed ? "1" : `${(0.18 + progress * 0.82).toFixed(3)}`;
+      trailRef.current.style.opacity = s.confirmed
+        ? "1"
+        : progress > 0.005 || s.dragging
+          ? `${Math.min(1, 0.14 + progress * 0.86).toFixed(3)}`
+          : "0";
     }
     if (sheenRef.current) {
-      sheenRef.current.style.transform = `translate3d(${(s.x + THUMB * 0.5).toFixed(1)}px, 0, 0)`;
+      sheenRef.current.style.transform = `translate3d(${(PAD + s.x + THUMB * 0.5).toFixed(1)}px, 0, 0)`;
       sheenRef.current.style.opacity = s.dragging || progress > 0.04 ? `${Math.min(1, 0.35 + progress * 0.65).toFixed(3)}` : "0";
     }
     if (labelRef.current) {
