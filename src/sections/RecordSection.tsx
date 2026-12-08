@@ -135,80 +135,80 @@ export function RecordSection() {
             variant="clear"
             style={{
               borderRadius: 26,
-              padding: "clamp(1.5rem, 3vw, 2.5rem)",
+              padding: "clamp(1.1rem, 3vw, 2.5rem)",
               "--lg-blur": "6px",
             } as React.CSSProperties}
           >
-            <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-7 lg:gap-10">
-              <div className="lg:col-span-6 flex flex-col gap-5">
-                <div className="flex flex-wrap items-center gap-4">
-                  <div className="inline-flex items-center rounded-[12px] bg-white px-3.5 py-2 shadow-[0_8px_24px_rgba(0,0,0,0.35)]">
+            <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-4 sm:gap-7 lg:gap-10">
+              <div className="lg:col-span-6 flex flex-row lg:flex-col items-center lg:items-start justify-between gap-3 sm:gap-5">
+                <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
+                  <div className="inline-flex items-center rounded-[10px] sm:rounded-[12px] bg-white px-2.5 py-1.5 sm:px-3.5 sm:py-2 shadow-[0_8px_24px_rgba(0,0,0,0.35)] shrink-0">
                     <img
                       src={SAT_RECORD.logo}
                       alt={SAT_RECORD.logoAlt}
                       width={120}
                       height={48}
-                      className="h-8 sm:h-9 w-auto object-contain"
+                      className="h-6 sm:h-9 w-auto object-contain"
                     />
                   </div>
-                  <div className="flex flex-col">
-                    <h3 className="font-sans-display font-semibold text-[1.2rem] sm:text-[1.35rem] tracking-[-0.025em] text-[#efece4] leading-tight">
-                      sat composite score
+                  <div className="flex flex-col min-w-0">
+                    <h3 className="font-sans-display font-semibold text-[0.95rem] sm:text-[1.35rem] tracking-[-0.025em] text-[#efece4] leading-tight">
+                      sat score
                     </h3>
-                    <span className="font-serif-body text-[0.9375rem] text-[#efece4]/72">
-                      college board · {SAT_RECORD.percentile}
+                    <span className="font-serif-body text-[0.78rem] sm:text-[0.9375rem] text-[#efece4]/72 truncate">
+                      {SAT_RECORD.percentile}
                     </span>
                   </div>
                 </div>
 
-                <div className="flex items-baseline gap-3">
+                <div className="flex items-baseline gap-1.5 sm:gap-3 shrink-0">
                   <span
                     ref={satNumRef}
                     style={{ contain: "layout style" }}
-                    className="font-sans-display font-semibold tabular-nums-strict text-[clamp(3.6rem,8.2vw,5.8rem)] leading-[0.9] tracking-[-0.05em] text-white"
+                    className="font-sans-display font-semibold tabular-nums-strict text-[clamp(2.45rem,8.2vw,5.8rem)] leading-[0.9] tracking-[-0.05em] text-white"
                   >
                     {SAT_RECORD.total}
                   </span>
-                  <span className="font-serif-display font-light tabular-nums-strict text-[clamp(1.35rem,2.6vw,2.1rem)] text-[#efece4]/55">
+                  <span className="font-serif-display font-light tabular-nums-strict text-[clamp(0.95rem,2.6vw,2.1rem)] text-[#efece4]/55">
                     / {SAT_RECORD.maxTotal}
                   </span>
                 </div>
               </div>
 
-              <div className="lg:col-span-6 flex flex-col gap-6 lg:pl-8 lg:border-l lg:border-white/14">
-                <div className="flex flex-col gap-2.5">
-                  <div className="flex items-baseline justify-between gap-4">
-                    <span className="font-sans-display font-medium text-[1.05rem] sm:text-[1.15rem] text-[#efece4]">
+              <div className="lg:col-span-6 grid grid-cols-2 lg:grid-cols-1 gap-3 lg:gap-6 pt-3 lg:pt-0 border-t lg:border-t-0 border-white/12 lg:pl-8 lg:border-l lg:border-white/14">
+                <div className="flex flex-col gap-1.5 sm:gap-2.5">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="font-sans-display font-medium text-[0.78rem] sm:text-[1.15rem] text-[#efece4] truncate">
                       reading &amp; writing
                     </span>
-                    <div className="flex items-baseline gap-1.5 tabular-nums-strict">
+                    <div className="flex items-baseline gap-1 tabular-nums-strict shrink-0">
                       <span
                         ref={rwNumRef}
                         style={{ contain: "layout style" }}
-                        className="font-sans-display font-semibold text-[1.55rem] sm:text-[1.85rem] leading-none text-white"
+                        className="font-sans-display font-semibold text-[1.15rem] sm:text-[1.85rem] leading-none text-white"
                       >
                         {SAT_RECORD.readingWriting}
                       </span>
-                      <span className="font-serif-body text-[0.9375rem] text-[#efece4]/60">/ 800</span>
+                      <span className="hidden sm:inline font-serif-body text-[0.9375rem] text-[#efece4]/60">/ 800</span>
                     </div>
                   </div>
                   <Progress aria-label="sat reading and writing score 800 out of 800" value={rwBar} max={800} />
                 </div>
 
-                <div className="flex flex-col gap-2.5">
-                  <div className="flex items-baseline justify-between gap-4">
-                    <span className="font-sans-display font-medium text-[1.05rem] sm:text-[1.15rem] text-[#efece4]">
+                <div className="flex flex-col gap-1.5 sm:gap-2.5">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="font-sans-display font-medium text-[0.78rem] sm:text-[1.15rem] text-[#efece4]">
                       math
                     </span>
-                    <div className="flex items-baseline gap-1.5 tabular-nums-strict">
+                    <div className="flex items-baseline gap-1 tabular-nums-strict shrink-0">
                       <span
                         ref={mathNumRef}
                         style={{ contain: "layout style" }}
-                        className="font-sans-display font-semibold text-[1.55rem] sm:text-[1.85rem] leading-none text-white"
+                        className="font-sans-display font-semibold text-[1.15rem] sm:text-[1.85rem] leading-none text-white"
                       >
                         {SAT_RECORD.math}
                       </span>
-                      <span className="font-serif-body text-[0.9375rem] text-[#efece4]/60">/ 800</span>
+                      <span className="hidden sm:inline font-serif-body text-[0.9375rem] text-[#efece4]/60">/ 800</span>
                     </div>
                   </div>
                   <Progress aria-label="sat math score 790 out of 800" value={mathBar} max={800} />
@@ -218,22 +218,22 @@ export function RecordSection() {
           </Glass>
         </article>
 
-        {/* Filtered Folio Grid — Translucent Clear Liquid Glass (refraction off on large text panels for locked 60fps) */}
-        <div data-glisse-refraction="off" className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-8">
+        {/* Filtered Folio Grid — 2-col Bento + Horizontal Swipeable Honours on Mobile; Editorial Folio on Desktop */}
+        <div data-glisse-refraction="off" className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-6 lg:gap-8">
           {showAcademics && (
-            <div className={`${tab === "academics" ? "lg:col-span-12" : "lg:col-span-6"} flex flex-col gap-4 sm:gap-6`}>
+            <div className={`${tab === "academics" ? "lg:col-span-12" : "lg:col-span-6"} grid grid-cols-2 lg:grid-cols-1 gap-3 sm:gap-6 items-stretch`}>
               <Glass
                 variant="clear"
-                style={{ borderRadius: 26, padding: "clamp(1.15rem, 2.8vw, 2.2rem)", "--lg-blur": "6px" } as React.CSSProperties}
-                className="flex flex-col gap-4 sm:gap-6"
+                style={{ borderRadius: 22, "--lg-blur": "6px" } as React.CSSProperties}
+                className="flex flex-col justify-between gap-3 sm:gap-6 p-3.5 sm:p-7"
               >
-                <div className="flex items-center justify-between gap-4">
-                  <div>
-                    <h3 className="font-sans-display font-semibold text-[1.4rem] tracking-[-0.025em] text-white leading-tight">
-                      four self-studied ap exams
+                <div className="flex items-start justify-between gap-2 sm:gap-4">
+                  <div className="min-w-0">
+                    <h3 className="font-sans-display font-semibold text-[0.96rem] sm:text-[1.4rem] tracking-[-0.025em] text-white leading-tight">
+                      four ap exams
                     </h3>
-                    <span className="font-serif-body text-[0.9375rem] text-[#efece4]/72">
-                      college board · independent study
+                    <span className="font-serif-body text-[0.74rem] sm:text-[0.9375rem] text-[#efece4]/72 block mt-0.5">
+                      self-studied
                     </span>
                   </div>
                   <img
@@ -241,15 +241,17 @@ export function RecordSection() {
                     alt=""
                     width={52}
                     height={52}
-                    className="size-11 sm:size-12 rounded-[10px] bg-white p-1.5 object-contain shrink-0"
+                    className="size-8 sm:size-12 rounded-[8px] sm:rounded-[10px] bg-white p-1 sm:p-1.5 object-contain shrink-0"
                   />
                 </div>
 
                 <dl className="flex flex-col divide-y divide-white/12">
                   {AP_EXAMS.map((exam) => (
-                    <div key={exam.name} className="flex items-baseline justify-between gap-4 py-3 first:pt-0 last:pb-0">
-                      <dt className="font-serif-body font-light text-[1.08rem] text-[#efece4]/92">{exam.name}</dt>
-                      <dd className="font-sans-display font-semibold text-[1.35rem] tabular-nums-strict text-white">
+                    <div key={exam.name} className="flex items-center justify-between gap-2 py-1.5 sm:py-3 first:pt-0 last:pb-0">
+                      <dt className="font-serif-body font-light text-[0.78rem] sm:text-[1.08rem] leading-snug text-[#efece4]/92 truncate">
+                        {exam.name.replace(/^ap /, "")}
+                      </dt>
+                      <dd className="font-sans-display font-semibold text-[0.95rem] sm:text-[1.35rem] tabular-nums-strict text-white shrink-0">
                         {exam.score}
                       </dd>
                     </div>
@@ -260,16 +262,16 @@ export function RecordSection() {
               <Glass
                 id="ib"
                 variant="clear"
-                style={{ borderRadius: 26, padding: "clamp(1.5rem, 2.8vw, 2.2rem)", "--lg-blur": "6px" } as React.CSSProperties}
-                className="flex flex-col gap-3"
+                style={{ borderRadius: 22, "--lg-blur": "6px" } as React.CSSProperties}
+                className="flex flex-col justify-between gap-3 p-3.5 sm:p-7"
               >
-                <div className="flex items-center justify-between gap-4">
-                  <div>
-                    <h3 className="font-sans-display font-semibold text-[1.4rem] tracking-[-0.025em] text-white leading-tight">
+                <div className="flex items-start justify-between gap-2 sm:gap-4">
+                  <div className="min-w-0">
+                    <h3 className="font-sans-display font-semibold text-[0.96rem] sm:text-[1.4rem] tracking-[-0.025em] text-white leading-tight">
                       full ib diploma
                     </h3>
-                    <span className="font-serif-body text-[0.9375rem] text-[#efece4]/72">
-                      ais-r · class of 2028
+                    <span className="font-serif-body text-[0.74rem] sm:text-[0.9375rem] text-[#efece4]/72 block mt-0.5">
+                      ais-r · &apos;28
                     </span>
                   </div>
                   <img
@@ -277,10 +279,10 @@ export function RecordSection() {
                     alt=""
                     width={52}
                     height={52}
-                    className="size-11 sm:size-12 rounded-[10px] bg-white p-1.5 object-contain shrink-0"
+                    className="size-8 sm:size-12 rounded-[8px] sm:rounded-[10px] bg-white p-1 sm:p-1.5 object-contain shrink-0"
                   />
                 </div>
-                <p className="font-serif-body font-light text-[1.06rem] leading-[1.55] text-[#efece4]/86">
+                <p className="font-serif-body font-light text-[0.8rem] sm:text-[1.06rem] leading-[1.45] sm:leading-[1.55] text-[#efece4]/86">
                   enrolled in the full international baccalaureate diploma programme at the american international school riyadh.
                 </p>
               </Glass>
@@ -289,10 +291,44 @@ export function RecordSection() {
 
           {showHonours && (
             <div className={tab === "honours" ? "lg:col-span-12" : "lg:col-span-6"}>
+              {/* Mobile horizontal swipeable honours deck */}
+              <div className="lg:hidden flex flex-col gap-2">
+                <div className="flex items-baseline justify-between px-0.5">
+                  <span className="font-sans-display text-[0.84rem] font-semibold text-[#efece4]/75">honours</span>
+                  <span className="font-sans-display text-[0.75rem] text-[#efece4]/50">swipe →</span>
+                </div>
+                <div className="flex overflow-x-auto snap-x snap-mandatory gap-2.5 no-scrollbar pb-1">
+                  {HONOURS.map((h, i) => (
+                    <Glass
+                      key={h.id}
+                      variant="clear"
+                      style={{ borderRadius: 22, "--lg-blur": "6px" } as React.CSSProperties}
+                      className="w-[74vw] max-w-[19rem] shrink-0 snap-center p-4 flex flex-col justify-between gap-2.5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-serif-display text-[1.1rem] text-[#efece4]/45 tabular-nums-strict">
+                          0{i + 1}
+                        </span>
+                        <span className="rounded-full bg-white/10 border border-white/14 px-2.5 py-0.5 font-sans-display text-[0.7rem] text-[#efece4]/84">
+                          {h.note}
+                        </span>
+                      </div>
+                      <h3 className="font-sans-display font-semibold text-[1.04rem] tracking-[-0.02em] text-white leading-snug">
+                        {h.title}
+                      </h3>
+                      <p className="font-serif-body font-light text-[0.84rem] leading-[1.45] text-[#efece4]/82">
+                        {h.desc}
+                      </p>
+                    </Glass>
+                  ))}
+                </div>
+              </div>
+
+              {/* Desktop unified honours panel (unchanged) */}
               <Glass
                 variant="clear"
                 style={{ borderRadius: 26, padding: "clamp(1.5rem, 2.8vw, 2.2rem)", height: "100%", "--lg-blur": "6px" } as React.CSSProperties}
-                className="flex flex-col justify-between divide-y divide-white/12"
+                className="hidden lg:flex flex-col justify-between divide-y divide-white/12"
               >
                 {HONOURS.map((h) => (
                   <article key={h.id} id={h.id} className="py-5 first:pt-0 last:pb-0 flex flex-col gap-2">
@@ -316,16 +352,17 @@ export function RecordSection() {
               <Glass
                 id="pytorch"
                 variant="clear"
-                style={{ borderRadius: 26, padding: "clamp(1.5rem, 3vw, 2.4rem)", "--lg-blur": "6px" } as React.CSSProperties}
+                style={{ borderRadius: 26, "--lg-blur": "6px" } as React.CSSProperties}
+                className="p-4 sm:p-8"
               >
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                  <div className="lg:col-span-5 flex flex-col gap-4">
-                    <div className="flex items-center justify-between gap-4">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-8 items-start">
+                  <div className="lg:col-span-5 flex flex-col gap-2.5 sm:gap-4">
+                    <div className="flex items-center justify-between gap-3">
                       <div>
-                        <h3 className="font-sans-display font-semibold text-[1.4rem] tracking-[-0.025em] text-white leading-tight">
+                        <h3 className="font-sans-display font-semibold text-[1.1rem] sm:text-[1.4rem] tracking-[-0.025em] text-white leading-tight">
                           {PYTORCH_RECORD.title}
                         </h3>
-                        <span className="font-serif-body text-[0.9375rem] text-[#efece4]/72">
+                        <span className="font-serif-body text-[0.8rem] sm:text-[0.9375rem] text-[#efece4]/72">
                           {PYTORCH_RECORD.sub}
                         </span>
                       </div>
@@ -334,26 +371,28 @@ export function RecordSection() {
                         alt={PYTORCH_RECORD.logoAlt}
                         width={52}
                         height={52}
-                        className="size-11 sm:size-12 rounded-[10px] bg-white p-1.5 object-contain shrink-0"
+                        className="size-9 sm:size-12 rounded-[9px] sm:rounded-[10px] bg-white p-1.5 object-contain shrink-0"
                       />
                     </div>
-                    <p className="font-serif-body font-light text-[1.06rem] leading-[1.55] text-[#efece4]/86">
+                    <p className="font-serif-body font-light text-[0.88rem] sm:text-[1.06rem] leading-[1.48] sm:leading-[1.55] text-[#efece4]/86">
                       {PYTORCH_RECORD.desc}
                     </p>
                   </div>
 
-                  <div className="lg:col-span-7 lg:pl-8 lg:border-l lg:border-white/14 flex flex-col gap-3">
-                    <span className="font-sans-display text-[0.9375rem] font-semibold text-[#efece4]/72">
+                  <div className="lg:col-span-7 pt-3 lg:pt-0 border-t lg:border-t-0 border-white/12 lg:pl-8 lg:border-l lg:border-white/14 flex flex-col gap-2.5 sm:gap-3">
+                    <span className="font-sans-display text-[0.82rem] sm:text-[0.9375rem] font-semibold text-[#efece4]/72">
                       certifications · 2026
                     </span>
-                    <ul className="flex flex-col divide-y divide-white/12">
-                      {CERTIFICATIONS.map((c) => (
+                    <ul className="grid grid-cols-2 lg:grid-cols-1 gap-2 lg:gap-0 lg:divide-y lg:divide-white/12">
+                      {CERTIFICATIONS.map((c, idx) => (
                         <li
                           key={`${c.org}-${c.name}`}
-                          className="py-3 first:pt-1 last:pb-0 flex flex-wrap items-baseline justify-between gap-2"
+                          className={`${idx === CERTIFICATIONS.length - 1 ? "col-span-2 lg:col-span-1" : ""} rounded-[14px] bg-white/[0.06] border border-white/10 px-3 py-2 lg:rounded-none lg:bg-transparent lg:border-0 lg:px-0 lg:py-3 lg:first:pt-1 lg:last:pb-0 flex flex-col lg:flex-row lg:items-baseline lg:justify-between gap-0.5 lg:gap-2`}
                         >
-                          <span className="font-sans-display font-semibold text-[1rem] text-white">{c.org}</span>
-                          <span className="font-serif-body font-light text-[1.02rem] text-[#efece4]/85">{c.name}</span>
+                          <span className="font-sans-display font-semibold text-[0.86rem] sm:text-[1rem] text-white">{c.org}</span>
+                          <span className="font-serif-body font-light text-[0.76rem] sm:text-[1.02rem] leading-snug text-[#efece4]/82">
+                            {c.name}
+                          </span>
                         </li>
                       ))}
                     </ul>
