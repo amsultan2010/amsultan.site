@@ -100,7 +100,10 @@ export function FinaleSection({
                 </span>
               </a>
 
-              <a href="/links" className="group outline-none">
+              <a
+                href="/links"
+                className="group outline-none rounded-full focus-visible:ring-2 focus-visible:ring-[#efece4] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0c]"
+              >
                 <Glass
                   variant="clear"
                   interactive

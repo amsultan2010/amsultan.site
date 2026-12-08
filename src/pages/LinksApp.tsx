@@ -107,7 +107,7 @@ export function LinksApp() {
                   href={item.href}
                   target={item.external ? "_blank" : undefined}
                   rel={item.external ? "noopener noreferrer" : undefined}
-                  className="block group outline-none"
+                  className="block group outline-none rounded-full focus-visible:ring-2 focus-visible:ring-[#0f0f0e] focus-visible:ring-offset-2 focus-visible:ring-offset-[#efece4]"
                 >
                   <Glass
                     variant="clear"
