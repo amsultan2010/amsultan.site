@@ -232,7 +232,7 @@ export function WorkCinemaSection() {
               {WORK_ITEMS.map((item) => {
                 const s = THEME_STYLES[item.theme];
                 return (
-                  <div key={item.id} data-hcard className="shrink-0">
+                  <div key={item.id} data-hcard className="shrink-0" style={{ contain: "layout paint" }}>
                     <article
                       id={item.id}
                       data-work-tilt
@@ -271,8 +271,8 @@ export function WorkCinemaSection() {
                                 "--lg-glass-clear": "rgb(14 14 18 / 0.16)",
                                 "--lg-blur": "1.5px",
                                 "--lg-saturate": 1.9,
-                                "--lg-glass-bend": 1.85,
-                                "--lg-glass-dispersion": 0.4,
+                                "--lg-glass-bend": 1.75,
+                                "--lg-glass-dispersion": 0,
                                 "--lg-rim-shine": 1,
                               } as React.CSSProperties
                             }
@@ -314,8 +314,8 @@ export function WorkCinemaSection() {
                                 "--lg-field-glass-active": "rgb(14 14 18 / 0.34)",
                                 "--lg-blur": "1.5px",
                                 "--lg-saturate": 1.9,
-                                "--lg-glass-bend": 1.85,
-                                "--lg-glass-dispersion": 0.4,
+                                "--lg-glass-bend": 1.75,
+                                "--lg-glass-dispersion": 0,
                                 "--lg-rim-shine": 1,
                               } as React.CSSProperties
                             }
@@ -325,34 +325,33 @@ export function WorkCinemaSection() {
                           </Button>
                         </div>
 
-                        <Glass
-                          variant="clear"
-                          style={
-                            {
-                              borderRadius: 20,
-                              padding: "clamp(0.75rem, 1.4vw, 0.95rem) clamp(0.95rem, 1.8vw, 1.25rem)",
-                              "--lg-glass-clear": "rgb(14 14 18 / 0.20)",
-                              "--lg-blur": "2px",
-                              "--lg-saturate": 1.85,
-                              "--lg-glass-bend": 1.8,
-                              "--lg-glass-dispersion": 0.35,
-                              "--lg-rim-shine": 1,
-                            } as React.CSSProperties
-                          }
-                          className="w-full sm:max-w-[43rem]"
-                        >
-                          <ul className="flex flex-col gap-1 sm:gap-1.5 font-serif-body text-[0.84rem] sm:text-[0.94rem] leading-[1.36] sm:leading-[1.4] text-white [text-shadow:0_1px_10px_rgba(0,0,0,0.65)]">
-                            {item.points.map((pt, idx) => (
-                              <li key={idx} className="flex items-baseline gap-2.5">
-                                <span
-                                  className={`size-1.5 rounded-full shrink-0 translate-y-[-2px] ${s.accentDot}`}
-                                  aria-hidden="true"
-                                />
-                                <span>{pt}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </Glass>
+                        <div data-glisse-refraction="off" className="w-full sm:max-w-[43rem]">
+                          <Glass
+                            variant="clear"
+                            style={
+                              {
+                                borderRadius: 20,
+                                padding: "clamp(0.75rem, 1.4vw, 0.95rem) clamp(0.95rem, 1.8vw, 1.25rem)",
+                                "--lg-glass-clear": "rgb(14 14 18 / 0.20)",
+                                "--lg-blur": "2px",
+                                "--lg-saturate": 1.85,
+                                "--lg-rim-shine": 1,
+                              } as React.CSSProperties
+                            }
+                          >
+                            <ul className="flex flex-col gap-1 sm:gap-1.5 font-serif-body text-[0.84rem] sm:text-[0.94rem] leading-[1.36] sm:leading-[1.4] text-white [text-shadow:0_1px_10px_rgba(0,0,0,0.65)]">
+                              {item.points.map((pt, idx) => (
+                                <li key={idx} className="flex items-baseline gap-2.5">
+                                  <span
+                                    className={`size-1.5 rounded-full shrink-0 translate-y-[-2px] ${s.accentDot}`}
+                                    aria-hidden="true"
+                                  />
+                                  <span>{pt}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </Glass>
+                        </div>
                       </div>
                     </article>
                   </div>

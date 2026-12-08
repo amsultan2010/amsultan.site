@@ -125,8 +125,8 @@ export function LeadershipSection() {
                       "--lg-field-glass": "rgb(255 255 255 / 0.10)",
                       "--lg-field-glass-active": "rgb(255 255 255 / 0.22)",
                       "--lg-blur": "1px",
-                      "--lg-glass-bend": 1.85,
-                      "--lg-glass-dispersion": 0.45,
+                      "--lg-glass-bend": 1.75,
+                      "--lg-glass-dispersion": 0,
                       "--lg-rim-shine": 1,
                     } as React.CSSProperties
                   }
@@ -144,8 +144,8 @@ export function LeadershipSection() {
                     padding: "clamp(1.25rem, 2.2vw, 1.65rem)",
                     "--lg-glass-clear": "rgb(255 255 255 / 0.07)",
                     "--lg-blur": "0.5px",
-                    "--lg-glass-bend": 1.9,
-                    "--lg-glass-dispersion": 0.45,
+                    "--lg-glass-bend": 1.8,
+                    "--lg-glass-dispersion": 0,
                     "--lg-saturate": 1.8,
                     "--lg-rim-shine": 1,
                   } as React.CSSProperties
@@ -222,6 +222,7 @@ export function LeadershipSection() {
           </div>
 
           <div
+            data-glisse-refraction="off"
             className="relative z-10 flex md:grid md:grid-cols-2 overflow-x-auto md:overflow-visible snap-x snap-mandatory gap-3 md:gap-6 lg:gap-8 no-scrollbar pb-1 md:pb-0"
           >
             {OTHER_LEADERSHIP.map((item) => (

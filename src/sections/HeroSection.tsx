@@ -219,8 +219,8 @@ export function HeroSection({
                   "--lg-field-glass-active": "rgb(255 255 255 / 0.24)",
                   "--lg-blur": "1.5px",
                   "--lg-saturate": 1.9,
-                  "--lg-glass-bend": 1.85,
-                  "--lg-glass-dispersion": 0.45,
+                  "--lg-glass-bend": 1.75,
+                  "--lg-glass-dispersion": 0,
                   "--lg-rim-shine": 1,
                 } as React.CSSProperties
               }
@@ -236,8 +236,8 @@ export function HeroSection({
                   borderRadius: 999,
                   padding: "9px 18px",
                   "--lg-glass-clear": "rgb(255 255 255 / 0.08)",
-                  "--lg-glass-bend": 1.85,
-                  "--lg-glass-dispersion": 0.5,
+                  "--lg-glass-bend": 1.75,
+                  "--lg-glass-dispersion": 0,
                   "--lg-blur": "1px",
                   "--lg-saturate": 1.9,
                   "--lg-rim-shine": 1,

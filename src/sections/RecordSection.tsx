@@ -130,8 +130,8 @@ export function RecordSection() {
                   "--lg-segment-thumb": "rgb(255 255 255 / 0.16)",
                   "--lg-segment-label": "#ffffff",
                   "--lg-blur": "1.5px",
-                  "--lg-glass-bend": 1.8,
-                  "--lg-glass-dispersion": 0.4,
+                  "--lg-glass-bend": 1.75,
+                  "--lg-glass-dispersion": 0,
                   "--lg-rim-shine": 1,
                 } as React.CSSProperties
               }
@@ -141,7 +141,7 @@ export function RecordSection() {
         </div>
 
         {/* Refined SAT 1590 Monochrome Clear Liquid Glass Showcase */}
-        <article id="sat-score" className="relative">
+        <article id="sat-score" data-glisse-refraction="off" className="relative">
           <Glass
             variant="clear"
             style={{
@@ -233,7 +233,7 @@ export function RecordSection() {
         </article>
 
         {/* Filtered Folio Grid — 2-col Bento + Horizontal Swipeable Honours on Mobile; Editorial Folio on Desktop */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-6 lg:gap-8">
+        <div data-glisse-refraction="off" className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-6 lg:gap-8">
           {showAcademics && (
             <div className={`${tab === "academics" ? "lg:col-span-12" : "lg:col-span-6"} grid grid-cols-2 lg:grid-cols-1 gap-3 sm:gap-6 items-stretch`}>
               <Glass
