@@ -138,7 +138,7 @@ export function LifeSection() {
               where i&apos;ve lived
             </h3>
             <ol className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
-              {PLACES.map((place) => (
+              {PLACES.map((place, idx) => (
                 <li
                   key={place.name}
                   className="group relative rounded-[20px] sm:rounded-[26px] overflow-hidden aspect-[4/4.05] sm:aspect-[4/4.6] border border-[#0f0f0e]/18 bg-[#121215] shadow-[0_10px_24px_rgba(15,15,14,0.1)]"
@@ -155,6 +155,18 @@ export function LifeSection() {
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-x-0 bottom-0 h-24 sm:h-32 bg-gradient-to-t from-black/78 via-black/34 to-transparent"
                   />
+                  {/* Editorial chronological chip + live current indicator on mobile */}
+                  <div className="sm:hidden absolute top-2 left-2 right-2 flex items-center justify-between pointer-events-none">
+                    <span className="rounded-full bg-black/45 backdrop-blur-md border border-white/18 px-2 py-0.5 font-sans-display text-[0.65rem] font-semibold tabular-nums-strict text-white/90">
+                      0{idx + 1}
+                    </span>
+                    {place.current && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-white/92 px-2 py-0.5 font-sans-display text-[0.65rem] font-semibold text-[#0f0f0e]">
+                        <span className="size-1.5 rounded-full bg-[#0f0f0e] animate-pulse" aria-hidden="true" />
+                        now
+                      </span>
+                    )}
+                  </div>
                   <div data-theme="dark" className="absolute inset-x-2 bottom-2 sm:inset-x-3 sm:bottom-3">
                     <Glass
                       variant="clear"
@@ -216,19 +228,21 @@ export function LifeSection() {
             </ul>
           </div>
 
-          {/* Games I Play — Compact 2-col bento on mobile / 12-col editorial bento on desktop */}
+          {/* Games I Play — Editorial asymmetric 7/5 + 5/7 bento on mobile / 12-col bento on desktop */}
           <div className="flex flex-col gap-3.5 sm:gap-6">
             <h3 className="font-sans-display font-semibold text-[1.15rem] sm:text-[1.45rem] tracking-[-0.025em] text-[#0f0f0e]">
               games i play
             </h3>
-            <ul className="grid grid-cols-2 md:grid-cols-12 gap-2.5 sm:gap-5">
-              {GAMES_PLAYED.map((g) => {
+            <ul className="grid grid-cols-12 gap-2.5 sm:gap-5">
+              {GAMES_PLAYED.map((g, idx) => {
+                const mobileSpan =
+                  idx === 0 || idx === 3 ? "col-span-7" : "col-span-5";
                 const spanClass =
                   g.layout === "wide"
-                    ? "col-span-1 md:col-span-8 aspect-[4/3.1] md:aspect-[16/8]"
+                    ? `${mobileSpan} md:col-span-8 h-[8.5rem] sm:h-auto md:aspect-[16/8]`
                     : g.layout === "tall"
-                      ? "col-span-1 md:col-span-4 md:row-span-2 aspect-[4/3.1] md:aspect-auto md:h-full"
-                      : "col-span-1 md:col-span-4 aspect-[4/3.1] md:aspect-[16/10]";
+                      ? `${mobileSpan} md:col-span-4 md:row-span-2 h-[8.5rem] sm:h-auto md:aspect-auto md:h-full`
+                      : `${mobileSpan} md:col-span-4 h-[8.5rem] sm:h-auto md:aspect-[16/10]`;
                 return (
                   <li
                     key={g.title}
@@ -262,17 +276,22 @@ export function LifeSection() {
             </ul>
           </div>
 
-          {/* Random Games I Made — Compact 2x2 mobile grid / 4-col desktop */}
+          {/* Random Games I Made — Swipeable 2-row App Store arcade shelf on mobile / 4-col grid on desktop */}
           <div className="flex flex-col gap-3.5 sm:gap-6">
-            <h3 className="font-sans-display font-semibold text-[1.15rem] sm:text-[1.45rem] tracking-[-0.025em] text-[#0f0f0e]">
-              random games i made
-            </h3>
-            <ul className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
+            <div className="flex items-baseline justify-between gap-2">
+              <h3 className="font-sans-display font-semibold text-[1.15rem] sm:text-[1.45rem] tracking-[-0.025em] text-[#0f0f0e]">
+                random games i made
+              </h3>
+              <span className="lg:hidden font-sans-display text-[0.78rem] font-medium text-[#0f0f0e]/52">
+                swipe →
+              </span>
+            </div>
+            <ul className="grid grid-rows-2 grid-flow-col auto-cols-[44vw] sm:auto-cols-[38vw] overflow-x-auto snap-x snap-mandatory gap-2.5 no-scrollbar pb-1 lg:grid-rows-none lg:grid-flow-row lg:grid-cols-4 lg:auto-cols-auto lg:overflow-visible lg:gap-5 lg:pb-0">
               {ARCADE_GAMES.map((game) => (
                 <li
                   key={game.title}
                   data-arcade-card
-                  className="group relative rounded-[20px] sm:rounded-[26px] overflow-hidden border border-[#0f0f0e]/18 bg-[#121215] shadow-[0_10px_24px_rgba(15,15,14,0.1)]"
+                  className="group relative snap-start rounded-[20px] sm:rounded-[26px] overflow-hidden border border-[#0f0f0e]/18 bg-[#121215] shadow-[0_10px_24px_rgba(15,15,14,0.1)]"
                 >
                   <div className="relative aspect-[4/3.6] sm:aspect-[16/10.5] overflow-hidden bg-[#0a0a0c]">
                     <video
