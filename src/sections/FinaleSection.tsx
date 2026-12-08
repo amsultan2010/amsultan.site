@@ -135,7 +135,7 @@ export function FinaleSection({
                   "--lg-rim-shine": 1,
                 } as React.CSSProperties
               }
-              className="flex flex-wrap items-center justify-center gap-1 sm:gap-1.5"
+              className="flex flex-nowrap items-center justify-center gap-0.5 sm:gap-1.5"
             >
               {SOCIAL_LINKS.map((item) => (
                 <a
@@ -143,14 +143,14 @@ export function FinaleSection({
                   href={item.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full px-3 sm:px-3.5 py-2 font-sans-display font-medium text-[0.88rem] sm:text-[0.9375rem] text-[#efece4]/92 hover:text-white hover:bg-white/12 active:scale-[0.97] transition-[background-color,color,transform] duration-150"
+                  className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full px-2 sm:px-3.5 py-1.5 sm:py-2 font-sans-display font-medium text-[0.78rem] sm:text-[0.9375rem] whitespace-nowrap text-[#efece4]/92 hover:text-white hover:bg-white/12 active:scale-[0.97] transition-[background-color,color,transform] duration-150"
                 >
                   <img
                     src={item.icon}
                     alt=""
                     width={20}
                     height={20}
-                    className="size-4 sm:size-[18px] rounded-[4px] object-cover shrink-0"
+                    className="size-3.5 sm:size-[18px] rounded-[4px] object-cover shrink-0"
                   />
                   <span>{item.label}</span>
                 </a>

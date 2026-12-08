@@ -161,7 +161,7 @@ export function LeadershipSection() {
               {Z_COMBINATOR.tracks.map((track, idx) => (
                 <div
                   key={track.num}
-                  className={`min-w-[74vw] md:min-w-0 shrink-0 snap-center rounded-[18px] bg-[#f6f4ee] border border-[#0f0f0e]/10 p-3.5 md:rounded-none md:bg-transparent md:border-0 md:p-0 flex items-start gap-3 sm:gap-3.5 ${idx > 0 ? "md:pl-7 md:border-l md:border-[#0f0f0e]/12" : ""}`}
+                  className={`w-[74vw] max-w-[18.5rem] md:w-auto md:max-w-none shrink-0 snap-center rounded-[18px] bg-[#f6f4ee] border border-[#0f0f0e]/10 p-3.5 md:rounded-none md:bg-transparent md:border-0 md:p-0 flex items-start gap-3 sm:gap-3.5 ${idx > 0 ? "md:pl-7 md:border-l md:border-[#0f0f0e]/12" : ""}`}
                 >
                   <span
                     aria-hidden="true"

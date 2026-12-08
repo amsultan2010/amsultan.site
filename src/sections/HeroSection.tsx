@@ -118,7 +118,7 @@ export function HeroSection({
               <div className="flex flex-col gap-1.5 min-w-0">
                 <h1
                   id="name"
-                  className="flex flex-nowrap items-baseline gap-x-[0.18em] sm:gap-x-[0.22em] whitespace-nowrap text-[clamp(2.12rem,9.5vw,6.8rem)] leading-[0.94] text-[#0f0f0e]"
+                  className="flex flex-nowrap items-baseline gap-x-[0.16em] sm:gap-x-[0.22em] whitespace-nowrap text-[clamp(2.45rem,11vw,6.8rem)] leading-[0.94] text-[#0f0f0e]"
                 >
                   <span
                     data-hero-word
