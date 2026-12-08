@@ -66,7 +66,10 @@ export function GlassSlideToBook({
     }
     if (trailRef.current) {
       const clampedX = Math.max(0, s.x);
-      const fillW = s.confirmed ? s.maxTravel + THUMB + PAD * 2 : clampedX + THUMB + PAD * 2;
+      const stretchExtra = Math.max(0, (sx - 1) * THUMB * 0.5);
+      const fillW = s.confirmed
+        ? s.maxTravel + THUMB + PAD * 2
+        : Math.min(s.maxTravel + THUMB + PAD * 2, clampedX + THUMB + PAD * 2 + stretchExtra);
       trailRef.current.style.width = `${fillW.toFixed(1)}px`;
       trailRef.current.style.opacity = s.confirmed
         ? "1"
@@ -100,21 +103,24 @@ export function GlassSlideToBook({
       const dt = Math.min(0.032, Math.max(0.001, (now - s.lastTime) / 1000));
       s.lastTime = now;
 
-      // Damped harmonic spring for position
+      // Sub-step damped harmonic springs (dt <= 0.008s) so high-stiffness drag stays unconditionally stable at any frame rate
       const omega = s.dragging ? 44 : s.confirmed ? 24 : 18;
       const zeta = s.dragging ? 0.92 : s.confirmed ? 0.86 : 0.74;
-      const dx = s.x - s.targetX;
-      const ax = -omega * omega * dx - 2 * zeta * omega * s.v;
-      s.v += ax * dt;
-      s.x += s.v * dt;
-
-      // Damped harmonic spring for swell scale
       const sOmega = 26;
       const sZeta = 0.78;
-      const ds = s.scale - s.targetScale;
-      const as = -sOmega * sOmega * ds - 2 * sZeta * sOmega * s.scaleV;
-      s.scaleV += as * dt;
-      s.scale += s.scaleV * dt;
+      const steps = Math.max(1, Math.ceil(dt / 0.008));
+      const h = dt / steps;
+      for (let i = 0; i < steps; i++) {
+        const dx = s.x - s.targetX;
+        const ax = -omega * omega * dx - 2 * zeta * omega * s.v;
+        s.v += ax * h;
+        s.x += s.v * h;
+
+        const ds = s.scale - s.targetScale;
+        const as = -sOmega * sOmega * ds - 2 * sZeta * sOmega * s.scaleV;
+        s.scaleV += as * h;
+        s.scale += s.scaleV * h;
+      }
 
       paint();
 
