@@ -10,6 +10,9 @@ export default function CalEmbedInner() {
         theme: "dark",
         layout: "month_view",
         hideEventTypeDetails: false,
+        styles: {
+          body: { background: "#101013" },
+        },
         cssVarsPerTheme: {
           light: { "cal-brand": "#0f0f0e" },
           dark: { "cal-brand": "#efece4" },

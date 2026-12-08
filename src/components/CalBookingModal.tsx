@@ -71,7 +71,8 @@ export function CalBookingModal({
       <Modal.Body className="!p-0 !pt-[48px] !overflow-hidden bg-[#101013]">
         <div
           data-lenis-prevent
-          className="w-full h-[min(640px,calc(100dvh-132px))] overflow-y-auto overscroll-contain px-2 sm:px-4 pb-4"
+          className="w-full h-[min(640px,calc(100dvh-132px))] overflow-y-auto overscroll-contain"
+          style={{ colorScheme: "dark", background: "#101013" }}
         >
           {hasOpened && (
             <Suspense
