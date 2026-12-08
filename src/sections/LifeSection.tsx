@@ -119,7 +119,6 @@ export function LifeSection() {
       id="life"
       data-chapter="life"
       data-theme="light"
-      data-glisse-refraction="off"
       aria-labelledby="life-heading"
       className="relative starlight-chapter py-12 sm:py-28 overflow-hidden"
     >
@@ -153,7 +152,7 @@ export function LifeSection() {
                   />
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 bottom-0 h-24 sm:h-32 bg-gradient-to-t from-black/78 via-black/34 to-transparent"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-20 sm:h-24 bg-gradient-to-t from-black/36 via-black/10 to-transparent"
                   />
                   {/* Editorial chronological chip + live current indicator on mobile */}
                   <div className="sm:hidden absolute top-2 left-2 right-2 flex items-center justify-between pointer-events-none">
@@ -170,13 +169,23 @@ export function LifeSection() {
                   <div data-theme="dark" className="absolute inset-x-2 bottom-2 sm:inset-x-3 sm:bottom-3">
                     <Glass
                       variant="clear"
-                      style={{ borderRadius: 15 }}
+                      style={
+                        {
+                          borderRadius: 15,
+                          "--lg-glass-clear": "rgb(255 255 255 / 0.08)",
+                          "--lg-blur": "1px",
+                          "--lg-saturate": 1.9,
+                          "--lg-glass-bend": 1.75,
+                          "--lg-glass-dispersion": 0,
+                          "--lg-rim-shine": 1,
+                        } as React.CSSProperties
+                      }
                       className="flex flex-col gap-0.5 px-2.5 py-2 sm:px-4 sm:py-2.5"
                     >
-                      <span className="font-sans-display font-semibold text-[0.82rem] sm:text-[1rem] leading-tight text-white truncate">
+                      <span className="font-sans-display font-semibold text-[0.82rem] sm:text-[1rem] leading-tight text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.65)] truncate">
                         {place.name}
                       </span>
-                      <span className="font-serif-body text-[0.72rem] sm:text-[0.9rem] tabular-nums-strict text-white/86 truncate">
+                      <span className="font-serif-body text-[0.72rem] sm:text-[0.9rem] tabular-nums-strict text-white/90 [text-shadow:0_1px_6px_rgba(0,0,0,0.65)] truncate">
                         {place.years}
                       </span>
                     </Glass>
@@ -207,18 +216,28 @@ export function LifeSection() {
                   />
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 bottom-0 h-20 sm:h-28 bg-gradient-to-t from-black/78 via-black/32 to-transparent"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-16 sm:h-22 bg-gradient-to-t from-black/36 via-black/10 to-transparent"
                   />
                   <div data-theme="dark" className="absolute inset-x-1.5 bottom-1.5 sm:inset-x-3 sm:bottom-3">
                     <Glass
                       variant="clear"
-                      style={{ borderRadius: 13 }}
+                      style={
+                        {
+                          borderRadius: 13,
+                          "--lg-glass-clear": "rgb(255 255 255 / 0.08)",
+                          "--lg-blur": "1px",
+                          "--lg-saturate": 1.9,
+                          "--lg-glass-bend": 1.75,
+                          "--lg-glass-dispersion": 0,
+                          "--lg-rim-shine": 1,
+                        } as React.CSSProperties
+                      }
                       className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0 sm:gap-2 px-2 py-1.5 sm:px-4 sm:py-2.5"
                     >
-                      <span className="font-sans-display font-semibold text-[0.72rem] sm:text-[1.02rem] leading-tight text-white truncate">
+                      <span className="font-sans-display font-semibold text-[0.72rem] sm:text-[1.02rem] leading-tight text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.65)] truncate">
                         {v.city}
                       </span>
-                      <span className="font-serif-body text-[0.62rem] sm:text-[0.9rem] leading-tight text-white/82 truncate">
+                      <span className="font-serif-body text-[0.62rem] sm:text-[0.9rem] leading-tight text-white/88 [text-shadow:0_1px_6px_rgba(0,0,0,0.65)] truncate">
                         {v.region}
                       </span>
                     </Glass>
@@ -259,13 +278,23 @@ export function LifeSection() {
                     />
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-0 bottom-0 h-16 sm:h-24 bg-gradient-to-t from-black/72 via-black/26 to-transparent"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-14 sm:h-20 bg-gradient-to-t from-black/32 via-black/8 to-transparent"
                     />
                     <div data-theme="dark" className="absolute left-2 bottom-2 sm:left-3 sm:bottom-3 max-w-[calc(100%-1rem)]">
                       <Glass
                         variant="clear"
-                        style={{ borderRadius: 999 }}
-                        className="font-sans-display font-semibold text-[0.74rem] sm:text-[0.95rem] text-white truncate px-2.5 py-1 sm:px-3.5 sm:py-1.5"
+                        style={
+                          {
+                            borderRadius: 999,
+                            "--lg-glass-clear": "rgb(255 255 255 / 0.08)",
+                            "--lg-blur": "1px",
+                            "--lg-saturate": 1.9,
+                            "--lg-glass-bend": 1.8,
+                            "--lg-glass-dispersion": 0,
+                            "--lg-rim-shine": 1,
+                          } as React.CSSProperties
+                        }
+                        className="font-sans-display font-semibold text-[0.74rem] sm:text-[0.95rem] text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.65)] truncate px-2.5 py-1 sm:px-3.5 sm:py-1.5"
                       >
                         {g.title}
                       </Glass>
@@ -286,7 +315,10 @@ export function LifeSection() {
                 swipe →
               </span>
             </div>
-            <ul className="grid grid-rows-2 grid-flow-col auto-cols-[44vw] sm:auto-cols-[38vw] overflow-x-auto snap-x snap-mandatory gap-2.5 no-scrollbar pb-1 lg:grid-rows-none lg:grid-flow-row lg:grid-cols-4 lg:auto-cols-auto lg:overflow-visible lg:gap-5 lg:pb-0">
+            <ul
+              data-glisse-refraction="off"
+              className="grid grid-rows-2 grid-flow-col auto-cols-[44vw] sm:auto-cols-[38vw] overflow-x-auto snap-x snap-mandatory gap-2.5 no-scrollbar pb-1 lg:grid-rows-none lg:grid-flow-row lg:grid-cols-4 lg:auto-cols-auto lg:overflow-visible lg:gap-5 lg:pb-0"
+            >
               {ARCADE_GAMES.map((game) => (
                 <li
                   key={game.title}
@@ -308,7 +340,7 @@ export function LifeSection() {
                     </video>
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/78 via-black/32 to-transparent"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/48 via-black/16 to-transparent"
                     />
                     <div
                       data-theme="dark"
@@ -318,7 +350,7 @@ export function LifeSection() {
                         href={game.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-sans-display font-semibold text-[0.76rem] sm:text-[0.98rem] leading-tight text-white truncate drop-shadow-sm hover:underline underline-offset-4"
+                        className="font-sans-display font-semibold text-[0.76rem] sm:text-[0.98rem] leading-tight text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.7)] truncate hover:underline underline-offset-4"
                       >
                         {game.title}
                       </a>
@@ -329,6 +361,13 @@ export function LifeSection() {
                           icon={<ArrowUpRightIcon />}
                           onClick={() => window.open(game.href, "_blank", "noopener,noreferrer")}
                           aria-label={`play ${game.title}`}
+                          style={
+                            {
+                              "--lg-field-glass": "rgb(255 255 255 / 0.11)",
+                              "--lg-blur": "1.5px",
+                              "--lg-rim-shine": 1,
+                            } as React.CSSProperties
+                          }
                         />
                       </span>
                       <span className="hidden sm:inline-flex shrink-0">
@@ -338,6 +377,13 @@ export function LifeSection() {
                           icon={<ArrowUpRightIcon />}
                           onClick={() => window.open(game.href, "_blank", "noopener,noreferrer")}
                           aria-label={`play ${game.title}`}
+                          style={
+                            {
+                              "--lg-field-glass": "rgb(255 255 255 / 0.11)",
+                              "--lg-blur": "1.5px",
+                              "--lg-rim-shine": 1,
+                            } as React.CSSProperties
+                          }
                           className="font-sans-display"
                         >
                           play
