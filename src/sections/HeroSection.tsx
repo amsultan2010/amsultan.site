@@ -170,7 +170,7 @@ export function HeroSection({
             </p>
           </div>
 
-          <div data-hero-cta className="w-full flex justify-center sm:w-auto sm:block shrink-0">
+          <div data-hero-cta data-glisse-refraction="off" className="w-full flex justify-center sm:w-auto sm:block shrink-0">
             <Button
               variant="filled"
               size="lg"
