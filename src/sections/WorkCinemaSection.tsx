@@ -254,7 +254,7 @@ export function WorkCinemaSection() {
                       />
 
                       {/* Spacer keeps the upper artwork open and unobstructed */}
-                      <div aria-hidden="true" className="min-h-[8rem] sm:min-h-[14.5rem]" />
+                      <div aria-hidden="true" className="min-h-[9.5rem] sm:min-h-[14.5rem]" />
 
                       {/* Crystal-clear Glisse Liquid Glass floating cluster (unstacked controls, real rim refraction) */}
                       <div
@@ -296,7 +296,7 @@ export function WorkCinemaSection() {
                                   {item.name}
                                 </a>
                               </h3>
-                              <p className="font-serif-body text-[0.78rem] sm:text-[0.9rem] text-[#efece4]/90 [text-shadow:0_1px_8px_rgba(0,0,0,0.6)] truncate">
+                              <p className="font-serif-body text-[0.72rem] sm:text-[0.9rem] text-[#efece4]/90 [text-shadow:0_1px_8px_rgba(0,0,0,0.6)] truncate">
                                 {item.role}
                               </p>
                             </div>
@@ -330,8 +330,8 @@ export function WorkCinemaSection() {
                           style={
                             {
                               borderRadius: 20,
-                              padding: "clamp(0.75rem, 1.5vw, 1rem) clamp(0.95rem, 2vw, 1.35rem)",
-                              "--lg-glass-clear": "rgb(14 14 18 / 0.18)",
+                              padding: "clamp(0.75rem, 1.4vw, 0.95rem) clamp(0.95rem, 1.8vw, 1.25rem)",
+                              "--lg-glass-clear": "rgb(14 14 18 / 0.20)",
                               "--lg-blur": "2px",
                               "--lg-saturate": 1.85,
                               "--lg-glass-bend": 1.8,
@@ -339,6 +339,7 @@ export function WorkCinemaSection() {
                               "--lg-rim-shine": 1,
                             } as React.CSSProperties
                           }
+                          className="w-full sm:max-w-[43rem]"
                         >
                           <ul className="flex flex-col gap-1 sm:gap-1.5 font-serif-body text-[0.86rem] sm:text-[1.02rem] leading-[1.38] sm:leading-[1.42] text-white [text-shadow:0_1px_10px_rgba(0,0,0,0.65)]">
                             {item.points.map((pt, idx) => (
