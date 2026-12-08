@@ -95,61 +95,79 @@ export function HeroSection({
         <span className="kinetic-word-giant">abdullah sultan · riyadh · ml/rl · founder · </span>
       </div>
 
-      <div className="site-container flex flex-col gap-4 sm:gap-9 pt-1 sm:pt-5">
-        <header className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-4 sm:gap-6">
-          <div className="flex items-center gap-3 sm:gap-6 min-w-0">
-            <span ref={portraitTiltRef} className="inline-flex shrink-0 cursor-pointer">
-              <span
-                data-hero-portrait
-                className="relative inline-flex size-12 sm:size-24 md:size-28 shrink-0 overflow-hidden rounded-[24%] border-2 border-[#0f0f0e] bg-[#e4dfd3] shadow-[0.2rem_0.2rem_0_#0f0f0e] sm:shadow-[0.28rem_0.28rem_0_#0f0f0e]"
-              >
-                <img
-                  src={HERO_DATA.portrait.src}
-                  alt={HERO_DATA.portrait.alt}
-                  width={HERO_DATA.portrait.width}
-                  height={HERO_DATA.portrait.height}
-                  fetchPriority="high"
-                  className="absolute inset-0 size-full object-cover object-[center_22%]"
-                />
+      <div className="site-container flex flex-col gap-3.5 sm:gap-9 pt-1 sm:pt-5">
+        <header className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-3 sm:gap-6">
+          <div className="flex flex-col gap-1.5 sm:gap-0 min-w-0">
+            <div className="flex items-center gap-2.5 sm:gap-6 min-w-0">
+              <span ref={portraitTiltRef} className="inline-flex shrink-0 cursor-pointer">
+                <span
+                  data-hero-portrait
+                  className="relative inline-flex size-10 sm:size-24 md:size-28 shrink-0 overflow-hidden rounded-[24%] border-2 border-[#0f0f0e] bg-[#e4dfd3] shadow-[0.18rem_0.18rem_0_#0f0f0e] sm:shadow-[0.28rem_0.28rem_0_#0f0f0e]"
+                >
+                  <img
+                    src={HERO_DATA.portrait.src}
+                    alt={HERO_DATA.portrait.alt}
+                    width={HERO_DATA.portrait.width}
+                    height={HERO_DATA.portrait.height}
+                    fetchPriority="high"
+                    className="absolute inset-0 size-full object-cover object-[center_22%]"
+                  />
+                </span>
               </span>
-            </span>
 
-            <div className="flex flex-col gap-1 sm:gap-1.5 min-w-0">
-              <h1
-                id="name"
-                className="flex flex-nowrap items-baseline gap-x-[0.2em] whitespace-nowrap text-[clamp(1.72rem,7.6vw,6.8rem)] leading-[0.94] text-[#0f0f0e]"
-              >
-                <span
-                  data-hero-word
-                  data-hero-left-word
-                  className="font-sans-display font-semibold tracking-[-0.045em] inline-block"
+              <div className="flex flex-col gap-1.5 min-w-0">
+                <h1
+                  id="name"
+                  className="flex flex-nowrap items-baseline gap-x-[0.16em] sm:gap-x-[0.22em] whitespace-nowrap text-[clamp(2.45rem,11vw,6.8rem)] leading-[0.94] text-[#0f0f0e]"
                 >
-                  {HERO_DATA.firstName}
-                </span>
-                <span
-                  data-hero-word
-                  data-hero-right-word
-                  className="font-serif-display font-light tracking-[-0.02em] relative inline-block pb-[0.07em]"
-                >
-                  {HERO_DATA.lastName}
-                  <span data-sig-pen className="sig-pen" aria-hidden="true" />
-                </span>
-              </h1>
+                  <span
+                    data-hero-word
+                    data-hero-left-word
+                    className="font-sans-display font-semibold tracking-[-0.045em] inline-block"
+                  >
+                    {HERO_DATA.firstName}
+                  </span>
+                  <span
+                    data-hero-word
+                    data-hero-right-word
+                    className="font-serif-display font-light tracking-[-0.02em] relative inline-block pb-[0.07em]"
+                  >
+                    {HERO_DATA.lastName}
+                    <span data-sig-pen className="sig-pen" aria-hidden="true" />
+                  </span>
+                </h1>
 
-              <p
-                data-hero-meta
-                className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-sans-display text-[0.8rem] sm:text-[1.06rem] font-medium text-[#444340]"
-              >
-                <span className="inline-flex items-center gap-1 text-[#0f0f0e]">
-                  <PinIcon className="size-3.5 sm:size-4 shrink-0" />
-                  {HERO_DATA.location}
-                </span>
-                <span aria-hidden="true" className="opacity-45">
-                  ·
-                </span>
-                <span>{HERO_DATA.tagline}</span>
-              </p>
+                {/* Desktop meta stays right under the name beside portrait */}
+                <p
+                  data-hero-meta
+                  className="hidden sm:flex flex-wrap items-center gap-x-2.5 gap-y-1 font-sans-display text-[1.06rem] font-medium text-[#444340]"
+                >
+                  <span className="inline-flex items-center gap-1.5 text-[#0f0f0e]">
+                    <PinIcon className="size-4 shrink-0" />
+                    {HERO_DATA.location}
+                  </span>
+                  <span aria-hidden="true" className="opacity-45">
+                    ·
+                  </span>
+                  <span>{HERO_DATA.tagline}</span>
+                </p>
+              </div>
             </div>
+
+            {/* Mobile meta spans full width so location + tagline sit on one crisp line */}
+            <p
+              data-hero-meta
+              className="flex sm:hidden items-center justify-center gap-1.5 whitespace-nowrap font-sans-display text-[clamp(0.7rem,3.15vw,0.88rem)] font-medium text-[#444340]"
+            >
+              <span className="inline-flex items-center gap-1 text-[#0f0f0e] shrink-0">
+                <PinIcon className="size-3.5 shrink-0" />
+                {HERO_DATA.location}
+              </span>
+              <span aria-hidden="true" className="opacity-45">
+                ·
+              </span>
+              <span className="truncate">{HERO_DATA.tagline}</span>
+            </p>
           </div>
 
           <div data-hero-cta data-glisse-refraction="off" className="w-full flex justify-center sm:w-auto sm:block shrink-0">
@@ -159,14 +177,7 @@ export function HeroSection({
               tint="#0f0f0e"
               icon={<CalendarIcon />}
               onClick={onOpenCal}
-              style={
-                {
-                  "--lg-control-size": "54px",
-                  "--lg-control-pad": "24px",
-                  "--lg-control-font": "16px",
-                } as React.CSSProperties
-              }
-              className="font-sans-display font-semibold tracking-[-0.01em]"
+              className="hero-cal-btn font-sans-display font-semibold tracking-[-0.01em]"
             >
               book a coffee chat
             </Button>

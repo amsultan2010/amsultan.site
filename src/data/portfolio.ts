@@ -358,8 +358,6 @@ export const ARCADE_GAMES: ArcadeGame[] = [
 ];
 
 export const SOCIAL_LINKS = [
-  { label: "resume", href: "/resume", external: false, kind: "resume" as const },
-  { label: "links", href: "/links", external: false, kind: "links" as const },
   { label: "linkedin", href: "https://www.linkedin.com/in/amsultan2010", external: true, icon: "/images/contact/linkedin.png" },
   { label: "github", href: "https://github.com/amsultan2010", external: true, icon: "/images/contact/github.png" },
   { label: "x", href: "https://x.com/amsultan2010", external: true, icon: "/images/contact/x.png" },
