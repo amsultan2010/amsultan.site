@@ -386,8 +386,9 @@ a.bio-inline:active {
   border-radius: var(--radius-xl);
   overflow: hidden;
   position: relative;
-  display: grid;
-  grid-template-rows: 1fr auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
 }
 
 @media (max-width: 960px) {
@@ -413,6 +414,36 @@ a.bio-inline:active {
   transform: translateX(-50%);
   z-index: 60;
   max-width: calc(100vw - 1.25rem);
+}
+
+/* Refine TabBar icon optical sizing & keep active tab icon/label crisp ABOVE the pill */
+.glass-dock-wrap .lg-tab-bar[data-icons] {
+  --lg-tab-height: 50px;
+}
+
+.glass-dock-wrap .lg-tab-bar[data-icons] :is(.lg-tab, .lg-tab-copy) {
+  gap: 3px;
+}
+
+.glass-dock-wrap .lg-tab-icon > svg {
+  width: 21px;
+  height: 21px;
+}
+
+.glass-dock-wrap .lg-tab-lens.lg-glass {
+  z-index: 1;
+}
+
+.glass-dock-wrap .lg-tab-tint {
+  z-index: 3;
+}
+
+.glass-dock-wrap .lg-tab-lensed {
+  z-index: 4;
+}
+
+.glass-dock-wrap .lg-tab[data-selected] > .lg-tab-face {
+  color: var(--lg-tab-selected, var(--lg-foreground)) !important;
 }
 
 /* Smooth hover zoom for photo frames on fine pointer */

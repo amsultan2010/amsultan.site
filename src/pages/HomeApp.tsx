@@ -20,6 +20,7 @@ gsap.registerPlugin(ScrollTrigger);
 export function HomeApp() {
   const lenisRef = useRef<Lenis | null>(null);
   const dockSetterRef = useRef<((id: ChapterId) => void) | null>(null);
+  const dockThemeSetterRef = useRef<((dark: boolean) => void) | null>(null);
   const [calOpen, setCalOpen] = useState(false);
 
   const openCalModal = useCallback(() => setCalOpen(true), []);
@@ -106,6 +107,39 @@ export function HomeApp() {
       })
       .filter((t): t is ScrollTrigger => t !== null);
 
+    // Track exact dark/light surface directly beneath the bottom floating dock (~94% viewport)
+    // so icon contrast switches the moment the dock actually glides onto a dark chapter
+    const darkIds: ChapterId[] = ["work", "record", "contact"];
+    const activeDark = new Set<ChapterId>();
+    const syncDockTheme = () => dockThemeSetterRef.current?.(activeDark.size > 0);
+    const themeTriggers = darkIds
+      .map((id) => {
+        const el = document.getElementById(id);
+        if (!el) return null;
+        return ScrollTrigger.create({
+          trigger: el,
+          start: "top 94%",
+          end: "bottom 94%",
+          onEnter: () => {
+            activeDark.add(id);
+            syncDockTheme();
+          },
+          onEnterBack: () => {
+            activeDark.add(id);
+            syncDockTheme();
+          },
+          onLeave: () => {
+            activeDark.delete(id);
+            syncDockTheme();
+          },
+          onLeaveBack: () => {
+            activeDark.delete(id);
+            syncDockTheme();
+          },
+        });
+      })
+      .filter((t): t is ScrollTrigger => t !== null);
+
     const refresh = () => {
       ScrollTrigger.sort();
       ScrollTrigger.refresh();
@@ -133,6 +167,7 @@ export function HomeApp() {
       window.clearTimeout(scrollIdleTimer);
       document.documentElement.classList.remove("is-scrolling");
       triggers.forEach((t) => t.kill());
+      themeTriggers.forEach((t) => t.kill());
       if (tick) gsap.ticker.remove(tick);
       smooth?.destroy();
       lenisRef.current = null;
@@ -173,6 +208,9 @@ export function HomeApp() {
       <FloatingGlassDock
         registerSetter={(fn) => {
           dockSetterRef.current = fn;
+        }}
+        registerThemeSetter={(fn) => {
+          dockThemeSetterRef.current = fn;
         }}
         onNavigate={scrollToChapter}
       />
