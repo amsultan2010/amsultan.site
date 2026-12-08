@@ -34,6 +34,7 @@ export function CalBookingModal({
       data-lenis-prevent=""
       style={
         {
+          colorScheme: "dark",
           "--lg-modal-width": "min(980px, calc(100vw - 32px))",
           "--lg-modal-height": "min(740px, calc(100dvh - 64px))",
           "--lg-modal-radius": "26px",
