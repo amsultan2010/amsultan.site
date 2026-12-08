@@ -341,7 +341,7 @@ export function WorkCinemaSection() {
                           }
                           className="w-full sm:max-w-[43rem]"
                         >
-                          <ul className="flex flex-col gap-1 sm:gap-1.5 font-serif-body text-[0.86rem] sm:text-[1.02rem] leading-[1.38] sm:leading-[1.42] text-white [text-shadow:0_1px_10px_rgba(0,0,0,0.65)]">
+                          <ul className="flex flex-col gap-1 sm:gap-1.5 font-serif-body text-[0.84rem] sm:text-[0.94rem] leading-[1.36] sm:leading-[1.4] text-white [text-shadow:0_1px_10px_rgba(0,0,0,0.65)]">
                             {item.points.map((pt, idx) => (
                               <li key={idx} className="flex items-baseline gap-2.5">
                                 <span
