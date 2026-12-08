@@ -140,7 +140,7 @@ export function LifeSection() {
             {PLACES.map((place) => (
               <li
                 key={place.name}
-                className="group relative rounded-[24px] overflow-hidden aspect-[4/4.6] border border-[#0f0f0e]/18 bg-[#121215] shadow-[0_12px_28px_rgba(15,15,14,0.1)]"
+                className="group relative rounded-[26px] overflow-hidden aspect-[4/4.6] border border-[#0f0f0e]/18 bg-[#121215] shadow-[0_12px_28px_rgba(15,15,14,0.1)]"
               >
                 <img
                   decoding="async"
@@ -182,7 +182,7 @@ export function LifeSection() {
             {VISITS.map((v) => (
               <li
                 key={v.city}
-                className="group relative rounded-[24px] overflow-hidden aspect-[16/10.5] border border-[#0f0f0e]/18 bg-[#121215] shadow-[0_12px_26px_rgba(15,15,14,0.09)]"
+                className="group relative rounded-[26px] overflow-hidden aspect-[16/10.5] border border-[#0f0f0e]/18 bg-[#121215] shadow-[0_12px_26px_rgba(15,15,14,0.09)]"
               >
                 <img
                   decoding="async"
@@ -199,7 +199,7 @@ export function LifeSection() {
                 <div data-theme="dark" className="absolute inset-x-3 bottom-3">
                   <Glass
                     variant="clear"
-                    style={{ borderRadius: 16, padding: "10px 15px" }}
+                    style={{ borderRadius: 18, padding: "10px 15px" }}
                     className="flex items-baseline justify-between gap-2"
                   >
                     <span className="font-sans-display font-semibold text-[1.02rem] text-white">{v.city}</span>
@@ -228,7 +228,7 @@ export function LifeSection() {
                 <li
                   key={g.title}
                   data-poster-reveal
-                  className={`relative rounded-[22px] overflow-hidden border border-[#0f0f0e]/18 bg-[#121215] ${spanClass}`}
+                  className={`relative rounded-[26px] overflow-hidden border border-[#0f0f0e]/18 bg-[#121215] ${spanClass}`}
                 >
                   <img
                     decoding="async"
@@ -267,7 +267,7 @@ export function LifeSection() {
               <li
                 key={game.title}
                 data-arcade-card
-                className="group relative rounded-[24px] overflow-hidden border border-[#0f0f0e]/18 bg-[#121215] shadow-[0_14px_32px_rgba(15,15,14,0.1)]"
+                className="group relative rounded-[26px] overflow-hidden border border-[#0f0f0e]/18 bg-[#121215] shadow-[0_14px_32px_rgba(15,15,14,0.1)]"
               >
                 <div className="relative aspect-[16/10.5] overflow-hidden bg-[#0a0a0c]">
                   <video

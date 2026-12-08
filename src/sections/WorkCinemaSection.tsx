@@ -15,45 +15,25 @@ gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 const THEME_STYLES: Record<
   WorkItem["theme"],
   {
-    cardBg: string;
-    text: string;
-    muted: string;
-    bullet: string;
-    glassTheme: "dark" | "light";
-    glassTint?: string;
+    border: string;
+    accentDot: string;
   }
 > = {
   cycls: {
-    cardBg: "bg-[#0d0d10] border border-white/15",
-    text: "text-[#efece4]",
-    muted: "text-[#efece4]/78",
-    bullet: "bg-[#efece4]/60",
-    glassTheme: "dark",
-    glassTint: "rgba(10, 10, 14, 0.42)",
+    border: "border-white/18",
+    accentDot: "bg-[#efece4]",
   },
   fschoolai: {
-    cardBg: "bg-[#0a689f] border border-white/20",
-    text: "text-white",
-    muted: "text-white/88",
-    bullet: "bg-white/75",
-    glassTheme: "dark",
-    glassTint: "rgba(8, 72, 114, 0.36)",
+    border: "border-[#38bdf8]/35",
+    accentDot: "bg-[#38bdf8]",
   },
   crosscode: {
-    cardBg: "bg-[#efece4] border border-[#0f0f0e]/20",
-    text: "text-[#0f0f0e]",
-    muted: "text-[#3a3936]",
-    bullet: "bg-[#0f0f0e]/65",
-    glassTheme: "light",
-    glassTint: "rgba(239, 236, 228, 0.44)",
+    border: "border-white/24",
+    accentDot: "bg-white",
   },
   downforce: {
-    cardBg: "bg-[#c6de41] border border-[#11343c]/25",
-    text: "text-[#11343c]",
-    muted: "text-[#11343c]/88",
-    bullet: "bg-[#11343c]/70",
-    glassTheme: "light",
-    glassTint: "rgba(198, 222, 65, 0.42)",
+    border: "border-[#c6de41]/40",
+    accentDot: "bg-[#c6de41]",
   },
 };
 
@@ -195,7 +175,7 @@ export function WorkCinemaSection() {
       data-chapter="work"
       data-theme="dark"
       aria-labelledby="work-heading"
-      className="relative obsidian-chapter rounded-t-[36px] sm:rounded-t-[48px] overflow-hidden"
+      className="relative obsidian-chapter rounded-t-[26px] overflow-hidden"
     >
       {/* Crisp white waves & geometric shapes flowing across the dark Work chapter */}
       <BgField theme="dark" local />
@@ -247,91 +227,99 @@ export function WorkCinemaSection() {
                     <article
                       id={item.id}
                       data-work-tilt
-                      className={`work-stage-card ${s.cardBg} shadow-[0_14px_32px_rgba(0,0,0,0.34)]`}
+                      className={`work-stage-card relative flex flex-col justify-end border ${s.border} bg-[#0d0d10] shadow-[0_14px_32px_rgba(0,0,0,0.34)]`}
                     >
-                  {/* Full-bleed parallax preview media — eager loaded & absolute inset-0 so all 4 thumbnails fill edge-to-edge */}
-                  <div className="relative min-h-[17rem] sm:min-h-[22rem] overflow-hidden bg-black/20">
-                    <img
-                      data-hmedia
-                      decoding="async"
-                      src={item.image}
-                      width={1024}
-                      height={512}
-                      alt={item.imageAlt}
-                      className="absolute inset-0 size-full object-cover"
-                    />
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/10"
-                    />
-                  </div>
+                      {/* Full-bleed edge-to-edge preview artwork extending completely behind the Liquid Glass panel */}
+                      <img
+                        data-hmedia
+                        decoding="async"
+                        src={item.image}
+                        width={1024}
+                        height={512}
+                        alt={item.imageAlt}
+                        className="absolute inset-0 size-full object-cover object-top"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/88 via-black/42 to-black/10"
+                      />
 
-                  {/* Translucent clear Glisse Liquid Glass overlapping dock (refraction off during fast horizontal scrub for 60fps) */}
-                  <div
-                    data-theme={s.glassTheme}
-                    data-glisse-refraction="off"
-                    className="relative -mt-12 mx-3 sm:mx-5 mb-4 sm:mb-5 z-10"
-                  >
-                    <Glass
-                      variant="clear"
-                      tint={s.glassTint}
-                      style={{
-                        borderRadius: 22,
-                        padding: "clamp(1.25rem, 2.2vw, 1.75rem)",
-                        "--lg-blur": "8px",
-                      } as React.CSSProperties}
-                      className="flex flex-col gap-5"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-4">
-                        <div className="flex items-center gap-3.5 min-w-0">
-                          <img
-                            src={item.icon}
-                            alt=""
-                            width={56}
-                            height={56}
-                            className="size-11 sm:size-12 rounded-[12px] object-cover border border-current/15 shrink-0"
-                          />
-                          <div className="min-w-0">
-                            <h3
-                              className={`font-sans-display font-semibold text-[1.4rem] sm:text-[1.75rem] leading-[1.12] tracking-[-0.03em] ${s.text}`}
-                            >
-                              <a
-                                href={item.href}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="hover:underline underline-offset-4"
-                              >
-                                {item.name}
-                              </a>
-                            </h3>
-                            <p className={`font-serif-body text-[0.9375rem] ${s.muted}`}>{item.role}</p>
-                          </div>
-                        </div>
+                      {/* Spacer keeps the top artwork completely clear and readable */}
+                      <div aria-hidden="true" className="min-h-[12.5rem] sm:min-h-[15rem]" />
 
-                        <Button
-                          variant="glass"
-                          size="md"
-                          icon={<ArrowUpRightIcon />}
-                          onClick={() => window.open(item.href, "_blank", "noopener,noreferrer")}
-                          aria-label={`visit ${item.name}`}
-                          className="font-sans-display"
+                      {/* Crystal-clear monochrome Glisse Liquid Glass dock floating over the full-bleed artwork */}
+                      <div
+                        data-theme="dark"
+                        data-glisse-refraction="off"
+                        className="relative mx-3 sm:mx-5 mb-3.5 sm:mb-5 z-10"
+                      >
+                        <Glass
+                          variant="clear"
+                          style={
+                            {
+                              borderRadius: 20,
+                              padding: "clamp(1.25rem, 2.2vw, 1.7rem)",
+                              "--lg-glass": "rgb(18 18 22 / 0.34)",
+                              "--lg-glass-clear": "rgb(18 18 22 / 0.34)",
+                              "--lg-blur": "14px",
+                              "--lg-rim-shine": 1,
+                              boxShadow:
+                                "inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 14px 36px rgba(0, 0, 0, 0.36)",
+                            } as React.CSSProperties
+                          }
+                          className="flex flex-col gap-4"
                         >
-                          visit
-                        </Button>
-                      </div>
+                          <div className="flex flex-wrap items-center justify-between gap-4">
+                            <div className="flex items-center gap-3.5 min-w-0">
+                              <img
+                                src={item.icon}
+                                alt=""
+                                width={56}
+                                height={56}
+                                className="size-11 sm:size-12 rounded-[12px] object-cover border border-white/20 shrink-0"
+                              />
+                              <div className="min-w-0">
+                                <h3 className="font-sans-display font-semibold text-[1.38rem] sm:text-[1.7rem] leading-[1.12] tracking-[-0.03em] text-white">
+                                  <a
+                                    href={item.href}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="hover:underline underline-offset-4"
+                                  >
+                                    {item.name}
+                                  </a>
+                                </h3>
+                                <p className="font-serif-body text-[0.9375rem] text-[#efece4]/78">{item.role}</p>
+                              </div>
+                            </div>
 
-                      <ul className={`flex flex-col gap-2 font-serif-body text-[1rem] sm:text-[1.08rem] leading-[1.48] ${s.text}`}>
-                        {item.points.map((pt, idx) => (
-                          <li key={idx} className="flex items-baseline gap-2.5">
-                            <span className={`size-1.5 rounded-full shrink-0 translate-y-[-2px] ${s.bullet}`} aria-hidden="true" />
-                            <span>{pt}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </Glass>
+                            <Button
+                              variant="glass"
+                              size="md"
+                              icon={<ArrowUpRightIcon />}
+                              onClick={() => window.open(item.href, "_blank", "noopener,noreferrer")}
+                              aria-label={`visit ${item.name}`}
+                              className="font-sans-display"
+                            >
+                              visit
+                            </Button>
+                          </div>
+
+                          <ul className="flex flex-col gap-2 font-serif-body text-[0.98rem] sm:text-[1.06rem] leading-[1.48] text-[#efece4]/94">
+                            {item.points.map((pt, idx) => (
+                              <li key={idx} className="flex items-baseline gap-2.5">
+                                <span
+                                  className={`size-1.5 rounded-full shrink-0 translate-y-[-2px] ${s.accentDot}`}
+                                  aria-hidden="true"
+                                />
+                                <span>{pt}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </Glass>
+                      </div>
+                    </article>
                   </div>
-                </article>
-              </div>
                 );
               })}
             </div>

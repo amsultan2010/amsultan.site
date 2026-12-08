@@ -141,7 +141,7 @@ export function StorySection() {
           <div data-glisse-refraction="off" className="lg:col-span-5">
             <Glass
               variant="clear"
-              style={{ borderRadius: 28, padding: "clamp(1.75rem, 3vw, 2.35rem)" }}
+              style={{ borderRadius: 26, padding: "clamp(1.75rem, 3vw, 2.35rem)" }}
             >
               <ul className="flex flex-col gap-7">
                 {STORY_FACTS.map((fact, idx) => (

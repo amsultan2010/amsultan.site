@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -9,10 +9,15 @@ import { attachSpringTilt } from "@/lib/springs";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-export function HeroSection({ onScrollToStory }: { onScrollToStory: () => void }) {
+export function HeroSection({
+  onScrollToStory,
+  onOpenCal,
+}: {
+  onScrollToStory: () => void;
+  onOpenCal: () => void;
+}) {
   const sectionRef = useRef<HTMLElement>(null);
   const portraitTiltRef = useRef<HTMLSpanElement>(null);
-  const [openingCal, setOpeningCal] = useState(false);
 
   useEffect(() => {
     if (!portraitTiltRef.current) return;
@@ -73,12 +78,6 @@ export function HeroSection({ onScrollToStory }: { onScrollToStory: () => void }
     },
     { scope: sectionRef },
   );
-
-  const openCoffeeChat = () => {
-    setOpeningCal(true);
-    window.open(HERO_DATA.calHref, "_blank", "noopener,noreferrer");
-    window.setTimeout(() => setOpeningCal(false), 650);
-  };
 
   return (
     <section
@@ -158,10 +157,16 @@ export function HeroSection({ onScrollToStory }: { onScrollToStory: () => void }
               variant="filled"
               size="lg"
               tint="#0f0f0e"
-              loading={openingCal}
               icon={<CalendarIcon />}
-              onClick={openCoffeeChat}
-              className="font-sans-display"
+              onClick={onOpenCal}
+              style={
+                {
+                  "--lg-control-size": "54px",
+                  "--lg-control-pad": "24px",
+                  "--lg-control-font": "16px",
+                } as React.CSSProperties
+              }
+              className="font-sans-display font-semibold tracking-[-0.01em]"
             >
               book a coffee chat
             </Button>
@@ -171,7 +176,7 @@ export function HeroSection({ onScrollToStory }: { onScrollToStory: () => void }
         {/* Full-bleed architectural stage photo marked as Glisse backdrop */}
         <figure
           data-hero-stage
-          className="relative w-full aspect-[16/10] sm:aspect-[16/8.6] max-h-[66vh] rounded-[28px] overflow-hidden border border-[#0f0f0e]/20 bg-[#121215] shadow-[0_24px_70px_rgba(15,15,14,0.16)]"
+          className="relative w-full aspect-[16/10] sm:aspect-[16/8.6] max-h-[66vh] rounded-[26px] overflow-hidden border border-[#0f0f0e]/20 bg-[#121215] shadow-[0_24px_70px_rgba(15,15,14,0.16)]"
         >
           <img
             data-hero-stage-img

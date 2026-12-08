@@ -12,8 +12,6 @@ import {
 
 export type ChapterId = "top" | "about" | "work" | "leadership" | "record" | "life" | "contact";
 
-const DARK_CHAPTERS = new Set<ChapterId>(["work", "record", "contact"]);
-
 const DESKTOP_ITEMS = [
   { value: "top", label: "top", icon: <HomeIcon /> },
   { value: "about", label: "story", icon: <BookOpenIcon /> },
@@ -40,19 +38,23 @@ function mapMobileActive(id: ChapterId): ChapterId {
 
 export function FloatingGlassDock({
   registerSetter,
+  registerThemeSetter,
   onNavigate,
 }: {
   registerSetter: (setter: (id: ChapterId) => void) => void;
+  registerThemeSetter: (setter: (dark: boolean) => void) => void;
   onNavigate: (id: ChapterId) => void;
 }) {
   const [active, setActive] = useState<ChapterId>("top");
+  const [overDark, setOverDark] = useState(false);
   const [compact, setCompact] = useState(() =>
     typeof window !== "undefined" ? window.matchMedia("(max-width: 639px)").matches : false,
   );
 
   useEffect(() => {
     registerSetter(setActive);
-  }, [registerSetter]);
+    registerThemeSetter(setOverDark);
+  }, [registerSetter, registerThemeSetter]);
 
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 639px)");
@@ -62,7 +64,7 @@ export function FloatingGlassDock({
     return () => mq.removeEventListener("change", onChange);
   }, []);
 
-  const isDark = DARK_CHAPTERS.has(active);
+  const isDark = overDark;
   const items = compact ? MOBILE_ITEMS : DESKTOP_ITEMS;
   const value = compact ? mapMobileActive(active) : active;
 
@@ -74,14 +76,15 @@ export function FloatingGlassDock({
         {
           // Never mutate data-theme dynamically on scroll — Glisse watches data-theme
           // globally via MutationObserver and synchronously repaints every Glass element!
-          "--lg-foreground": isDark ? "#efece4" : "#0f0f0e",
-          "--lg-muted": isDark ? "rgba(239, 236, 228, 0.68)" : "rgba(15, 15, 14, 0.62)",
-          "--lg-fill": isDark ? "#efece4" : "#0f0f0e",
-          "--lg-glass": isDark ? "rgb(255 255 255 / 0.18)" : "rgb(255 255 255 / 0.34)",
-          "--lg-field-glass": isDark ? "rgb(255 255 255 / 0.18)" : "rgb(255 255 255 / 0.32)",
-          "--lg-glass-active": isDark ? "rgb(255 255 255 / 0.30)" : "rgb(255 255 255 / 0.48)",
-          "--lg-selection": isDark ? "rgba(255, 255, 255, 0.16)" : "rgba(15, 15, 14, 0.10)",
-          "--lg-tab-selection": isDark ? "rgba(255, 255, 255, 0.14)" : "rgba(15, 15, 14, 0.10)",
+          "--lg-foreground": isDark ? "rgba(239, 236, 228, 0.88)" : "rgba(15, 15, 14, 0.84)",
+          "--lg-muted": isDark ? "rgba(239, 236, 228, 0.64)" : "rgba(15, 15, 14, 0.56)",
+          "--lg-fill": isDark ? "#ffffff" : "#0f0f0e",
+          "--lg-tab-selected": isDark ? "#ffffff" : "#0f0f0e",
+          "--lg-glass": isDark ? "rgb(255 255 255 / 0.18)" : "rgb(255 255 255 / 0.36)",
+          "--lg-field-glass": isDark ? "rgb(255 255 255 / 0.18)" : "rgb(255 255 255 / 0.34)",
+          "--lg-glass-active": isDark ? "rgb(255 255 255 / 0.30)" : "rgb(255 255 255 / 0.50)",
+          "--lg-selection": isDark ? "rgba(255, 255, 255, 0.18)" : "rgba(15, 15, 14, 0.10)",
+          "--lg-tab-selection": isDark ? "rgba(255, 255, 255, 0.18)" : "rgba(15, 15, 14, 0.10)",
           "--lg-tab-vivid": isDark ? "#fff 18%" : "#000 8%",
           "--lg-tab-well": "transparent",
           "--lg-field-outline": isDark ? "rgba(255, 255, 255, 0.16)" : "rgba(0, 0, 0, 0.08)",

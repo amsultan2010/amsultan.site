@@ -49,7 +49,7 @@ export function NotFoundApp() {
         <div className="site-container max-w-[40rem] my-auto py-12">
           <Glass
             variant="clear"
-            style={{ borderRadius: 30, padding: "clamp(2rem, 4vw, 3rem)" }}
+            style={{ borderRadius: 26, padding: "clamp(2rem, 4vw, 3rem)" }}
             className="flex flex-col items-start gap-5"
           >
             <h1 className="section-heading text-[#0f0f0e]">page not found</h1>
