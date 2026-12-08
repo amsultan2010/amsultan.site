@@ -190,12 +190,16 @@ export function WorkCinemaSection() {
         />
       </div>
 
-      <div ref={pinRef} className="relative z-10 min-h-[100dvh] flex flex-col justify-center py-16 lg:py-12 gap-8">
-        <div className="site-container flex flex-col gap-4">
-          <div className="flex flex-wrap items-end justify-between gap-4">
+      <div ref={pinRef} className="relative z-10 lg:min-h-[100dvh] flex flex-col justify-center py-12 lg:py-12 gap-5 lg:gap-8">
+        <div className="site-container flex flex-col gap-3 sm:gap-4">
+          <div className="flex flex-wrap items-end justify-between gap-3 sm:gap-4">
             <h2 id="work-heading" data-work-heading className="section-heading text-[#efece4]">
               work and projects
             </h2>
+
+            <span className="lg:hidden font-sans-display text-[0.82rem] font-medium text-[#efece4]/60">
+              swipe →
+            </span>
 
             <div className="hidden lg:flex items-center gap-4" aria-hidden="true">
               <span
@@ -219,7 +223,7 @@ export function WorkCinemaSection() {
 
         <div className="hscroll-viewport">
           <div ref={trackRef} className="hscroll-track">
-            <div ref={railRef} className="flex flex-col lg:flex-row gap-[inherit] w-full lg:w-max">
+            <div ref={railRef} className="flex flex-row gap-[inherit] w-max">
               {WORK_ITEMS.map((item) => {
                 const s = THEME_STYLES[item.theme];
                 return (
@@ -245,20 +249,20 @@ export function WorkCinemaSection() {
                       />
 
                       {/* Spacer keeps the top artwork completely clear and readable */}
-                      <div aria-hidden="true" className="min-h-[12.5rem] sm:min-h-[15rem]" />
+                      <div aria-hidden="true" className="min-h-[8.5rem] sm:min-h-[15rem]" />
 
                       {/* Crystal-clear monochrome Glisse Liquid Glass dock floating over the full-bleed artwork */}
                       <div
                         data-theme="dark"
                         data-glisse-refraction="off"
-                        className="relative mx-3 sm:mx-5 mb-3.5 sm:mb-5 z-10"
+                        className="relative mx-2.5 sm:mx-5 mb-2.5 sm:mb-5 z-10"
                       >
                         <Glass
                           variant="clear"
                           style={
                             {
                               borderRadius: 20,
-                              padding: "clamp(1.25rem, 2.2vw, 1.7rem)",
+                              padding: "clamp(0.95rem, 2.2vw, 1.7rem)",
                               "--lg-glass": "rgb(18 18 22 / 0.34)",
                               "--lg-glass-clear": "rgb(18 18 22 / 0.34)",
                               "--lg-blur": "14px",
@@ -267,19 +271,19 @@ export function WorkCinemaSection() {
                                 "inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 14px 36px rgba(0, 0, 0, 0.36)",
                             } as React.CSSProperties
                           }
-                          className="flex flex-col gap-4"
+                          className="flex flex-col gap-3 sm:gap-4"
                         >
-                          <div className="flex flex-wrap items-center justify-between gap-4">
-                            <div className="flex items-center gap-3.5 min-w-0">
+                          <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
+                            <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
                               <img
                                 src={item.icon}
                                 alt=""
                                 width={56}
                                 height={56}
-                                className="size-11 sm:size-12 rounded-[12px] object-cover border border-white/20 shrink-0"
+                                className="size-9 sm:size-12 rounded-[10px] sm:rounded-[12px] object-cover border border-white/20 shrink-0"
                               />
                               <div className="min-w-0">
-                                <h3 className="font-sans-display font-semibold text-[1.38rem] sm:text-[1.7rem] leading-[1.12] tracking-[-0.03em] text-white">
+                                <h3 className="font-sans-display font-semibold text-[1.15rem] sm:text-[1.7rem] leading-[1.12] tracking-[-0.03em] text-white">
                                   <a
                                     href={item.href}
                                     target="_blank"
@@ -289,13 +293,13 @@ export function WorkCinemaSection() {
                                     {item.name}
                                   </a>
                                 </h3>
-                                <p className="font-serif-body text-[0.9375rem] text-[#efece4]/78">{item.role}</p>
+                                <p className="font-serif-body text-[0.82rem] sm:text-[0.9375rem] text-[#efece4]/78">{item.role}</p>
                               </div>
                             </div>
 
                             <Button
                               variant="glass"
-                              size="md"
+                              size="sm"
                               icon={<ArrowUpRightIcon />}
                               onClick={() => window.open(item.href, "_blank", "noopener,noreferrer")}
                               aria-label={`visit ${item.name}`}
@@ -305,7 +309,7 @@ export function WorkCinemaSection() {
                             </Button>
                           </div>
 
-                          <ul className="flex flex-col gap-2 font-serif-body text-[0.98rem] sm:text-[1.06rem] leading-[1.48] text-[#efece4]/94">
+                          <ul className="flex flex-col gap-1.5 sm:gap-2 font-serif-body text-[0.88rem] sm:text-[1.06rem] leading-[1.42] sm:leading-[1.48] text-[#efece4]/94">
                             {item.points.map((pt, idx) => (
                               <li key={idx} className="flex items-baseline gap-2.5">
                                 <span
