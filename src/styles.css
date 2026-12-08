@@ -49,11 +49,11 @@
   --text-body: 1.125rem;
   --text-sm: 0.9375rem;
 
-  /* Container & concentric radii */
+  /* Container & concentric radii (matching 26px modal radius across site) */
   --container: min(86rem, calc(100% - clamp(2rem, 5vw, 5rem)));
-  --radius-xl: 28px;
+  --radius-xl: 26px;
   --radius-lg: 20px;
-  --radius-md: 12px;
+  --radius-md: 14px;
 
   /* Emil Kowalski curves */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);

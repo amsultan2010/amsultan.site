@@ -71,7 +71,7 @@ export function LeadershipSection() {
         {/* Flagship Z Combinator Spread */}
         <article
           id={Z_COMBINATOR.id}
-          className="rounded-[32px] overflow-hidden border-2 border-[#0f0f0e] bg-white shadow-[0.45rem_0.45rem_0_#0f0f0e]"
+          className="rounded-[26px] overflow-hidden border-2 border-[#0f0f0e] bg-white shadow-[0.45rem_0.45rem_0_#0f0f0e]"
         >
           {/* Vibrant purple architectural grid + edge-to-edge presentation photo */}
           <div
@@ -128,7 +128,7 @@ export function LeadershipSection() {
 
               <Glass
                 variant="clear"
-                style={{ borderRadius: 22, padding: "clamp(1.25rem, 2.2vw, 1.65rem)" }}
+                style={{ borderRadius: 20, padding: "clamp(1.25rem, 2.2vw, 1.65rem)" }}
               >
                 <p className="font-serif-body font-light text-[clamp(1.15rem,1.7vw,1.38rem)] leading-[1.46] text-white text-pretty">
                   {Z_COMBINATOR.lede}

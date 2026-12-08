@@ -175,7 +175,7 @@ export function WorkCinemaSection() {
       data-chapter="work"
       data-theme="dark"
       aria-labelledby="work-heading"
-      className="relative obsidian-chapter rounded-t-[36px] sm:rounded-t-[48px] overflow-hidden"
+      className="relative obsidian-chapter rounded-t-[26px] overflow-hidden"
     >
       {/* Crisp white waves & geometric shapes flowing across the dark Work chapter */}
       <BgField theme="dark" local />
@@ -257,7 +257,7 @@ export function WorkCinemaSection() {
                           variant="clear"
                           style={
                             {
-                              borderRadius: 22,
+                              borderRadius: 20,
                               padding: "clamp(1.25rem, 2.2vw, 1.7rem)",
                               "--lg-glass": "rgb(18 18 22 / 0.34)",
                               "--lg-glass-clear": "rgb(18 18 22 / 0.34)",

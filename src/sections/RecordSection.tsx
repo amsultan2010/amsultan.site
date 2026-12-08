@@ -100,7 +100,7 @@ export function RecordSection() {
       data-chapter="record"
       data-theme="dark"
       aria-labelledby="record-heading"
-      className="relative obsidian-chapter text-[#efece4] rounded-[36px] sm:rounded-[48px] mx-2 sm:mx-4 py-24 sm:py-32 overflow-hidden"
+      className="relative obsidian-chapter text-[#efece4] rounded-[26px] mx-2 sm:mx-4 py-24 sm:py-32 overflow-hidden"
     >
       {/* White waves & geometric shapes flowing across the dark Record chapter */}
       <BgField theme="dark" local />
@@ -134,7 +134,7 @@ export function RecordSection() {
           <Glass
             variant="clear"
             style={{
-              borderRadius: 28,
+              borderRadius: 26,
               padding: "clamp(1.5rem, 3vw, 2.5rem)",
               "--lg-blur": "6px",
             } as React.CSSProperties}
@@ -224,7 +224,7 @@ export function RecordSection() {
             <div className={`${tab === "academics" ? "lg:col-span-12" : "lg:col-span-6"} flex flex-col gap-6`}>
               <Glass
                 variant="clear"
-                style={{ borderRadius: 28, padding: "clamp(1.5rem, 2.8vw, 2.2rem)", "--lg-blur": "6px" } as React.CSSProperties}
+                style={{ borderRadius: 26, padding: "clamp(1.5rem, 2.8vw, 2.2rem)", "--lg-blur": "6px" } as React.CSSProperties}
                 className="flex flex-col gap-6"
               >
                 <div className="flex items-center justify-between gap-4">
@@ -260,7 +260,7 @@ export function RecordSection() {
               <Glass
                 id="ib"
                 variant="clear"
-                style={{ borderRadius: 28, padding: "clamp(1.5rem, 2.8vw, 2.2rem)", "--lg-blur": "6px" } as React.CSSProperties}
+                style={{ borderRadius: 26, padding: "clamp(1.5rem, 2.8vw, 2.2rem)", "--lg-blur": "6px" } as React.CSSProperties}
                 className="flex flex-col gap-3"
               >
                 <div className="flex items-center justify-between gap-4">
@@ -291,7 +291,7 @@ export function RecordSection() {
             <div className={tab === "honours" ? "lg:col-span-12" : "lg:col-span-6"}>
               <Glass
                 variant="clear"
-                style={{ borderRadius: 28, padding: "clamp(1.5rem, 2.8vw, 2.2rem)", height: "100%", "--lg-blur": "6px" } as React.CSSProperties}
+                style={{ borderRadius: 26, padding: "clamp(1.5rem, 2.8vw, 2.2rem)", height: "100%", "--lg-blur": "6px" } as React.CSSProperties}
                 className="flex flex-col justify-between divide-y divide-white/12"
               >
                 {HONOURS.map((h) => (
@@ -316,7 +316,7 @@ export function RecordSection() {
               <Glass
                 id="pytorch"
                 variant="clear"
-                style={{ borderRadius: 28, padding: "clamp(1.5rem, 3vw, 2.4rem)", "--lg-blur": "6px" } as React.CSSProperties}
+                style={{ borderRadius: 26, padding: "clamp(1.5rem, 3vw, 2.4rem)", "--lg-blur": "6px" } as React.CSSProperties}
               >
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                   <div className="lg:col-span-5 flex flex-col gap-4">
