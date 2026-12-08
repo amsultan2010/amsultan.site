@@ -85,7 +85,7 @@ export function HeroSection({
       id="top"
       data-chapter="top"
       data-theme="light"
-      className="relative min-h-[100dvh] flex flex-col justify-between pt-[max(1.75rem,env(safe-area-inset-top))] pb-24 sm:pb-28 overflow-hidden"
+      className="relative sm:min-h-[100dvh] flex flex-col justify-between pt-[max(1.25rem,env(safe-area-inset-top))] sm:pt-[max(1.75rem,env(safe-area-inset-top))] pb-6 sm:pb-28 overflow-hidden"
     >
       <div
         data-hero-bg-type
@@ -95,13 +95,13 @@ export function HeroSection({
         <span className="kinetic-word-giant">abdullah sultan · riyadh · ml/rl · founder · </span>
       </div>
 
-      <div className="site-container flex flex-col gap-7 sm:gap-9 pt-2 sm:pt-5">
-        <header className="flex flex-wrap items-center justify-between gap-6">
-          <div className="flex items-center gap-4 sm:gap-6 min-w-0">
+      <div className="site-container flex flex-col gap-4 sm:gap-9 pt-1 sm:pt-5">
+        <header className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-4 sm:gap-6">
+          <div className="flex items-center gap-3 sm:gap-6 min-w-0">
             <span ref={portraitTiltRef} className="inline-flex shrink-0 cursor-pointer">
               <span
                 data-hero-portrait
-                className="relative inline-flex size-16 sm:size-24 md:size-28 shrink-0 overflow-hidden rounded-[24%] border-2 border-[#0f0f0e] bg-[#e4dfd3] shadow-[0.28rem_0.28rem_0_#0f0f0e]"
+                className="relative inline-flex size-12 sm:size-24 md:size-28 shrink-0 overflow-hidden rounded-[24%] border-2 border-[#0f0f0e] bg-[#e4dfd3] shadow-[0.2rem_0.2rem_0_#0f0f0e] sm:shadow-[0.28rem_0.28rem_0_#0f0f0e]"
               >
                 <img
                   src={HERO_DATA.portrait.src}
@@ -114,10 +114,10 @@ export function HeroSection({
               </span>
             </span>
 
-            <div className="flex flex-col gap-1.5 min-w-0">
+            <div className="flex flex-col gap-1 sm:gap-1.5 min-w-0">
               <h1
                 id="name"
-                className="flex flex-wrap items-baseline gap-x-[0.22em] text-[clamp(2.85rem,7.5vw,6.8rem)] leading-[0.92] text-[#0f0f0e]"
+                className="flex flex-nowrap items-baseline gap-x-[0.2em] whitespace-nowrap text-[clamp(1.72rem,7.6vw,6.8rem)] leading-[0.94] text-[#0f0f0e]"
               >
                 <span
                   data-hero-word
@@ -138,10 +138,10 @@ export function HeroSection({
 
               <p
                 data-hero-meta
-                className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-sans-display text-[0.95rem] sm:text-[1.06rem] font-medium text-[#444340]"
+                className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-sans-display text-[0.8rem] sm:text-[1.06rem] font-medium text-[#444340]"
               >
-                <span className="inline-flex items-center gap-1.5 text-[#0f0f0e]">
-                  <PinIcon className="size-4 shrink-0" />
+                <span className="inline-flex items-center gap-1 text-[#0f0f0e]">
+                  <PinIcon className="size-3.5 sm:size-4 shrink-0" />
                   {HERO_DATA.location}
                 </span>
                 <span aria-hidden="true" className="opacity-45">
@@ -152,7 +152,7 @@ export function HeroSection({
             </div>
           </div>
 
-          <div data-hero-cta data-glisse-refraction="off" className="shrink-0">
+          <div data-hero-cta data-glisse-refraction="off" className="w-full flex justify-center sm:w-auto sm:block shrink-0">
             <Button
               variant="filled"
               size="lg"

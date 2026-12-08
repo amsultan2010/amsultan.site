@@ -88,7 +88,7 @@ export function StorySection() {
       className="relative starlight-chapter overflow-hidden"
     >
       <div
-        className="relative py-24 sm:py-32 flex flex-col justify-center"
+        className="relative pt-4 pb-12 sm:py-28 flex flex-col justify-center"
       >
         <div
           className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 flex flex-col gap-2 opacity-[0.075] text-[#0f0f0e]"
@@ -97,11 +97,11 @@ export function StorySection() {
           <KineticMarquee words={["z combinator", "crosscode", "downforce", "cycls", "fschoolai"]} direction="right" speed={16} />
         </div>
 
-        <div className="site-container grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-12">
+        <div className="site-container grid grid-cols-1 lg:grid-cols-12 items-center gap-6 sm:gap-10 lg:gap-12">
           <div className="lg:col-span-7">
             <p
               data-story-manifesto
-              className="font-serif-display font-light text-[clamp(1.95rem,3.8vw,3.35rem)] leading-[1.24] tracking-[-0.018em] text-[#0f0f0e] text-pretty"
+              className="font-serif-display font-light text-[clamp(1.48rem,5.2vw,3.35rem)] leading-[1.28] sm:leading-[1.24] tracking-[-0.018em] text-[#0f0f0e] text-pretty"
             >
               {MANIFESTO_SEGMENTS.map((seg, i) => {
                 if (seg.kind === "strong") {
@@ -141,11 +141,11 @@ export function StorySection() {
           <div data-glisse-refraction="off" className="lg:col-span-5">
             <Glass
               variant="clear"
-              style={{ borderRadius: 26, padding: "clamp(1.75rem, 3vw, 2.35rem)" }}
+              style={{ borderRadius: 26, padding: "clamp(1.2rem, 3vw, 2.35rem)" }}
             >
-              <ul className="flex flex-col gap-7">
+              <ul className="flex flex-col gap-4 sm:gap-7">
                 {STORY_FACTS.map((fact, idx) => (
-                  <li key={idx} className="flex flex-col gap-3">
+                  <li key={idx} className="flex flex-col gap-2 sm:gap-3">
                     <span
                       data-story-rule
                       className="section-rule bg-[#0f0f0e]/24"
@@ -155,8 +155,8 @@ export function StorySection() {
                       data-story-fact
                       className={
                         fact.emphasis
-                          ? "font-sans-display font-semibold text-[1.22rem] sm:text-[1.35rem] leading-[1.35] tracking-[-0.02em] text-[#0f0f0e]"
-                          : "font-serif-body font-light text-[1.125rem] leading-[1.52] text-[#0f0f0e]"
+                          ? "font-sans-display font-semibold text-[1.08rem] sm:text-[1.35rem] leading-[1.35] tracking-[-0.02em] text-[#0f0f0e]"
+                          : "font-serif-body font-light text-[0.98rem] sm:text-[1.125rem] leading-[1.48] sm:leading-[1.52] text-[#0f0f0e]"
                       }
                     >
                       {fact.text}
