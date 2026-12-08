@@ -106,7 +106,7 @@ export function RecordSection() {
       <BgField theme="dark" local />
 
       <div
-        className="pointer-events-none absolute inset-x-0 top-24 sm:top-28 flex flex-col gap-3 opacity-[0.06] text-[#efece4] z-[1]"
+        className="pointer-events-none absolute inset-x-0 top-24 sm:top-28 flex flex-col gap-3 opacity-[0.11] text-[#efece4] z-[1]"
       >
         <KineticMarquee words={["academics", "honours", "pytorch", "ib diploma", "ap 5"]} direction="left" speed={18} />
       </div>
@@ -124,19 +124,33 @@ export function RecordSection() {
               onValueChange={(v) => setTab(v as RecordTab)}
               items={RECORD_ITEMS}
               size="md"
+              style={
+                {
+                  "--lg-field-glass": "rgb(255 255 255 / 0.08)",
+                  "--lg-segment-thumb": "rgb(255 255 255 / 0.16)",
+                  "--lg-segment-label": "#ffffff",
+                  "--lg-blur": "1.5px",
+                  "--lg-glass-bend": 1.8,
+                  "--lg-glass-dispersion": 0.4,
+                  "--lg-rim-shine": 1,
+                } as React.CSSProperties
+              }
             />
           </div>
           <span data-record-rule className="section-rule bg-white/18" aria-hidden="true" />
         </div>
 
         {/* Refined SAT 1590 Monochrome Clear Liquid Glass Showcase */}
-        <article id="sat-score" data-glisse-refraction="off" className="relative">
+        <article id="sat-score" className="relative">
           <Glass
             variant="clear"
             style={{
               borderRadius: 26,
               padding: "clamp(1.1rem, 3vw, 2.5rem)",
-              "--lg-blur": "6px",
+              "--lg-glass-clear": "rgb(255 255 255 / 0.045)",
+              "--lg-blur": "1px",
+              "--lg-saturate": 1.85,
+              "--lg-rim-shine": 1,
             } as React.CSSProperties}
           >
             <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-4 sm:gap-7 lg:gap-10">
@@ -219,12 +233,20 @@ export function RecordSection() {
         </article>
 
         {/* Filtered Folio Grid — 2-col Bento + Horizontal Swipeable Honours on Mobile; Editorial Folio on Desktop */}
-        <div data-glisse-refraction="off" className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-6 lg:gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-6 lg:gap-8">
           {showAcademics && (
             <div className={`${tab === "academics" ? "lg:col-span-12" : "lg:col-span-6"} grid grid-cols-2 lg:grid-cols-1 gap-3 sm:gap-6 items-stretch`}>
               <Glass
                 variant="clear"
-                style={{ borderRadius: 22, "--lg-blur": "6px" } as React.CSSProperties}
+                style={
+                  {
+                    borderRadius: 22,
+                    "--lg-glass-clear": "rgb(255 255 255 / 0.045)",
+                    "--lg-blur": "1px",
+                    "--lg-saturate": 1.85,
+                    "--lg-rim-shine": 1,
+                  } as React.CSSProperties
+                }
                 className="flex flex-col justify-between gap-3 sm:gap-6 p-3.5 sm:p-7"
               >
                 <div className="flex items-start justify-between gap-2 sm:gap-4">
@@ -262,7 +284,15 @@ export function RecordSection() {
               <Glass
                 id="ib"
                 variant="clear"
-                style={{ borderRadius: 22, "--lg-blur": "6px" } as React.CSSProperties}
+                style={
+                  {
+                    borderRadius: 22,
+                    "--lg-glass-clear": "rgb(255 255 255 / 0.045)",
+                    "--lg-blur": "1px",
+                    "--lg-saturate": 1.85,
+                    "--lg-rim-shine": 1,
+                  } as React.CSSProperties
+                }
                 className="flex flex-col justify-between gap-3 p-3.5 sm:p-7"
               >
                 <div className="flex items-start justify-between gap-2 sm:gap-4">
@@ -302,7 +332,15 @@ export function RecordSection() {
                     <Glass
                       key={h.id}
                       variant="clear"
-                      style={{ borderRadius: 22, "--lg-blur": "6px" } as React.CSSProperties}
+                      style={
+                        {
+                          borderRadius: 22,
+                          "--lg-glass-clear": "rgb(255 255 255 / 0.045)",
+                          "--lg-blur": "1px",
+                          "--lg-saturate": 1.85,
+                          "--lg-rim-shine": 1,
+                        } as React.CSSProperties
+                      }
                       className="w-[74vw] max-w-[19rem] shrink-0 snap-center p-4 flex flex-col justify-between gap-2.5"
                     >
                       <div className="flex items-center justify-between gap-2">
@@ -327,7 +365,17 @@ export function RecordSection() {
               {/* Desktop unified honours panel (unchanged) */}
               <Glass
                 variant="clear"
-                style={{ borderRadius: 26, padding: "clamp(1.5rem, 2.8vw, 2.2rem)", height: "100%", "--lg-blur": "6px" } as React.CSSProperties}
+                style={
+                  {
+                    borderRadius: 26,
+                    padding: "clamp(1.5rem, 2.8vw, 2.2rem)",
+                    height: "100%",
+                    "--lg-glass-clear": "rgb(255 255 255 / 0.045)",
+                    "--lg-blur": "1px",
+                    "--lg-saturate": 1.85,
+                    "--lg-rim-shine": 1,
+                  } as React.CSSProperties
+                }
                 className="hidden lg:flex flex-col justify-between divide-y divide-white/12"
               >
                 {HONOURS.map((h) => (
@@ -352,7 +400,15 @@ export function RecordSection() {
               <Glass
                 id="pytorch"
                 variant="clear"
-                style={{ borderRadius: 26, "--lg-blur": "6px" } as React.CSSProperties}
+                style={
+                  {
+                    borderRadius: 26,
+                    "--lg-glass-clear": "rgb(255 255 255 / 0.045)",
+                    "--lg-blur": "1px",
+                    "--lg-saturate": 1.85,
+                    "--lg-rim-shine": 1,
+                  } as React.CSSProperties
+                }
                 className="p-4 sm:p-8"
               >
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-8 items-start">
