@@ -67,8 +67,8 @@ export function FinaleSection({
         <KineticMarquee words={["coffee chat", "riyadh", "cal.com", "let's talk"]} direction="left" speed={18} />
       </div>
 
-      <section aria-labelledby="contact-title" className="relative z-10 pt-24 sm:pt-32 pb-16 sm:pb-24">
-        <div className="site-container flex flex-col items-center text-center gap-7 sm:gap-9">
+      <section aria-labelledby="contact-title" className="relative z-10 pt-14 sm:pt-32 pb-12 sm:pb-24">
+        <div className="site-container flex flex-col items-center text-center gap-5 sm:gap-9">
           <h2
             id="contact-title"
             data-finale-title

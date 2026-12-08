@@ -100,7 +100,7 @@ export function RecordSection() {
       data-chapter="record"
       data-theme="dark"
       aria-labelledby="record-heading"
-      className="relative obsidian-chapter text-[#efece4] rounded-[26px] mx-2 sm:mx-4 py-24 sm:py-32 overflow-hidden"
+      className="relative obsidian-chapter text-[#efece4] rounded-[26px] mx-2 sm:mx-4 py-12 sm:py-28 overflow-hidden"
     >
       {/* White waves & geometric shapes flowing across the dark Record chapter */}
       <BgField theme="dark" local />
@@ -111,8 +111,8 @@ export function RecordSection() {
         <KineticMarquee words={["academics", "honours", "pytorch", "ib diploma", "ap 5"]} direction="left" speed={18} />
       </div>
 
-      <div className="site-container flex flex-col gap-9 sm:gap-11">
-        <div className="flex flex-col gap-4">
+      <div className="site-container flex flex-col gap-6 sm:gap-11">
+        <div className="flex flex-col gap-3 sm:gap-4">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <h2 id="record-heading" data-record-heading className="section-heading text-[#efece4]">
               record
@@ -219,13 +219,13 @@ export function RecordSection() {
         </article>
 
         {/* Filtered Folio Grid — Translucent Clear Liquid Glass (refraction off on large text panels for locked 60fps) */}
-        <div data-glisse-refraction="off" className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+        <div data-glisse-refraction="off" className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-8">
           {showAcademics && (
-            <div className={`${tab === "academics" ? "lg:col-span-12" : "lg:col-span-6"} flex flex-col gap-6`}>
+            <div className={`${tab === "academics" ? "lg:col-span-12" : "lg:col-span-6"} flex flex-col gap-4 sm:gap-6`}>
               <Glass
                 variant="clear"
-                style={{ borderRadius: 26, padding: "clamp(1.5rem, 2.8vw, 2.2rem)", "--lg-blur": "6px" } as React.CSSProperties}
-                className="flex flex-col gap-6"
+                style={{ borderRadius: 26, padding: "clamp(1.15rem, 2.8vw, 2.2rem)", "--lg-blur": "6px" } as React.CSSProperties}
+                className="flex flex-col gap-4 sm:gap-6"
               >
                 <div className="flex items-center justify-between gap-4">
                   <div>

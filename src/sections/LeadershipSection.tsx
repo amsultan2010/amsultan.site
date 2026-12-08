@@ -58,10 +58,10 @@ export function LeadershipSection() {
       data-chapter="leadership"
       data-theme="light"
       aria-labelledby="leadership-heading"
-      className="relative starlight-chapter py-24 sm:py-32 overflow-hidden"
+      className="relative starlight-chapter py-12 sm:py-28 overflow-hidden"
     >
-      <div className="site-container flex flex-col gap-10">
-        <div className="flex flex-col gap-4">
+      <div className="site-container flex flex-col gap-6 sm:gap-10">
+        <div className="flex flex-col gap-3 sm:gap-4">
           <h2 id="leadership-heading" data-lead-heading className="section-heading text-[#0f0f0e]">
             leadership
           </h2>
@@ -77,7 +77,7 @@ export function LeadershipSection() {
           <div
             className="zc-grid-surface grid grid-cols-1 lg:grid-cols-12 items-stretch"
           >
-            <div className="lg:col-span-5 relative min-h-[18rem] lg:min-h-[25rem] overflow-hidden border-b-2 lg:border-b-0 lg:border-r-2 border-[#0f0f0e] bg-[#220858]">
+            <div className="lg:col-span-5 relative min-h-[11.5rem] sm:min-h-[18rem] lg:min-h-[25rem] overflow-hidden border-b-2 lg:border-b-0 lg:border-r-2 border-[#0f0f0e] bg-[#220858]">
               <img
                 data-zc-img
                 decoding="async"
@@ -89,7 +89,7 @@ export function LeadershipSection() {
               />
             </div>
 
-            <div className="lg:col-span-7 p-6 sm:p-9 lg:p-10 flex flex-col justify-between gap-7" data-theme="dark">
+            <div className="lg:col-span-7 p-4 sm:p-9 lg:p-10 flex flex-col justify-between gap-4 sm:gap-7" data-theme="dark">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="flex items-center gap-4 min-w-0">
                   <img
@@ -149,8 +149,8 @@ export function LeadershipSection() {
           </div>
 
           {/* Crisp lower editorial band: 3 tracks (guest speakers removed) */}
-          <div className="p-6 sm:p-9 lg:p-10 bg-white text-[#0f0f0e] border-t-2 border-[#0f0f0e]">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+          <div className="p-4 sm:p-9 lg:p-10 bg-white text-[#0f0f0e] border-t-2 border-[#0f0f0e]">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
               {Z_COMBINATOR.tracks.map((track, idx) => (
                 <div
                   key={track.num}
@@ -188,14 +188,14 @@ export function LeadershipSection() {
             />
           </div>
 
-          <div data-glisse-refraction="off" className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+          <div data-glisse-refraction="off" className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 lg:gap-8">
             {OTHER_LEADERSHIP.map((item) => (
               <Glass
                 key={item.id}
                 id={item.id}
                 variant="clear"
-                style={{ borderRadius: 26, padding: "clamp(1.5rem, 2.8vw, 2.2rem)" }}
-                className="flex flex-col gap-4"
+                style={{ borderRadius: 26, padding: "clamp(1.15rem, 2.8vw, 2.2rem)" }}
+                className="flex flex-col gap-3 sm:gap-4"
               >
                 <div className="flex flex-col gap-1">
                   <h3 className="font-sans-display font-semibold text-[1.45rem] tracking-[-0.025em] leading-[1.18] text-[#0f0f0e]">
