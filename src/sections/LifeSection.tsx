@@ -121,198 +121,212 @@ export function LifeSection() {
       data-theme="light"
       data-glisse-refraction="off"
       aria-labelledby="life-heading"
-      className="relative starlight-chapter py-24 sm:py-32 overflow-hidden"
+      className="relative starlight-chapter py-12 sm:py-28 overflow-hidden"
     >
-      <div className="site-container flex flex-col gap-16 sm:gap-20">
-        <div className="flex flex-col gap-4">
+      <div className="site-container flex flex-col">
+        <div className="flex flex-col gap-2.5 sm:gap-4 mb-5 sm:mb-9">
           <h2 id="life-heading" data-life-heading className="section-heading text-[#0f0f0e]">
             life
           </h2>
           <span data-life-rule className="section-rule bg-[#0f0f0e]/18" aria-hidden="true" />
         </div>
 
-        {/* Where I've Lived — Edge-to-edge full-bleed skyline postcards with clear Liquid Glass captions */}
-        <div className="flex flex-col gap-6">
-          <h3 className="font-sans-display font-semibold text-[1.45rem] tracking-[-0.025em] text-[#0f0f0e]">
-            where i&apos;ve lived
-          </h3>
-          <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {PLACES.map((place) => (
-              <li
-                key={place.name}
-                className="group relative rounded-[26px] overflow-hidden aspect-[4/4.6] border border-[#0f0f0e]/18 bg-[#121215] shadow-[0_12px_28px_rgba(15,15,14,0.1)]"
-              >
-                <img
-                  decoding="async"
-                  src={place.image}
-                  width={place.width}
-                  height={place.height}
-                  alt={place.alt}
-                  className="absolute inset-0 size-full object-cover photo-zoom"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/75 via-black/32 to-transparent"
-                />
-                <div data-theme="dark" className="absolute inset-x-3 bottom-3">
-                  <Glass
-                    variant="clear"
-                    style={{ borderRadius: 18, padding: "11px 15px" }}
-                    className="flex flex-col gap-0.5"
-                  >
-                    <span className="font-sans-display font-semibold text-[1rem] leading-tight text-white">
-                      {place.name}
-                    </span>
-                    <span className="font-serif-body text-[0.9rem] tabular-nums-strict text-white/86">
-                      {place.years}
-                    </span>
-                  </Glass>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-
-        {/* Where You Can Find Me Besides Riyadh */}
-        <div className="flex flex-col gap-6">
-          <h3 className="font-sans-display font-semibold text-[1.45rem] tracking-[-0.025em] text-[#0f0f0e]">
-            where you can find me besides riyadh
-          </h3>
-          <ul className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {VISITS.map((v) => (
-              <li
-                key={v.city}
-                className="group relative rounded-[26px] overflow-hidden aspect-[16/10.5] border border-[#0f0f0e]/18 bg-[#121215] shadow-[0_12px_26px_rgba(15,15,14,0.09)]"
-              >
-                <img
-                  decoding="async"
-                  src={v.image}
-                  width={v.width}
-                  height={v.height}
-                  alt={v.alt}
-                  className="absolute inset-0 size-full object-cover photo-zoom"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/72 via-black/28 to-transparent"
-                />
-                <div data-theme="dark" className="absolute inset-x-3 bottom-3">
-                  <Glass
-                    variant="clear"
-                    style={{ borderRadius: 18, padding: "10px 15px" }}
-                    className="flex items-baseline justify-between gap-2"
-                  >
-                    <span className="font-sans-display font-semibold text-[1.02rem] text-white">{v.city}</span>
-                    <span className="font-serif-body text-[0.9rem] text-white/85">{v.region}</span>
-                  </Glass>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* Games I Play */}
-        <div className="flex flex-col gap-6">
-          <h3 className="font-sans-display font-semibold text-[1.45rem] tracking-[-0.025em] text-[#0f0f0e]">
-            games i play
-          </h3>
-          <ul className="grid grid-cols-1 md:grid-cols-12 gap-5">
-            {GAMES_PLAYED.map((g) => {
-              const spanClass =
-                g.layout === "wide"
-                  ? "md:col-span-8 aspect-[16/8]"
-                  : g.layout === "tall"
-                    ? "md:col-span-4 md:row-span-2 aspect-[4/5] md:aspect-auto md:h-full"
-                    : "md:col-span-4 aspect-[16/10]";
-              return (
+        <div className="flex flex-col gap-8 sm:gap-16">
+          {/* Where I've Lived — Compact 2x2 mobile grid / 4-col desktop */}
+          <div className="flex flex-col gap-3.5 sm:gap-6">
+            <h3 className="font-sans-display font-semibold text-[1.15rem] sm:text-[1.45rem] tracking-[-0.025em] text-[#0f0f0e]">
+              where i&apos;ve lived
+            </h3>
+            <ol className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
+              {PLACES.map((place) => (
                 <li
-                  key={g.title}
-                  data-poster-reveal
-                  className={`relative rounded-[26px] overflow-hidden border border-[#0f0f0e]/18 bg-[#121215] ${spanClass}`}
+                  key={place.name}
+                  className="group relative rounded-[20px] sm:rounded-[26px] overflow-hidden aspect-[4/4.05] sm:aspect-[4/4.6] border border-[#0f0f0e]/18 bg-[#121215] shadow-[0_10px_24px_rgba(15,15,14,0.1)]"
                 >
                   <img
                     decoding="async"
-                    src={g.image}
-                    width={g.width}
-                    height={g.height}
-                    alt={g.alt}
-                    className="absolute inset-0 size-full object-cover"
+                    src={place.image}
+                    width={place.width}
+                    height={place.height}
+                    alt={place.alt}
+                    className="absolute inset-0 size-full object-cover photo-zoom"
                   />
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/68 via-black/24 to-transparent"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-24 sm:h-32 bg-gradient-to-t from-black/78 via-black/34 to-transparent"
                   />
-                  <div data-theme="dark" className="absolute left-3 bottom-3">
+                  <div data-theme="dark" className="absolute inset-x-2 bottom-2 sm:inset-x-3 sm:bottom-3">
                     <Glass
                       variant="clear"
-                      style={{ borderRadius: 999, padding: "6px 14px" }}
-                      className="font-sans-display font-semibold text-[0.95rem] text-white"
+                      style={{ borderRadius: 15 }}
+                      className="flex flex-col gap-0.5 px-2.5 py-2 sm:px-4 sm:py-2.5"
                     >
-                      {g.title}
+                      <span className="font-sans-display font-semibold text-[0.82rem] sm:text-[1rem] leading-tight text-white truncate">
+                        {place.name}
+                      </span>
+                      <span className="font-serif-body text-[0.72rem] sm:text-[0.9rem] tabular-nums-strict text-white/86 truncate">
+                        {place.years}
+                      </span>
                     </Glass>
                   </div>
                 </li>
-              );
-            })}
-          </ul>
-        </div>
+              ))}
+            </ol>
+          </div>
 
-        {/* Stupid Games I Made */}
-        <div className="flex flex-col gap-6">
-          <h3 className="font-sans-display font-semibold text-[1.45rem] tracking-[-0.025em] text-[#0f0f0e]">
-            stupid games i made
-          </h3>
-          <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {ARCADE_GAMES.map((game) => (
-              <li
-                key={game.title}
-                data-arcade-card
-                className="group relative rounded-[26px] overflow-hidden border border-[#0f0f0e]/18 bg-[#121215] shadow-[0_14px_32px_rgba(15,15,14,0.1)]"
-              >
-                <div className="relative aspect-[16/10.5] overflow-hidden bg-[#0a0a0c]">
-                  <video
-                    muted
-                    loop
-                    playsInline
-                    preload="none"
-                    poster={game.poster}
-                    aria-hidden="true"
-                    data-arcade-loop
+          {/* Where You Can Find Me Besides Riyadh — Compact single-row 3-col grid on mobile */}
+          <div className="flex flex-col gap-3 sm:gap-6">
+            <h3 className="font-sans-display font-semibold text-[1.06rem] sm:text-[1.45rem] tracking-[-0.025em] text-[#0f0f0e]">
+              where you can find me besides riyadh
+            </h3>
+            <ul className="grid grid-cols-3 gap-2 sm:gap-5">
+              {VISITS.map((v) => (
+                <li
+                  key={v.city}
+                  className="group relative rounded-[18px] sm:rounded-[26px] overflow-hidden aspect-[4/4.35] sm:aspect-[16/10.5] border border-[#0f0f0e]/18 bg-[#121215] shadow-[0_10px_22px_rgba(15,15,14,0.09)]"
+                >
+                  <img
+                    decoding="async"
+                    src={v.image}
+                    width={v.width}
+                    height={v.height}
+                    alt={v.alt}
                     className="absolute inset-0 size-full object-cover photo-zoom"
-                  >
-                    <source src={game.video} type="video/mp4" />
-                  </video>
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/68 to-transparent"
                   />
                   <div
-                    data-theme="dark"
-                    className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2"
-                  >
-                    <a
-                      href={game.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-sans-display font-semibold text-[0.98rem] text-white truncate drop-shadow-sm hover:underline underline-offset-4"
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-20 sm:h-28 bg-gradient-to-t from-black/78 via-black/32 to-transparent"
+                  />
+                  <div data-theme="dark" className="absolute inset-x-1.5 bottom-1.5 sm:inset-x-3 sm:bottom-3">
+                    <Glass
+                      variant="clear"
+                      style={{ borderRadius: 13 }}
+                      className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0 sm:gap-2 px-2 py-1.5 sm:px-4 sm:py-2.5"
                     >
-                      {game.title}
-                    </a>
-                    <Button
-                      variant="glass"
-                      size="sm"
-                      icon={<ArrowUpRightIcon />}
-                      onClick={() => window.open(game.href, "_blank", "noopener,noreferrer")}
-                      aria-label={`play ${game.title}`}
-                      className="font-sans-display shrink-0"
-                    >
-                      play
-                    </Button>
+                      <span className="font-sans-display font-semibold text-[0.72rem] sm:text-[1.02rem] leading-tight text-white truncate">
+                        {v.city}
+                      </span>
+                      <span className="font-serif-body text-[0.62rem] sm:text-[0.9rem] leading-tight text-white/82 truncate">
+                        {v.region}
+                      </span>
+                    </Glass>
                   </div>
-                </div>
-              </li>
-            ))}
-          </ul>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Games I Play — Compact 2-col bento on mobile / 12-col editorial bento on desktop */}
+          <div className="flex flex-col gap-3.5 sm:gap-6">
+            <h3 className="font-sans-display font-semibold text-[1.15rem] sm:text-[1.45rem] tracking-[-0.025em] text-[#0f0f0e]">
+              games i play
+            </h3>
+            <ul className="grid grid-cols-2 md:grid-cols-12 gap-2.5 sm:gap-5">
+              {GAMES_PLAYED.map((g) => {
+                const spanClass =
+                  g.layout === "wide"
+                    ? "col-span-2 md:col-span-8 aspect-[16/8.2] md:aspect-[16/8]"
+                    : g.layout === "tall"
+                      ? "col-span-1 md:col-span-4 md:row-span-2 aspect-[4/3.4] md:aspect-auto md:h-full"
+                      : "col-span-1 md:col-span-4 aspect-[4/3.4] md:aspect-[16/10]";
+                return (
+                  <li
+                    key={g.title}
+                    data-poster-reveal
+                    className={`relative rounded-[20px] sm:rounded-[26px] overflow-hidden border border-[#0f0f0e]/18 bg-[#121215] ${spanClass}`}
+                  >
+                    <img
+                      decoding="async"
+                      src={g.image}
+                      width={g.width}
+                      height={g.height}
+                      alt={g.alt}
+                      className="absolute inset-0 size-full object-cover"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-16 sm:h-24 bg-gradient-to-t from-black/72 via-black/26 to-transparent"
+                    />
+                    <div data-theme="dark" className="absolute left-2 bottom-2 sm:left-3 sm:bottom-3 max-w-[calc(100%-1rem)]">
+                      <Glass
+                        variant="clear"
+                        style={{ borderRadius: 999 }}
+                        className="font-sans-display font-semibold text-[0.74rem] sm:text-[0.95rem] text-white truncate px-2.5 py-1 sm:px-3.5 sm:py-1.5"
+                      >
+                        {g.title}
+                      </Glass>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+
+          {/* Random Games I Made — Compact 2x2 mobile grid / 4-col desktop */}
+          <div className="flex flex-col gap-3.5 sm:gap-6">
+            <h3 className="font-sans-display font-semibold text-[1.15rem] sm:text-[1.45rem] tracking-[-0.025em] text-[#0f0f0e]">
+              random games i made
+            </h3>
+            <ul className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
+              {ARCADE_GAMES.map((game) => (
+                <li
+                  key={game.title}
+                  data-arcade-card
+                  className="group relative rounded-[20px] sm:rounded-[26px] overflow-hidden border border-[#0f0f0e]/18 bg-[#121215] shadow-[0_10px_24px_rgba(15,15,14,0.1)]"
+                >
+                  <div className="relative aspect-[4/3.6] sm:aspect-[16/10.5] overflow-hidden bg-[#0a0a0c]">
+                    <video
+                      muted
+                      loop
+                      playsInline
+                      preload="none"
+                      poster={game.poster}
+                      aria-hidden="true"
+                      data-arcade-loop
+                      className="absolute inset-0 size-full object-cover photo-zoom"
+                    >
+                      <source src={game.video} type="video/mp4" />
+                    </video>
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/78 via-black/32 to-transparent"
+                    />
+                    <div
+                      data-theme="dark"
+                      className="absolute inset-x-2 bottom-2 sm:inset-x-3 sm:bottom-3 flex items-center justify-between gap-1.5 sm:gap-2"
+                    >
+                      <a
+                        href={game.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-sans-display font-semibold text-[0.76rem] sm:text-[0.98rem] leading-tight text-white truncate drop-shadow-sm hover:underline underline-offset-4"
+                      >
+                        {game.title}
+                      </a>
+                      <Button
+                        variant="glass"
+                        size="sm"
+                        icon={<ArrowUpRightIcon />}
+                        onClick={() => window.open(game.href, "_blank", "noopener,noreferrer")}
+                        aria-label={`play ${game.title}`}
+                        className="sm:hidden shrink-0"
+                      />
+                      <Button
+                        variant="glass"
+                        size="sm"
+                        icon={<ArrowUpRightIcon />}
+                        onClick={() => window.open(game.href, "_blank", "noopener,noreferrer")}
+                        aria-label={`play ${game.title}`}
+                        className="hidden sm:inline-flex font-sans-display shrink-0"
+                      >
+                        play
+                      </Button>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
     </section>
