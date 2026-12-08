@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -9,10 +9,15 @@ import { attachSpringTilt } from "@/lib/springs";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-export function HeroSection({ onScrollToStory }: { onScrollToStory: () => void }) {
+export function HeroSection({
+  onScrollToStory,
+  onOpenCal,
+}: {
+  onScrollToStory: () => void;
+  onOpenCal: () => void;
+}) {
   const sectionRef = useRef<HTMLElement>(null);
   const portraitTiltRef = useRef<HTMLSpanElement>(null);
-  const [openingCal, setOpeningCal] = useState(false);
 
   useEffect(() => {
     if (!portraitTiltRef.current) return;
@@ -73,12 +78,6 @@ export function HeroSection({ onScrollToStory }: { onScrollToStory: () => void }
     },
     { scope: sectionRef },
   );
-
-  const openCoffeeChat = () => {
-    setOpeningCal(true);
-    window.open(HERO_DATA.calHref, "_blank", "noopener,noreferrer");
-    window.setTimeout(() => setOpeningCal(false), 650);
-  };
 
   return (
     <section
@@ -158,9 +157,8 @@ export function HeroSection({ onScrollToStory }: { onScrollToStory: () => void }
               variant="filled"
               size="lg"
               tint="#0f0f0e"
-              loading={openingCal}
               icon={<CalendarIcon />}
-              onClick={openCoffeeChat}
+              onClick={onOpenCal}
               className="font-sans-display"
             >
               book a coffee chat

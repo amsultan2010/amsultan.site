@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { inject } from "@vercel/analytics";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { BgField } from "@/components/BgField";
+import { CalBookingModal } from "@/components/CalBookingModal";
 import { FloatingGlassDock, type ChapterId } from "@/components/FloatingGlassDock";
 import { LiquidCursor } from "@/components/LiquidCursor";
 import { HeroSection } from "@/sections/HeroSection";
@@ -19,6 +20,14 @@ gsap.registerPlugin(ScrollTrigger);
 export function HomeApp() {
   const lenisRef = useRef<Lenis | null>(null);
   const dockSetterRef = useRef<((id: ChapterId) => void) | null>(null);
+  const [calOpen, setCalOpen] = useState(false);
+
+  const openCalModal = useCallback(() => setCalOpen(true), []);
+
+  useEffect(() => {
+    if (calOpen) lenisRef.current?.stop();
+    else lenisRef.current?.start();
+  }, [calOpen]);
 
   useEffect(() => {
     inject({ mode: import.meta.env.DEV ? "development" : "production" });
@@ -152,13 +161,13 @@ export function HomeApp() {
       <LiquidCursor />
 
       <main id="content" className="relative z-10">
-        <HeroSection onScrollToStory={() => scrollToChapter("about")} />
+        <HeroSection onScrollToStory={() => scrollToChapter("about")} onOpenCal={openCalModal} />
         <StorySection />
         <WorkCinemaSection />
         <LeadershipSection />
         <RecordSection />
         <LifeSection />
-        <FinaleSection onBackToTop={() => scrollToChapter("top")} />
+        <FinaleSection onBackToTop={() => scrollToChapter("top")} onOpenCal={openCalModal} />
       </main>
 
       <FloatingGlassDock
@@ -167,6 +176,8 @@ export function HomeApp() {
         }}
         onNavigate={scrollToChapter}
       />
+
+      <CalBookingModal open={calOpen} onOpenChange={setCalOpen} />
     </>
   );
 }

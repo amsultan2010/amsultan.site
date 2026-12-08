@@ -14,11 +14,17 @@ import {
 } from "@/components/Icons";
 import { KineticMarquee } from "@/components/KineticMarquee";
 import { RiyadhClock } from "@/components/RiyadhClock";
-import { HERO_DATA, SOCIAL_LINKS } from "@/data/portfolio";
+import { SOCIAL_LINKS } from "@/data/portfolio";
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 
-export function FinaleSection({ onBackToTop }: { onBackToTop: () => void }) {
+export function FinaleSection({
+  onBackToTop,
+  onOpenCal,
+}: {
+  onBackToTop: () => void;
+  onOpenCal: () => void;
+}) {
   const sectionRef = useRef<HTMLDivElement>(null);
 
   useGSAP(
@@ -46,10 +52,6 @@ export function FinaleSection({ onBackToTop }: { onBackToTop: () => void }) {
     },
     { scope: sectionRef },
   );
-
-  const openCal = () => {
-    window.open(HERO_DATA.calHref, "_blank", "noopener,noreferrer");
-  };
 
   return (
     <div
@@ -82,15 +84,14 @@ export function FinaleSection({ onBackToTop }: { onBackToTop: () => void }) {
 
           {/* Apple-Grade Spring-Physics Liquid Glass Slide-to-Book */}
           <div className="w-full flex flex-col items-center gap-6 pt-2">
-            <GlassSlideToBook onConfirm={openCal} />
+            <GlassSlideToBook confirmedLabel="opening booking…" onConfirm={onOpenCal} />
 
-            {/* Crisp Monochrome Secondary Actions: Direct Cal Link + /links Page */}
+            {/* Crisp Monochrome Secondary Actions: Embedded Booking Modal + /links Page */}
             <div className="flex flex-wrap items-center justify-center gap-3.5 pt-1">
-              <a
-                href={HERO_DATA.calHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group inline-flex items-center gap-2.5 rounded-full bg-[#efece4] text-[#0a0a0c] px-6 py-3 font-sans-display font-semibold text-[0.98rem] transition-transform duration-150 active:scale-[0.97] hover:bg-white"
+              <button
+                type="button"
+                onClick={onOpenCal}
+                className="group inline-flex items-center gap-2.5 rounded-full bg-[#efece4] text-[#0a0a0c] px-6 py-3 font-sans-display font-semibold text-[0.98rem] cursor-pointer transition-transform duration-150 active:scale-[0.97] hover:bg-white"
               >
                 <span className="size-4 inline-flex items-center justify-center">
                   <CalendarIcon />
@@ -99,7 +100,7 @@ export function FinaleSection({ onBackToTop }: { onBackToTop: () => void }) {
                 <span className="size-4 inline-flex items-center justify-center transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
                   <ArrowUpRightIcon />
                 </span>
-              </a>
+              </button>
 
               <a href="/links" className="group outline-none">
                 <Glass
