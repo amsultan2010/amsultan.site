@@ -49,7 +49,16 @@ export function NotFoundApp() {
         <div className="site-container max-w-[40rem] my-auto py-12">
           <Glass
             variant="clear"
-            style={{ borderRadius: 26, padding: "clamp(2rem, 4vw, 3rem)" }}
+            style={
+              {
+                borderRadius: 26,
+                padding: "clamp(2rem, 4vw, 3rem)",
+                "--lg-glass-clear": "rgb(255 255 255 / 0.10)",
+                "--lg-blur": "1px",
+                "--lg-saturate": 1.8,
+                "--lg-rim-shine": 1,
+              } as React.CSSProperties
+            }
             className="flex flex-col items-start gap-5"
           >
             <h1 className="section-heading text-[#0f0f0e]">page not found</h1>
