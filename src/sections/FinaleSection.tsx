@@ -118,7 +118,7 @@ export function FinaleSection({
         </div>
       </section>
 
-      {/* Colophon with Real Brand Logos (LinkedIn, GitHub, X, Instagram) + Resume & Links in Liquid Glass */}
+      {/* Colophon with Real Brand Logos (LinkedIn, GitHub, X, Instagram) in Liquid Glass */}
       <footer className="relative z-10 pt-10 border-t border-white/12">
         <div className="site-container flex flex-col items-center gap-7">
           <nav aria-label="elsewhere" className="max-w-full">
@@ -137,40 +137,23 @@ export function FinaleSection({
               }
               className="flex flex-wrap items-center justify-center gap-1 sm:gap-1.5"
             >
-              {SOCIAL_LINKS.map((item, idx) => (
-                <span key={item.label} className="inline-flex items-center">
-                  {idx === 2 && (
-                    <span
-                      aria-hidden="true"
-                      className="hidden sm:inline-block w-px h-5 bg-white/18 mx-1.5"
-                    />
-                  )}
-                  <a
-                    href={item.href}
-                    target={item.external ? "_blank" : undefined}
-                    rel={item.external ? "noopener noreferrer" : undefined}
-                    className="inline-flex items-center gap-2 rounded-full px-3.5 py-2 font-sans-display font-medium text-[0.9375rem] text-[#efece4]/92 hover:text-white hover:bg-white/12 active:scale-[0.97] transition-[background-color,color,transform] duration-150"
-                  >
-                    {"icon" in item && item.icon ? (
-                      <img
-                        src={item.icon}
-                        alt=""
-                        width={20}
-                        height={20}
-                        className="size-4 sm:size-[18px] rounded-[4px] object-cover shrink-0"
-                      />
-                    ) : item.kind === "resume" ? (
-                      <span className="size-4 inline-flex items-center justify-center shrink-0">
-                        <ResumeDocIcon />
-                      </span>
-                    ) : (
-                      <span className="size-4 inline-flex items-center justify-center shrink-0">
-                        <LinkChainIcon />
-                      </span>
-                    )}
-                    <span>{item.label}</span>
-                  </a>
-                </span>
+              {SOCIAL_LINKS.map((item) => (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full px-3 sm:px-3.5 py-2 font-sans-display font-medium text-[0.88rem] sm:text-[0.9375rem] text-[#efece4]/92 hover:text-white hover:bg-white/12 active:scale-[0.97] transition-[background-color,color,transform] duration-150"
+                >
+                  <img
+                    src={item.icon}
+                    alt=""
+                    width={20}
+                    height={20}
+                    className="size-4 sm:size-[18px] rounded-[4px] object-cover shrink-0"
+                  />
+                  <span>{item.label}</span>
+                </a>
               ))}
             </Glass>
           </nav>
