@@ -25,19 +25,21 @@
   --downforce-neon: #c6de41;
   --zc-purple: #5e0fea;
 
-  /* Glisse Liquid Glass theme tokens — calibrated real liquid glass sweet spot */
+  /* Glisse Liquid Glass theme tokens — crystal-clear optical refraction with luminous rim */
   --lg-fill: #0f0f0e;
-  --lg-glass: rgb(255 255 255 / 0.34);
-  --lg-glass-active: rgb(255 255 255 / 0.48);
-  --lg-glass-clear: rgb(255 255 255 / 0.28);
-  --lg-glass-clear-active: rgb(255 255 255 / 0.42);
-  --lg-field-glass: rgb(255 255 255 / 0.32);
-  --lg-field-glass-active: rgb(255 255 255 / 0.46);
-  --lg-blur: 5px;
-  --lg-glass-bend: 1.45;
-  --lg-glass-dispersion: 0;
+  --lg-glass: rgb(255 255 255 / 0.16);
+  --lg-glass-active: rgb(255 255 255 / 0.28);
+  --lg-glass-clear: rgb(255 255 255 / 0.10);
+  --lg-glass-clear-active: rgb(255 255 255 / 0.22);
+  --lg-field-glass: rgb(255 255 255 / 0.15);
+  --lg-field-glass-active: rgb(255 255 255 / 0.28);
+  --lg-blur: 2px;
+  --lg-saturate: 1.75;
+  --lg-glass-bend: 1.75;
+  --lg-glass-dispersion: 0.35;
   --lg-corner-shape: round;
   --lg-rim-shine: 1;
+  --lg-edge: rgb(255 255 255 / 0.45);
 
   /* 2-family typography: Google Sans + Anthropic Serif */
   --sans: "Google Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
@@ -65,26 +67,38 @@
 
 [data-theme="light"] {
   --lg-fill: #0f0f0e;
-  --lg-glass: rgb(255 255 255 / 0.34);
-  --lg-glass-active: rgb(255 255 255 / 0.48);
-  --lg-glass-clear: rgb(255 255 255 / 0.28);
-  --lg-field-glass: rgb(255 255 255 / 0.32);
-  --lg-field-glass-active: rgb(255 255 255 / 0.46);
+  --lg-glass: rgb(255 255 255 / 0.16);
+  --lg-glass-active: rgb(255 255 255 / 0.28);
+  --lg-glass-clear: rgb(255 255 255 / 0.10);
+  --lg-glass-clear-active: rgb(255 255 255 / 0.22);
+  --lg-field-glass: rgb(255 255 255 / 0.15);
+  --lg-field-glass-active: rgb(255 255 255 / 0.28);
   --lg-tab-well: transparent;
-  --lg-blur: 5px;
-  --lg-glass-bend: 1.45;
+  --lg-blur: 2px;
+  --lg-saturate: 1.75;
+  --lg-glass-bend: 1.75;
+  --lg-glass-dispersion: 0.35;
+  --lg-rim-shine: 1;
+  --lg-edge: rgb(255 255 255 / 0.45);
 }
 
 [data-theme="dark"] {
   --lg-fill: #efece4;
-  --lg-glass: rgb(255 255 255 / 0.18);
-  --lg-glass-active: rgb(255 255 255 / 0.30);
-  --lg-glass-clear: rgb(255 255 255 / 0.16);
-  --lg-field-glass: rgb(255 255 255 / 0.18);
-  --lg-field-glass-active: rgb(255 255 255 / 0.30);
+  --lg-glass: rgb(255 255 255 / 0.08);
+  --lg-glass-active: rgb(255 255 255 / 0.16);
+  --lg-glass-clear: rgb(255 255 255 / 0.055);
+  --lg-glass-clear-active: rgb(255 255 255 / 0.14);
+  --lg-field-glass: rgb(255 255 255 / 0.08);
+  --lg-field-glass-active: rgb(255 255 255 / 0.16);
+  --lg-segment-thumb: rgb(255 255 255 / 0.16);
+  --lg-segment-label: #ffffff;
   --lg-tab-well: transparent;
-  --lg-blur: 5px;
-  --lg-glass-bend: 1.45;
+  --lg-blur: 2px;
+  --lg-saturate: 1.8;
+  --lg-glass-bend: 1.75;
+  --lg-glass-dispersion: 0.35;
+  --lg-rim-shine: 1;
+  --lg-edge: rgb(255 255 255 / 0.22);
 }
 
 @layer base {
@@ -537,8 +551,8 @@ a.bio-inline:active {
    preserving native GPU frost, saturation, translucency, and Glisse's lit rim.
    Full live optical refraction restores automatically once scrolling settles. */
 html.is-scrolling .lg-glass {
-  -webkit-backdrop-filter: blur(var(--lg-blur, 5px)) var(--lg-finish, saturate(1.5)) !important;
-  backdrop-filter: blur(var(--lg-blur, 5px)) var(--lg-finish, saturate(1.5)) !important;
+  -webkit-backdrop-filter: blur(var(--lg-blur, 2px)) var(--lg-finish, saturate(1.75)) !important;
+  backdrop-filter: blur(var(--lg-blur, 2px)) var(--lg-finish, saturate(1.75)) !important;
 }
 
 /* Reduced motion overrides */
