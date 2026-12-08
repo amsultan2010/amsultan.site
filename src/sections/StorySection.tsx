@@ -91,7 +91,7 @@ export function StorySection() {
         className="relative pt-4 pb-12 sm:py-28 flex flex-col justify-center"
       >
         <div
-          className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 flex flex-col gap-2 opacity-[0.075] text-[#0f0f0e]"
+          className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 flex flex-col gap-2 opacity-[0.11] text-[#0f0f0e]"
         >
           <KineticMarquee words={["learning", "building", "growing", "working"]} direction="left" speed={18} />
           <KineticMarquee words={["z combinator", "crosscode", "downforce", "cycls", "fschoolai"]} direction="right" speed={16} />
@@ -138,10 +138,19 @@ export function StorySection() {
             </p>
           </div>
 
-          <div data-glisse-refraction="off" className="lg:col-span-5">
+          <div className="lg:col-span-5">
             <Glass
               variant="clear"
-              style={{ borderRadius: 26, padding: "clamp(1.2rem, 3vw, 2.35rem)" }}
+              style={
+                {
+                  borderRadius: 26,
+                  padding: "clamp(1.2rem, 3vw, 2.35rem)",
+                  "--lg-glass-clear": "rgb(255 255 255 / 0.09)",
+                  "--lg-blur": "1px",
+                  "--lg-saturate": 1.8,
+                  "--lg-rim-shine": 1,
+                } as React.CSSProperties
+              }
             >
               <ul className="flex flex-col gap-4 sm:gap-7">
                 {STORY_FACTS.map((fact, idx) => (

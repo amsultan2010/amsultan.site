@@ -42,7 +42,16 @@ export function ResumeApp() {
 
           <Glass
             variant="clear"
-            style={{ borderRadius: 26, padding: "clamp(1.5rem, 3vw, 2.25rem)" }}
+            style={
+              {
+                borderRadius: 26,
+                padding: "clamp(1.5rem, 3vw, 2.25rem)",
+                "--lg-glass-clear": "rgb(255 255 255 / 0.10)",
+                "--lg-blur": "1px",
+                "--lg-saturate": 1.8,
+                "--lg-rim-shine": 1,
+              } as React.CSSProperties
+            }
             className="flex flex-col gap-5"
           >
             <div className="flex flex-wrap items-center justify-between gap-4">

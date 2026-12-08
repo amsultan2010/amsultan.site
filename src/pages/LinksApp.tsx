@@ -67,7 +67,7 @@ export function LinksApp() {
         className="relative z-10 min-h-[100dvh] flex items-center justify-center px-4 py-14 overflow-hidden"
       >
         <div
-          className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 opacity-[0.06] text-[#0f0f0e]"
+          className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 opacity-[0.10] text-[#0f0f0e]"
         >
           <KineticMarquee words={["abdullah sultan", "links", "riyadh", "ml/rl"]} direction="left" speed={14} />
         </div>
@@ -107,7 +107,7 @@ export function LinksApp() {
                   href={item.href}
                   target={item.external ? "_blank" : undefined}
                   rel={item.external ? "noopener noreferrer" : undefined}
-                  className="block group outline-none"
+                  className="block group outline-none rounded-full focus-visible:ring-2 focus-visible:ring-[#0f0f0e] focus-visible:ring-offset-2 focus-visible:ring-offset-[#efece4]"
                 >
                   <Glass
                     variant="clear"
@@ -117,10 +117,11 @@ export function LinksApp() {
                         borderRadius: 999,
                         padding: "13px 20px",
                         color: "#0f0f0e",
-                        "--lg-glass-clear": item.primary ? "rgb(255 255 255 / 0.44)" : "rgb(255 255 255 / 0.30)",
-                        "--lg-glass": item.primary ? "rgb(255 255 255 / 0.44)" : "rgb(255 255 255 / 0.30)",
-                        "--lg-blur": "4px",
-                        "--lg-glass-bend": 1.55,
+                        "--lg-glass-clear": item.primary ? "rgb(255 255 255 / 0.16)" : "rgb(255 255 255 / 0.10)",
+                        "--lg-glass": item.primary ? "rgb(255 255 255 / 0.16)" : "rgb(255 255 255 / 0.10)",
+                        "--lg-blur": "1.5px",
+                        "--lg-saturate": 1.85,
+                        "--lg-glass-bend": 1.75,
                         "--lg-glass-dispersion": 0.45,
                         "--lg-rim-shine": 1,
                       } as React.CSSProperties

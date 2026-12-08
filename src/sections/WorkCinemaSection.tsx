@@ -17,23 +17,28 @@ const THEME_STYLES: Record<
   {
     border: string;
     accentDot: string;
+    scrim: string;
   }
 > = {
   cycls: {
     border: "border-white/18",
     accentDot: "bg-[#efece4]",
+    scrim: "from-black/30 via-black/8 to-transparent",
   },
   fschoolai: {
     border: "border-[#38bdf8]/35",
     accentDot: "bg-[#38bdf8]",
+    scrim: "from-black/44 via-black/14 to-transparent",
   },
   crosscode: {
     border: "border-white/24",
     accentDot: "bg-white",
+    scrim: "from-black/32 via-black/8 to-transparent",
   },
   downforce: {
     border: "border-[#c6de41]/40",
     accentDot: "bg-[#c6de41]",
+    scrim: "from-black/40 via-black/12 to-transparent",
   },
 };
 
@@ -181,7 +186,7 @@ export function WorkCinemaSection() {
       <BgField theme="dark" local />
 
       <div
-        className="pointer-events-none absolute inset-x-0 top-24 opacity-[0.06] text-[#efece4] z-[1]"
+        className="pointer-events-none absolute inset-x-0 top-24 opacity-[0.10] text-[#efece4] z-[1]"
       >
         <KineticMarquee
           words={["work", "shipped", "cycls", "fschoolai", "crosscode", "downforce"]}
@@ -245,71 +250,98 @@ export function WorkCinemaSection() {
                       />
                       <div
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/88 via-black/42 to-black/10"
+                        className={`pointer-events-none absolute inset-0 bg-gradient-to-t ${s.scrim}`}
                       />
 
-                      {/* Spacer keeps the top artwork completely clear and readable */}
-                      <div aria-hidden="true" className="min-h-[8.5rem] sm:min-h-[15rem]" />
+                      {/* Spacer keeps the upper artwork open and unobstructed */}
+                      <div aria-hidden="true" className="min-h-[9.5rem] sm:min-h-[14.5rem]" />
 
-                      {/* Crystal-clear monochrome Glisse Liquid Glass dock floating over the full-bleed artwork */}
+                      {/* Crystal-clear Glisse Liquid Glass floating cluster (unstacked controls, real rim refraction) */}
                       <div
                         data-theme="dark"
-                        data-glisse-refraction="off"
-                        className="relative mx-2.5 sm:mx-5 mb-2.5 sm:mb-5 z-10"
+                        className="relative mx-2.5 sm:mx-5 mb-2.5 sm:mb-5 z-10 flex flex-col gap-2 sm:gap-2.5"
                       >
+                        <div className="flex items-center justify-between gap-2.5 sm:gap-3">
+                          <Glass
+                            variant="clear"
+                            style={
+                              {
+                                borderRadius: 20,
+                                padding: "8px 14px 8px 10px",
+                                "--lg-glass-clear": "rgb(14 14 18 / 0.16)",
+                                "--lg-blur": "1.5px",
+                                "--lg-saturate": 1.9,
+                                "--lg-glass-bend": 1.85,
+                                "--lg-glass-dispersion": 0.4,
+                                "--lg-rim-shine": 1,
+                              } as React.CSSProperties
+                            }
+                            className="flex items-center gap-2.5 sm:gap-3 min-w-0 max-w-full"
+                          >
+                            <img
+                              src={item.icon}
+                              alt=""
+                              width={56}
+                              height={56}
+                              className="size-8 sm:size-11 rounded-[9px] sm:rounded-[11px] object-cover border border-white/25 shrink-0"
+                            />
+                            <div className="min-w-0">
+                              <h3 className="font-sans-display font-semibold text-[1.08rem] sm:text-[1.55rem] leading-[1.1] tracking-[-0.03em] text-white [text-shadow:0_1px_10px_rgba(0,0,0,0.55)] truncate">
+                                <a
+                                  href={item.href}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="hover:underline underline-offset-4"
+                                >
+                                  {item.name}
+                                </a>
+                              </h3>
+                              <p className="font-serif-body text-[0.72rem] sm:text-[0.9rem] text-[#efece4]/90 [text-shadow:0_1px_8px_rgba(0,0,0,0.6)] truncate">
+                                {item.role}
+                              </p>
+                            </div>
+                          </Glass>
+
+                          <Button
+                            variant="glass"
+                            size="md"
+                            icon={<ArrowUpRightIcon />}
+                            onClick={() => window.open(item.href, "_blank", "noopener,noreferrer")}
+                            aria-label={`visit ${item.name}`}
+                            style={
+                              {
+                                "--lg-field-glass": "rgb(14 14 18 / 0.20)",
+                                "--lg-field-glass-active": "rgb(14 14 18 / 0.34)",
+                                "--lg-blur": "1.5px",
+                                "--lg-saturate": 1.9,
+                                "--lg-glass-bend": 1.85,
+                                "--lg-glass-dispersion": 0.4,
+                                "--lg-rim-shine": 1,
+                              } as React.CSSProperties
+                            }
+                            className="font-sans-display shrink-0"
+                          >
+                            visit
+                          </Button>
+                        </div>
+
                         <Glass
                           variant="clear"
                           style={
                             {
                               borderRadius: 20,
-                              padding: "clamp(0.95rem, 2.2vw, 1.7rem)",
-                              "--lg-glass": "rgb(18 18 22 / 0.34)",
-                              "--lg-glass-clear": "rgb(18 18 22 / 0.34)",
-                              "--lg-blur": "14px",
+                              padding: "clamp(0.75rem, 1.4vw, 0.95rem) clamp(0.95rem, 1.8vw, 1.25rem)",
+                              "--lg-glass-clear": "rgb(14 14 18 / 0.20)",
+                              "--lg-blur": "2px",
+                              "--lg-saturate": 1.85,
+                              "--lg-glass-bend": 1.8,
+                              "--lg-glass-dispersion": 0.35,
                               "--lg-rim-shine": 1,
-                              boxShadow:
-                                "inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 14px 36px rgba(0, 0, 0, 0.36)",
                             } as React.CSSProperties
                           }
-                          className="flex flex-col gap-3 sm:gap-4"
+                          className="w-full sm:max-w-[43rem]"
                         >
-                          <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
-                            <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
-                              <img
-                                src={item.icon}
-                                alt=""
-                                width={56}
-                                height={56}
-                                className="size-9 sm:size-12 rounded-[10px] sm:rounded-[12px] object-cover border border-white/20 shrink-0"
-                              />
-                              <div className="min-w-0">
-                                <h3 className="font-sans-display font-semibold text-[1.15rem] sm:text-[1.7rem] leading-[1.12] tracking-[-0.03em] text-white">
-                                  <a
-                                    href={item.href}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="hover:underline underline-offset-4"
-                                  >
-                                    {item.name}
-                                  </a>
-                                </h3>
-                                <p className="font-serif-body text-[0.82rem] sm:text-[0.9375rem] text-[#efece4]/78">{item.role}</p>
-                              </div>
-                            </div>
-
-                            <Button
-                              variant="glass"
-                              size="sm"
-                              icon={<ArrowUpRightIcon />}
-                              onClick={() => window.open(item.href, "_blank", "noopener,noreferrer")}
-                              aria-label={`visit ${item.name}`}
-                              className="font-sans-display"
-                            >
-                              visit
-                            </Button>
-                          </div>
-
-                          <ul className="flex flex-col gap-1.5 sm:gap-2 font-serif-body text-[0.88rem] sm:text-[1.06rem] leading-[1.42] sm:leading-[1.48] text-[#efece4]/94">
+                          <ul className="flex flex-col gap-1 sm:gap-1.5 font-serif-body text-[0.84rem] sm:text-[0.94rem] leading-[1.36] sm:leading-[1.4] text-white [text-shadow:0_1px_10px_rgba(0,0,0,0.65)]">
                             {item.points.map((pt, idx) => (
                               <li key={idx} className="flex items-baseline gap-2.5">
                                 <span

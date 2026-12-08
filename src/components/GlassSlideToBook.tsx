@@ -65,12 +65,20 @@ export function GlassSlideToBook({
       thumbRef.current.style.transform = `translate3d(${s.x.toFixed(2)}px, 0, 0) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
     }
     if (trailRef.current) {
-      const fillW = s.confirmed ? s.maxTravel + THUMB + PAD * 2 : Math.max(0, s.x + THUMB * 0.65 + PAD);
+      const clampedX = Math.max(0, s.x);
+      const stretchExtra = Math.max(0, (sx - 1) * THUMB * 0.5);
+      const fillW = s.confirmed
+        ? s.maxTravel + THUMB + PAD * 2
+        : Math.min(s.maxTravel + THUMB + PAD * 2, clampedX + THUMB + PAD * 2 + stretchExtra);
       trailRef.current.style.width = `${fillW.toFixed(1)}px`;
-      trailRef.current.style.opacity = s.confirmed ? "1" : `${(0.18 + progress * 0.82).toFixed(3)}`;
+      trailRef.current.style.opacity = s.confirmed
+        ? "1"
+        : progress > 0.005 || s.dragging
+          ? `${Math.min(1, 0.14 + progress * 0.86).toFixed(3)}`
+          : "0";
     }
     if (sheenRef.current) {
-      sheenRef.current.style.transform = `translate3d(${(s.x + THUMB * 0.5).toFixed(1)}px, 0, 0)`;
+      sheenRef.current.style.transform = `translate3d(${(PAD + s.x + THUMB * 0.5).toFixed(1)}px, 0, 0)`;
       sheenRef.current.style.opacity = s.dragging || progress > 0.04 ? `${Math.min(1, 0.35 + progress * 0.65).toFixed(3)}` : "0";
     }
     if (labelRef.current) {
@@ -95,21 +103,24 @@ export function GlassSlideToBook({
       const dt = Math.min(0.032, Math.max(0.001, (now - s.lastTime) / 1000));
       s.lastTime = now;
 
-      // Damped harmonic spring for position
+      // Sub-step damped harmonic springs (dt <= 0.008s) so high-stiffness drag stays unconditionally stable at any frame rate
       const omega = s.dragging ? 44 : s.confirmed ? 24 : 18;
       const zeta = s.dragging ? 0.92 : s.confirmed ? 0.86 : 0.74;
-      const dx = s.x - s.targetX;
-      const ax = -omega * omega * dx - 2 * zeta * omega * s.v;
-      s.v += ax * dt;
-      s.x += s.v * dt;
-
-      // Damped harmonic spring for swell scale
       const sOmega = 26;
       const sZeta = 0.78;
-      const ds = s.scale - s.targetScale;
-      const as = -sOmega * sOmega * ds - 2 * sZeta * sOmega * s.scaleV;
-      s.scaleV += as * dt;
-      s.scale += s.scaleV * dt;
+      const steps = Math.max(1, Math.ceil(dt / 0.008));
+      const h = dt / steps;
+      for (let i = 0; i < steps; i++) {
+        const dx = s.x - s.targetX;
+        const ax = -omega * omega * dx - 2 * zeta * omega * s.v;
+        s.v += ax * h;
+        s.x += s.v * h;
+
+        const ds = s.scale - s.targetScale;
+        const as = -sOmega * sOmega * ds - 2 * sZeta * sOmega * s.scaleV;
+        s.scaleV += as * h;
+        s.scale += s.scaleV * h;
+      }
 
       paint();
 
@@ -287,10 +298,12 @@ export function GlassSlideToBook({
             borderRadius: 999,
             height: TRACK_H,
             padding: PAD,
-            "--lg-glass": "rgb(255 255 255 / 0.16)",
-            "--lg-glass-clear": "rgb(255 255 255 / 0.16)",
-            "--lg-blur": "6px",
-            "--lg-glass-bend": 1.55,
+            "--lg-glass": "rgb(255 255 255 / 0.06)",
+            "--lg-glass-clear": "rgb(255 255 255 / 0.06)",
+            "--lg-blur": "1.5px",
+            "--lg-saturate": 1.85,
+            "--lg-glass-bend": 1.75,
+            "--lg-glass-dispersion": 0.35,
             "--lg-corner-shape": "round",
             "--lg-rim-shine": 1,
             boxShadow:
@@ -403,13 +416,13 @@ export function GlassSlideToBook({
                 width: THUMB,
                 height: THUMB,
                 borderRadius: "50%",
-                "--lg-glass": "rgb(255 255 255 / 0.32)",
-                "--lg-glass-clear": "rgb(255 255 255 / 0.32)",
+                "--lg-glass": "rgb(255 255 255 / 0.12)",
+                "--lg-glass-clear": "rgb(255 255 255 / 0.12)",
                 "--lg-blur": "0.5px",
                 "--lg-glass-depth": 1,
-                "--lg-glass-zoom": 1.32,
-                "--lg-glass-bend": 1.85,
-                "--lg-glass-dispersion": 0.5,
+                "--lg-glass-zoom": 1.38,
+                "--lg-glass-bend": 1.95,
+                "--lg-glass-dispersion": 0.55,
                 "--lg-corner-shape": "round",
                 "--lg-rim-shine": 1,
                 boxShadow:

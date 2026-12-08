@@ -22,13 +22,13 @@ function buildWaveTileUri(isDark: boolean): string {
   const amp = 28;
   const strokes = isDark
     ? [
-        { color: "rgba(239,236,228,0.17)", width: 1.35 },
-        { color: "rgba(239,236,228,0.12)", width: 1.15 },
-        { color: "rgba(239,236,228,0.08)", width: 1.0 },
+        { color: "rgba(239,236,228,0.24)", width: 1.4 },
+        { color: "rgba(239,236,228,0.17)", width: 1.2 },
+        { color: "rgba(239,236,228,0.11)", width: 1.0 },
       ]
     : [
-        { color: "rgba(15,15,14,0.16)", width: 1.35 },
-        { color: "rgba(68,67,64,0.12)", width: 1.15 },
+        { color: "rgba(15,15,14,0.18)", width: 1.35 },
+        { color: "rgba(68,67,64,0.13)", width: 1.15 },
         { color: "rgba(90,88,83,0.09)", width: 1.0 },
       ];
 
@@ -82,7 +82,7 @@ function buildShapeTileUri(isDark: boolean): string {
       : darkStroke
         ? "#0f0f0e"
         : "#444340";
-    const alpha = (isDark ? 0.24 + depth * 0.2 : 0.26 + depth * 0.22).toFixed(2);
+    const alpha = (isDark ? 0.30 + depth * 0.24 : 0.28 + depth * 0.22).toFixed(2);
     const size =
       type === "dot"
         ? 11 + rand() * 7

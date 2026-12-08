@@ -63,7 +63,7 @@ export function FinaleSection({
       {/* Crisp white waves & geometric shapes flowing across the Finale & Footer */}
       <BgField theme="dark" local />
 
-      <div className="pointer-events-none absolute inset-x-0 top-16 flex flex-col gap-3 opacity-[0.06] text-[#efece4] z-[1]">
+      <div className="pointer-events-none absolute inset-x-0 top-16 flex flex-col gap-3 opacity-[0.11] text-[#efece4] z-[1]">
         <KineticMarquee words={["coffee chat", "riyadh", "cal.com", "let's talk"]} direction="left" speed={18} />
       </div>
 
@@ -100,11 +100,25 @@ export function FinaleSection({
                 </span>
               </a>
 
-              <a href="/links" className="group outline-none">
+              <a
+                href="/links"
+                className="group outline-none rounded-full focus-visible:ring-2 focus-visible:ring-[#efece4] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0c]"
+              >
                 <Glass
                   variant="clear"
                   interactive
-                  style={{ borderRadius: 999, padding: "11px 22px" }}
+                  style={
+                    {
+                      borderRadius: 999,
+                      padding: "11px 22px",
+                      "--lg-glass-clear": "rgb(255 255 255 / 0.07)",
+                      "--lg-blur": "1px",
+                      "--lg-saturate": 1.85,
+                      "--lg-glass-bend": 1.8,
+                      "--lg-glass-dispersion": 0.4,
+                      "--lg-rim-shine": 1,
+                    } as React.CSSProperties
+                  }
                   className="inline-flex items-center gap-2 font-sans-display font-medium text-[0.98rem] text-[#efece4]"
                 >
                   <span className="size-4 inline-flex items-center justify-center">
@@ -128,10 +142,12 @@ export function FinaleSection({
                 {
                   borderRadius: 999,
                   padding: "6px 10px",
-                  "--lg-glass": "rgb(255 255 255 / 0.16)",
-                  "--lg-glass-clear": "rgb(255 255 255 / 0.16)",
-                  "--lg-blur": "6px",
-                  "--lg-glass-bend": 1.45,
+                  "--lg-glass": "rgb(255 255 255 / 0.065)",
+                  "--lg-glass-clear": "rgb(255 255 255 / 0.065)",
+                  "--lg-blur": "1.5px",
+                  "--lg-saturate": 1.85,
+                  "--lg-glass-bend": 1.75,
+                  "--lg-glass-dispersion": 0.4,
                   "--lg-rim-shine": 1,
                 } as React.CSSProperties
               }

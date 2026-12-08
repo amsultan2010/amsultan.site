@@ -120,6 +120,16 @@ export function LeadershipSection() {
                   icon={<ArrowUpRightIcon />}
                   onClick={() => window.open(Z_COMBINATOR.href, "_blank", "noopener,noreferrer")}
                   aria-label="visit zcombinator.club"
+                  style={
+                    {
+                      "--lg-field-glass": "rgb(255 255 255 / 0.10)",
+                      "--lg-field-glass-active": "rgb(255 255 255 / 0.22)",
+                      "--lg-blur": "1px",
+                      "--lg-glass-bend": 1.85,
+                      "--lg-glass-dispersion": 0.45,
+                      "--lg-rim-shine": 1,
+                    } as React.CSSProperties
+                  }
                   className="font-sans-display"
                 >
                   {Z_COMBINATOR.displayUrl}
@@ -128,7 +138,18 @@ export function LeadershipSection() {
 
               <Glass
                 variant="clear"
-                style={{ borderRadius: 20, padding: "clamp(1.25rem, 2.2vw, 1.65rem)" }}
+                style={
+                  {
+                    borderRadius: 20,
+                    padding: "clamp(1.25rem, 2.2vw, 1.65rem)",
+                    "--lg-glass-clear": "rgb(255 255 255 / 0.07)",
+                    "--lg-blur": "0.5px",
+                    "--lg-glass-bend": 1.9,
+                    "--lg-glass-dispersion": 0.45,
+                    "--lg-saturate": 1.8,
+                    "--lg-rim-shine": 1,
+                  } as React.CSSProperties
+                }
               >
                 <p className="font-serif-body font-light text-[clamp(1.15rem,1.7vw,1.38rem)] leading-[1.46] text-white text-pretty">
                   {Z_COMBINATOR.lede}
@@ -186,7 +207,7 @@ export function LeadershipSection() {
         {/* Secondary Leadership: swipeable peek deck on mobile / 2-col spread on desktop */}
         <div className="relative py-2 sm:py-4">
           <div
-            className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 opacity-[0.065] text-[#0f0f0e]"
+            className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 opacity-[0.105] text-[#0f0f0e]"
           >
             <KineticMarquee
               words={["community", "teaching", "alphafold", "robotics", "mentoring"]}
@@ -201,7 +222,6 @@ export function LeadershipSection() {
           </div>
 
           <div
-            data-glisse-refraction="off"
             className="relative z-10 flex md:grid md:grid-cols-2 overflow-x-auto md:overflow-visible snap-x snap-mandatory gap-3 md:gap-6 lg:gap-8 no-scrollbar pb-1 md:pb-0"
           >
             {OTHER_LEADERSHIP.map((item) => (
@@ -209,7 +229,15 @@ export function LeadershipSection() {
                 key={item.id}
                 id={item.id}
                 variant="clear"
-                style={{ borderRadius: 24 }}
+                style={
+                  {
+                    borderRadius: 24,
+                    "--lg-glass-clear": "rgb(255 255 255 / 0.09)",
+                    "--lg-blur": "1px",
+                    "--lg-saturate": 1.8,
+                    "--lg-rim-shine": 1,
+                  } as React.CSSProperties
+                }
                 className="w-[82vw] md:w-auto shrink-0 snap-center p-4 sm:p-8 flex flex-col gap-2.5 sm:gap-4"
               >
                 <div className="flex flex-col gap-0.5 sm:gap-1">
