@@ -66,8 +66,12 @@ export function HomeApp() {
       scrollIdleTimer = window.setTimeout(() => {
         isScrollingClass = false;
         document.documentElement.classList.remove("is-scrolling");
-      }, 140);
+      }, 340);
     };
+
+    // Preemptively enter scroll fast-path on wheel/touch before the first Lenis frame paints
+    window.addEventListener("wheel", markScrolling, { passive: true });
+    window.addEventListener("touchmove", markScrolling, { passive: true });
 
     if (!reduced) {
       ScrollTrigger.config({ ignoreMobileResize: true });
@@ -164,6 +168,8 @@ export function HomeApp() {
     return () => {
       window.removeEventListener("load", refresh);
       window.removeEventListener("scroll", markScrolling);
+      window.removeEventListener("wheel", markScrolling);
+      window.removeEventListener("touchmove", markScrolling);
       window.clearTimeout(scrollIdleTimer);
       document.documentElement.classList.remove("is-scrolling");
       triggers.forEach((t) => t.kill());
