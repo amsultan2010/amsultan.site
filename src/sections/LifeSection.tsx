@@ -363,7 +363,8 @@ export function LifeSection() {
                           aria-label={`play ${game.title}`}
                           style={
                             {
-                              "--lg-field-glass": "rgb(255 255 255 / 0.11)",
+                              "--lg-field-glass": "rgb(12 12 16 / 0.28)",
+                              "--lg-field-glass-active": "rgb(12 12 16 / 0.42)",
                               "--lg-blur": "1.5px",
                               "--lg-rim-shine": 1,
                             } as React.CSSProperties
@@ -379,12 +380,13 @@ export function LifeSection() {
                           aria-label={`play ${game.title}`}
                           style={
                             {
-                              "--lg-field-glass": "rgb(255 255 255 / 0.11)",
+                              "--lg-field-glass": "rgb(12 12 16 / 0.28)",
+                              "--lg-field-glass-active": "rgb(12 12 16 / 0.42)",
                               "--lg-blur": "1.5px",
                               "--lg-rim-shine": 1,
                             } as React.CSSProperties
                           }
-                          className="font-sans-display"
+                          className="font-sans-display [text-shadow:0_1px_6px_rgba(0,0,0,0.6)]"
                         >
                           play
                         </Button>
