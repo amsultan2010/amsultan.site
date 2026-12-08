@@ -225,10 +225,10 @@ export function LifeSection() {
               {GAMES_PLAYED.map((g) => {
                 const spanClass =
                   g.layout === "wide"
-                    ? "col-span-2 md:col-span-8 aspect-[16/8.2] md:aspect-[16/8]"
+                    ? "col-span-1 md:col-span-8 aspect-[4/3.1] md:aspect-[16/8]"
                     : g.layout === "tall"
-                      ? "col-span-1 md:col-span-4 md:row-span-2 aspect-[4/3.4] md:aspect-auto md:h-full"
-                      : "col-span-1 md:col-span-4 aspect-[4/3.4] md:aspect-[16/10]";
+                      ? "col-span-1 md:col-span-4 md:row-span-2 aspect-[4/3.1] md:aspect-auto md:h-full"
+                      : "col-span-1 md:col-span-4 aspect-[4/3.1] md:aspect-[16/10]";
                 return (
                   <li
                     key={g.title}
@@ -303,24 +303,27 @@ export function LifeSection() {
                       >
                         {game.title}
                       </a>
-                      <Button
-                        variant="glass"
-                        size="sm"
-                        icon={<ArrowUpRightIcon />}
-                        onClick={() => window.open(game.href, "_blank", "noopener,noreferrer")}
-                        aria-label={`play ${game.title}`}
-                        className="sm:hidden shrink-0"
-                      />
-                      <Button
-                        variant="glass"
-                        size="sm"
-                        icon={<ArrowUpRightIcon />}
-                        onClick={() => window.open(game.href, "_blank", "noopener,noreferrer")}
-                        aria-label={`play ${game.title}`}
-                        className="hidden sm:inline-flex font-sans-display shrink-0"
-                      >
-                        play
-                      </Button>
+                      <span className="inline-flex sm:hidden shrink-0">
+                        <Button
+                          variant="glass"
+                          size="sm"
+                          icon={<ArrowUpRightIcon />}
+                          onClick={() => window.open(game.href, "_blank", "noopener,noreferrer")}
+                          aria-label={`play ${game.title}`}
+                        />
+                      </span>
+                      <span className="hidden sm:inline-flex shrink-0">
+                        <Button
+                          variant="glass"
+                          size="sm"
+                          icon={<ArrowUpRightIcon />}
+                          onClick={() => window.open(game.href, "_blank", "noopener,noreferrer")}
+                          aria-label={`play ${game.title}`}
+                          className="font-sans-display"
+                        >
+                          play
+                        </Button>
+                      </span>
                     </div>
                   </div>
                 </li>
