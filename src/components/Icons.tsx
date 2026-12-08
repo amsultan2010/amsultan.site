@@ -52,63 +52,67 @@ export function CalendarIcon() {
 
 export function HomeIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1z" />
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4.75 10.6 12 4.75l7.25 5.85v7.4a1.75 1.75 0 0 1-1.75 1.75h-11A1.75 1.75 0 0 1 4.75 18v-7.4Z" />
+      <path d="M9.75 19.75v-4.5a2.25 2.25 0 0 1 4.5 0v4.5" />
     </svg>
   );
 }
 
 export function BookOpenIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v17H6.5A2.5 2.5 0 0 0 4 22z" />
-      <path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v17h5.5A2.5 2.5 0 0 1 20 22z" />
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="4.75" y="4.75" width="14.5" height="14.5" rx="3.25" />
+      <path d="M8.5 9.25h7M8.5 12.5h7M8.5 15.75h4.25" />
     </svg>
   );
 }
 
 export function BriefcaseIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="3" y="7" width="18" height="13" rx="2" />
-      <path d="M8.5 7V5a1.5 1.5 0 0 1 1.5-1.5h4A1.5 1.5 0 0 1 15.5 5v2" />
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="4.25" y="7.5" width="15.5" height="11.75" rx="3" />
+      <path d="M9 7.5V6a1.75 1.75 0 0 1 1.75-1.75h2.5A1.75 1.75 0 0 1 15 6v1.5" />
+      <path d="M4.5 12.25h15" />
     </svg>
   );
 }
 
 export function UsersIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="9" cy="8" r="3" />
-      <path d="M3.5 19a5.5 5.5 0 0 1 11 0" />
-      <circle cx="16.5" cy="9" r="2.5" />
-      <path d="M16.5 14a4.5 4.5 0 0 1 4 4.5" />
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 4.5 14.1 9.1l5 .55-3.75 3.35 1.05 4.95L12 15.4l-4.4 2.55 1.05-4.95L4.9 9.65l5-.55L12 4.5Z" />
     </svg>
   );
 }
 
 export function AwardIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="12" cy="9" r="5" />
-      <path d="m8.5 13.5-1 7 4.5-2.5 4.5 2.5-1-7" />
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M7.25 4.75h9.5v5.5a4.75 4.75 0 0 1-9.5 0v-5.5Z" />
+      <path d="M7.25 6.75H5a1.75 1.75 0 0 0-1.75 1.75v.5A2.75 2.75 0 0 0 6 11.75h1.5" />
+      <path d="M16.75 6.75H19a1.75 1.75 0 0 1 1.75 1.75v.5A2.75 2.75 0 0 1 18 11.75h-1.5" />
+      <path d="M12 15v4.25M8.75 19.25h6.5" />
     </svg>
   );
 }
 
 export function CompassIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="9" />
-      <polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5" />
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="7.5" />
+      <path d="m14.85 9.15-1.55 4.15-4.15 1.55 1.55-4.15 4.15-1.55Z" fill="currentColor" stroke="none" />
     </svg>
   );
 }
 
 export function ChatIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M4 12a8 8 0 1 1 3.2 6.4L4 20l1.1-3.3A7.9 7.9 0 0 1 4 12Z" />
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 11.5a7 7 0 1 1 3.1 5.8L4.75 19l1.05-3.1A6.9 6.9 0 0 1 5 11.5Z" />
+      <circle cx="9.75" cy="11.5" r="0.9" fill="currentColor" stroke="none" />
+      <circle cx="12.25" cy="11.5" r="0.9" fill="currentColor" stroke="none" />
+      <circle cx="14.75" cy="11.5" r="0.9" fill="currentColor" stroke="none" />
     </svg>
   );
 }
