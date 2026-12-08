@@ -114,8 +114,8 @@ export function FinaleSection({
                       "--lg-glass-clear": "rgb(255 255 255 / 0.07)",
                       "--lg-blur": "1px",
                       "--lg-saturate": 1.85,
-                      "--lg-glass-bend": 1.8,
-                      "--lg-glass-dispersion": 0.4,
+                      "--lg-glass-bend": 1.75,
+                      "--lg-glass-dispersion": 0,
                       "--lg-rim-shine": 1,
                     } as React.CSSProperties
                   }
@@ -147,7 +147,7 @@ export function FinaleSection({
                   "--lg-blur": "1.5px",
                   "--lg-saturate": 1.85,
                   "--lg-glass-bend": 1.75,
-                  "--lg-glass-dispersion": 0.4,
+                  "--lg-glass-dispersion": 0,
                   "--lg-rim-shine": 1,
                 } as React.CSSProperties
               }

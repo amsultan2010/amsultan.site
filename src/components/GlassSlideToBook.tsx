@@ -303,7 +303,7 @@ export function GlassSlideToBook({
             "--lg-blur": "1.5px",
             "--lg-saturate": 1.85,
             "--lg-glass-bend": 1.75,
-            "--lg-glass-dispersion": 0.35,
+            "--lg-glass-dispersion": 0,
             "--lg-corner-shape": "round",
             "--lg-rim-shine": 1,
             boxShadow:

@@ -36,7 +36,7 @@
   --lg-blur: 2px;
   --lg-saturate: 1.75;
   --lg-glass-bend: 1.75;
-  --lg-glass-dispersion: 0.35;
+  --lg-glass-dispersion: 0;
   --lg-corner-shape: round;
   --lg-rim-shine: 1;
   --lg-edge: rgb(255 255 255 / 0.45);
@@ -77,7 +77,7 @@
   --lg-blur: 2px;
   --lg-saturate: 1.75;
   --lg-glass-bend: 1.75;
-  --lg-glass-dispersion: 0.35;
+  --lg-glass-dispersion: 0;
   --lg-rim-shine: 1;
   --lg-edge: rgb(255 255 255 / 0.45);
 }
@@ -96,7 +96,7 @@
   --lg-blur: 2px;
   --lg-saturate: 1.8;
   --lg-glass-bend: 1.75;
-  --lg-glass-dispersion: 0.35;
+  --lg-glass-dispersion: 0;
   --lg-rim-shine: 1;
   --lg-edge: rgb(255 255 255 / 0.22);
 }
@@ -560,7 +560,7 @@ a.bio-inline:active {
    only while actively scrolling so every frame stays locked at 60-120fps, while
    preserving native GPU frost, saturation, translucency, and Glisse's lit rim.
    Full live optical refraction restores automatically once scrolling settles. */
-html.is-scrolling .lg-glass:not(.lg-tab-lens) {
+html.is-scrolling .lg-glass[style*="--lg-filter"]:not(.lg-tab-lens) {
   -webkit-backdrop-filter: blur(var(--lg-blur, 2px)) var(--lg-finish, saturate(1.75)) !important;
   backdrop-filter: blur(var(--lg-blur, 2px)) var(--lg-finish, saturate(1.75)) !important;
 }

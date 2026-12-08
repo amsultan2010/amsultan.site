@@ -136,7 +136,7 @@ export function LifeSection() {
             <h3 className="font-sans-display font-semibold text-[1.15rem] sm:text-[1.45rem] tracking-[-0.025em] text-[#0f0f0e]">
               where i&apos;ve lived
             </h3>
-            <ol className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
+            <ol data-glisse-refraction="off" className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
               {PLACES.map((place, idx) => (
                 <li
                   key={place.name}
@@ -200,7 +200,7 @@ export function LifeSection() {
             <h3 className="font-sans-display font-semibold text-[1.06rem] sm:text-[1.45rem] tracking-[-0.025em] text-[#0f0f0e]">
               where you can find me besides riyadh
             </h3>
-            <ul className="grid grid-cols-3 gap-2 sm:gap-5">
+            <ul data-glisse-refraction="off" className="grid grid-cols-3 gap-2 sm:gap-5">
               {VISITS.map((v) => (
                 <li
                   key={v.city}
