@@ -106,11 +106,11 @@ export function FinaleSection({
                     {
                       borderRadius: 999,
                       padding: "11px 22px",
-                      "--lg-glass-clear": "rgb(255 255 255 / 0.07)",
+                      "--lg-glass-clear": "rgb(255 255 255 / 0.09)",
                       "--lg-blur": "1px",
                       "--lg-saturate": 1.85,
-                      "--lg-glass-bend": 1.75,
-                      "--lg-glass-dispersion": 0,
+                      "--lg-glass-bend": 2.45,
+                      "--lg-glass-dispersion": 0.7,
                       "--lg-rim-shine": 1,
                     } as React.CSSProperties
                   }
@@ -137,12 +137,12 @@ export function FinaleSection({
                 {
                   borderRadius: 999,
                   padding: "6px 10px",
-                  "--lg-glass": "rgb(255 255 255 / 0.065)",
-                  "--lg-glass-clear": "rgb(255 255 255 / 0.065)",
-                  "--lg-blur": "1.5px",
+                  "--lg-glass": "rgb(255 255 255 / 0.085)",
+                  "--lg-glass-clear": "rgb(255 255 255 / 0.085)",
+                  "--lg-blur": "1.25px",
                   "--lg-saturate": 1.85,
-                  "--lg-glass-bend": 1.75,
-                  "--lg-glass-dispersion": 0,
+                  "--lg-glass-bend": 2.4,
+                  "--lg-glass-dispersion": 0.7,
                   "--lg-rim-shine": 1,
                 } as React.CSSProperties
               }

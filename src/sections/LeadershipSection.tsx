@@ -119,11 +119,11 @@ export function LeadershipSection() {
                   {
                     borderRadius: 20,
                     padding: "clamp(1.35rem, 2.4vw, 1.9rem)",
-                    "--lg-glass-clear": "rgb(255 255 255 / 0.07)",
+                    "--lg-glass-clear": "rgb(255 255 255 / 0.09)",
                     "--lg-blur": "0.5px",
-                    "--lg-glass-bend": 1.8,
-                    "--lg-glass-dispersion": 0,
-                    "--lg-saturate": 1.8,
+                    "--lg-glass-bend": 2.6,
+                    "--lg-glass-dispersion": 0.8,
+                    "--lg-saturate": 1.85,
                     "--lg-rim-shine": 1,
                   } as React.CSSProperties
                 }

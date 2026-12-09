@@ -289,8 +289,8 @@ export function LifeSection() {
                             "--lg-glass-clear": "rgb(255 255 255 / 0.115)",
                             "--lg-blur": "1.25px",
                             "--lg-saturate": 1.9,
-                            "--lg-glass-bend": 1.8,
-                            "--lg-glass-dispersion": 0,
+                            "--lg-glass-bend": 2.55,
+                            "--lg-glass-dispersion": 0.75,
                             "--lg-rim-shine": 1,
                           } as React.CSSProperties
                         }
