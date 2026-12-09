@@ -47,12 +47,12 @@
   --serif: "Anthropic Serif", Georgia, serif;
 
   /* 3-step editorial body scale (hero H1 & kinetic display exempt) */
-  --text-heading: clamp(2.2rem, 4.4vw, 3.6rem);
-  --text-body: 1.125rem;
-  --text-sm: 0.9375rem;
+  --text-heading: clamp(2.4rem, 4.6vw, 3.85rem);
+  --text-body: 1.1875rem;
+  --text-sm: 1rem;
 
   /* Container & concentric radii (matching 26px modal radius across site) */
-  --container: min(86rem, calc(100% - clamp(2rem, 5vw, 5rem)));
+  --container: min(90rem, calc(100% - clamp(2rem, 4.5vw, 4.5rem)));
   --radius-xl: 26px;
   --radius-lg: 20px;
   --radius-md: 14px;
