@@ -63,7 +63,7 @@ export function LinksApp() {
         ref={rootRef}
         id="content"
         data-theme="light"
-        className="relative z-10 min-h-[100dvh] flex items-center justify-center px-4 py-12 sm:py-16 overflow-x-clip"
+        className="relative z-10 min-h-[100dvh] flex items-center justify-center px-4 py-6 sm:py-8 overflow-x-clip"
       >
         <div data-theme="dark" className="relative z-10 w-full max-w-[33rem]">
           {/* Smoked black Liquid Glass card wrapping portrait, name, caption, and all links */}
@@ -72,7 +72,7 @@ export function LinksApp() {
             style={
               {
                 borderRadius: 32,
-                padding: "clamp(1.75rem, 4.5vw, 2.75rem)",
+                padding: "clamp(1.4rem, 3.2vw, 2.2rem)",
                 "--lg-glass-clear": "rgb(10 10 12 / 0.84)",
                 "--lg-glass": "rgb(10 10 12 / 0.84)",
                 "--lg-blur": "3px",
@@ -84,11 +84,11 @@ export function LinksApp() {
                 boxShadow: "0 28px 80px rgba(10, 10, 12, 0.34)",
               } as React.CSSProperties
             }
-            className="w-full flex flex-col items-center gap-6 sm:gap-7 text-center border border-white/14"
+            className="w-full flex flex-col items-center gap-4 sm:gap-5 text-center border border-white/14"
           >
             <span
               data-links-enter
-              className="inline-flex size-28 overflow-hidden rounded-[26%] border-2 border-white/85 bg-[#121215] shadow-[0.25rem_0.25rem_0_rgba(255,255,255,0.2)]"
+              className="inline-flex size-24 overflow-hidden rounded-[26%] border-2 border-white/85 bg-[#121215] shadow-[0.25rem_0.25rem_0_rgba(255,255,255,0.2)]"
             >
               <img
                 src={HERO_DATA.portrait.src}
@@ -112,7 +112,7 @@ export function LinksApp() {
               </p>
             </div>
 
-            <nav aria-label="links" data-glisse-refraction="off" className="w-full flex flex-col gap-3">
+            <nav aria-label="links" data-glisse-refraction="off" className="w-full flex flex-col gap-2.5">
               {PUBLIC_LINKS.map((item) => (
                 <div key={item.label} data-links-enter>
                   <a
@@ -120,7 +120,7 @@ export function LinksApp() {
                     href={item.href}
                     target={item.external ? "_blank" : undefined}
                     rel={item.external ? "noopener noreferrer" : undefined}
-                    className={`group flex items-center justify-between gap-3.5 rounded-full px-5 py-3.5 sm:px-6 sm:py-4 font-sans-display text-[1.1rem] sm:text-[1.18rem] outline-none transition-[background-color,border-color,color] duration-150 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0c] ${
+                    className={`group flex items-center justify-between gap-3.5 rounded-full px-5 py-3 sm:px-6 sm:py-3.5 font-sans-display text-[1.08rem] sm:text-[1.15rem] outline-none transition-[background-color,border-color,color] duration-150 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0c] ${
                       item.primary
                         ? "bg-white text-[#0a0a0c] font-semibold hover:bg-[#efece4]"
                         : "bg-white/[0.1] hover:bg-white/[0.18] border border-white/16 text-white font-medium"
