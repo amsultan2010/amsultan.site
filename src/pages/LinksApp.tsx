@@ -24,12 +24,12 @@ export function LinksApp() {
     const pills = [...root.querySelectorAll<HTMLElement>("[data-link-spring]")];
     const cleanups = pills.map((el) =>
       attachSpringTilt(el, {
-        maxTilt: 3.5,
-        maxShift: 5,
-        hoverScale: 1.018,
-        pressScale: 0.965,
+        maxTilt: 3.2,
+        maxShift: 4,
+        hoverScale: 1.016,
+        pressScale: 0.97,
         omega: 24,
-        zeta: 0.66,
+        zeta: 0.68,
       }),
     );
     return () => cleanups.forEach((fn) => fn());
@@ -63,88 +63,93 @@ export function LinksApp() {
         ref={rootRef}
         id="content"
         data-theme="light"
-        className="relative z-10 min-h-[100dvh] flex items-center justify-center px-4 py-14 overflow-hidden"
+        className="relative z-10 min-h-[100dvh] flex items-center justify-center px-4 py-6 sm:py-8 overflow-x-clip"
       >
-        <div className="relative z-10 w-full max-w-[28rem] flex flex-col items-center gap-6 text-center">
-          <span
-            data-links-enter
-            className="inline-flex size-24 overflow-hidden rounded-[26%] border-2 border-[#0f0f0e] shadow-[0.25rem_0.25rem_0_#0f0f0e]"
+        <div data-theme="dark" className="relative z-10 w-full max-w-[33rem]">
+          {/* Smoked black Liquid Glass card wrapping portrait, name, caption, and all links */}
+          <Glass
+            variant="clear"
+            style={
+              {
+                borderRadius: 32,
+                padding: "clamp(1.4rem, 3.2vw, 2.2rem)",
+                "--lg-glass-clear": "rgb(10 10 12 / 0.84)",
+                "--lg-glass": "rgb(10 10 12 / 0.84)",
+                "--lg-blur": "3px",
+                "--lg-saturate": 1.85,
+                "--lg-glass-bend": 2.2,
+                "--lg-glass-dispersion": 0.55,
+                "--lg-rim-shine": 1,
+                "--lg-edge": "rgb(255 255 255 / 0.24)",
+                boxShadow: "0 28px 80px rgba(10, 10, 12, 0.34)",
+              } as React.CSSProperties
+            }
+            className="w-full flex flex-col items-center gap-4 sm:gap-5 text-center border border-white/14"
           >
-            <img
-              src={HERO_DATA.portrait.src}
-              alt={HERO_DATA.portrait.alt}
-              width={HERO_DATA.portrait.width}
-              height={HERO_DATA.portrait.height}
-              className="size-full object-cover object-[center_22%]"
-            />
-          </span>
+            <span
+              data-links-enter
+              className="inline-flex size-24 overflow-hidden rounded-[26%] border-2 border-white/85 bg-[#121215] shadow-[0.25rem_0.25rem_0_rgba(255,255,255,0.2)]"
+            >
+              <img
+                src={HERO_DATA.portrait.src}
+                alt={HERO_DATA.portrait.alt}
+                width={HERO_DATA.portrait.width}
+                height={HERO_DATA.portrait.height}
+                className="size-full object-cover object-[center_22%]"
+              />
+            </span>
 
-          <div data-links-enter className="flex flex-col gap-1">
-            <h1 id="name" className="text-[2.5rem] leading-[0.98] text-[#0f0f0e]">
-              <span className="font-sans-display font-semibold tracking-[-0.04em]">abdullah </span>
-              <span className="font-serif-display font-light relative inline-block pb-[0.06em]">
-                sultan
-                <span className="sig-pen" aria-hidden="true" />
-              </span>
-            </h1>
-            <p className="font-serif-body text-[0.96rem] text-[#444340]">
-              riyadh, saudi arabia · 11th grade future ml engineer
-            </p>
-          </div>
+            <div data-links-enter className="flex flex-col gap-2">
+              <h1 id="name" className="text-[2.65rem] sm:text-[3.15rem] leading-[0.98] text-white">
+                <span className="font-sans-display font-semibold tracking-[-0.04em]">abdullah </span>
+                <span className="font-serif-display font-light relative inline-block pb-[0.06em]">
+                  sultan
+                  <span className="sig-pen" aria-hidden="true" />
+                </span>
+              </h1>
+              <p className="font-sans-display text-[1.06rem] sm:text-[1.16rem] font-medium text-[#efece4]/84">
+                {HERO_DATA.location} · {HERO_DATA.tagline}
+              </p>
+            </div>
 
-          <nav aria-label="links" className="w-full flex flex-col gap-3">
-            {PUBLIC_LINKS.map((item) => (
-              <div key={item.label} data-links-enter>
-                <a
-                  data-link-spring
-                  href={item.href}
-                  target={item.external ? "_blank" : undefined}
-                  rel={item.external ? "noopener noreferrer" : undefined}
-                  className="block group outline-none rounded-full focus-visible:ring-2 focus-visible:ring-[#0f0f0e] focus-visible:ring-offset-2 focus-visible:ring-offset-[#efece4]"
-                >
-                  <Glass
-                    variant="clear"
-                    interactive
-                    style={
-                      {
-                        borderRadius: 999,
-                        padding: "13px 20px",
-                        color: "#0f0f0e",
-                        "--lg-glass-clear": item.primary ? "rgb(255 255 255 / 0.18)" : "rgb(255 255 255 / 0.13)",
-                        "--lg-glass": item.primary ? "rgb(255 255 255 / 0.18)" : "rgb(255 255 255 / 0.13)",
-                        "--lg-blur": "1.25px",
-                        "--lg-saturate": 1.85,
-                        "--lg-glass-bend": 2.45,
-                        "--lg-glass-dispersion": 0.72,
-                        "--lg-rim-shine": 1,
-                      } as React.CSSProperties
-                    }
-                    className={`flex items-center justify-between gap-3 font-sans-display text-[1.02rem] ${item.primary ? "font-semibold" : "font-medium"}`}
+            <nav aria-label="links" data-glisse-refraction="off" className="w-full flex flex-col gap-2.5">
+              {PUBLIC_LINKS.map((item) => (
+                <div key={item.label} data-links-enter>
+                  <a
+                    data-link-spring
+                    href={item.href}
+                    target={item.external ? "_blank" : undefined}
+                    rel={item.external ? "noopener noreferrer" : undefined}
+                    className={`group flex items-center justify-between gap-3.5 rounded-full px-5 py-3 sm:px-6 sm:py-3.5 font-sans-display text-[1.08rem] sm:text-[1.15rem] outline-none transition-[background-color,border-color,color] duration-150 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0c] ${
+                      item.primary
+                        ? "bg-white text-[#0a0a0c] font-semibold hover:bg-[#efece4]"
+                        : "bg-white/[0.1] hover:bg-white/[0.18] border border-white/16 text-white font-medium"
+                    }`}
                   >
-                    <span className="inline-flex items-center gap-3 min-w-0">
+                    <span className="inline-flex items-center gap-3.5 min-w-0">
                       {"icon" in item && item.icon ? (
                         <img
                           src={item.icon}
                           alt=""
-                          width={22}
-                          height={22}
-                          className="size-5 rounded-[5px] object-cover shrink-0"
+                          width={24}
+                          height={24}
+                          className="size-6 rounded-[6px] object-cover shrink-0"
                         />
                       ) : (
-                        <span className="size-5 inline-flex items-center justify-center shrink-0">
+                        <span className="size-6 inline-flex items-center justify-center shrink-0">
                           <CalendarIcon />
                         </span>
                       )}
                       <span className="truncate">{item.label}</span>
                     </span>
-                    <span className="size-4 inline-flex items-center justify-center opacity-70 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                    <span className="size-4.5 inline-flex items-center justify-center opacity-75 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
                       <ArrowUpRightIcon />
                     </span>
-                  </Glass>
-                </a>
-              </div>
-            ))}
-          </nav>
+                  </a>
+                </div>
+              ))}
+            </nav>
+          </Glass>
         </div>
       </main>
     </>

@@ -15,15 +15,15 @@ interface TokenSegment {
 }
 
 const MANIFESTO_SEGMENTS: TokenSegment[] = [
-  { kind: "strong", text: "future machine learning engineer." },
-  { kind: "text", text: " interning at " },
+  { kind: "strong", text: "working towards a career in machine learning." },
+  { kind: "text", text: " interned at " },
   { kind: "link", text: "cycls", href: "https://cycls.com", icon: "/images/projects/cycls-icon.png" },
   { kind: "text", text: ", after a summer at " },
   { kind: "link", text: "fschoolai", href: "https://fschoolai.com", icon: "/images/projects/fschoolai-icon.png" },
-  { kind: "text", text: ". i built " },
-  { kind: "link", text: "crosscode", href: "https://getcrosscode.dev", icon: "/images/projects/crosscode-icon.png" },
   { kind: "text", text: ". i founded and run " },
   { kind: "link", text: "z combinator", href: "https://www.zcombinator.club", icon: "/images/projects/zcombinator-icon.png" },
+  { kind: "text", text: ". i built " },
+  { kind: "link", text: "crosscode", href: "https://getcrosscode.dev", icon: "/images/projects/crosscode-icon.png" },
   { kind: "text", text: ". currently in my junior year of high school at " },
   { kind: "school", text: "ais-r", icon: "/images/logosicons/aisr.png" },
   { kind: "text", text: "." },
@@ -38,39 +38,25 @@ export function StorySection() {
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         const manifesto = sectionRef.current?.querySelector<HTMLElement>("[data-story-manifesto]");
-        const factItems = gsap.utils.toArray<HTMLElement>("[data-story-fact]");
-        const factRules = gsap.utils.toArray<HTMLElement>("[data-story-rule]");
+        const cards = gsap.utils.toArray<HTMLElement>("[data-story-card]");
 
         if (manifesto) {
           gsap.from(manifesto, {
-            y: 22,
+            y: 20,
             opacity: 0,
-            duration: 0.72,
+            duration: 0.65,
             ease: "power3.out",
-            scrollTrigger: { trigger: manifesto, start: "top 86%", once: true },
+            scrollTrigger: { trigger: manifesto, start: "top 88%", once: true },
           });
         }
-        if (factRules.length) {
-          gsap.fromTo(
-            factRules,
-            { scaleX: 0 },
-            {
-              scaleX: 1,
-              stagger: 0.1,
-              duration: 0.65,
-              ease: "power3.out",
-              scrollTrigger: { trigger: factRules[0], start: "top 86%", once: true },
-            },
-          );
-        }
-        if (factItems.length) {
-          gsap.from(factItems, {
-            y: 12,
+        if (cards.length) {
+          gsap.from(cards, {
+            y: 18,
             opacity: 0,
-            stagger: 0.1,
+            stagger: 0.08,
             duration: 0.6,
             ease: "power3.out",
-            scrollTrigger: { trigger: factItems[0], start: "top 86%", once: true },
+            scrollTrigger: { trigger: cards[0], start: "top 88%", once: true },
           });
         }
       });
@@ -84,21 +70,20 @@ export function StorySection() {
       id="about"
       data-chapter="about"
       data-theme="light"
-      className="relative starlight-chapter overflow-hidden"
+      className="relative starlight-chapter overflow-x-clip"
     >
-      <div
-        className="relative py-14 sm:py-28 flex flex-col justify-center"
-      >
-        <div className="site-container grid grid-cols-1 lg:grid-cols-12 items-center gap-6 sm:gap-10 lg:gap-12">
-          <div className="lg:col-span-7">
+      <div className="relative pt-5 pb-12 sm:pt-9 sm:pb-20">
+        <div className="site-container flex flex-col gap-7 sm:gap-10">
+          {/* Full-width editorial manifesto */}
+          <div className="w-full">
             <p
               data-story-manifesto
-              className="font-serif-display font-light text-[clamp(1.12rem,2.6vw,2.15rem)] leading-[1.44] sm:leading-[1.38] tracking-[-0.015em] text-[#0f0f0e] text-pretty"
+              className="font-serif-display font-light text-[clamp(1.38rem,2.75vw,2.55rem)] leading-[1.38] sm:leading-[1.34] tracking-[-0.018em] text-[#0f0f0e] text-pretty max-w-[78rem]"
             >
               {MANIFESTO_SEGMENTS.map((seg, i) => {
                 if (seg.kind === "strong") {
                   return (
-                    <span key={i} className="font-sans-display font-semibold tracking-[-0.03em]">
+                    <span key={i} className="font-sans-display font-semibold tracking-[-0.032em]">
                       {seg.text}
                     </span>
                   );
@@ -130,43 +115,65 @@ export function StorySection() {
             </p>
           </div>
 
-          <div data-glisse-refraction="off" className="lg:col-span-5">
-            <Glass
-              variant="clear"
-              style={
-                {
-                  borderRadius: 26,
-                  padding: "clamp(1.2rem, 3vw, 2.35rem)",
-                  "--lg-glass-clear": "rgb(255 255 255 / 0.15)",
-                  "--lg-blur": "1.25px",
-                  "--lg-saturate": 1.8,
-                  "--lg-rim-shine": 1,
-                } as React.CSSProperties
-              }
-            >
-              <ul className="flex flex-col gap-4 sm:gap-7">
-                {STORY_FACTS.map((fact, idx) => (
-                  <li key={idx} className="flex flex-col gap-2 sm:gap-3">
-                    <span
-                      data-story-rule
-                      className="section-rule bg-[#0f0f0e]/24"
-                      aria-hidden="true"
-                    />
-                    <span
-                      data-story-fact
-                      className={
-                        fact.emphasis
-                          ? "font-sans-display font-semibold text-[1.08rem] sm:text-[1.35rem] leading-[1.35] tracking-[-0.02em] text-[#0f0f0e]"
-                          : "font-serif-body font-light text-[0.98rem] sm:text-[1.125rem] leading-[1.48] sm:leading-[1.52] text-[#0f0f0e]"
-                      }
+          {/* Wide 3-column architectural highlight strip */}
+          <ul
+            data-glisse-refraction="off"
+            className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 items-stretch"
+          >
+            {STORY_FACTS.map((fact, idx) => {
+              const num = `0${idx + 1}`;
+              if (fact.emphasis) {
+                return (
+                  <li key={idx} data-story-card className="flex">
+                    <div
+                      data-theme="dark"
+                      className="w-full rounded-[26px] border-2 border-[#0f0f0e] bg-[#0a0a0c] text-[#efece4] p-6 sm:p-7 lg:p-8 shadow-[0.35rem_0.35rem_0_#0f0f0e] flex flex-col justify-between gap-5"
                     >
-                      {fact.text}
-                    </span>
+                      <div className="flex items-center justify-between">
+                        <span className="font-serif-display font-light text-[1.6rem] sm:text-[1.9rem] leading-none tabular-nums-strict text-[#efece4]/55">
+                          {num}
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className="size-2.5 rounded-full bg-[#efece4] shadow-[0_0_12px_rgba(239,236,228,0.65)]"
+                        />
+                      </div>
+                      <p className="font-sans-display font-semibold text-[1.18rem] sm:text-[1.32rem] lg:text-[1.42rem] leading-[1.34] tracking-[-0.022em] text-white text-pretty">
+                        {fact.text}
+                      </p>
+                    </div>
                   </li>
-                ))}
-              </ul>
-            </Glass>
-          </div>
+                );
+              }
+
+              return (
+                <li key={idx} data-story-card className="flex">
+                  <Glass
+                    variant="clear"
+                    style={
+                      {
+                        borderRadius: 26,
+                        padding: "clamp(1.4rem, 2.4vw, 2rem)",
+                        width: "100%",
+                        "--lg-glass-clear": "rgb(255 255 255 / 0.16)",
+                        "--lg-blur": "1.25px",
+                        "--lg-saturate": 1.85,
+                        "--lg-rim-shine": 1,
+                      } as React.CSSProperties
+                    }
+                    className="flex flex-col justify-between gap-5 border border-[#0f0f0e]/12"
+                  >
+                    <span className="font-serif-display font-light text-[1.6rem] sm:text-[1.9rem] leading-none tabular-nums-strict text-[#0f0f0e]/45">
+                      {num}
+                    </span>
+                    <p className="font-serif-body font-light text-[1.12rem] sm:text-[1.24rem] lg:text-[1.32rem] leading-[1.42] text-[#0f0f0e] text-pretty">
+                      {fact.text}
+                    </p>
+                  </Glass>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       </div>
     </section>

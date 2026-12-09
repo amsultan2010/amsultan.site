@@ -72,7 +72,7 @@ export function FinaleSection({
             coffee chat?
           </h2>
 
-          <p className="font-serif-body font-light text-[clamp(1rem,1.75vw,1.35rem)] text-[#efece4]/84 md:whitespace-nowrap">
+          <p className="font-serif-body font-light text-[clamp(1.12rem,1.9vw,1.48rem)] text-[#efece4]/86 md:whitespace-nowrap">
             chat about tech, ask about me, or let me intern with you
           </p>
 
@@ -84,13 +84,13 @@ export function FinaleSection({
             <div data-glisse-refraction="off" className="flex flex-wrap items-center justify-center gap-3.5 pt-1">
               <a
                 href="/resume"
-                className="group inline-flex items-center gap-2.5 rounded-full bg-[#efece4] text-[#0a0a0c] px-6 py-3 font-sans-display font-semibold text-[0.98rem] transition-transform duration-150 active:scale-[0.97] hover:bg-white"
+                className="group inline-flex items-center gap-2.5 rounded-full bg-[#efece4] text-[#0a0a0c] px-7 py-3.5 font-sans-display font-semibold text-[1.08rem] transition-transform duration-150 active:scale-[0.97] hover:bg-white"
               >
-                <span className="size-4 inline-flex items-center justify-center">
+                <span className="size-4.5 inline-flex items-center justify-center">
                   <ResumeDocIcon />
                 </span>
                 <span>resume</span>
-                <span className="size-4 inline-flex items-center justify-center transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                <span className="size-4.5 inline-flex items-center justify-center transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
                   <ArrowUpRightIcon />
                 </span>
               </a>
@@ -105,7 +105,7 @@ export function FinaleSection({
                   style={
                     {
                       borderRadius: 999,
-                      padding: "11px 22px",
+                      padding: "13px 26px",
                       "--lg-glass-clear": "rgb(255 255 255 / 0.09)",
                       "--lg-blur": "1px",
                       "--lg-saturate": 1.85,
@@ -114,9 +114,9 @@ export function FinaleSection({
                       "--lg-rim-shine": 1,
                     } as React.CSSProperties
                   }
-                  className="inline-flex items-center gap-2 font-sans-display font-medium text-[0.98rem] text-[#efece4]"
+                  className="inline-flex items-center gap-2.5 font-sans-display font-medium text-[1.08rem] text-[#efece4]"
                 >
-                  <span className="size-4 inline-flex items-center justify-center">
+                  <span className="size-4.5 inline-flex items-center justify-center">
                     <LinkChainIcon />
                   </span>
                   <span>all links</span>
@@ -154,14 +154,14 @@ export function FinaleSection({
                   href={item.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full px-2 sm:px-3.5 py-1.5 sm:py-2 font-sans-display font-medium text-[0.78rem] sm:text-[0.9375rem] whitespace-nowrap text-[#efece4]/92 hover:text-white hover:bg-white/12 active:scale-[0.97] transition-[background-color,color,transform] duration-150"
+                  className="inline-flex items-center gap-2 rounded-full px-2.5 sm:px-4 py-2 font-sans-display font-medium text-[0.92rem] sm:text-[1.05rem] whitespace-nowrap text-[#efece4]/92 hover:text-white hover:bg-white/12 active:scale-[0.97] transition-[background-color,color,transform] duration-150"
                 >
                   <img
                     src={item.icon}
                     alt=""
                     width={20}
                     height={20}
-                    className="size-3.5 sm:size-[18px] rounded-[4px] object-cover shrink-0"
+                    className="size-4 sm:size-5 rounded-[4px] object-cover shrink-0"
                   />
                   <span>{item.label}</span>
                 </a>
@@ -169,7 +169,7 @@ export function FinaleSection({
             </Glass>
           </nav>
 
-          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-sans-display text-[0.9375rem] text-[#efece4]/68">
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-sans-display text-[1rem] sm:text-[1.06rem] text-[#efece4]/74">
             <span>© 2026 abdullah sultan</span>
             <span aria-hidden="true">·</span>
             <RiyadhClock />

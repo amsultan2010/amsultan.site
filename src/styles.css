@@ -47,12 +47,12 @@
   --serif: "Anthropic Serif", Georgia, serif;
 
   /* 3-step editorial body scale (hero H1 & kinetic display exempt) */
-  --text-heading: clamp(2.2rem, 4.4vw, 3.6rem);
-  --text-body: 1.125rem;
-  --text-sm: 0.9375rem;
+  --text-heading: clamp(2.4rem, 4.6vw, 3.85rem);
+  --text-body: 1.1875rem;
+  --text-sm: 1rem;
 
   /* Container & concentric radii (matching 26px modal radius across site) */
-  --container: min(86rem, calc(100% - clamp(2rem, 5vw, 5rem)));
+  --container: min(90rem, calc(100% - clamp(2rem, 4.5vw, 4.5rem)));
   --radius-xl: 26px;
   --radius-lg: 20px;
   --radius-md: 14px;
@@ -217,7 +217,7 @@
   top: max(0.75rem, env(safe-area-inset-top));
 }
 
-/* Ambient viewport-fixed geometric wave backdrop (pure GPU compositor, zero canvas redraws) */
+/* Ambient viewport-fixed geometric wave backdrop (single composited static layer) */
 .bg-field {
   position: fixed;
   inset: 0;
@@ -225,13 +225,6 @@
   height: 100vh;
   z-index: 0;
   pointer-events: none;
-}
-
-.bg-waves-layer {
-  position: absolute;
-  inset: 0;
-  background-size: 720px 390px;
-  background-repeat: repeat;
 }
 
 /* Nested glass buttons inside a glass panel skip redundant double backdrop-filter */
@@ -503,8 +496,8 @@ a.bio-inline:active {
    preserving native GPU frost, saturation, translucency, and Glisse's lit rim.
    Full live optical refraction restores automatically once scrolling settles. */
 html.is-scrolling .lg-glass[style*="--lg-filter"]:not(.lg-tab-lens) {
-  -webkit-backdrop-filter: blur(var(--lg-blur, 2px)) var(--lg-finish, saturate(1.75)) !important;
-  backdrop-filter: blur(var(--lg-blur, 2px)) var(--lg-finish, saturate(1.75)) !important;
+  -webkit-backdrop-filter: blur(var(--lg-blur, 1.5px)) var(--lg-finish, saturate(1.85)) !important;
+  backdrop-filter: blur(var(--lg-blur, 1.5px)) var(--lg-finish, saturate(1.85)) !important;
 }
 
 /* Reduced motion overrides */

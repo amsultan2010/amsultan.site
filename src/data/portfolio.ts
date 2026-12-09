@@ -50,7 +50,7 @@ export const HERO_DATA = {
   firstName: "abdullah",
   lastName: "sultan",
   location: "riyadh, saudi arabia",
-  tagline: "11th grade future ml engineer",
+  tagline: "machine learning",
   portrait: {
     src: "/images/portraits/portrait-night.jpg",
     alt: "abdullah sultan seated outside at night, looking across a lit plaza",
@@ -62,15 +62,23 @@ export const HERO_DATA = {
     alt: "abdullah sultan speaking on stage",
     width: 1182,
     height: 665,
-    caption: "giving a talk about my startup incubator to 80 people",
   },
   calHref: "https://cal.com/amsultan2010",
 };
 
 export const STORY_FACTS = [
-  { text: "self-studying machine learning and pytorch through kaggle, papers, and statquest.", emphasis: false },
-  { text: "full ib diploma alongside multiple ap exams and a 1590 sat.", emphasis: false },
-  { text: "the most cracked 16 year-old ever.", emphasis: true },
+  {
+    text: "self-studying pytorch from first principles and writing my ib extended essay on machine learning",
+    emphasis: false,
+  },
+  {
+    text: "shipped production ai agents (7k+ users), an ai tutor (1.5k+ waitlist), and an open-source cli (1.7k downloads)",
+    emphasis: false,
+  },
+  {
+    text: "looking for an in-person ml internship in san francisco for summer 2027",
+    emphasis: true,
+  },
 ];
 
 export const WORK_ITEMS: WorkItem[] = [
@@ -147,7 +155,8 @@ export const Z_COMBINATOR = {
   image: "/images/projects/zcombinator-card.jpg",
   imageAlt: "z combinator presentation at ais-r",
   icon: "/images/projects/zcombinator-icon.png",
-  lede: "ais-r's student run startup and ai club.",
+  lede: "ais-r's first-ever student-run ai and startup club.",
+  tracksIntro: "we help students:",
   facts: [
     { strong: "15", rest: "members" },
     { strong: "sundays & thursdays", rest: "lunch sessions" },
@@ -157,12 +166,12 @@ export const Z_COMBINATOR = {
     {
       num: "1",
       title: "get technical with ai tools",
-      body: "learn relevant ai tools and workflows, and use them to augment your business",
+      body: "learn relevant and useful ai tools and workflows. use them to augment their student life and business.",
     },
     {
       num: "2",
-      title: "build your own business",
-      body: "learn entrepreneurial skills, grow a personal venture over a semester, and apply for school funding.",
+      title: "build their own business",
+      body: "learn entrepreneurial skills, grow their personal venture over a semester, and apply for school funding.",
     },
     {
       num: "3",
@@ -238,14 +247,6 @@ export const HONOURS = [
     note: "1 of 3 in grade · 2026",
     desc: "recognized for academic distinction in science as one of three recipients in the grade.",
   },
-];
-
-export const CERTIFICATIONS = [
-  { org: "anthropic", name: "ai fluency: framework & foundations" },
-  { org: "openai", name: "applied ai workflow foundations" },
-  { org: "aws", name: "intro to generative ai" },
-  { org: "kaggle", name: "intro to programming" },
-  { org: "google", name: "introduction to ai" },
 ];
 
 export const PLACES: PlaceItem[] = [
