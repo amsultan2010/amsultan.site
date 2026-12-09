@@ -80,7 +80,7 @@ export function HeroSection({
       data-theme="light"
       className="relative sm:min-h-[100dvh] flex flex-col justify-between pt-[max(1.25rem,env(safe-area-inset-top))] sm:pt-[max(1.75rem,env(safe-area-inset-top))] pb-6 sm:pb-24 overflow-hidden"
     >
-      <div className="site-container flex flex-col gap-3.5 sm:gap-7 pt-1 sm:pt-5">
+      <div className="site-container flex flex-col gap-3.5 sm:gap-5 pt-1 sm:pt-4">
         <header className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-3 sm:gap-6">
           <div className="flex flex-col gap-1.5 sm:gap-0 min-w-0">
             <div className="flex items-center gap-2.5 sm:gap-6 min-w-0">
@@ -159,7 +159,7 @@ export function HeroSection({
         {/* Full-bleed architectural stage photo with top-left liquid glass coffee chat pill */}
         <figure
           data-hero-stage
-          className="relative w-full aspect-[16/10] sm:aspect-[16/8.6] max-h-[66vh] rounded-[26px] overflow-hidden border border-[#0f0f0e]/20 bg-[#121215] shadow-[0_24px_70px_rgba(15,15,14,0.16)]"
+          className="relative w-full aspect-[16/10] sm:aspect-[16/8.6] sm:max-h-[56vh] rounded-[26px] overflow-hidden border border-[#0f0f0e]/20 bg-[#121215] shadow-[0_24px_70px_rgba(15,15,14,0.16)]"
         >
           <img
             data-hero-stage-img
