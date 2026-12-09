@@ -177,8 +177,8 @@ export function LeadershipSection() {
                 style={
                   {
                     borderRadius: 24,
-                    "--lg-glass-clear": "rgb(255 255 255 / 0.09)",
-                    "--lg-blur": "1px",
+                    "--lg-glass-clear": "rgb(255 255 255 / 0.15)",
+                    "--lg-blur": "1.25px",
                     "--lg-saturate": 1.8,
                     "--lg-rim-shine": 1,
                   } as React.CSSProperties

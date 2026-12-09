@@ -78,7 +78,7 @@ export function HeroSection({
       id="top"
       data-chapter="top"
       data-theme="light"
-      className="relative sm:min-h-[100dvh] flex flex-col justify-between pt-[max(1.25rem,env(safe-area-inset-top))] sm:pt-[max(1.75rem,env(safe-area-inset-top))] pb-6 sm:pb-24 overflow-hidden"
+      className="relative flex flex-col justify-between pt-[max(1.25rem,env(safe-area-inset-top))] sm:pt-[max(1.75rem,env(safe-area-inset-top))] pb-4 sm:pb-8 overflow-hidden"
     >
       <div className="site-container flex flex-col gap-3.5 sm:gap-5 pt-1 sm:pt-4">
         <header className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-3 sm:gap-6">
