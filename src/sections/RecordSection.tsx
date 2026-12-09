@@ -5,7 +5,6 @@ import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
 import { Glass, Progress, SegmentedControl } from "glisse";
 import { BgField } from "@/components/BgField";
-import { KineticMarquee } from "@/components/KineticMarquee";
 import { AP_EXAMS, CERTIFICATIONS, HONOURS, PYTORCH_RECORD, SAT_RECORD } from "@/data/portfolio";
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
@@ -104,12 +103,6 @@ export function RecordSection() {
     >
       {/* White waves & geometric shapes flowing across the dark Record chapter */}
       <BgField theme="dark" local />
-
-      <div
-        className="pointer-events-none absolute inset-x-0 top-24 sm:top-28 flex flex-col gap-3 opacity-[0.11] text-[#efece4] z-[1]"
-      >
-        <KineticMarquee words={["academics", "honours", "pytorch", "ib diploma", "ap 5"]} direction="left" speed={18} />
-      </div>
 
       <div className="site-container flex flex-col gap-6 sm:gap-11">
         <div className="flex flex-col gap-3 sm:gap-4">

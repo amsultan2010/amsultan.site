@@ -6,7 +6,6 @@ import { useGSAP } from "@gsap/react";
 import { Button, Glass } from "glisse";
 import { BgField } from "@/components/BgField";
 import { ArrowUpRightIcon } from "@/components/Icons";
-import { KineticMarquee } from "@/components/KineticMarquee";
 import { WORK_ITEMS, type WorkItem } from "@/data/portfolio";
 import { attachSpringTilt, createSpring, stepSpring } from "@/lib/springs";
 
@@ -184,16 +183,6 @@ export function WorkCinemaSection() {
     >
       {/* Crisp white waves & geometric shapes flowing across the dark Work chapter */}
       <BgField theme="dark" local />
-
-      <div
-        className="pointer-events-none absolute inset-x-0 top-24 opacity-[0.10] text-[#efece4] z-[1]"
-      >
-        <KineticMarquee
-          words={["work", "shipped", "cycls", "fschoolai", "crosscode", "downforce"]}
-          direction="left"
-          speed={24}
-        />
-      </div>
 
       <div ref={pinRef} className="relative z-10 lg:min-h-[100dvh] flex flex-col justify-center py-12 lg:py-12 gap-5 lg:gap-8">
         <div className="site-container flex flex-col gap-3 sm:gap-4">

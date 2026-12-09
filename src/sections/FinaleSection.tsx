@@ -11,7 +11,6 @@ import {
   LinkChainIcon,
   ResumeDocIcon,
 } from "@/components/Icons";
-import { KineticMarquee } from "@/components/KineticMarquee";
 import { RiyadhClock } from "@/components/RiyadhClock";
 import { SOCIAL_LINKS } from "@/data/portfolio";
 
@@ -62,10 +61,6 @@ export function FinaleSection({
     >
       {/* Crisp white waves & geometric shapes flowing across the Finale & Footer */}
       <BgField theme="dark" local />
-
-      <div className="pointer-events-none absolute inset-x-0 top-16 flex flex-col gap-3 opacity-[0.11] text-[#efece4] z-[1]">
-        <KineticMarquee words={["coffee chat", "riyadh", "cal.com", "let's talk"]} direction="left" speed={18} />
-      </div>
 
       <section aria-labelledby="contact-title" className="relative z-10 pt-14 sm:pt-32 pb-12 sm:pb-24">
         <div className="site-container flex flex-col items-center text-center gap-5 sm:gap-9">
