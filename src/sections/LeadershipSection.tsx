@@ -187,7 +187,7 @@ export function LeadershipSection() {
                     "--lg-rim-shine": 1,
                   } as React.CSSProperties
                 }
-                className="p-5 sm:p-8 flex flex-col gap-3.5 sm:gap-4 border border-[#0f0f0e]/10"
+                className="p-5 sm:p-8 flex flex-col gap-3.5 sm:gap-4"
               >
                 <div className="flex flex-col gap-1">
                   <h3 className="font-sans-display font-semibold text-[1.32rem] sm:text-[1.6rem] tracking-[-0.025em] leading-[1.16] text-[#0f0f0e]">

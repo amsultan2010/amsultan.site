@@ -73,18 +73,19 @@ export function LinksApp() {
               {
                 borderRadius: 32,
                 padding: "clamp(1.4rem, 3.2vw, 2.2rem)",
-                "--lg-glass-clear": "rgb(10 10 12 / 0.84)",
-                "--lg-glass": "rgb(10 10 12 / 0.84)",
-                "--lg-blur": "3px",
-                "--lg-saturate": 1.85,
-                "--lg-glass-bend": 2.2,
-                "--lg-glass-dispersion": 0.55,
+                "--lg-glass-clear": "rgb(10 10 12 / 0.96)",
+                "--lg-glass": "rgb(10 10 12 / 0.96)",
+                "--lg-gain": 0.35,
+                "--lg-blur": "1.5px",
+                "--lg-saturate": 1.6,
+                "--lg-glass-bend": 2.4,
+                "--lg-glass-dispersion": 0.6,
                 "--lg-rim-shine": 1,
-                "--lg-edge": "rgb(255 255 255 / 0.24)",
-                boxShadow: "0 28px 80px rgba(10, 10, 12, 0.34)",
+                "--lg-edge": "rgb(255 255 255 / 0.22)",
+                boxShadow: "0 28px 80px rgba(10, 10, 12, 0.42)",
               } as React.CSSProperties
             }
-            className="w-full flex flex-col items-center gap-4 sm:gap-5 text-center border border-white/14"
+            className="w-full flex flex-col items-center gap-4 sm:gap-5 text-center"
           >
             <span
               data-links-enter
