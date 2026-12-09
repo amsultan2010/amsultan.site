@@ -84,7 +84,7 @@ export function LinksApp() {
                 boxShadow: "0 28px 80px rgba(10, 10, 12, 0.34)",
               } as React.CSSProperties
             }
-            className="w-full flex flex-col items-center gap-4 sm:gap-5 text-center border border-white/14"
+            className="w-full flex flex-col items-center gap-4 sm:gap-5 text-center"
           >
             <span
               data-links-enter

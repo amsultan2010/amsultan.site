@@ -56,7 +56,7 @@ export function HeroSection({
         <header className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-3 sm:gap-6">
           <div className="flex flex-col gap-1.5 sm:gap-0 min-w-0">
             <div className="flex items-center gap-2.5 sm:gap-6 min-w-0">
-              <span ref={portraitTiltRef} className="inline-flex shrink-0 cursor-pointer">
+              <span ref={portraitTiltRef} className="inline-flex shrink-0">
                 <span
                   data-hero-portrait
                   className="relative inline-flex size-11 sm:size-24 md:size-28 shrink-0 overflow-hidden rounded-[24%] border-2 border-[#0f0f0e] bg-[#e4dfd3] shadow-[0.18rem_0.18rem_0_#0f0f0e] sm:shadow-[0.28rem_0.28rem_0_#0f0f0e]"

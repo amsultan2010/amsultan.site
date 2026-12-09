@@ -114,7 +114,6 @@ export function RecordSection() {
               ...RECORD_GLASS_STYLE,
               padding: "clamp(1.35rem, 3.2vw, 2.75rem)",
             }}
-            className="border border-white/12"
           >
             <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-6 sm:gap-8 lg:gap-10">
               <div className="lg:col-span-6 flex flex-wrap lg:flex-col items-center lg:items-start justify-between gap-4 sm:gap-6">
@@ -203,7 +202,7 @@ export function RecordSection() {
               id="pytorch"
               variant="clear"
               style={RECORD_GLASS_STYLE}
-              className="w-full p-6 sm:p-8 lg:p-9 flex flex-col justify-between gap-5 border border-white/12"
+              className="w-full p-6 sm:p-8 lg:p-9 flex flex-col justify-between gap-5"
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
@@ -235,7 +234,7 @@ export function RecordSection() {
               id="ib"
               variant="clear"
               style={RECORD_GLASS_STYLE}
-              className="w-full p-6 sm:p-8 lg:p-9 flex flex-col justify-between gap-5 border border-white/12"
+              className="w-full p-6 sm:p-8 lg:p-9 flex flex-col justify-between gap-5"
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
@@ -266,7 +265,7 @@ export function RecordSection() {
             <Glass
               variant="clear"
               style={RECORD_GLASS_STYLE}
-              className="w-full p-6 sm:p-8 lg:p-9 flex flex-col justify-between gap-6 border border-white/12"
+              className="w-full p-6 sm:p-8 lg:p-9 flex flex-col justify-between gap-6"
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
@@ -306,7 +305,7 @@ export function RecordSection() {
             <Glass
               variant="clear"
               style={RECORD_GLASS_STYLE}
-              className="w-full p-6 sm:p-8 lg:p-9 flex flex-col justify-between divide-y divide-white/14 border border-white/12"
+              className="w-full p-6 sm:p-8 lg:p-9 flex flex-col justify-between divide-y divide-white/14"
             >
               {HONOURS.map((h) => (
                 <article key={h.id} id={h.id} className="py-4 sm:py-5 first:pt-0 last:pb-0 flex flex-col gap-1.5 sm:gap-2">

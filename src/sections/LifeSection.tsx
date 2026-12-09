@@ -45,21 +45,6 @@ export function LifeSection() {
           );
         }
 
-        gsap.utils.toArray<HTMLElement>("[data-poster-reveal]").forEach((card, idx) => {
-          gsap.fromTo(
-            card,
-            { opacity: 0, y: 16 },
-            {
-              opacity: 1,
-              y: 0,
-              duration: 0.58,
-              delay: idx * 0.04,
-              ease: "power3.out",
-              scrollTrigger: { trigger: card, start: "top 90%", once: true },
-            },
-          );
-        });
-
         return () => split?.revert();
       });
     },
@@ -130,7 +115,7 @@ export function LifeSection() {
                 where i&apos;ve lived
               </h3>
               <ol className="grid grid-cols-2 gap-3 sm:gap-4 flex-1">
-                {PLACES.map((place, idx) => (
+                {PLACES.map((place) => (
                   <li
                     key={place.name}
                     className="group relative rounded-[22px] sm:rounded-[26px] overflow-hidden aspect-[4/3.6] sm:aspect-[16/10] border border-[#0f0f0e]/18 bg-[#121215] shadow-[0_10px_24px_rgba(15,15,14,0.1)]"
@@ -147,17 +132,6 @@ export function LifeSection() {
                       aria-hidden="true"
                       className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/40 via-black/12 to-transparent"
                     />
-                    <div className="absolute top-2.5 left-2.5 right-2.5 sm:top-3 sm:left-3 sm:right-3 flex items-center justify-between pointer-events-none">
-                      <span className="rounded-full bg-black/45 backdrop-blur-md border border-white/18 px-2.5 py-0.5 font-sans-display text-[0.76rem] sm:text-[0.82rem] font-semibold tabular-nums-strict text-white/95">
-                        0{idx + 1}
-                      </span>
-                      {place.current && (
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-0.5 font-sans-display text-[0.76rem] sm:text-[0.82rem] font-semibold text-[#0f0f0e]">
-                          <span className="size-1.5 rounded-full bg-[#0f0f0e]" aria-hidden="true" />
-                          now
-                        </span>
-                      )}
-                    </div>
                     <div data-theme="dark" className="absolute inset-x-2.5 bottom-2.5 sm:inset-x-3 sm:bottom-3">
                       <Glass
                         variant="clear"
@@ -253,7 +227,6 @@ export function LifeSection() {
                 return (
                   <li
                     key={g.title}
-                    data-poster-reveal
                     className={`group relative rounded-[22px] sm:rounded-[26px] overflow-hidden border border-[#0f0f0e]/18 bg-[#121215] ${spanClass}`}
                   >
                     <img
@@ -307,7 +280,7 @@ export function LifeSection() {
                     type="button"
                     onClick={() => scrollArcade(-1)}
                     aria-label="scroll arcade games left"
-                    className="size-10 inline-flex items-center justify-center rounded-full border border-[#0f0f0e]/20 bg-white/55 text-[#0f0f0e] hover:bg-white transition-colors cursor-pointer active:scale-95"
+                    className="size-10 inline-flex items-center justify-center rounded-full border border-[#0f0f0e]/20 bg-white/55 text-[#0f0f0e] hover:bg-white transition-[background-color,transform] duration-150 cursor-pointer active:scale-95"
                   >
                     <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M15 18l-6-6 6-6" />
@@ -317,7 +290,7 @@ export function LifeSection() {
                     type="button"
                     onClick={() => scrollArcade(1)}
                     aria-label="scroll arcade games right"
-                    className="size-10 inline-flex items-center justify-center rounded-full border border-[#0f0f0e]/20 bg-white/55 text-[#0f0f0e] hover:bg-white transition-colors cursor-pointer active:scale-95"
+                    className="size-10 inline-flex items-center justify-center rounded-full border border-[#0f0f0e]/20 bg-white/55 text-[#0f0f0e] hover:bg-white transition-[background-color,transform] duration-150 cursor-pointer active:scale-95"
                   >
                     <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M9 18l6-6-6-6" />
