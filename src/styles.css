@@ -25,18 +25,18 @@
   --downforce-neon: #c6de41;
   --zc-purple: #5e0fea;
 
-  /* Glisse Liquid Glass theme tokens — crystal-clear optical refraction with luminous rim */
+  /* Glisse Liquid Glass theme tokens — balanced translucent crystal with real optical bend */
   --lg-fill: #0f0f0e;
-  --lg-glass: rgb(255 255 255 / 0.16);
-  --lg-glass-active: rgb(255 255 255 / 0.28);
-  --lg-glass-clear: rgb(255 255 255 / 0.10);
-  --lg-glass-clear-active: rgb(255 255 255 / 0.22);
-  --lg-field-glass: rgb(255 255 255 / 0.15);
-  --lg-field-glass-active: rgb(255 255 255 / 0.28);
-  --lg-blur: 2px;
-  --lg-saturate: 1.75;
-  --lg-glass-bend: 1.75;
-  --lg-glass-dispersion: 0;
+  --lg-glass: rgb(255 255 255 / 0.18);
+  --lg-glass-active: rgb(255 255 255 / 0.30);
+  --lg-glass-clear: rgb(255 255 255 / 0.14);
+  --lg-glass-clear-active: rgb(255 255 255 / 0.25);
+  --lg-field-glass: rgb(255 255 255 / 0.17);
+  --lg-field-glass-active: rgb(255 255 255 / 0.30);
+  --lg-blur: 1.5px;
+  --lg-saturate: 1.85;
+  --lg-glass-bend: 2.4;
+  --lg-glass-dispersion: 0.7;
   --lg-corner-shape: round;
   --lg-rim-shine: 1;
   --lg-edge: rgb(255 255 255 / 0.45);
@@ -67,36 +67,36 @@
 
 [data-theme="light"] {
   --lg-fill: #0f0f0e;
-  --lg-glass: rgb(255 255 255 / 0.16);
-  --lg-glass-active: rgb(255 255 255 / 0.28);
-  --lg-glass-clear: rgb(255 255 255 / 0.10);
-  --lg-glass-clear-active: rgb(255 255 255 / 0.22);
-  --lg-field-glass: rgb(255 255 255 / 0.15);
-  --lg-field-glass-active: rgb(255 255 255 / 0.28);
+  --lg-glass: rgb(255 255 255 / 0.18);
+  --lg-glass-active: rgb(255 255 255 / 0.30);
+  --lg-glass-clear: rgb(255 255 255 / 0.14);
+  --lg-glass-clear-active: rgb(255 255 255 / 0.25);
+  --lg-field-glass: rgb(255 255 255 / 0.17);
+  --lg-field-glass-active: rgb(255 255 255 / 0.30);
   --lg-tab-well: transparent;
-  --lg-blur: 2px;
-  --lg-saturate: 1.75;
-  --lg-glass-bend: 1.75;
-  --lg-glass-dispersion: 0;
+  --lg-blur: 1.5px;
+  --lg-saturate: 1.85;
+  --lg-glass-bend: 2.4;
+  --lg-glass-dispersion: 0.7;
   --lg-rim-shine: 1;
   --lg-edge: rgb(255 255 255 / 0.45);
 }
 
 [data-theme="dark"] {
   --lg-fill: #efece4;
-  --lg-glass: rgb(255 255 255 / 0.08);
-  --lg-glass-active: rgb(255 255 255 / 0.16);
-  --lg-glass-clear: rgb(255 255 255 / 0.055);
-  --lg-glass-clear-active: rgb(255 255 255 / 0.14);
-  --lg-field-glass: rgb(255 255 255 / 0.08);
-  --lg-field-glass-active: rgb(255 255 255 / 0.16);
+  --lg-glass: rgb(255 255 255 / 0.10);
+  --lg-glass-active: rgb(255 255 255 / 0.18);
+  --lg-glass-clear: rgb(255 255 255 / 0.075);
+  --lg-glass-clear-active: rgb(255 255 255 / 0.16);
+  --lg-field-glass: rgb(255 255 255 / 0.10);
+  --lg-field-glass-active: rgb(255 255 255 / 0.18);
   --lg-segment-thumb: rgb(255 255 255 / 0.16);
   --lg-segment-label: #ffffff;
   --lg-tab-well: transparent;
-  --lg-blur: 2px;
-  --lg-saturate: 1.8;
-  --lg-glass-bend: 1.75;
-  --lg-glass-dispersion: 0;
+  --lg-blur: 1.5px;
+  --lg-saturate: 1.85;
+  --lg-glass-bend: 2.4;
+  --lg-glass-dispersion: 0.7;
   --lg-rim-shine: 1;
   --lg-edge: rgb(255 255 255 / 0.22);
 }

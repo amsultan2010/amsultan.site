@@ -257,11 +257,11 @@ export function WorkCinemaSection() {
                               {
                                 borderRadius: 20,
                                 padding: "8px 14px 8px 10px",
-                                "--lg-glass-clear": "rgb(14 14 18 / 0.16)",
-                                "--lg-blur": "1.5px",
+                                "--lg-glass-clear": "rgb(14 14 18 / 0.18)",
+                                "--lg-blur": "1.25px",
                                 "--lg-saturate": 1.9,
-                                "--lg-glass-bend": 1.75,
-                                "--lg-glass-dispersion": 0,
+                                "--lg-glass-bend": 2.5,
+                                "--lg-glass-dispersion": 0.75,
                                 "--lg-rim-shine": 1,
                               } as React.CSSProperties
                             }
@@ -299,12 +299,12 @@ export function WorkCinemaSection() {
                             aria-label={`visit ${item.name}`}
                             style={
                               {
-                                "--lg-field-glass": "rgb(14 14 18 / 0.20)",
-                                "--lg-field-glass-active": "rgb(14 14 18 / 0.34)",
-                                "--lg-blur": "1.5px",
+                                "--lg-field-glass": "rgb(14 14 18 / 0.22)",
+                                "--lg-field-glass-active": "rgb(14 14 18 / 0.36)",
+                                "--lg-blur": "1.25px",
                                 "--lg-saturate": 1.9,
-                                "--lg-glass-bend": 1.75,
-                                "--lg-glass-dispersion": 0,
+                                "--lg-glass-bend": 2.5,
+                                "--lg-glass-dispersion": 0.75,
                                 "--lg-rim-shine": 1,
                               } as React.CSSProperties
                             }

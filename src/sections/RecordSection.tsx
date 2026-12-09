@@ -122,9 +122,9 @@ export function RecordSection() {
                   "--lg-field-glass": "rgb(255 255 255 / 0.08)",
                   "--lg-segment-thumb": "rgb(255 255 255 / 0.16)",
                   "--lg-segment-label": "#ffffff",
-                  "--lg-blur": "1.5px",
-                  "--lg-glass-bend": 1.75,
-                  "--lg-glass-dispersion": 0,
+                  "--lg-blur": "1.25px",
+                  "--lg-glass-bend": 2.4,
+                  "--lg-glass-dispersion": 0.65,
                   "--lg-rim-shine": 1,
                 } as React.CSSProperties
               }

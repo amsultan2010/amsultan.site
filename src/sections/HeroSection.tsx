@@ -194,10 +194,10 @@ export function HeroSection({
                 {
                   "--lg-field-glass": "rgb(14 14 18 / 0.24)",
                   "--lg-field-glass-active": "rgb(14 14 18 / 0.38)",
-                  "--lg-blur": "1.5px",
+                  "--lg-blur": "1.25px",
                   "--lg-saturate": 1.9,
-                  "--lg-glass-bend": 1.8,
-                  "--lg-glass-dispersion": 0,
+                  "--lg-glass-bend": 2.5,
+                  "--lg-glass-dispersion": 0.75,
                   "--lg-rim-shine": 1,
                 } as React.CSSProperties
               }
@@ -220,9 +220,9 @@ export function HeroSection({
                 {
                   borderRadius: 999,
                   padding: "9px 18px",
-                  "--lg-glass-clear": "rgb(255 255 255 / 0.08)",
-                  "--lg-glass-bend": 1.75,
-                  "--lg-glass-dispersion": 0,
+                  "--lg-glass-clear": "rgb(255 255 255 / 0.11)",
+                  "--lg-glass-bend": 2.5,
+                  "--lg-glass-dispersion": 0.75,
                   "--lg-blur": "1px",
                   "--lg-saturate": 1.9,
                   "--lg-rim-shine": 1,
@@ -246,10 +246,10 @@ export function HeroSection({
               {
                 "--lg-field-glass": "rgb(255 255 255 / 0.22)",
                 "--lg-field-glass-active": "rgb(255 255 255 / 0.36)",
-                "--lg-blur": "1.5px",
+                "--lg-blur": "1.25px",
                 "--lg-saturate": 1.85,
-                "--lg-glass-bend": 1.75,
-                "--lg-glass-dispersion": 0,
+                "--lg-glass-bend": 2.4,
+                "--lg-glass-dispersion": 0.65,
                 "--lg-rim-shine": 1,
               } as React.CSSProperties
             }
