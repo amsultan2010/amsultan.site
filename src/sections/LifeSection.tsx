@@ -159,10 +159,10 @@ export function LifeSection() {
               </ol>
             </div>
 
-            {/* Right 4 cols: Besides Riyadh (3-row vertical stack matching left height) */}
+            {/* Right 4 cols: Where I Go (3-row vertical stack matching left height) */}
             <div className="lg:col-span-4 flex flex-col gap-3.5 sm:gap-4">
               <h3 className="font-sans-display font-semibold text-[1.24rem] sm:text-[1.55rem] tracking-[-0.025em] text-[#0f0f0e]">
-                besides riyadh
+                where i go
               </h3>
               <ul className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-3 sm:gap-4 flex-1">
                 {VISITS.map((v) => (
