@@ -249,14 +249,6 @@ export const HONOURS = [
   },
 ];
 
-export const CERTIFICATIONS = [
-  { org: "anthropic", name: "ai fluency: framework & foundations" },
-  { org: "openai", name: "applied ai workflow foundations" },
-  { org: "aws", name: "intro to generative ai" },
-  { org: "kaggle", name: "intro to programming" },
-  { org: "google", name: "introduction to ai" },
-];
-
 export const PLACES: PlaceItem[] = [
   {
     name: "manhattan, new york",

@@ -57,7 +57,7 @@ export function LeadershipSection() {
       data-chapter="leadership"
       data-theme="light"
       aria-labelledby="leadership-heading"
-      className="relative starlight-chapter py-12 sm:py-28 overflow-hidden"
+      className="relative starlight-chapter py-12 sm:py-24 overflow-x-clip"
     >
       <div className="site-container flex flex-col gap-6 sm:gap-10">
         <div className="flex flex-col gap-3 sm:gap-4">
@@ -73,10 +73,8 @@ export function LeadershipSection() {
           className="rounded-[26px] overflow-hidden border-2 border-[#0f0f0e] bg-white shadow-[0.45rem_0.45rem_0_#0f0f0e]"
         >
           {/* Vibrant purple architectural grid + edge-to-edge presentation photo */}
-          <div
-            className="zc-grid-surface grid grid-cols-1 lg:grid-cols-12 items-stretch"
-          >
-            <div className="lg:col-span-5 relative min-h-[11.5rem] sm:min-h-[18rem] lg:min-h-[25rem] overflow-hidden border-b-2 lg:border-b-0 lg:border-r-2 border-[#0f0f0e] bg-[#220858]">
+          <div className="zc-grid-surface grid grid-cols-1 lg:grid-cols-12 items-stretch">
+            <div className="lg:col-span-5 relative min-h-[12.5rem] sm:min-h-[18rem] lg:min-h-[25rem] overflow-hidden border-b-2 lg:border-b-0 lg:border-r-2 border-[#0f0f0e] bg-[#220858]">
               <img
                 data-zc-img
                 decoding="async"
@@ -88,17 +86,17 @@ export function LeadershipSection() {
               />
             </div>
 
-            <div className="lg:col-span-7 p-4 sm:p-9 lg:p-10 flex flex-col justify-center gap-5 sm:gap-7" data-theme="dark">
+            <div className="lg:col-span-7 p-5 sm:p-9 lg:p-11 flex flex-col justify-center gap-6 sm:gap-7" data-theme="dark">
               <div className="flex items-center gap-4 min-w-0">
                 <img
                   src={Z_COMBINATOR.icon}
                   alt=""
                   width={64}
                   height={64}
-                  className="size-12 sm:size-14 rounded-[14px] border-2 border-white/85 bg-[#5e0fea] object-cover shrink-0"
+                  className="size-13 sm:size-15 rounded-[14px] border-2 border-white/85 bg-[#5e0fea] object-cover shrink-0"
                 />
                 <div className="min-w-0">
-                  <h3 className="font-sans-display font-semibold text-[clamp(1.85rem,3.2vw,2.6rem)] leading-[1.06] tracking-[-0.03em] text-white">
+                  <h3 className="font-sans-display font-semibold text-[clamp(1.95rem,3.4vw,2.75rem)] leading-[1.06] tracking-[-0.03em] text-white">
                     <a
                       href={Z_COMBINATOR.href}
                       target="_blank"
@@ -109,7 +107,9 @@ export function LeadershipSection() {
                       <ArrowUpRightIcon className="size-6 sm:size-7 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </a>
                   </h3>
-                  <p className="font-serif-body text-[0.95rem] text-white/88 mt-0.5">{Z_COMBINATOR.meta}</p>
+                  <p className="font-serif-body text-[1rem] sm:text-[1.12rem] text-white/90 mt-0.5">
+                    {Z_COMBINATOR.meta}
+                  </p>
                 </div>
               </div>
 
@@ -118,7 +118,7 @@ export function LeadershipSection() {
                 style={
                   {
                     borderRadius: 20,
-                    padding: "clamp(1.35rem, 2.4vw, 1.9rem)",
+                    padding: "clamp(1.4rem, 2.5vw, 2.1rem)",
                     "--lg-glass-clear": "rgb(255 255 255 / 0.09)",
                     "--lg-blur": "0.5px",
                     "--lg-glass-bend": 2.2,
@@ -128,32 +128,36 @@ export function LeadershipSection() {
                   } as React.CSSProperties
                 }
               >
-                <p className="font-serif-body font-light text-[clamp(1.45rem,2.4vw,2.05rem)] leading-[1.32] text-white text-pretty">
+                <p className="font-serif-body font-light text-center text-[clamp(1.45rem,2.4vw,2.08rem)] leading-[1.32] text-white text-balance">
                   {Z_COMBINATOR.lede}
                 </p>
               </Glass>
             </div>
           </div>
 
-          {/* Crisp lower editorial band: stacked tracks on mobile / 3-column spread on desktop */}
-          <div className="p-4 sm:p-9 lg:p-10 bg-white text-[#0f0f0e] border-t-2 border-[#0f0f0e]">
+          {/* Crisp lower editorial band: "we help students:" + 3-column spread */}
+          <div className="p-5 sm:p-9 lg:p-10 bg-white text-[#0f0f0e] border-t-2 border-[#0f0f0e] flex flex-col gap-5 sm:gap-6">
+            <p className="font-sans-display font-semibold text-[1.18rem] sm:text-[1.35rem] tracking-[-0.02em] text-[#0f0f0e]">
+              {Z_COMBINATOR.tracksIntro}
+            </p>
+
             <div className="grid grid-cols-1 md:grid-cols-3 divide-y divide-[#0f0f0e]/10 md:divide-y-0 md:gap-6 lg:gap-8">
               {Z_COMBINATOR.tracks.map((track, idx) => (
                 <div
                   key={track.num}
-                  className={`py-3 first:pt-0 last:pb-0 md:py-0 flex items-start gap-3 sm:gap-3.5 ${idx > 0 ? "md:pl-7 md:border-l md:border-[#0f0f0e]/12" : ""}`}
+                  className={`py-4 first:pt-0 last:pb-0 md:py-0 flex items-start gap-3.5 sm:gap-4 ${idx > 0 ? "md:pl-7 md:border-l md:border-[#0f0f0e]/12" : ""}`}
                 >
                   <span
                     aria-hidden="true"
-                    className="font-serif-display font-light text-[1.9rem] sm:text-[2.3rem] leading-[0.9] tabular-nums-strict text-[#5e0fea] shrink-0"
+                    className="font-serif-display font-light text-[2.1rem] sm:text-[2.5rem] leading-[0.88] tabular-nums-strict text-[#5e0fea] shrink-0"
                   >
                     {track.num}
                   </span>
-                  <div className="flex flex-col gap-1 sm:gap-1.5 min-w-0">
-                    <h4 className="font-sans-display font-semibold text-[0.98rem] sm:text-[1.08rem] leading-[1.25] tracking-[-0.015em] text-[#0f0f0e]">
+                  <div className="flex flex-col gap-1.5 min-w-0">
+                    <h4 className="font-sans-display font-semibold text-[1.12rem] sm:text-[1.24rem] leading-[1.24] tracking-[-0.018em] text-[#0f0f0e]">
                       {track.title}
                     </h4>
-                    <p className="font-serif-body font-light text-[0.86rem] sm:text-[0.98rem] leading-[1.45] sm:leading-[1.48] text-[#444340]">
+                    <p className="font-serif-body font-light text-[1rem] sm:text-[1.1rem] leading-[1.48] text-[#444340]">
                       {track.body}
                     </p>
                   </div>
@@ -164,10 +168,10 @@ export function LeadershipSection() {
         </article>
 
         {/* Secondary Leadership: stacked on mobile / 2-col spread on desktop */}
-        <div className="relative py-2 sm:py-4">
+        <div className="relative py-1 sm:py-3">
           <div
             data-glisse-refraction="off"
-            className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-3.5 md:gap-6 lg:gap-8"
+            className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 lg:gap-8"
           >
             {OTHER_LEADERSHIP.map((item) => (
               <Glass
@@ -177,25 +181,27 @@ export function LeadershipSection() {
                 style={
                   {
                     borderRadius: 24,
-                    "--lg-glass-clear": "rgb(255 255 255 / 0.15)",
+                    "--lg-glass-clear": "rgb(255 255 255 / 0.16)",
                     "--lg-blur": "1.25px",
-                    "--lg-saturate": 1.8,
+                    "--lg-saturate": 1.85,
                     "--lg-rim-shine": 1,
                   } as React.CSSProperties
                 }
-                className="p-4 sm:p-8 flex flex-col gap-2.5 sm:gap-4"
+                className="p-5 sm:p-8 flex flex-col gap-3.5 sm:gap-4 border border-[#0f0f0e]/10"
               >
-                <div className="flex flex-col gap-0.5 sm:gap-1">
-                  <h3 className="font-sans-display font-semibold text-[1.15rem] sm:text-[1.45rem] tracking-[-0.025em] leading-[1.18] text-[#0f0f0e]">
+                <div className="flex flex-col gap-1">
+                  <h3 className="font-sans-display font-semibold text-[1.32rem] sm:text-[1.6rem] tracking-[-0.025em] leading-[1.16] text-[#0f0f0e]">
                     {item.title}
                   </h3>
-                  <span className="font-serif-body text-[0.82rem] sm:text-[0.95rem] text-[#444340]">{item.meta}</span>
+                  <span className="font-serif-body text-[0.98rem] sm:text-[1.08rem] text-[#444340]">
+                    {item.meta}
+                  </span>
                 </div>
 
-                <ul className="flex flex-col gap-1.5 sm:gap-2.5 font-serif-body font-light text-[0.9rem] sm:text-[1.06rem] leading-[1.45] sm:leading-[1.52] text-[#0f0f0e]">
+                <ul className="flex flex-col gap-2 sm:gap-3 font-serif-body font-light text-[1.04rem] sm:text-[1.16rem] leading-[1.48] sm:leading-[1.52] text-[#0f0f0e]">
                   {item.points.map((pt, idx) => (
                     <li key={idx} className="flex items-baseline gap-2.5">
-                      <span className="size-1.5 rounded-full bg-[#0f0f0e]/55 shrink-0 translate-y-[-2px]" aria-hidden="true" />
+                      <span className="size-1.5 rounded-full bg-[#0f0f0e]/60 shrink-0 translate-y-[-2px]" aria-hidden="true" />
                       <span>{pt}</span>
                     </li>
                   ))}
