@@ -87,7 +87,7 @@ export function StorySection() {
       className="relative starlight-chapter overflow-hidden"
     >
       <div
-        className="relative pt-4 pb-12 sm:py-28 flex flex-col justify-center"
+        className="relative py-14 sm:py-28 flex flex-col justify-center"
       >
         <div className="site-container grid grid-cols-1 lg:grid-cols-12 items-center gap-6 sm:gap-10 lg:gap-12">
           <div className="lg:col-span-7">
@@ -137,8 +137,8 @@ export function StorySection() {
                 {
                   borderRadius: 26,
                   padding: "clamp(1.2rem, 3vw, 2.35rem)",
-                  "--lg-glass-clear": "rgb(255 255 255 / 0.09)",
-                  "--lg-blur": "1px",
+                  "--lg-glass-clear": "rgb(255 255 255 / 0.15)",
+                  "--lg-blur": "1.25px",
                   "--lg-saturate": 1.8,
                   "--lg-rim-shine": 1,
                 } as React.CSSProperties
