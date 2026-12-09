@@ -172,8 +172,8 @@ export function LifeSection() {
                       style={
                         {
                           borderRadius: 15,
-                          "--lg-glass-clear": "rgb(255 255 255 / 0.08)",
-                          "--lg-blur": "1px",
+                          "--lg-glass-clear": "rgb(255 255 255 / 0.115)",
+                          "--lg-blur": "1.25px",
                           "--lg-saturate": 1.9,
                           "--lg-glass-bend": 1.75,
                           "--lg-glass-dispersion": 0,
@@ -224,8 +224,8 @@ export function LifeSection() {
                       style={
                         {
                           borderRadius: 13,
-                          "--lg-glass-clear": "rgb(255 255 255 / 0.08)",
-                          "--lg-blur": "1px",
+                          "--lg-glass-clear": "rgb(255 255 255 / 0.115)",
+                          "--lg-blur": "1.25px",
                           "--lg-saturate": 1.9,
                           "--lg-glass-bend": 1.75,
                           "--lg-glass-dispersion": 0,
@@ -286,8 +286,8 @@ export function LifeSection() {
                         style={
                           {
                             borderRadius: 999,
-                            "--lg-glass-clear": "rgb(255 255 255 / 0.08)",
-                            "--lg-blur": "1px",
+                            "--lg-glass-clear": "rgb(255 255 255 / 0.115)",
+                            "--lg-blur": "1.25px",
                             "--lg-saturate": 1.9,
                             "--lg-glass-bend": 1.8,
                             "--lg-glass-dispersion": 0,

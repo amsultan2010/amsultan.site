@@ -140,8 +140,8 @@ export function RecordSection() {
             style={{
               borderRadius: 26,
               padding: "clamp(1.1rem, 3vw, 2.5rem)",
-              "--lg-glass-clear": "rgb(255 255 255 / 0.045)",
-              "--lg-blur": "1px",
+              "--lg-glass-clear": "rgb(255 255 255 / 0.075)",
+              "--lg-blur": "1.25px",
               "--lg-saturate": 1.85,
               "--lg-rim-shine": 1,
             } as React.CSSProperties}
@@ -234,8 +234,8 @@ export function RecordSection() {
                 style={
                   {
                     borderRadius: 22,
-                    "--lg-glass-clear": "rgb(255 255 255 / 0.045)",
-                    "--lg-blur": "1px",
+                    "--lg-glass-clear": "rgb(255 255 255 / 0.075)",
+                    "--lg-blur": "1.25px",
                     "--lg-saturate": 1.85,
                     "--lg-rim-shine": 1,
                   } as React.CSSProperties
@@ -280,8 +280,8 @@ export function RecordSection() {
                 style={
                   {
                     borderRadius: 22,
-                    "--lg-glass-clear": "rgb(255 255 255 / 0.045)",
-                    "--lg-blur": "1px",
+                    "--lg-glass-clear": "rgb(255 255 255 / 0.075)",
+                    "--lg-blur": "1.25px",
                     "--lg-saturate": 1.85,
                     "--lg-rim-shine": 1,
                   } as React.CSSProperties
@@ -321,8 +321,8 @@ export function RecordSection() {
                     borderRadius: 24,
                     padding: "clamp(1.1rem, 2.8vw, 2.2rem)",
                     height: "100%",
-                    "--lg-glass-clear": "rgb(255 255 255 / 0.045)",
-                    "--lg-blur": "1px",
+                    "--lg-glass-clear": "rgb(255 255 255 / 0.075)",
+                    "--lg-blur": "1.25px",
                     "--lg-saturate": 1.85,
                     "--lg-rim-shine": 1,
                   } as React.CSSProperties
@@ -354,8 +354,8 @@ export function RecordSection() {
                 style={
                   {
                     borderRadius: 26,
-                    "--lg-glass-clear": "rgb(255 255 255 / 0.045)",
-                    "--lg-blur": "1px",
+                    "--lg-glass-clear": "rgb(255 255 255 / 0.075)",
+                    "--lg-blur": "1.25px",
                     "--lg-saturate": 1.85,
                     "--lg-rim-shine": 1,
                   } as React.CSSProperties
