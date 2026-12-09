@@ -81,7 +81,7 @@ export function FinaleSection({
             <GlassSlideToBook confirmedLabel="opening booking…" onConfirm={onOpenCal} />
 
             {/* Crisp Monochrome Secondary Actions: Resume + /links Page */}
-            <div className="flex flex-wrap items-center justify-center gap-3.5 pt-1">
+            <div data-glisse-refraction="off" className="flex flex-wrap items-center justify-center gap-3.5 pt-1">
               <a
                 href="/resume"
                 className="group inline-flex items-center gap-2.5 rounded-full bg-[#efece4] text-[#0a0a0c] px-6 py-3 font-sans-display font-semibold text-[0.98rem] transition-transform duration-150 active:scale-[0.97] hover:bg-white"
@@ -130,7 +130,7 @@ export function FinaleSection({
       {/* Colophon with Real Brand Logos (LinkedIn, GitHub, X, Instagram) in Liquid Glass */}
       <footer className="relative z-10 pt-10 border-t border-white/12">
         <div className="site-container flex flex-col items-center gap-7">
-          <nav aria-label="elsewhere" className="max-w-full">
+          <nav aria-label="elsewhere" data-glisse-refraction="off" className="max-w-full">
             <Glass
               variant="clear"
               style={

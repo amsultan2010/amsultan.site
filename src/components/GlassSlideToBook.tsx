@@ -290,7 +290,7 @@ export function GlassSlideToBook({
   };
 
   return (
-    <div ref={trackRef} className="relative w-full max-w-[35rem] select-none touch-none">
+    <div ref={trackRef} data-glisse-refraction="off" className="relative w-full max-w-[35rem] select-none touch-none">
       <Glass
         variant="clear"
         style={
@@ -411,6 +411,7 @@ export function GlassSlideToBook({
           <Glass
             variant="clear"
             interactive
+            data-glisse-refraction="on"
             style={
               {
                 width: THUMB,
@@ -421,8 +422,8 @@ export function GlassSlideToBook({
                 "--lg-blur": "0.4px",
                 "--lg-glass-depth": 1,
                 "--lg-glass-zoom": 1.4,
-                "--lg-glass-bend": 3.0,
-                "--lg-glass-dispersion": 0.95,
+                "--lg-glass-bend": 2.8,
+                "--lg-glass-dispersion": 0.85,
                 "--lg-corner-shape": "round",
                 "--lg-rim-shine": 1,
                 boxShadow:

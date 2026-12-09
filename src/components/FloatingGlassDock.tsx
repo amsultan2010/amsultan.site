@@ -91,8 +91,8 @@ export function FloatingGlassDock({
           "--lg-field-shade": isDark ? "rgba(0, 0, 0, 0.22)" : "rgba(0, 0, 0, 0.07)",
           "--lg-blur": "1.25px",
           "--lg-saturate": 1.85,
-          "--lg-glass-bend": 2.45,
-          "--lg-glass-dispersion": 0.72,
+          "--lg-glass-bend": 2.0,
+          "--lg-glass-dispersion": 0.45,
           "--lg-rim-shine": 1,
         } as React.CSSProperties
       }

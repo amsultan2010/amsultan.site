@@ -196,8 +196,8 @@ export function HeroSection({
                   "--lg-field-glass-active": "rgb(14 14 18 / 0.38)",
                   "--lg-blur": "1.25px",
                   "--lg-saturate": 1.9,
-                  "--lg-glass-bend": 2.5,
-                  "--lg-glass-dispersion": 0.75,
+                  "--lg-glass-bend": 2.2,
+                  "--lg-glass-dispersion": 0.55,
                   "--lg-rim-shine": 1,
                 } as React.CSSProperties
               }
@@ -212,6 +212,7 @@ export function HeroSection({
 
           <div
             data-theme="dark"
+            data-glisse-refraction="off"
             className="hidden sm:flex absolute inset-x-6 bottom-6 items-center justify-end"
           >
             <Glass
@@ -221,9 +222,7 @@ export function HeroSection({
                   borderRadius: 999,
                   padding: "9px 18px",
                   "--lg-glass-clear": "rgb(255 255 255 / 0.11)",
-                  "--lg-glass-bend": 2.5,
-                  "--lg-glass-dispersion": 0.75,
-                  "--lg-blur": "1px",
+                  "--lg-blur": "1.25px",
                   "--lg-saturate": 1.9,
                   "--lg-rim-shine": 1,
                 } as React.CSSProperties
@@ -236,7 +235,7 @@ export function HeroSection({
         </figure>
 
         {/* Centered liquid glass learn-more pill directly below the hero image */}
-        <div className="flex justify-center pt-1 sm:pt-2">
+        <div data-glisse-refraction="off" className="flex justify-center pt-1 sm:pt-2">
           <Button
             variant="glass"
             size="lg"
@@ -248,8 +247,6 @@ export function HeroSection({
                 "--lg-field-glass-active": "rgb(255 255 255 / 0.36)",
                 "--lg-blur": "1.25px",
                 "--lg-saturate": 1.85,
-                "--lg-glass-bend": 2.4,
-                "--lg-glass-dispersion": 0.65,
                 "--lg-rim-shine": 1,
               } as React.CSSProperties
             }
