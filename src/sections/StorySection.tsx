@@ -3,7 +3,6 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { Glass } from "glisse";
-import { KineticMarquee } from "@/components/KineticMarquee";
 import { STORY_FACTS } from "@/data/portfolio";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -90,18 +89,11 @@ export function StorySection() {
       <div
         className="relative pt-4 pb-12 sm:py-28 flex flex-col justify-center"
       >
-        <div
-          className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 flex flex-col gap-2 opacity-[0.11] text-[#0f0f0e]"
-        >
-          <KineticMarquee words={["learning", "building", "growing", "working"]} direction="left" speed={18} />
-          <KineticMarquee words={["z combinator", "crosscode", "downforce", "cycls", "fschoolai"]} direction="right" speed={16} />
-        </div>
-
         <div className="site-container grid grid-cols-1 lg:grid-cols-12 items-center gap-6 sm:gap-10 lg:gap-12">
           <div className="lg:col-span-7">
             <p
               data-story-manifesto
-              className="font-serif-display font-light text-[clamp(1.48rem,5.2vw,3.35rem)] leading-[1.28] sm:leading-[1.24] tracking-[-0.018em] text-[#0f0f0e] text-pretty"
+              className="font-serif-display font-light text-[clamp(1.12rem,2.6vw,2.15rem)] leading-[1.44] sm:leading-[1.38] tracking-[-0.015em] text-[#0f0f0e] text-pretty"
             >
               {MANIFESTO_SEGMENTS.map((seg, i) => {
                 if (seg.kind === "strong") {
