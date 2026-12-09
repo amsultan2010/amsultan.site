@@ -259,31 +259,6 @@ html.is-scrolling .bg-waves-layer {
   backdrop-filter: none !important;
 }
 
-/* Giant kinetic backdrop typography behind liquid glass */
-.kinetic-marquee-strip {
-  display: flex;
-  width: max-content;
-  white-space: nowrap;
-  user-select: none;
-  pointer-events: none;
-}
-
-.kinetic-word-giant {
-  font-family: var(--sans);
-  font-weight: 600;
-  font-size: clamp(4.4rem, 11.5vw, 10.5rem);
-  line-height: 0.9;
-  letter-spacing: -0.055em;
-}
-
-.kinetic-word-serif {
-  font-family: var(--serif-display);
-  font-weight: 300;
-  font-size: clamp(4.4rem, 11.5vw, 10.5rem);
-  line-height: 0.9;
-  letter-spacing: -0.03em;
-}
-
 /* Section headings & rules */
 .section-heading {
   font-family: var(--sans);
@@ -410,6 +385,7 @@ a.bio-inline:active {
     overflow-x: auto;
     overflow-y: hidden;
     scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1rem;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
   }
@@ -419,28 +395,13 @@ a.bio-inline:active {
   .hscroll-track {
     flex-direction: row;
     width: max-content;
-    gap: 0.85rem;
+    gap: 0.75rem;
     padding-inline: 1rem;
   }
   .work-stage-card {
-    width: min(84vw, 23.5rem);
+    width: min(80vw, 22rem);
     min-height: 24.5rem;
-    scroll-snap-align: center;
-  }
-}
-
-/* Hero CTA responsive sizing: compact on mobile, commanding 54px on desktop */
-.hero-cal-btn {
-  --lg-control-size: 40px;
-  --lg-control-pad: 16px;
-  --lg-control-font: 13.5px;
-}
-
-@media (min-width: 640px) {
-  .hero-cal-btn {
-    --lg-control-size: 54px;
-    --lg-control-pad: 24px;
-    --lg-control-font: 16px;
+    scroll-snap-align: start;
   }
 }
 

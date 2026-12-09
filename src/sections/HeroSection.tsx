@@ -3,7 +3,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { Button, Glass } from "glisse";
-import { ArrowDownIcon, CalendarIcon, PinIcon } from "@/components/Icons";
+import { ArrowDownIcon, ArrowUpRightIcon, PinIcon } from "@/components/Icons";
 import { HERO_DATA } from "@/data/portfolio";
 import { attachSpringTilt } from "@/lib/springs";
 
@@ -67,13 +67,6 @@ export function HeroSection({
             scrollTrigger: { trigger: sectionRef.current, start: "top top", end: "bottom top", scrub: true },
           },
         );
-
-        gsap.to("[data-hero-bg-type]", {
-          xPercent: -14,
-          ease: "none",
-          force3D: true,
-          scrollTrigger: { trigger: sectionRef.current, start: "top top", end: "bottom top", scrub: true },
-        });
       });
     },
     { scope: sectionRef },
@@ -85,17 +78,9 @@ export function HeroSection({
       id="top"
       data-chapter="top"
       data-theme="light"
-      className="relative sm:min-h-[100dvh] flex flex-col justify-between pt-[max(1.25rem,env(safe-area-inset-top))] sm:pt-[max(1.75rem,env(safe-area-inset-top))] pb-6 sm:pb-28 overflow-hidden"
+      className="relative sm:min-h-[100dvh] flex flex-col justify-between pt-[max(1.25rem,env(safe-area-inset-top))] sm:pt-[max(1.75rem,env(safe-area-inset-top))] pb-6 sm:pb-24 overflow-hidden"
     >
-      <div
-        data-hero-bg-type
-        aria-hidden="true"
-        className="pointer-events-none select-none absolute top-[14%] -left-[6%] whitespace-nowrap opacity-[0.048] text-[#0f0f0e]"
-      >
-        <span className="kinetic-word-giant">abdullah sultan · riyadh · ml/rl · founder · </span>
-      </div>
-
-      <div className="site-container flex flex-col gap-3.5 sm:gap-9 pt-1 sm:pt-5">
+      <div className="site-container flex flex-col gap-3.5 sm:gap-5 pt-1 sm:pt-4">
         <header className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-3 sm:gap-6">
           <div className="flex flex-col gap-1.5 sm:gap-0 min-w-0">
             <div className="flex items-center gap-2.5 sm:gap-6 min-w-0">
@@ -169,25 +154,12 @@ export function HeroSection({
               <span className="truncate">{HERO_DATA.tagline}</span>
             </p>
           </div>
-
-          <div data-hero-cta data-glisse-refraction="off" className="w-full flex justify-center sm:w-auto sm:block shrink-0">
-            <Button
-              variant="filled"
-              size="lg"
-              tint="#0f0f0e"
-              icon={<CalendarIcon />}
-              onClick={onOpenCal}
-              className="hero-cal-btn font-sans-display font-semibold tracking-[-0.01em]"
-            >
-              book a coffee chat
-            </Button>
-          </div>
         </header>
 
-        {/* Full-bleed architectural stage photo marked as Glisse backdrop */}
+        {/* Full-bleed architectural stage photo with top-left liquid glass coffee chat pill */}
         <figure
           data-hero-stage
-          className="relative w-full aspect-[16/10] sm:aspect-[16/8.6] max-h-[66vh] rounded-[26px] overflow-hidden border border-[#0f0f0e]/20 bg-[#121215] shadow-[0_24px_70px_rgba(15,15,14,0.16)]"
+          className="relative w-full aspect-[16/10] sm:aspect-[16/8.6] sm:max-h-[56vh] rounded-[26px] overflow-hidden border border-[#0f0f0e]/20 bg-[#121215] shadow-[0_24px_70px_rgba(15,15,14,0.16)]"
         >
           <img
             data-hero-stage-img
@@ -201,34 +173,47 @@ export function HeroSection({
 
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-black/40 via-black/14 to-transparent"
+            className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/38 via-black/12 to-transparent"
           />
 
           <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/40 via-black/14 to-transparent"
+          />
+
+          <div
+            data-hero-cta
             data-theme="dark"
-            className="absolute inset-x-4 sm:inset-x-6 bottom-4 sm:bottom-6 flex flex-wrap items-center justify-between gap-3"
+            className="absolute top-3 left-3 sm:top-5 sm:left-5 z-10"
           >
             <Button
               variant="glass"
-              size="lg"
-              icon={<ArrowDownIcon />}
-              onClick={onScrollToStory}
+              size="md"
+              onClick={onOpenCal}
               style={
                 {
-                  "--lg-field-glass": "rgb(255 255 255 / 0.11)",
-                  "--lg-field-glass-active": "rgb(255 255 255 / 0.24)",
+                  "--lg-field-glass": "rgb(14 14 18 / 0.24)",
+                  "--lg-field-glass-active": "rgb(14 14 18 / 0.38)",
                   "--lg-blur": "1.5px",
                   "--lg-saturate": 1.9,
-                  "--lg-glass-bend": 1.75,
+                  "--lg-glass-bend": 1.8,
                   "--lg-glass-dispersion": 0,
                   "--lg-rim-shine": 1,
                 } as React.CSSProperties
               }
-              className="font-sans-display [text-shadow:0_1px_8px_rgba(0,0,0,0.45)]"
+              className="font-sans-display font-medium [text-shadow:0_1px_8px_rgba(0,0,0,0.55)]"
             >
-              learn more about me
+              <span className="inline-flex items-center gap-1.5">
+                <span className="underline underline-offset-4 decoration-white/80">book a coffee chat</span>
+                <ArrowUpRightIcon className="size-3.5 sm:size-4 shrink-0" />
+              </span>
             </Button>
+          </div>
 
+          <div
+            data-theme="dark"
+            className="hidden sm:flex absolute inset-x-6 bottom-6 items-center justify-end"
+          >
             <Glass
               variant="clear"
               style={
@@ -243,12 +228,36 @@ export function HeroSection({
                   "--lg-rim-shine": 1,
                 } as React.CSSProperties
               }
-              className="hidden sm:inline-flex items-center font-sans-display text-[0.9rem] font-semibold text-white tracking-[-0.01em] [text-shadow:0_1px_8px_rgba(0,0,0,0.55)]"
+              className="inline-flex items-center font-sans-display text-[0.9rem] font-semibold text-white tracking-[-0.01em] [text-shadow:0_1px_8px_rgba(0,0,0,0.55)]"
             >
               {HERO_DATA.stage.caption}
             </Glass>
           </div>
         </figure>
+
+        {/* Centered liquid glass learn-more pill directly below the hero image */}
+        <div className="flex justify-center pt-1 sm:pt-2">
+          <Button
+            variant="glass"
+            size="lg"
+            icon={<ArrowDownIcon />}
+            onClick={onScrollToStory}
+            style={
+              {
+                "--lg-field-glass": "rgb(255 255 255 / 0.22)",
+                "--lg-field-glass-active": "rgb(255 255 255 / 0.36)",
+                "--lg-blur": "1.5px",
+                "--lg-saturate": 1.85,
+                "--lg-glass-bend": 1.75,
+                "--lg-glass-dispersion": 0,
+                "--lg-rim-shine": 1,
+              } as React.CSSProperties
+            }
+            className="font-sans-display font-medium"
+          >
+            learn more about me
+          </Button>
+        </div>
       </div>
     </section>
   );

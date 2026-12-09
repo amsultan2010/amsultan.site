@@ -305,7 +305,7 @@ export function LifeSection() {
             </ul>
           </div>
 
-          {/* Random Games I Made — Swipeable 2-row App Store arcade shelf on mobile / 4-col grid on desktop */}
+          {/* Random Games I Made — Full-bleed 2-row swipeable shelf with bold next-column edge peek on mobile / 4-col grid on desktop */}
           <div className="flex flex-col gap-3.5 sm:gap-6">
             <div className="flex items-baseline justify-between gap-2">
               <h3 className="font-sans-display font-semibold text-[1.15rem] sm:text-[1.45rem] tracking-[-0.025em] text-[#0f0f0e]">
@@ -317,7 +317,7 @@ export function LifeSection() {
             </div>
             <ul
               data-glisse-refraction="off"
-              className="grid grid-rows-2 grid-flow-col auto-cols-[44vw] sm:auto-cols-[38vw] overflow-x-auto snap-x snap-mandatory gap-2.5 no-scrollbar pb-1 lg:grid-rows-none lg:grid-flow-row lg:grid-cols-4 lg:auto-cols-auto lg:overflow-visible lg:gap-5 lg:pb-0"
+              className="-mx-4 px-4 scroll-px-4 sm:-mx-[2.5vw] sm:px-[2.5vw] sm:scroll-px-[2.5vw] grid grid-rows-2 grid-flow-col auto-cols-[74vw] sm:auto-cols-[44vw] overflow-x-auto snap-x snap-mandatory gap-3 no-scrollbar pb-1 lg:mx-0 lg:px-0 lg:scroll-px-0 lg:grid-rows-none lg:grid-flow-row lg:grid-cols-4 lg:auto-cols-auto lg:overflow-visible lg:gap-5 lg:pb-0"
             >
               {ARCADE_GAMES.map((game) => (
                 <li
@@ -325,7 +325,7 @@ export function LifeSection() {
                   data-arcade-card
                   className="group relative snap-start rounded-[20px] sm:rounded-[26px] overflow-hidden border border-[#0f0f0e]/18 bg-[#121215] shadow-[0_10px_24px_rgba(15,15,14,0.1)]"
                 >
-                  <div className="relative aspect-[4/3.6] sm:aspect-[16/10.5] overflow-hidden bg-[#0a0a0c]">
+                  <div className="relative aspect-[16/10] sm:aspect-[16/10.5] overflow-hidden bg-[#0a0a0c]">
                     <video
                       muted
                       loop
@@ -344,34 +344,17 @@ export function LifeSection() {
                     />
                     <div
                       data-theme="dark"
-                      className="absolute inset-x-2 bottom-2 sm:inset-x-3 sm:bottom-3 flex items-center justify-between gap-1.5 sm:gap-2"
+                      className="absolute inset-x-2.5 bottom-2.5 sm:inset-x-3 sm:bottom-3 flex items-center justify-between gap-2"
                     >
                       <a
                         href={game.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-sans-display font-semibold text-[0.76rem] sm:text-[0.98rem] leading-tight text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.7)] truncate hover:underline underline-offset-4"
+                        className="font-sans-display font-semibold text-[0.9rem] sm:text-[0.98rem] leading-tight text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.7)] truncate hover:underline underline-offset-4"
                       >
                         {game.title}
                       </a>
-                      <span className="inline-flex sm:hidden shrink-0">
-                        <Button
-                          variant="glass"
-                          size="sm"
-                          icon={<ArrowUpRightIcon />}
-                          onClick={() => window.open(game.href, "_blank", "noopener,noreferrer")}
-                          aria-label={`play ${game.title}`}
-                          style={
-                            {
-                              "--lg-field-glass": "rgb(12 12 16 / 0.28)",
-                              "--lg-field-glass-active": "rgb(12 12 16 / 0.42)",
-                              "--lg-blur": "1.5px",
-                              "--lg-rim-shine": 1,
-                            } as React.CSSProperties
-                          }
-                        />
-                      </span>
-                      <span className="hidden sm:inline-flex shrink-0">
+                      <span className="inline-flex shrink-0">
                         <Button
                           variant="glass"
                           size="sm"

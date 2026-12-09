@@ -5,7 +5,6 @@ import { useGSAP } from "@gsap/react";
 import { Glass } from "glisse";
 import { BgField } from "@/components/BgField";
 import { ArrowUpRightIcon, CalendarIcon } from "@/components/Icons";
-import { KineticMarquee } from "@/components/KineticMarquee";
 import { LiquidCursor } from "@/components/LiquidCursor";
 import { HERO_DATA, PUBLIC_LINKS } from "@/data/portfolio";
 import { attachSpringTilt } from "@/lib/springs";
@@ -66,12 +65,6 @@ export function LinksApp() {
         data-theme="light"
         className="relative z-10 min-h-[100dvh] flex items-center justify-center px-4 py-14 overflow-hidden"
       >
-        <div
-          className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 opacity-[0.10] text-[#0f0f0e]"
-        >
-          <KineticMarquee words={["abdullah sultan", "links", "riyadh", "ml/rl"]} direction="left" speed={14} />
-        </div>
-
         <div className="relative z-10 w-full max-w-[28rem] flex flex-col items-center gap-6 text-center">
           <span
             data-links-enter

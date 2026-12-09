@@ -5,7 +5,6 @@ import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
 import { Glass, Progress, SegmentedControl } from "glisse";
 import { BgField } from "@/components/BgField";
-import { KineticMarquee } from "@/components/KineticMarquee";
 import { AP_EXAMS, CERTIFICATIONS, HONOURS, PYTORCH_RECORD, SAT_RECORD } from "@/data/portfolio";
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
@@ -104,12 +103,6 @@ export function RecordSection() {
     >
       {/* White waves & geometric shapes flowing across the dark Record chapter */}
       <BgField theme="dark" local />
-
-      <div
-        className="pointer-events-none absolute inset-x-0 top-24 sm:top-28 flex flex-col gap-3 opacity-[0.11] text-[#efece4] z-[1]"
-      >
-        <KineticMarquee words={["academics", "honours", "pytorch", "ib diploma", "ap 5"]} direction="left" speed={18} />
-      </div>
 
       <div className="site-container flex flex-col gap-6 sm:gap-11">
         <div className="flex flex-col gap-3 sm:gap-4">
@@ -321,54 +314,12 @@ export function RecordSection() {
 
           {showHonours && (
             <div className={tab === "honours" ? "lg:col-span-12" : "lg:col-span-6"}>
-              {/* Mobile horizontal swipeable honours deck */}
-              <div className="lg:hidden flex flex-col gap-2">
-                <div className="flex items-baseline justify-between px-0.5">
-                  <span className="font-sans-display text-[0.84rem] font-semibold text-[#efece4]/75">honours</span>
-                  <span className="font-sans-display text-[0.75rem] text-[#efece4]/50">swipe →</span>
-                </div>
-                <div className="flex overflow-x-auto snap-x snap-mandatory gap-2.5 no-scrollbar pb-1">
-                  {HONOURS.map((h, i) => (
-                    <Glass
-                      key={h.id}
-                      variant="clear"
-                      style={
-                        {
-                          borderRadius: 22,
-                          "--lg-glass-clear": "rgb(255 255 255 / 0.045)",
-                          "--lg-blur": "1px",
-                          "--lg-saturate": 1.85,
-                          "--lg-rim-shine": 1,
-                        } as React.CSSProperties
-                      }
-                      className="w-[74vw] max-w-[19rem] shrink-0 snap-center p-4 flex flex-col justify-between gap-2.5"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-serif-display text-[1.1rem] text-[#efece4]/45 tabular-nums-strict">
-                          0{i + 1}
-                        </span>
-                        <span className="rounded-full bg-white/10 border border-white/14 px-2.5 py-0.5 font-sans-display text-[0.7rem] text-[#efece4]/84">
-                          {h.note}
-                        </span>
-                      </div>
-                      <h3 className="font-sans-display font-semibold text-[1.04rem] tracking-[-0.02em] text-white leading-snug">
-                        {h.title}
-                      </h3>
-                      <p className="font-serif-body font-light text-[0.84rem] leading-[1.45] text-[#efece4]/82">
-                        {h.desc}
-                      </p>
-                    </Glass>
-                  ))}
-                </div>
-              </div>
-
-              {/* Desktop unified honours panel (unchanged) */}
               <Glass
                 variant="clear"
                 style={
                   {
-                    borderRadius: 26,
-                    padding: "clamp(1.5rem, 2.8vw, 2.2rem)",
+                    borderRadius: 24,
+                    padding: "clamp(1.1rem, 2.8vw, 2.2rem)",
                     height: "100%",
                     "--lg-glass-clear": "rgb(255 255 255 / 0.045)",
                     "--lg-blur": "1px",
@@ -376,17 +327,17 @@ export function RecordSection() {
                     "--lg-rim-shine": 1,
                   } as React.CSSProperties
                 }
-                className="hidden lg:flex flex-col justify-between divide-y divide-white/12"
+                className="flex flex-col justify-between divide-y divide-white/12"
               >
                 {HONOURS.map((h) => (
-                  <article key={h.id} id={h.id} className="py-5 first:pt-0 last:pb-0 flex flex-col gap-2">
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <h3 className="font-sans-display font-semibold text-[1.3rem] tracking-[-0.02em] text-white leading-snug">
+                  <article key={h.id} id={h.id} className="py-3.5 sm:py-5 first:pt-0 last:pb-0 flex flex-col gap-1.5 sm:gap-2">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                      <h3 className="font-sans-display font-semibold text-[1.06rem] sm:text-[1.3rem] tracking-[-0.02em] text-white leading-snug">
                         {h.title}
                       </h3>
-                      <span className="font-sans-display text-[0.875rem] text-[#efece4]/68">{h.note}</span>
+                      <span className="font-sans-display text-[0.76rem] sm:text-[0.875rem] text-[#efece4]/68">{h.note}</span>
                     </div>
-                    <p className="font-serif-body font-light text-[1.05rem] leading-[1.52] text-[#efece4]/84">
+                    <p className="font-serif-body font-light text-[0.88rem] sm:text-[1.05rem] leading-[1.46] sm:leading-[1.52] text-[#efece4]/84">
                       {h.desc}
                     </p>
                   </article>

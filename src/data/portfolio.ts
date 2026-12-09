@@ -147,7 +147,7 @@ export const Z_COMBINATOR = {
   image: "/images/projects/zcombinator-card.jpg",
   imageAlt: "z combinator presentation at ais-r",
   icon: "/images/projects/zcombinator-icon.png",
-  lede: "ais-r's student-run startup incubator and ai club. 15 high school members building on sundays and learning on thursdays in the robotics lab.",
+  lede: "ais-r's student run startup and ai club.",
   facts: [
     { strong: "15", rest: "members" },
     { strong: "sundays & thursdays", rest: "lunch sessions" },
