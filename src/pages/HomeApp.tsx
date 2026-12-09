@@ -76,9 +76,9 @@ export function HomeApp() {
     if (!reduced) {
       ScrollTrigger.config({ ignoreMobileResize: true });
       smooth = new Lenis({
-        lerp: 0.085,
-        wheelMultiplier: 0.78,
-        touchMultiplier: 0.9,
+        lerp: 0.11,
+        wheelMultiplier: 0.92,
+        touchMultiplier: 0.95,
         smoothWheel: true,
         syncTouch: false,
       });
@@ -90,7 +90,7 @@ export function HomeApp() {
 
       tick = (time: number) => smooth?.raf(time * 1000);
       gsap.ticker.add(tick);
-      gsap.ticker.lagSmoothing(500, 33);
+      gsap.ticker.lagSmoothing(0);
     } else {
       window.addEventListener("scroll", markScrolling, { passive: true });
     }

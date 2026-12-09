@@ -217,7 +217,7 @@
   top: max(0.75rem, env(safe-area-inset-top));
 }
 
-/* Ambient viewport-fixed geometric wave backdrop (pure GPU compositor, zero canvas redraws) */
+/* Ambient viewport-fixed geometric wave backdrop (single composited static layer) */
 .bg-field {
   position: fixed;
   inset: 0;
@@ -225,13 +225,6 @@
   height: 100vh;
   z-index: 0;
   pointer-events: none;
-}
-
-.bg-waves-layer {
-  position: absolute;
-  inset: 0;
-  background-size: 720px 390px;
-  background-repeat: repeat;
 }
 
 /* Nested glass buttons inside a glass panel skip redundant double backdrop-filter */
@@ -503,8 +496,8 @@ a.bio-inline:active {
    preserving native GPU frost, saturation, translucency, and Glisse's lit rim.
    Full live optical refraction restores automatically once scrolling settles. */
 html.is-scrolling .lg-glass[style*="--lg-filter"]:not(.lg-tab-lens) {
-  -webkit-backdrop-filter: blur(var(--lg-blur, 2px)) var(--lg-finish, saturate(1.75)) !important;
-  backdrop-filter: blur(var(--lg-blur, 2px)) var(--lg-finish, saturate(1.75)) !important;
+  -webkit-backdrop-filter: blur(var(--lg-blur, 1.5px)) var(--lg-finish, saturate(1.85)) !important;
+  backdrop-filter: blur(var(--lg-blur, 1.5px)) var(--lg-finish, saturate(1.85)) !important;
 }
 
 /* Reduced motion overrides */
