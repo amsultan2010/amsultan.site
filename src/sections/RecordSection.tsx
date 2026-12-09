@@ -98,6 +98,7 @@ export function RecordSection() {
       id="record"
       data-chapter="record"
       data-theme="dark"
+      data-glisse-refraction="off"
       aria-labelledby="record-heading"
       className="relative obsidian-chapter text-[#efece4] rounded-[26px] mx-2 sm:mx-4 py-12 sm:py-28 overflow-hidden"
     >

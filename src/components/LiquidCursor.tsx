@@ -152,8 +152,8 @@ export function LiquidCursor() {
             "--lg-saturate": 1.9,
             "--lg-glass-depth": 1,
             "--lg-glass-zoom": 1.32,
-            "--lg-glass-bend": 3.0,
-            "--lg-glass-dispersion": 0.95,
+            "--lg-glass-bend": 2.8,
+            "--lg-glass-dispersion": 0.85,
             "--lg-corner-shape": "round",
             "--lg-rim-shine": 1,
           } as React.CSSProperties

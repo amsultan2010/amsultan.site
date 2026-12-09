@@ -119,6 +119,7 @@ export function LifeSection() {
       id="life"
       data-chapter="life"
       data-theme="light"
+      data-glisse-refraction="off"
       aria-labelledby="life-heading"
       className="relative starlight-chapter py-12 sm:py-28 overflow-hidden"
     >

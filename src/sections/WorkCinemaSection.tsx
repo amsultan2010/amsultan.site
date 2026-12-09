@@ -215,7 +215,7 @@ export function WorkCinemaSection() {
           <span data-work-rule className="section-rule bg-white/18" aria-hidden="true" />
         </div>
 
-        <div className="hscroll-viewport">
+        <div className="hscroll-viewport" data-glisse-refraction="off">
           <div ref={trackRef} className="hscroll-track">
             <div ref={railRef} className="flex flex-row gap-[inherit] w-max">
               {WORK_ITEMS.map((item) => {
