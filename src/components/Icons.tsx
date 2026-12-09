@@ -6,9 +6,9 @@ export function ArrowUpRightIcon({ className = "size-full" }: { className?: stri
   );
 }
 
-export function ArrowDownIcon() {
+export function ArrowDownIcon({ className = "size-full" }: { className?: string }) {
   return (
-    <svg className="size-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M12 4.5v15m0 0-6-6m6 6 6-6" />
     </svg>
   );
@@ -32,9 +32,9 @@ export function ResumeDocIcon() {
   );
 }
 
-export function LinkChainIcon() {
+export function LinkChainIcon({ className = "size-full" }: { className?: string }) {
   return (
-    <svg className="size-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
       <path d="M10.2 13.6a3.6 3.6 0 0 0 5.2.4l1.7-1.7a3.6 3.6 0 0 0-5.1-5.1l-1 1" />
       <path d="M13.8 10.4a3.6 3.6 0 0 0-5.2-.4l-1.7 1.7a3.6 3.6 0 0 0 5.1 5.1l1-1" />
     </svg>
@@ -134,17 +134,17 @@ export function CodeIcon() {
   );
 }
 
-export function ArrowLeftIcon() {
+export function ArrowLeftIcon({ className = "size-full" }: { className?: string }) {
   return (
-    <svg className="size-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M19 12H5m0 0 6 6m-6-6 6-6" />
     </svg>
   );
 }
 
-export function DownloadIcon() {
+export function DownloadIcon({ className = "size-full" }: { className?: string }) {
   return (
-    <svg className="size-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" />
     </svg>
   );

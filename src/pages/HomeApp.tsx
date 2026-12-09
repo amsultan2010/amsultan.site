@@ -202,7 +202,7 @@ export function HomeApp() {
       <LiquidCursor />
 
       <main id="content" className="relative z-10">
-        <HeroSection onScrollToStory={() => scrollToChapter("about")} onOpenCal={openCalModal} />
+        <HeroSection onScrollToStory={() => scrollToChapter("about")} />
         <StorySection />
         <WorkCinemaSection />
         <LeadershipSection />
