@@ -3,9 +3,8 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
-import { Button, Glass } from "glisse";
+import { Glass } from "glisse";
 import { ArrowUpRightIcon } from "@/components/Icons";
-import { KineticMarquee } from "@/components/KineticMarquee";
 import { OTHER_LEADERSHIP, Z_COMBINATOR } from "@/data/portfolio";
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
@@ -89,51 +88,29 @@ export function LeadershipSection() {
               />
             </div>
 
-            <div className="lg:col-span-7 p-4 sm:p-9 lg:p-10 flex flex-col justify-between gap-4 sm:gap-7" data-theme="dark">
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div className="flex items-center gap-4 min-w-0">
-                  <img
-                    src={Z_COMBINATOR.icon}
-                    alt=""
-                    width={64}
-                    height={64}
-                    className="size-12 sm:size-14 rounded-[14px] border-2 border-white/85 bg-[#5e0fea] object-cover shrink-0"
-                  />
-                  <div className="min-w-0">
-                    <h3 className="font-sans-display font-semibold text-[clamp(1.85rem,3.2vw,2.6rem)] leading-[1.06] tracking-[-0.03em] text-white">
-                      <a
-                        href={Z_COMBINATOR.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="hover:underline underline-offset-4"
-                      >
-                        {Z_COMBINATOR.name}
-                      </a>
-                    </h3>
-                    <p className="font-serif-body text-[0.95rem] text-white/88 mt-0.5">{Z_COMBINATOR.meta}</p>
-                  </div>
+            <div className="lg:col-span-7 p-4 sm:p-9 lg:p-10 flex flex-col justify-center gap-5 sm:gap-7" data-theme="dark">
+              <div className="flex items-center gap-4 min-w-0">
+                <img
+                  src={Z_COMBINATOR.icon}
+                  alt=""
+                  width={64}
+                  height={64}
+                  className="size-12 sm:size-14 rounded-[14px] border-2 border-white/85 bg-[#5e0fea] object-cover shrink-0"
+                />
+                <div className="min-w-0">
+                  <h3 className="font-sans-display font-semibold text-[clamp(1.85rem,3.2vw,2.6rem)] leading-[1.06] tracking-[-0.03em] text-white">
+                    <a
+                      href={Z_COMBINATOR.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group inline-flex items-center gap-1.5 sm:gap-2 underline underline-offset-4 decoration-white/75 hover:decoration-white rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                    >
+                      <span>{Z_COMBINATOR.name}</span>
+                      <ArrowUpRightIcon className="size-6 sm:size-7 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </a>
+                  </h3>
+                  <p className="font-serif-body text-[0.95rem] text-white/88 mt-0.5">{Z_COMBINATOR.meta}</p>
                 </div>
-
-                <Button
-                  variant="glass"
-                  size="lg"
-                  icon={<ArrowUpRightIcon />}
-                  onClick={() => window.open(Z_COMBINATOR.href, "_blank", "noopener,noreferrer")}
-                  aria-label="visit zcombinator.club"
-                  style={
-                    {
-                      "--lg-field-glass": "rgb(255 255 255 / 0.10)",
-                      "--lg-field-glass-active": "rgb(255 255 255 / 0.22)",
-                      "--lg-blur": "1px",
-                      "--lg-glass-bend": 1.75,
-                      "--lg-glass-dispersion": 0,
-                      "--lg-rim-shine": 1,
-                    } as React.CSSProperties
-                  }
-                  className="font-sans-display"
-                >
-                  {Z_COMBINATOR.displayUrl}
-                </Button>
               </div>
 
               <Glass
@@ -141,7 +118,7 @@ export function LeadershipSection() {
                 style={
                   {
                     borderRadius: 20,
-                    padding: "clamp(1.25rem, 2.2vw, 1.65rem)",
+                    padding: "clamp(1.35rem, 2.4vw, 1.9rem)",
                     "--lg-glass-clear": "rgb(255 255 255 / 0.07)",
                     "--lg-blur": "0.5px",
                     "--lg-glass-bend": 1.8,
@@ -151,24 +128,10 @@ export function LeadershipSection() {
                   } as React.CSSProperties
                 }
               >
-                <p className="font-serif-body font-light text-[clamp(1.15rem,1.7vw,1.38rem)] leading-[1.46] text-white text-pretty">
+                <p className="font-serif-body font-light text-[clamp(1.45rem,2.4vw,2.05rem)] leading-[1.32] text-white text-pretty">
                   {Z_COMBINATOR.lede}
                 </p>
               </Glass>
-
-              <ul className="flex flex-wrap gap-2 sm:gap-x-7 sm:gap-y-2 pt-3 sm:pt-4 border-t border-white/25 font-serif-body text-[0.82rem] sm:text-[1rem] text-white/92">
-                {Z_COMBINATOR.facts.map((fact, idx) => (
-                  <li
-                    key={idx}
-                    className="rounded-full bg-white/14 border border-white/20 px-2.5 py-1 sm:rounded-none sm:bg-transparent sm:border-0 sm:p-0"
-                  >
-                    <strong className="font-sans-display font-semibold tabular-nums-strict text-white">
-                      {fact.strong}
-                    </strong>{" "}
-                    {fact.rest}
-                  </li>
-                ))}
-              </ul>
             </div>
           </div>
 
@@ -202,16 +165,6 @@ export function LeadershipSection() {
 
         {/* Secondary Leadership: stacked on mobile / 2-col spread on desktop */}
         <div className="relative py-2 sm:py-4">
-          <div
-            className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 opacity-[0.105] text-[#0f0f0e]"
-          >
-            <KineticMarquee
-              words={["community", "teaching", "alphafold", "robotics", "mentoring"]}
-              direction="right"
-              speed={16}
-            />
-          </div>
-
           <div
             data-glisse-refraction="off"
             className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-3.5 md:gap-6 lg:gap-8"
