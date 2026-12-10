@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { TabBar } from "glisse";
 import {
   AwardIcon,
@@ -45,15 +45,19 @@ export function FloatingGlassDock({
   registerThemeSetter: (setter: (dark: boolean) => void) => void;
   onNavigate: (id: ChapterId) => void;
 }) {
+  const navRef = useRef<HTMLElement>(null);
   const [active, setActive] = useState<ChapterId>("top");
-  const [overDark, setOverDark] = useState(false);
   const [compact, setCompact] = useState(() =>
     typeof window !== "undefined" ? window.matchMedia("(max-width: 639px)").matches : false,
   );
 
   useEffect(() => {
     registerSetter(setActive);
-    registerThemeSetter(setOverDark);
+    // Toggle theme tokens via class on the nav node only — zero React re-renders
+    // and never mutates documentElement (which Glisse observes globally).
+    registerThemeSetter((dark: boolean) => {
+      navRef.current?.classList.toggle("dock-over-dark", dark);
+    });
   }, [registerSetter, registerThemeSetter]);
 
   useEffect(() => {
@@ -64,38 +68,14 @@ export function FloatingGlassDock({
     return () => mq.removeEventListener("change", onChange);
   }, []);
 
-  const isDark = overDark;
   const items = compact ? MOBILE_ITEMS : DESKTOP_ITEMS;
   const value = compact ? mapMobileActive(active) : active;
 
   return (
     <nav
+      ref={navRef}
       aria-label="page chapters"
       className="glass-dock-wrap"
-      style={
-        {
-          // Never mutate data-theme dynamically on scroll — Glisse watches data-theme
-          // globally via MutationObserver and synchronously repaints every Glass element!
-          "--lg-foreground": isDark ? "rgba(239, 236, 228, 0.88)" : "rgba(15, 15, 14, 0.84)",
-          "--lg-muted": isDark ? "rgba(239, 236, 228, 0.64)" : "rgba(15, 15, 14, 0.56)",
-          "--lg-fill": isDark ? "#ffffff" : "#0f0f0e",
-          "--lg-tab-selected": isDark ? "#ffffff" : "#0f0f0e",
-          "--lg-glass": isDark ? "rgb(255 255 255 / 0.10)" : "rgb(255 255 255 / 0.18)",
-          "--lg-field-glass": isDark ? "rgb(255 255 255 / 0.09)" : "rgb(255 255 255 / 0.16)",
-          "--lg-glass-active": isDark ? "rgb(255 255 255 / 0.20)" : "rgb(255 255 255 / 0.30)",
-          "--lg-selection": isDark ? "rgba(255, 255, 255, 0.16)" : "rgba(15, 15, 14, 0.09)",
-          "--lg-tab-selection": isDark ? "rgba(255, 255, 255, 0.16)" : "rgba(15, 15, 14, 0.09)",
-          "--lg-tab-vivid": isDark ? "#fff 18%" : "#000 8%",
-          "--lg-tab-well": "transparent",
-          "--lg-field-outline": isDark ? "rgba(255, 255, 255, 0.18)" : "rgba(0, 0, 0, 0.08)",
-          "--lg-field-shade": isDark ? "rgba(0, 0, 0, 0.22)" : "rgba(0, 0, 0, 0.07)",
-          "--lg-blur": "1.25px",
-          "--lg-saturate": 1.85,
-          "--lg-glass-bend": 2.0,
-          "--lg-glass-dispersion": 0.45,
-          "--lg-rim-shine": 1,
-        } as React.CSSProperties
-      }
     >
       <TabBar
         aria-label="jump to section"

@@ -53,7 +53,8 @@ export function LifeSection() {
 
   useEffect(() => {
     const root = sectionRef.current;
-    if (!root) return;
+    const reel = arcadeReelRef.current;
+    if (!root || !reel) return;
     const videos = [...root.querySelectorAll<HTMLVideoElement>("[data-arcade-loop]")];
     if (!videos.length) return;
 
@@ -62,23 +63,73 @@ export function LifeSection() {
       return;
     }
 
-    const observer = new IntersectionObserver(
+    let reelInViewport = false;
+    let isScrollingFast = false;
+    let scrollSettleTimer = 0;
+    const visibleInReel = new Set<HTMLVideoElement>();
+
+    const syncVideos = () => {
+      let playing = 0;
+      for (const video of videos) {
+        const shouldPlay = reelInViewport && !isScrollingFast && visibleInReel.has(video) && playing < 3;
+        if (shouldPlay) {
+          playing++;
+          if (video.paused) {
+            const p = video.play();
+            if (p && typeof p.catch === "function") p.catch(() => {});
+          }
+        } else if (!video.paused) {
+          video.pause();
+        }
+      }
+    };
+
+    const viewportObs = new IntersectionObserver(
+      (entries) => {
+        reelInViewport = entries[0]?.isIntersecting ?? false;
+        syncVideos();
+      },
+      { rootMargin: "40px 0px", threshold: 0.05 },
+    );
+    viewportObs.observe(reel);
+
+    const horizontalObs = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           const video = entry.target as HTMLVideoElement;
-          if (entry.isIntersecting) {
-            const p = video.play();
-            if (p && typeof p.catch === "function") p.catch(() => {});
-          } else {
-            video.pause();
-          }
+          if (entry.isIntersecting) visibleInReel.add(video);
+          else visibleInReel.delete(video);
         });
+        syncVideos();
       },
-      { rootMargin: "120px 0px", threshold: 0.05 },
+      { root: reel, rootMargin: "0px 40px", threshold: 0.35 },
     );
+    videos.forEach((v) => horizontalObs.observe(v));
 
-    videos.forEach((v) => observer.observe(v));
-    return () => observer.disconnect();
+    const onScroll = () => {
+      if (!reelInViewport) return;
+      if (!isScrollingFast) {
+        isScrollingFast = true;
+        videos.forEach((v) => {
+          if (!v.paused) v.pause();
+        });
+      }
+      window.clearTimeout(scrollSettleTimer);
+      scrollSettleTimer = window.setTimeout(() => {
+        isScrollingFast = false;
+        syncVideos();
+      }, 140);
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    return () => {
+      viewportObs.disconnect();
+      horizontalObs.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.clearTimeout(scrollSettleTimer);
+      videos.forEach((v) => v.pause());
+    };
   }, []);
 
   const scrollArcade = (dir: -1 | 1) => {
@@ -118,7 +169,7 @@ export function LifeSection() {
                 {PLACES.map((place) => (
                   <li
                     key={place.name}
-                    className="group relative rounded-[22px] sm:rounded-[26px] overflow-hidden aspect-[4/3.6] sm:aspect-[16/10] border border-[#0f0f0e]/18 bg-[#121215] shadow-[0_10px_24px_rgba(15,15,14,0.1)]"
+                    className="glass-card-isolate group relative rounded-[22px] sm:rounded-[26px] overflow-hidden aspect-[4/3.6] sm:aspect-[16/10] border border-[#0f0f0e]/18 bg-[#121215] shadow-[0_10px_24px_rgba(15,15,14,0.1)]"
                   >
                     <img
                       decoding="async"
@@ -168,7 +219,7 @@ export function LifeSection() {
                 {VISITS.map((v) => (
                   <li
                     key={v.city}
-                    className="group relative rounded-[22px] sm:rounded-[24px] overflow-hidden aspect-[16/8.5] sm:aspect-[4/3.6] lg:aspect-auto lg:min-h-[8.8rem] border border-[#0f0f0e]/18 bg-[#121215] shadow-[0_10px_22px_rgba(15,15,14,0.09)]"
+                    className="glass-card-isolate group relative rounded-[22px] sm:rounded-[24px] overflow-hidden aspect-[16/8.5] sm:aspect-[4/3.6] lg:aspect-auto lg:min-h-[8.8rem] border border-[#0f0f0e]/18 bg-[#121215] shadow-[0_10px_22px_rgba(15,15,14,0.09)]"
                   >
                     <img
                       decoding="async"
@@ -227,7 +278,7 @@ export function LifeSection() {
                 return (
                   <li
                     key={g.title}
-                    className={`group relative rounded-[22px] sm:rounded-[26px] overflow-hidden border border-[#0f0f0e]/18 bg-[#121215] ${spanClass}`}
+                    className={`glass-card-isolate group relative rounded-[22px] sm:rounded-[26px] overflow-hidden border border-[#0f0f0e]/18 bg-[#121215] ${spanClass}`}
                   >
                     <img
                       decoding="async"
@@ -307,7 +358,7 @@ export function LifeSection() {
               {ARCADE_GAMES.map((game) => (
                 <li
                   key={game.title}
-                  className="group relative snap-start shrink-0 w-[78vw] sm:w-[22rem] lg:w-[24.5rem] rounded-[22px] sm:rounded-[26px] overflow-hidden border border-[#0f0f0e]/18 bg-[#121215] shadow-[0_10px_24px_rgba(15,15,14,0.1)]"
+                  className="glass-card-isolate group relative snap-start shrink-0 w-[78vw] sm:w-[22rem] lg:w-[24.5rem] rounded-[22px] sm:rounded-[26px] overflow-hidden border border-[#0f0f0e]/18 bg-[#121215] shadow-[0_10px_24px_rgba(15,15,14,0.1)]"
                 >
                   <div className="relative aspect-[16/10] overflow-hidden bg-[#0a0a0c]">
                     <video
