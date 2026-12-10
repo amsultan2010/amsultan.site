@@ -1,8 +1,4 @@
 import { useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { SplitText } from "gsap/SplitText";
-import { useGSAP } from "@gsap/react";
 import { Glass } from "glisse";
 import { BgField } from "@/components/BgField";
 import { GlassSlideToBook } from "@/components/GlassSlideToBook";
@@ -13,8 +9,7 @@ import {
 } from "@/components/Icons";
 import { RiyadhClock } from "@/components/RiyadhClock";
 import { SOCIAL_LINKS } from "@/data/portfolio";
-
-gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
+import { gsap, SplitText, useGSAP } from "@/lib/motion";
 
 export function FinaleSection({
   onBackToTop,
@@ -30,41 +25,65 @@ export function FinaleSection({
       const root = sectionRef.current;
       if (!root) return;
       const mm = gsap.matchMedia();
+
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         const title = root.querySelector<HTMLElement>("[data-finale-title]");
         const titleWrap = root.querySelector<HTMLElement>("[data-finale-title-wrap]");
+        const inkPath = root.querySelector<SVGPathElement>("[data-finale-ink]");
         const sub = root.querySelector<HTMLElement>("[data-finale-sub]");
+        const actionsWrap = root.querySelector<HTMLElement>("[data-finale-actions]");
+        const footerRule = root.querySelector<HTMLElement>("[data-finale-rule]");
         const splits: SplitText[] = [];
 
         if (title) {
           const s = SplitText.create(title, { type: "chars", mask: "chars" });
           splits.push(s);
           gsap.from(s.chars, {
-            yPercent: 112,
-            rotateZ: 3,
+            yPercent: 114,
+            rotateZ: 3.2,
             opacity: 0,
-            duration: 0.68,
+            duration: 0.72,
             stagger: 0.022,
-            ease: "power4.out",
+            ease: "editorial",
             scrollTrigger: { trigger: title, start: "top 86%", once: true },
           });
         }
 
+        // Scrubbed sculptural curtain ascent: display title, DrawSVG signature, and action stage
+        const ascentTl = gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: {
+            trigger: root,
+            start: "top 92%",
+            end: "top 28%",
+            scrub: true,
+          },
+        });
+
         if (titleWrap) {
-          gsap.fromTo(
+          ascentTl.fromTo(
             titleWrap,
-            { scale: 0.94 },
-            {
-              scale: 1,
-              ease: "none",
-              force3D: true,
-              scrollTrigger: {
-                trigger: root,
-                start: "top 88%",
-                end: "top 34%",
-                scrub: 0.4,
-              },
-            },
+            { scale: 0.87, y: 52 },
+            { scale: 1, y: 0, force3D: true },
+            0,
+          );
+        }
+
+        if (inkPath) {
+          ascentTl.fromTo(
+            inkPath,
+            { drawSVG: "0% 0%" },
+            { drawSVG: "0% 100%" },
+            0.14,
+          );
+        }
+
+        if (actionsWrap) {
+          ascentTl.fromTo(
+            actionsWrap,
+            { y: 38 },
+            { y: 0, force3D: true },
+            0.05,
           );
         }
 
@@ -74,11 +93,28 @@ export function FinaleSection({
           gsap.from(s.lines, {
             yPercent: 108,
             opacity: 0,
-            duration: 0.56,
+            duration: 0.6,
             stagger: 0.06,
-            ease: "power3.out",
+            ease: "editorial",
             scrollTrigger: { trigger: sub, start: "top 88%", once: true },
           });
+        }
+
+        if (footerRule) {
+          gsap.fromTo(
+            footerRule,
+            { scaleX: 0 },
+            {
+              scaleX: 1,
+              ease: "none",
+              scrollTrigger: {
+                trigger: footerRule,
+                start: "top 98%",
+                end: "top 74%",
+                scrub: true,
+              },
+            },
+          );
         }
 
         return () => splits.forEach((s) => s.revert());
@@ -93,14 +129,14 @@ export function FinaleSection({
       id="contact"
       data-chapter="contact"
       data-theme="dark"
-      className="relative obsidian-chapter rounded-t-[26px] overflow-hidden pb-28 sm:pb-32"
+      className="relative obsidian-chapter rounded-t-[26px] overflow-hidden pb-24 sm:pb-28"
     >
-      {/* Crisp white waves & geometric shapes flowing across the Finale & Footer */}
+      {/* Multi-layer GPU parallax white waves & geometric shapes */}
       <BgField theme="dark" local />
 
-      <section aria-labelledby="contact-title" className="relative z-10 pt-14 sm:pt-32 pb-12 sm:pb-24">
+      <section aria-labelledby="contact-title" className="relative z-10 pt-8 sm:pt-14 pb-10 sm:pb-16">
         <div className="site-container flex flex-col items-center text-center gap-5 sm:gap-9">
-          <div data-finale-title-wrap className="will-change-transform">
+          <div data-finale-title-wrap className="relative inline-flex flex-col items-center will-change-transform">
             <h2
               id="contact-title"
               data-finale-title
@@ -108,6 +144,23 @@ export function FinaleSection({
             >
               coffee chat?
             </h2>
+            {/* Scrubbed DrawSVG calligraphic ink underline */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 340 20"
+              preserveAspectRatio="none"
+              className="pointer-events-none mt-2 sm:mt-3 w-[68%] max-w-[26rem] h-[10px] sm:h-[14px] overflow-visible text-[#efece4]/72"
+            >
+              <path
+                data-finale-ink
+                d="M4,13.5 C96,3.5 224,17.5 336,6.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="3.2"
+                strokeLinecap="round"
+                vectorEffect="non-scaling-stroke"
+              />
+            </svg>
           </div>
 
           <p
@@ -118,7 +171,7 @@ export function FinaleSection({
           </p>
 
           {/* Apple-Grade Spring-Physics Liquid Glass Slide-to-Book */}
-          <div className="w-full flex flex-col items-center gap-6 pt-2">
+          <div data-finale-actions className="w-full flex flex-col items-center gap-6 pt-2 will-change-transform">
             <GlassSlideToBook confirmedLabel="opening booking…" onConfirm={onOpenCal} />
 
             {/* Crisp Monochrome Secondary Actions: Resume + /links Page */}
@@ -169,7 +222,12 @@ export function FinaleSection({
       </section>
 
       {/* Colophon with Real Brand Logos (LinkedIn, GitHub, X, Instagram) in Liquid Glass */}
-      <footer className="relative z-10 pt-10 border-t border-white/12">
+      <footer className="relative z-10 pt-10">
+        <span
+          data-finale-rule
+          aria-hidden="true"
+          className="block w-full h-px bg-white/14 origin-center absolute top-0 inset-x-0"
+        />
         <div className="site-container flex flex-col items-center gap-7">
           <nav aria-label="elsewhere" data-glisse-refraction="off" className="max-w-full">
             <Glass
@@ -195,7 +253,7 @@ export function FinaleSection({
                   href={item.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full px-2.5 sm:px-4 py-2 font-sans-display font-medium text-[0.92rem] sm:text-[1.05rem] whitespace-nowrap text-[#efece4]/92 hover:text-white hover:bg-white/12 active:scale-[0.97] transition-[background-color,color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full px-2 sm:px-4 py-2 font-sans-display font-medium text-[0.86rem] sm:text-[1.05rem] whitespace-nowrap text-[#efece4]/92 hover:text-white hover:bg-white/12 active:scale-[0.97] transition-[background-color,color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
                   <img
                     loading="lazy"

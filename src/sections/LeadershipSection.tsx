@@ -1,15 +1,10 @@
 import { useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { SplitText } from "gsap/SplitText";
-import { useGSAP } from "@gsap/react";
 import { Glass } from "glisse";
 import { ArrowUpRightIcon } from "@/components/Icons";
 import { KineticCopy } from "@/components/KineticNumber";
 import { OTHER_LEADERSHIP, Z_COMBINATOR } from "@/data/portfolio";
 import { animateKineticNumbers } from "@/lib/kinetic";
-
-gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
+import { gsap, SplitText, useGSAP } from "@/lib/motion";
 
 export function LeadershipSection() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -20,99 +15,191 @@ export function LeadershipSection() {
       if (!root) return;
       const mm = gsap.matchMedia();
 
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const heading = root.querySelector<HTMLElement>("[data-lead-heading]");
-        const rule = root.querySelector<HTMLElement>("[data-lead-rule]");
-        const lede = root.querySelector<HTMLElement>("[data-zc-lede]");
-        const zcImg = root.querySelector<HTMLElement>("[data-zc-img]");
-        const zcTracks = root.querySelectorAll<HTMLElement>("[data-zc-track]");
-        const zcNums = root.querySelectorAll<HTMLElement>("[data-zc-num]");
-        const splits: SplitText[] = [];
+      mm.add(
+        {
+          ok: "(prefers-reduced-motion: no-preference)",
+          desktop: "(min-width: 768px)",
+        },
+        (context) => {
+          const { ok, desktop } = context.conditions ?? {};
+          if (!ok) return;
 
-        if (heading) {
-          const s = SplitText.create(heading, { type: "words", mask: "words" });
-          splits.push(s);
-          gsap.from(s.words, {
-            yPercent: 108,
-            opacity: 0,
-            duration: 0.6,
-            stagger: 0.05,
-            ease: "power4.out",
-            scrollTrigger: { trigger: heading, start: "top 90%", once: true },
-          });
-        }
+          const heading = root.querySelector<HTMLElement>("[data-lead-heading]");
+          const rule = root.querySelector<HTMLElement>("[data-lead-rule]");
+          const zcCard = root.querySelector<HTMLElement>("[data-zc-card]");
+          const zcGridBg = root.querySelector<HTMLElement>("[data-zc-grid-bg]");
+          const zcImg = root.querySelector<HTMLElement>("[data-zc-img]");
+          const zcGlassFloat = root.querySelector<HTMLElement>("[data-zc-glass-float]");
+          const lede = root.querySelector<HTMLElement>("[data-zc-lede]");
+          const zcTracks = root.querySelectorAll<HTMLElement>("[data-zc-track]");
+          const zcNums = root.querySelectorAll<HTMLElement>("[data-zc-num]");
+          const secondaryWrap = root.querySelector<HTMLElement>("[data-lead-secondary]");
+          const secondaryCards = root.querySelectorAll<HTMLElement>("[data-lead-card]");
+          const splits: SplitText[] = [];
 
-        if (rule) {
-          gsap.fromTo(
-            rule,
-            { scaleX: 0 },
-            {
-              scaleX: 1,
-              duration: 0.72,
-              ease: "power3.out",
-              scrollTrigger: { trigger: rule, start: "top 90%", once: true },
-            },
-          );
-        }
+          if (heading) {
+            const s = SplitText.create(heading, { type: "words", mask: "words" });
+            splits.push(s);
+            gsap.from(s.words, {
+              yPercent: 108,
+              opacity: 0,
+              duration: 0.66,
+              stagger: 0.05,
+              ease: "editorial",
+              scrollTrigger: { trigger: heading, start: "top 90%", once: true },
+            });
+          }
 
-        if (lede) {
-          const s = SplitText.create(lede, { type: "lines", mask: "lines" });
-          splits.push(s);
-          gsap.from(s.lines, {
-            yPercent: 108,
-            opacity: 0,
-            duration: 0.62,
-            stagger: 0.075,
-            ease: "power3.out",
-            scrollTrigger: { trigger: lede, start: "top 88%", once: true },
-          });
-        }
-
-        if (zcImg) {
-          gsap.fromTo(
-            zcImg,
-            { scale: 1.07 },
-            {
-              scale: 1,
-              ease: "none",
-              force3D: true,
-              scrollTrigger: {
-                trigger: zcImg,
-                start: "top bottom",
-                end: "bottom top",
-                scrub: 0.45,
+          if (rule) {
+            gsap.fromTo(
+              rule,
+              { scaleX: 0 },
+              {
+                scaleX: 1,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: rule,
+                  start: "top 92%",
+                  end: "top 58%",
+                  scrub: true,
+                },
               },
-            },
-          );
-        }
+            );
+          }
 
-        if (zcNums.length) {
-          gsap.from(zcNums, {
-            yPercent: 60,
-            opacity: 0,
-            scale: 0.88,
-            duration: 0.55,
-            stagger: 0.08,
-            ease: "back.out(1.5)",
-            scrollTrigger: { trigger: zcNums[0], start: "top 88%", once: true },
-          });
-        }
+          // Z Combinator flagship: 3-plane architectural parallax (purple grid, photo, floating glass)
+          if (zcCard) {
+            if (zcGridBg) {
+              gsap.fromTo(
+                zcGridBg,
+                { y: -32 },
+                {
+                  y: 32,
+                  ease: "none",
+                  force3D: true,
+                  scrollTrigger: {
+                    trigger: zcCard,
+                    start: "top bottom",
+                    end: "bottom top",
+                    scrub: true,
+                  },
+                },
+              );
+            }
 
-        if (zcTracks.length) {
-          gsap.from(zcTracks, {
-            y: 16,
-            opacity: 0,
-            duration: 0.52,
-            stagger: 0.08,
-            ease: "power3.out",
-            scrollTrigger: { trigger: zcTracks[0], start: "top 88%", once: true },
-          });
-        }
+            if (zcImg) {
+              gsap.fromTo(
+                zcImg,
+                { scale: 1.18, yPercent: -8 },
+                {
+                  scale: 1.06,
+                  yPercent: 8,
+                  ease: "none",
+                  force3D: true,
+                  scrollTrigger: {
+                    trigger: zcCard,
+                    start: "top bottom",
+                    end: "bottom top",
+                    scrub: true,
+                  },
+                },
+              );
+            }
 
-        animateKineticNumbers(root, { duration: 1.0, stagger: 0.08 });
+            if (zcGlassFloat && desktop) {
+              gsap.fromTo(
+                zcGlassFloat,
+                { y: 24 },
+                {
+                  y: -18,
+                  ease: "none",
+                  force3D: true,
+                  scrollTrigger: {
+                    trigger: zcCard,
+                    start: "top bottom",
+                    end: "bottom top",
+                    scrub: true,
+                  },
+                },
+              );
+            }
+          }
 
-        return () => splits.forEach((s) => s.revert());
-      });
+          if (lede) {
+            const s = SplitText.create(lede, { type: "lines", mask: "lines" });
+            splits.push(s);
+            gsap.from(s.lines, {
+              yPercent: 108,
+              opacity: 0,
+              duration: 0.68,
+              stagger: 0.075,
+              ease: "editorial",
+              scrollTrigger: { trigger: lede, start: "top 88%", once: true },
+            });
+          }
+
+          if (zcNums.length) {
+            gsap.from(zcNums, {
+              yPercent: 52,
+              opacity: 0,
+              scale: 0.9,
+              duration: 0.6,
+              stagger: 0.08,
+              ease: "editorial",
+              scrollTrigger: { trigger: zcNums[0], start: "top 88%", once: true },
+            });
+          }
+
+          if (zcTracks.length) {
+            gsap.from(zcTracks, {
+              y: gsap.utils.distribute({ base: 18, amount: 22, from: "start" }),
+              opacity: 0.25,
+              duration: 0.62,
+              stagger: 0.09,
+              ease: "editorial",
+              scrollTrigger: { trigger: zcTracks[0], start: "top 88%", once: true },
+            });
+          }
+
+          // Secondary leadership cards: subtle asymmetric vertical depth planes on desktop
+          if (desktop && secondaryWrap && secondaryCards.length === 2) {
+            gsap.fromTo(
+              secondaryCards[0],
+              { y: 16 },
+              {
+                y: -14,
+                ease: "none",
+                force3D: true,
+                scrollTrigger: {
+                  trigger: secondaryWrap,
+                  start: "top bottom",
+                  end: "bottom top",
+                  scrub: true,
+                },
+              },
+            );
+            gsap.fromTo(
+              secondaryCards[1],
+              { y: 46 },
+              {
+                y: -26,
+                ease: "none",
+                force3D: true,
+                scrollTrigger: {
+                  trigger: secondaryWrap,
+                  start: "top bottom",
+                  end: "bottom top",
+                  scrub: true,
+                },
+              },
+            );
+          }
+
+          animateKineticNumbers(root, { duration: 1.0, stagger: 0.08 });
+
+          return () => splits.forEach((s) => s.revert());
+        },
+      );
     },
     { scope: sectionRef },
   );
@@ -124,7 +211,7 @@ export function LeadershipSection() {
       data-chapter="leadership"
       data-theme="light"
       aria-labelledby="leadership-heading"
-      className="relative starlight-chapter py-12 sm:py-24 overflow-x-clip"
+      className="relative starlight-chapter py-9 sm:py-20 overflow-x-clip"
     >
       <div className="site-container flex flex-col gap-6 sm:gap-10">
         <div className="flex flex-col gap-3 sm:gap-4">
@@ -137,11 +224,18 @@ export function LeadershipSection() {
         {/* Flagship Z Combinator Spread */}
         <article
           id={Z_COMBINATOR.id}
+          data-zc-card
           className="rounded-[26px] overflow-hidden border-2 border-[#0f0f0e] bg-white shadow-[0.45rem_0.45rem_0_#0f0f0e]"
         >
           {/* Vibrant purple architectural grid + edge-to-edge presentation photo */}
-          <div className="zc-grid-surface grid grid-cols-1 lg:grid-cols-12 items-stretch">
-            <div className="lg:col-span-5 relative min-h-[12.5rem] sm:min-h-[18rem] lg:min-h-[25rem] overflow-hidden border-b-2 lg:border-b-0 lg:border-r-2 border-[#0f0f0e] bg-[#220858]">
+          <div className="relative overflow-hidden bg-[#5e0fea] grid grid-cols-1 lg:grid-cols-12 items-stretch">
+            <div
+              data-zc-grid-bg
+              aria-hidden="true"
+              className="zc-grid-surface pointer-events-none absolute -inset-y-12 inset-x-0 z-0 will-change-transform"
+            />
+
+            <div className="lg:col-span-5 relative z-10 min-h-[11rem] sm:min-h-[18rem] lg:min-h-[25rem] overflow-hidden border-b-2 lg:border-b-0 lg:border-r-2 border-[#0f0f0e] bg-[#220858]">
               <img
                 data-zc-img
                 loading="lazy"
@@ -154,7 +248,10 @@ export function LeadershipSection() {
               />
             </div>
 
-            <div className="lg:col-span-7 p-5 sm:p-9 lg:p-11 flex flex-col justify-center gap-6 sm:gap-7" data-theme="dark">
+            <div
+              className="relative z-10 lg:col-span-7 p-5 sm:p-9 lg:p-11 flex flex-col justify-center gap-6 sm:gap-7"
+              data-theme="dark"
+            >
               <div className="flex items-center gap-4 min-w-0">
                 <img
                   loading="lazy"
@@ -183,34 +280,36 @@ export function LeadershipSection() {
                 </div>
               </div>
 
-              <Glass
-                variant="clear"
-                style={
-                  {
-                    borderRadius: 20,
-                    padding: "clamp(1.4rem, 2.5vw, 2.1rem)",
-                    "--lg-glass-clear": "rgb(255 255 255 / 0.09)",
-                    "--lg-blur": "0.5px",
-                    "--lg-glass-bend": 2.2,
-                    "--lg-glass-dispersion": 0.55,
-                    "--lg-saturate": 1.85,
-                    "--lg-rim-shine": 1,
-                  } as React.CSSProperties
-                }
-              >
-                <p
-                  data-zc-lede
-                  className="font-serif-body font-light text-center text-[clamp(1.45rem,2.4vw,2.08rem)] leading-[1.32] text-white"
+              <div data-zc-glass-float className="will-change-transform">
+                <Glass
+                  variant="clear"
+                  style={
+                    {
+                      borderRadius: 20,
+                      padding: "clamp(1.4rem, 2.5vw, 2.1rem)",
+                      "--lg-glass-clear": "rgb(255 255 255 / 0.09)",
+                      "--lg-blur": "0.5px",
+                      "--lg-glass-bend": 2.2,
+                      "--lg-glass-dispersion": 0.55,
+                      "--lg-saturate": 1.85,
+                      "--lg-rim-shine": 1,
+                    } as React.CSSProperties
+                  }
                 >
-                  {Z_COMBINATOR.lede}
-                </p>
-              </Glass>
+                  <p
+                    data-zc-lede
+                    className="font-serif-body font-light text-center text-[clamp(1.45rem,2.4vw,2.08rem)] leading-[1.32] text-white"
+                  >
+                    {Z_COMBINATOR.lede}
+                  </p>
+                </Glass>
+              </div>
             </div>
           </div>
 
-          {/* Crisp lower editorial band: "we help students:" + 3-column spread */}
-          <div className="p-5 sm:p-9 lg:p-10 bg-white text-[#0f0f0e] border-t-2 border-[#0f0f0e] flex flex-col gap-5 sm:gap-6">
-            <p className="font-sans-display font-semibold text-[1.18rem] sm:text-[1.35rem] tracking-[-0.02em] text-[#0f0f0e]">
+          {/* Crisp lower editorial band: "we help students:" + compact 3-column spread */}
+          <div className="p-4 sm:p-9 lg:p-10 bg-white text-[#0f0f0e] border-t-2 border-[#0f0f0e] flex flex-col gap-3.5 sm:gap-6">
+            <p className="font-sans-display font-semibold text-[1.12rem] sm:text-[1.35rem] tracking-[-0.02em] text-[#0f0f0e]">
               {Z_COMBINATOR.tracksIntro}
             </p>
 
@@ -219,20 +318,20 @@ export function LeadershipSection() {
                 <div
                   key={track.num}
                   data-zc-track
-                  className={`py-4 first:pt-0 last:pb-0 md:py-0 flex items-start gap-3.5 sm:gap-4 ${idx > 0 ? "md:pl-7 md:border-l md:border-[#0f0f0e]/12" : ""}`}
+                  className={`py-3 first:pt-0 last:pb-0 md:py-0 flex items-start gap-3 sm:gap-4 ${idx > 0 ? "md:pl-7 md:border-l md:border-[#0f0f0e]/12" : ""}`}
                 >
                   <span
                     data-zc-num
                     aria-hidden="true"
-                    className="font-serif-display font-light text-[2.1rem] sm:text-[2.5rem] leading-[0.88] tabular-nums-strict text-[#5e0fea] shrink-0"
+                    className="font-serif-display font-light text-[1.85rem] sm:text-[2.5rem] leading-[0.88] tabular-nums-strict text-[#5e0fea] shrink-0"
                   >
                     {track.num}
                   </span>
-                  <div className="flex flex-col gap-1.5 min-w-0">
-                    <h4 className="font-sans-display font-semibold text-[1.12rem] sm:text-[1.24rem] leading-[1.24] tracking-[-0.018em] text-[#0f0f0e]">
+                  <div className="flex flex-col gap-1 min-w-0">
+                    <h4 className="font-sans-display font-semibold text-[1.06rem] sm:text-[1.24rem] leading-[1.24] tracking-[-0.018em] text-[#0f0f0e]">
                       {track.title}
                     </h4>
-                    <p className="font-serif-body font-light text-[1rem] sm:text-[1.1rem] leading-[1.48] text-[#444340]">
+                    <p className="font-serif-body font-light text-[0.95rem] sm:text-[1.1rem] leading-[1.44] sm:leading-[1.48] text-[#444340]">
                       {track.body}
                     </p>
                   </div>
@@ -242,48 +341,49 @@ export function LeadershipSection() {
           </div>
         </article>
 
-        {/* Secondary Leadership: stacked on mobile / 2-col spread on desktop */}
-        <div className="relative py-1 sm:py-3">
+        {/* Secondary Leadership: open hairline ledger on mobile (zero cardocalypse), 2-col glass spread on desktop */}
+        <div data-lead-secondary className="relative pt-1 sm:py-5">
           <div
             data-glisse-refraction="off"
-            className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 lg:gap-8"
+            className="relative z-10 grid grid-cols-1 md:grid-cols-2 divide-y divide-[#0f0f0e]/14 md:divide-y-0 md:gap-6 lg:gap-8"
           >
             {OTHER_LEADERSHIP.map((item) => (
-              <Glass
-                key={item.id}
-                id={item.id}
-                variant="clear"
-                style={
-                  {
-                    borderRadius: 24,
-                    "--lg-glass-clear": "rgb(255 255 255 / 0.16)",
-                    "--lg-blur": "1.25px",
-                    "--lg-saturate": 1.85,
-                    "--lg-rim-shine": 1,
-                  } as React.CSSProperties
-                }
-                className="p-5 sm:p-8 flex flex-col gap-3.5 sm:gap-4"
-              >
-                <div className="flex flex-col gap-1">
-                  <h3 className="font-sans-display font-semibold text-[1.32rem] sm:text-[1.6rem] tracking-[-0.025em] leading-[1.16] text-[#0f0f0e]">
-                    {item.title}
-                  </h3>
-                  <span className="font-serif-body text-[0.98rem] sm:text-[1.08rem] text-[#444340]">
-                    {item.meta}
-                  </span>
-                </div>
+              <div key={item.id} data-lead-card className="py-4 first:pt-1 last:pb-0 md:py-0 will-change-transform">
+                <Glass
+                  id={item.id}
+                  variant="clear"
+                  style={
+                    {
+                      borderRadius: 24,
+                      "--lg-glass-clear": "rgb(255 255 255 / 0.16)",
+                      "--lg-blur": "1.25px",
+                      "--lg-saturate": 1.85,
+                      "--lg-rim-shine": 1,
+                    } as React.CSSProperties
+                  }
+                  className="lead-flat-mobile h-full p-0 md:p-8 flex flex-col gap-2.5 md:gap-4"
+                >
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 md:flex-col md:gap-1">
+                    <h3 className="font-sans-display font-semibold text-[1.24rem] sm:text-[1.6rem] tracking-[-0.025em] leading-[1.16] text-[#0f0f0e]">
+                      {item.title}
+                    </h3>
+                    <span className="font-serif-body text-[0.92rem] sm:text-[1.08rem] text-[#444340]">
+                      {item.meta}
+                    </span>
+                  </div>
 
-                <ul className="flex flex-col gap-2 sm:gap-3 font-serif-body font-light text-[1.04rem] sm:text-[1.16rem] leading-[1.48] sm:leading-[1.52] text-[#0f0f0e]">
-                  {item.points.map((pt, idx) => (
-                    <li key={idx} className="flex items-baseline gap-2.5">
-                      <span className="size-1.5 rounded-full bg-[#0f0f0e]/60 shrink-0 translate-y-[-2px]" aria-hidden="true" />
-                      <span>
-                        <KineticCopy text={pt} numberClassName="font-sans-display font-semibold text-[#0f0f0e]" />
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </Glass>
+                  <ul className="flex flex-col gap-1.5 sm:gap-3 font-serif-body font-light text-[0.98rem] sm:text-[1.16rem] leading-[1.44] sm:leading-[1.52] text-[#0f0f0e]">
+                    {item.points.map((pt, idx) => (
+                      <li key={idx} className="flex items-baseline gap-2.5">
+                        <span className="size-1.5 rounded-full bg-[#0f0f0e]/60 shrink-0 translate-y-[-2px]" aria-hidden="true" />
+                        <span>
+                          <KineticCopy text={pt} numberClassName="font-sans-display font-semibold text-[#0f0f0e]" />
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </Glass>
+              </div>
             ))}
           </div>
         </div>

@@ -31,8 +31,7 @@ export function KineticNumber({
       data-kcomma={comma ? "1" : "0"}
       data-kprefix={prefix}
       data-ksuffix={suffix}
-      style={{ contain: "layout style" }}
-      className={`tabular-nums-strict inline-block ${className}`}
+      className={`tabular-nums-strict inline ${className}`}
     >
       {formatKineticValue(to, decimals, comma, prefix, suffix)}
     </span>

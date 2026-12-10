@@ -213,7 +213,7 @@
   top: max(0.75rem, env(safe-area-inset-top));
 }
 
-/* Ambient viewport-fixed geometric wave backdrop (single frozen GPU layer) */
+/* Ambient viewport-fixed geometric wave backdrop (multi-layer GPU parallax) */
 .bg-field {
   position: fixed;
   inset: 0;
@@ -222,6 +222,14 @@
   z-index: 0;
   pointer-events: none;
   transform: translate3d(0, 0, 0);
+}
+
+.bg-parallax-layer {
+  position: absolute;
+  background-repeat: repeat;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  pointer-events: none;
 }
 
 /* Isolate opaque photo/video cards so inner Liquid Glass only composites the card media */
@@ -240,6 +248,35 @@
 .lg-glass[data-within] {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
+}
+
+/* Mobile anti-cardocalypse: flatten secondary glass cards into open hairline-divided editorial entries */
+@media (max-width: 1023px) {
+  .record-flat-mobile.lg-glass {
+    background: transparent !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .record-flat-mobile.lg-glass::before,
+  .record-flat-mobile.lg-glass::after {
+    display: none !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .lead-flat-mobile.lg-glass {
+    background: transparent !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .lead-flat-mobile.lg-glass::before,
+  .lead-flat-mobile.lg-glass::after {
+    display: none !important;
+  }
 }
 
 /* Section headings & rules */
@@ -498,6 +535,20 @@ a.bio-inline:focus-visible {
   }
 }
 
+/* Tactile editorial tilt on Life spread cards (straightens smoothly on hover) */
+@media (min-width: 640px) {
+  .place-spread-card {
+    transform: rotate(var(--spread-tilt, 0deg));
+    transition: transform 240ms var(--ease-out);
+  }
+}
+
+@media (min-width: 640px) and (hover: hover) and (pointer: fine) {
+  .place-spread-card:hover {
+    transform: rotate(0deg) translateY(-3px);
+  }
+}
+
 /* Apple-grade shimmer sweep for Slide-to-Book label */
 @keyframes slide-shimmer {
   0% {
@@ -548,6 +599,10 @@ a.bio-inline:focus-visible {
     scroll-behavior: auto !important;
   }
   .photo-zoom {
+    transition: none;
+  }
+  .place-spread-card {
+    transform: none !important;
     transition: none;
   }
   .slide-shimmer-text {

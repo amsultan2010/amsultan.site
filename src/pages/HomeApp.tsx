@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { inject } from "@vercel/analytics";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { BgField } from "@/components/BgField";
 import { CalBookingModal } from "@/components/CalBookingModal";
 import { FloatingGlassDock, type ChapterId } from "@/components/FloatingGlassDock";
+import { ForegroundShapes } from "@/components/ForegroundShapes";
 import { LiquidCursor } from "@/components/LiquidCursor";
+import { gsap, ScrollTrigger, useGSAP } from "@/lib/motion";
 import { HeroSection } from "@/sections/HeroSection";
 import { StorySection } from "@/sections/StorySection";
 import { WorkCinemaSection } from "@/sections/WorkCinemaSection";
@@ -15,11 +15,10 @@ import { RecordSection } from "@/sections/RecordSection";
 import { LifeSection } from "@/sections/LifeSection";
 import { FinaleSection } from "@/sections/FinaleSection";
 
-gsap.registerPlugin(ScrollTrigger);
-
 const SMOOTH_EASE = (t: number) => 1 - Math.pow(1 - t, 4);
 
 export function HomeApp() {
+  const mainRef = useRef<HTMLElement>(null);
   const lenisRef = useRef<Lenis | null>(null);
   const dockSetterRef = useRef<((id: ChapterId) => void) | null>(null);
   const dockThemeSetterRef = useRef<((dark: boolean) => void) | null>(null);
@@ -67,10 +66,10 @@ export function HomeApp() {
     let tick: ((time: number) => void) | null = null;
 
     if (!reduced) {
-      // Calibrated damped wheel inertia: slower, calmer editorial pace without touching documentElement classes
+      // Calibrated damped wheel inertia synced 1:1 with GSAP ScrollTrigger
       smooth = new Lenis({
-        lerp: 0.075,
-        wheelMultiplier: 0.68,
+        lerp: 0.085,
+        wheelMultiplier: 0.72,
         touchMultiplier: 0.9,
         smoothWheel: true,
         syncTouch: false,
@@ -162,6 +161,51 @@ export function HomeApp() {
     };
   }, []);
 
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(
+        {
+          ok: "(prefers-reduced-motion: no-preference)",
+          desktop: "(min-width: 768px)",
+        },
+        (context) => {
+          const { ok, desktop } = context.conditions ?? {};
+          if (!ok) return;
+
+          // Lightweight pure-GPU sheet rise on non-sticky Obsidian chapters.
+          // Uses `scrub: true` (1:1 with Lenis) and avoids clip-path/parent-section
+          // compositing spikes that cause scroll micro-stutter over backdrop-filter Glass.
+          (["record", "contact"] as const).forEach((id) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            gsap.fromTo(
+              el,
+              {
+                scale: desktop ? 0.975 : 0.985,
+                y: desktop ? 24 : 12,
+                transformOrigin: "center top",
+              },
+              {
+                scale: 1,
+                y: 0,
+                ease: "none",
+                force3D: true,
+                scrollTrigger: {
+                  trigger: el,
+                  start: "top 96%",
+                  end: "top 30%",
+                  scrub: true,
+                },
+              },
+            );
+          });
+        },
+      );
+    },
+    { scope: mainRef },
+  );
+
   const scrollToChapter = useCallback((id: ChapterId) => {
     const el = document.getElementById(id);
     if (!el) return;
@@ -185,9 +229,10 @@ export function HomeApp() {
       </a>
 
       <BgField />
+      <ForegroundShapes />
       <LiquidCursor />
 
-      <main id="content" className="relative z-10">
+      <main ref={mainRef} id="content" className="relative z-10">
         <HeroSection onScrollToStory={() => scrollToChapter("about")} />
         <StorySection />
         <WorkCinemaSection />

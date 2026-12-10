@@ -59,9 +59,9 @@ export const HERO_DATA = {
   },
   stage: {
     src: "/images/portraits/portrait-stage.jpg",
-    alt: "abdullah sultan speaking on stage",
-    width: 1182,
-    height: 665,
+    alt: "abdullah sultan presenting z combinator and cycls on stage with a microphone",
+    width: 1024,
+    height: 576,
   },
   calHref: "https://cal.com/amsultan2010",
 };
