@@ -200,7 +200,7 @@ export function LifeSection() {
                   trigger: rule,
                   start: "top 92%",
                   end: "top 58%",
-                  scrub: 0.35,
+                  scrub: true,
                 },
               },
             );
@@ -234,7 +234,7 @@ export function LifeSection() {
                   trigger: card,
                   start: "top bottom",
                   end: "bottom top",
-                  scrub: 0.45,
+                  scrub: true,
                 },
               },
             );
@@ -253,7 +253,7 @@ export function LifeSection() {
                   trigger: band1,
                   start: "top bottom",
                   end: "bottom top",
-                  scrub: 0.5,
+                  scrub: true,
                 },
               },
             );
@@ -268,7 +268,7 @@ export function LifeSection() {
                   trigger: band1,
                   start: "top bottom",
                   end: "bottom top",
-                  scrub: 0.5,
+                  scrub: true,
                 },
               },
             );

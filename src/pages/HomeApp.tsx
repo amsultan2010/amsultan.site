@@ -66,10 +66,10 @@ export function HomeApp() {
     let tick: ((time: number) => void) | null = null;
 
     if (!reduced) {
-      // Calibrated damped wheel inertia: slower, calmer editorial pace without touching documentElement classes
+      // Calibrated damped wheel inertia synced 1:1 with GSAP ScrollTrigger
       smooth = new Lenis({
-        lerp: 0.075,
-        wheelMultiplier: 0.68,
+        lerp: 0.085,
+        wheelMultiplier: 0.72,
         touchMultiplier: 0.9,
         smoothWheel: true,
         syncTouch: false,
@@ -173,83 +173,32 @@ export function HomeApp() {
           const { ok, desktop } = context.conditions ?? {};
           if (!ok) return;
 
-          // Apple-keynote sheet-stack transitions:
-          // As each Obsidian chapter rises, it expands edge-to-edge while the
-          // preceding Starlight chapter recedes smoothly into depth behind it.
-          const pairs: Array<{
-            prevId: string;
-            nextId: string;
-            useClipExpand?: boolean;
-          }> = [
-            { prevId: "about", nextId: "work", useClipExpand: true },
-            { prevId: "leadership", nextId: "record" },
-            { prevId: "life", nextId: "contact" },
-          ];
-
-          pairs.forEach(({ prevId, nextId, useClipExpand }) => {
-            const prevEl = document.getElementById(prevId);
-            const nextEl = document.getElementById(nextId);
-            if (!nextEl) return;
-
-            if (useClipExpand) {
-              // Clip-path expansion preserves `position: sticky` inside #work
-              const insetX = desktop ? "4.2%" : "2.5%";
-              gsap.fromTo(
-                nextEl,
-                { clipPath: `inset(0% ${insetX} 0% ${insetX} round 42px 42px 0px 0px)` },
-                {
-                  clipPath: "inset(0% 0% 0% 0% round 26px 26px 0px 0px)",
-                  ease: "none",
-                  scrollTrigger: {
-                    trigger: nextEl,
-                    start: "top 95%",
-                    end: "top 16%",
-                    scrub: 0.4,
-                  },
+          // Lightweight pure-GPU sheet rise on non-sticky Obsidian chapters.
+          // Uses `scrub: true` (1:1 with Lenis) and avoids clip-path/parent-section
+          // compositing spikes that cause scroll micro-stutter over backdrop-filter Glass.
+          (["record", "contact"] as const).forEach((id) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            gsap.fromTo(
+              el,
+              {
+                scale: desktop ? 0.975 : 0.985,
+                y: desktop ? 24 : 12,
+                transformOrigin: "center top",
+              },
+              {
+                scale: 1,
+                y: 0,
+                ease: "none",
+                force3D: true,
+                scrollTrigger: {
+                  trigger: el,
+                  start: "top 96%",
+                  end: "top 30%",
+                  scrub: true,
                 },
-              );
-            } else {
-              gsap.fromTo(
-                nextEl,
-                {
-                  scale: desktop ? 0.935 : 0.96,
-                  y: desktop ? 34 : 18,
-                  transformOrigin: "center top",
-                },
-                {
-                  scale: 1,
-                  y: 0,
-                  ease: "none",
-                  force3D: true,
-                  scrollTrigger: {
-                    trigger: nextEl,
-                    start: "top 96%",
-                    end: "top 24%",
-                    scrub: 0.45,
-                  },
-                },
-              );
-            }
-
-            if (prevEl && desktop) {
-              gsap.fromTo(
-                prevEl,
-                { scale: 1, opacity: 1, y: 0, transformOrigin: "center bottom" },
-                {
-                  scale: 0.962,
-                  opacity: 0.56,
-                  y: 22,
-                  ease: "none",
-                  force3D: true,
-                  scrollTrigger: {
-                    trigger: nextEl,
-                    start: "top 96%",
-                    end: "top 18%",
-                    scrub: 0.45,
-                  },
-                },
-              );
-            }
+              },
+            );
           });
         },
       );

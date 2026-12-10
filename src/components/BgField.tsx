@@ -17,14 +17,12 @@ interface LayerSpec {
   pointerX: number;
   /** Vertical pointer shift amplitude in px */
   pointerY: number;
-  /** Scroll velocity micro-skew amplitude in deg */
-  velSkew: number;
 }
 
 const DEPTH_LAYERS: readonly LayerSpec[] = [
-  { tier: "far", speed: 0.16, pointerX: 8, pointerY: 5, velSkew: 0.18 },
-  { tier: "mid", speed: 0.52, pointerX: 20, pointerY: 12, velSkew: 0.42 },
-  { tier: "near", speed: 0.94, pointerX: 36, pointerY: 20, velSkew: 0.72 },
+  { tier: "far", speed: 0.16, pointerX: 8, pointerY: 5 },
+  { tier: "mid", speed: 0.52, pointerX: 20, pointerY: 12 },
+  { tier: "near", speed: 0.94, pointerX: 36, pointerY: 20 },
 ] as const;
 
 const WAVE_SPEED = 0.12;
@@ -339,7 +337,7 @@ function tickBgFields(_time: number, deltaTime: number) {
       inst.waveEl.style.transform = `translate3d(${wx.toFixed(2)}px, ${wy.toFixed(2)}px, 0)`;
     }
 
-    // 2. Three distinct geometric parallax depth planes (far / mid / near)
+    // 2. Three distinct geometric parallax depth planes (pure GPU translate3d — zero resampling jitter)
     for (let i = 0; i < DEPTH_LAYERS.length; i++) {
       const el = inst.layerEls[i];
       if (!el) continue;
@@ -347,11 +345,7 @@ function tickBgFields(_time: number, deltaTime: number) {
       const yRaw = inst.local ? scrollY * (1 - spec.speed) : -scrollY * spec.speed;
       const y = wrapShapeY(yRaw) + pointerNormY * spec.pointerY;
       const x = pointerNormX * spec.pointerX;
-      const skew = smoothVel * spec.velSkew;
-      el.style.transform =
-        Math.abs(skew) > 0.015
-          ? `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) skewY(${skew.toFixed(3)}deg)`
-          : `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
+      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
     }
   }
 }

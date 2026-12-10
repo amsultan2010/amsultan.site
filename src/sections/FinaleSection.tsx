@@ -56,7 +56,7 @@ export function FinaleSection({
             trigger: root,
             start: "top 92%",
             end: "top 28%",
-            scrub: 0.45,
+            scrub: true,
           },
         });
 
@@ -111,7 +111,7 @@ export function FinaleSection({
                 trigger: footerRule,
                 start: "top 98%",
                 end: "top 74%",
-                scrub: 0.35,
+                scrub: true,
               },
             },
           );
@@ -129,12 +129,12 @@ export function FinaleSection({
       id="contact"
       data-chapter="contact"
       data-theme="dark"
-      className="relative obsidian-chapter rounded-t-[26px] overflow-hidden pb-28 sm:pb-32"
+      className="relative obsidian-chapter rounded-t-[26px] overflow-hidden pb-24 sm:pb-28"
     >
       {/* Multi-layer GPU parallax white waves & geometric shapes */}
       <BgField theme="dark" local />
 
-      <section aria-labelledby="contact-title" className="relative z-10 pt-14 sm:pt-32 pb-12 sm:pb-24">
+      <section aria-labelledby="contact-title" className="relative z-10 pt-8 sm:pt-14 pb-10 sm:pb-16">
         <div className="site-container flex flex-col items-center text-center gap-5 sm:gap-9">
           <div data-finale-title-wrap className="relative inline-flex flex-col items-center will-change-transform">
             <h2

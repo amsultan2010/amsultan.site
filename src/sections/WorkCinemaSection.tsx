@@ -107,7 +107,7 @@ export function WorkCinemaSection() {
             trigger: stageWrap,
             start: "top top",
             end: "bottom bottom",
-            scrub: 0.25,
+            scrub: true,
             invalidateOnRefresh: true,
             onRefreshInit: syncStageHeight,
             onUpdate: (self) => {
@@ -191,7 +191,7 @@ export function WorkCinemaSection() {
             );
           }
 
-          // 3. Subtle sculptural perspective focus (rises to 1.0 & 0deg at center stage)
+          // 3. Clean 2D GPU scale focus (avoids 3D perspective backdrop-filter stutter)
           if (shell) {
             const focusTl = gsap.timeline({
               scrollTrigger: {
@@ -205,10 +205,10 @@ export function WorkCinemaSection() {
             focusTl
               .fromTo(
                 shell,
-                { scale: 0.945, rotateY: 3.2 },
-                { scale: 1, rotateY: 0, ease: "none", duration: 0.5, force3D: true },
+                { scale: 0.96 },
+                { scale: 1, ease: "none", duration: 0.5, force3D: true },
               )
-              .to(shell, { scale: 0.945, rotateY: -3.2, ease: "none", duration: 0.5, force3D: true });
+              .to(shell, { scale: 0.96, ease: "none", duration: 0.5, force3D: true });
           }
         });
 
@@ -253,7 +253,7 @@ export function WorkCinemaSection() {
       <BgField theme="dark" local />
 
       <div ref={stageWrapRef} className="relative z-10">
-        <div className="lg:sticky lg:top-0 lg:h-[100dvh] flex flex-col justify-center py-12 lg:py-10 gap-5 lg:gap-7">
+        <div className="lg:sticky lg:top-0 lg:h-[100dvh] flex flex-col justify-start pt-7 pb-9 sm:pt-9 lg:pt-8 lg:pb-6 gap-4 sm:gap-5 lg:gap-6">
           <div className="site-container flex flex-col gap-3 sm:gap-4">
             <div className="flex flex-wrap items-end justify-between gap-3 sm:gap-4">
               <h2 id="work-heading" data-work-heading className="section-heading text-[#efece4]">
@@ -301,7 +301,6 @@ export function WorkCinemaSection() {
                     key={item.id}
                     data-hcard
                     className="shrink-0"
-                    style={{ perspective: "1400px" }}
                   >
                     <article
                       id={item.id}

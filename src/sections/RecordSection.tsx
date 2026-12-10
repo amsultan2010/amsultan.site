@@ -69,7 +69,7 @@ export function RecordSection() {
                   trigger: rule,
                   start: "top 92%",
                   end: "top 58%",
-                  scrub: 0.35,
+                  scrub: true,
                 },
               },
             );
@@ -138,7 +138,7 @@ export function RecordSection() {
                   trigger: "#sat-score",
                   start: "top bottom",
                   end: "bottom top",
-                  scrub: 0.45,
+                  scrub: true,
                 },
               },
             );
@@ -158,7 +158,7 @@ export function RecordSection() {
                     trigger: bentoGrid,
                     start: "top bottom",
                     end: "bottom top",
-                    scrub: 0.5,
+                    scrub: true,
                   },
                 },
               );
@@ -175,7 +175,7 @@ export function RecordSection() {
                     trigger: bentoGrid,
                     start: "top bottom",
                     end: "bottom top",
-                    scrub: 0.5,
+                    scrub: true,
                   },
                 },
               );
@@ -243,7 +243,7 @@ export function RecordSection() {
       data-theme="dark"
       data-glisse-refraction="off"
       aria-labelledby="record-heading"
-      className="relative obsidian-chapter text-[#efece4] rounded-[26px] mx-2 sm:mx-4 py-12 sm:py-24 overflow-x-clip"
+      className="relative obsidian-chapter text-[#efece4] rounded-[26px] mx-2 sm:mx-4 pt-7 pb-10 sm:pt-11 sm:pb-16 overflow-x-clip"
     >
       <BgField theme="dark" local />
 

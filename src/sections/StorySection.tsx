@@ -83,7 +83,7 @@ export function StorySection() {
                 trigger: manifesto,
                 start: "top 86%",
                 end: "bottom 50%",
-                scrub: 0.4,
+                scrub: true,
               },
             });
 
@@ -129,7 +129,7 @@ export function StorySection() {
                   trigger: hRule,
                   start: "top 92%",
                   end: "top 58%",
-                  scrub: 0.35,
+                  scrub: true,
                 },
               },
             );
@@ -146,7 +146,7 @@ export function StorySection() {
                   trigger: vRule,
                   start: "top 88%",
                   end: "bottom 56%",
-                  scrub: 0.35,
+                  scrub: true,
                 },
               },
             );
@@ -189,7 +189,7 @@ export function StorySection() {
                   trigger: ledger,
                   start: "top bottom",
                   end: "bottom top",
-                  scrub: 0.5,
+                  scrub: true,
                 },
               },
             );
@@ -204,7 +204,7 @@ export function StorySection() {
                   trigger: ledger,
                   start: "top bottom",
                   end: "bottom top",
-                  scrub: 0.5,
+                  scrub: true,
                 },
               },
             );
