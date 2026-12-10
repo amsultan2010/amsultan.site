@@ -506,6 +506,20 @@ a.bio-inline:focus-visible {
   }
 }
 
+/* Tactile editorial tilt on Life spread cards (straightens smoothly on hover) */
+@media (min-width: 640px) {
+  .place-spread-card {
+    transform: rotate(var(--spread-tilt, 0deg));
+    transition: transform 240ms var(--ease-out);
+  }
+}
+
+@media (min-width: 640px) and (hover: hover) and (pointer: fine) {
+  .place-spread-card:hover {
+    transform: rotate(0deg) translateY(-3px);
+  }
+}
+
 /* Apple-grade shimmer sweep for Slide-to-Book label */
 @keyframes slide-shimmer {
   0% {
@@ -556,6 +570,10 @@ a.bio-inline:focus-visible {
     scroll-behavior: auto !important;
   }
   .photo-zoom {
+    transition: none;
+  }
+  .place-spread-card {
+    transform: none !important;
     transition: none;
   }
   .slide-shimmer-text {
