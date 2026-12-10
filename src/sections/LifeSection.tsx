@@ -1,14 +1,8 @@
 import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { SplitText } from "gsap/SplitText";
-import { useGSAP } from "@gsap/react";
 import { Glass } from "glisse";
 import { ArrowUpRightIcon } from "@/components/Icons";
 import { ARCADE_GAMES, GAMES_PLAYED, PLACES, VISITS } from "@/data/portfolio";
-
-gsap.registerPlugin(ScrollTrigger, SplitText, ScrambleTextPlugin, useGSAP);
+import { Draggable, gsap, SplitText, useGSAP } from "@/lib/motion";
 
 export function LifeSection() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -20,68 +14,210 @@ export function LifeSection() {
       if (!root) return;
       const mm = gsap.matchMedia();
 
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const heading = root.querySelector<HTMLElement>("[data-life-heading]");
-        const rule = root.querySelector<HTMLElement>("[data-life-rule]");
-        const subHeadings = root.querySelectorAll<HTMLElement>("[data-life-sub]");
-        const placeYears = root.querySelectorAll<HTMLElement>("[data-place-years]");
-        const splits: SplitText[] = [];
+      mm.add(
+        {
+          ok: "(prefers-reduced-motion: no-preference)",
+          desktop: "(min-width: 1024px)",
+          fine: "(hover: hover) and (pointer: fine)",
+        },
+        (context) => {
+          const { ok, desktop, fine } = context.conditions ?? {};
+          if (!ok) return;
 
-        if (heading) {
-          const s = SplitText.create(heading, { type: "words", mask: "words" });
-          splits.push(s);
-          gsap.from(s.words, {
-            yPercent: 108,
-            opacity: 0,
-            duration: 0.6,
-            stagger: 0.05,
-            ease: "power4.out",
-            scrollTrigger: { trigger: heading, start: "top 90%", once: true },
+          const heading = root.querySelector<HTMLElement>("[data-life-heading]");
+          const rule = root.querySelector<HTMLElement>("[data-life-rule]");
+          const subHeadings = root.querySelectorAll<HTMLElement>("[data-life-sub]");
+          const placeYears = root.querySelectorAll<HTMLElement>("[data-place-years]");
+          const parallaxFrames = root.querySelectorAll<HTMLElement>("[data-life-parallax]");
+          const placesCol = root.querySelector<HTMLElement>("[data-life-places-col]");
+          const visitsCol = root.querySelector<HTMLElement>("[data-life-visits-col]");
+          const band1 = root.querySelector<HTMLElement>("[data-life-band1]");
+          const gameCards = root.querySelectorAll<HTMLElement>("[data-game-card]");
+          const splits: SplitText[] = [];
+          const draggables: Draggable[] = [];
+
+          if (heading) {
+            const s = SplitText.create(heading, { type: "words", mask: "words" });
+            splits.push(s);
+            gsap.from(s.words, {
+              yPercent: 108,
+              opacity: 0,
+              duration: 0.66,
+              stagger: 0.05,
+              ease: "editorial",
+              scrollTrigger: { trigger: heading, start: "top 90%", once: true },
+            });
+          }
+
+          if (rule) {
+            gsap.fromTo(
+              rule,
+              { scaleX: 0 },
+              {
+                scaleX: 1,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: rule,
+                  start: "top 92%",
+                  end: "top 58%",
+                  scrub: 0.35,
+                },
+              },
+            );
+          }
+
+          subHeadings.forEach((el) => {
+            const s = SplitText.create(el, { type: "words", mask: "words" });
+            splits.push(s);
+            gsap.from(s.words, {
+              yPercent: 105,
+              opacity: 0,
+              duration: 0.56,
+              stagger: 0.04,
+              ease: "editorial",
+              scrollTrigger: { trigger: el, start: "top 90%", once: true },
+            });
           });
-        }
-        if (rule) {
-          gsap.fromTo(
-            rule,
-            { scaleX: 0 },
-            {
-              scaleX: 1,
-              duration: 0.72,
-              ease: "power3.out",
-              scrollTrigger: { trigger: rule, start: "top 90%", once: true },
-            },
-          );
-        }
 
-        subHeadings.forEach((el) => {
-          const s = SplitText.create(el, { type: "words", mask: "words" });
-          splits.push(s);
-          gsap.from(s.words, {
-            yPercent: 105,
-            opacity: 0,
-            duration: 0.52,
-            stagger: 0.04,
-            ease: "power3.out",
-            scrollTrigger: { trigger: el, start: "top 90%", once: true },
+          // Scrubbed window parallax inside every city & game photo frame
+          parallaxFrames.forEach((frame) => {
+            const card = frame.closest("li") ?? frame;
+            gsap.fromTo(
+              frame,
+              { yPercent: -7.5, scale: 1.18 },
+              {
+                yPercent: 7.5,
+                scale: 1.18,
+                ease: "none",
+                force3D: true,
+                scrollTrigger: {
+                  trigger: card,
+                  start: "top bottom",
+                  end: "bottom top",
+                  scrub: 0.45,
+                },
+              },
+            );
           });
-        });
 
-        placeYears.forEach((el, idx) => {
-          const finalText = el.textContent ?? "";
-          gsap.to(el, {
-            duration: 0.65,
-            delay: idx * 0.07,
-            scrambleText: {
-              text: finalText,
-              chars: "0123456789",
-              speed: 0.5,
-              revealDelay: 0.05,
-            },
-            scrollTrigger: { trigger: el, start: "top 90%", once: true },
+          // Opposing desktop depth planes between Places (8-col) and Visits (4-col)
+          if (desktop && band1 && placesCol && visitsCol) {
+            gsap.fromTo(
+              placesCol,
+              { y: 12 },
+              {
+                y: -12,
+                ease: "none",
+                force3D: true,
+                scrollTrigger: {
+                  trigger: band1,
+                  start: "top bottom",
+                  end: "bottom top",
+                  scrub: 0.5,
+                },
+              },
+            );
+            gsap.fromTo(
+              visitsCol,
+              { y: 36 },
+              {
+                y: -22,
+                ease: "none",
+                force3D: true,
+                scrollTrigger: {
+                  trigger: band1,
+                  start: "top bottom",
+                  end: "bottom top",
+                  scrub: 0.5,
+                },
+              },
+            );
+          }
+
+          // Clip-path curtain reveals on Games I Play bento (always remains legible)
+          if (gameCards.length) {
+            gsap.fromTo(
+              gameCards,
+              { clipPath: "inset(10% 0% 0% 0% round 24px)", y: 20 },
+              {
+                clipPath: "inset(0% 0% 0% 0% round 24px)",
+                y: 0,
+                duration: 0.72,
+                stagger: { amount: 0.24, from: "start" },
+                ease: "editorial",
+                clearProps: "clipPath",
+                scrollTrigger: { trigger: gameCards[0], start: "top 90%", once: true },
+              },
+            );
+          }
+
+          placeYears.forEach((el, idx) => {
+            const finalText = el.textContent ?? "";
+            gsap.to(el, {
+              duration: 0.65,
+              delay: idx * 0.07,
+              scrambleText: {
+                text: finalText,
+                chars: "0123456789",
+                speed: 0.5,
+                revealDelay: 0.05,
+              },
+              scrollTrigger: { trigger: el, start: "top 90%", once: true },
+            });
           });
-        });
 
-        return () => splits.forEach((s) => s.revert());
-      });
+          // Physics-backed GSAP Draggable + Inertia throw on the Arcade Reel (desktop pointer)
+          const reel = arcadeReelRef.current;
+          let onReelScroll: (() => void) | null = null;
+          let skewSettleTimer = 0;
+
+          if (reel && fine) {
+            const arcadeCards = [...reel.querySelectorAll<HTMLElement>("[data-arcade-card]")];
+            const skewTo = gsap.quickTo(arcadeCards, "skewX", { duration: 0.34, ease: "power3.out" });
+            const clampSkew = gsap.utils.clamp(-2.8, 2.8);
+            let lastLeft = reel.scrollLeft;
+
+            onReelScroll = () => {
+              const dx = reel.scrollLeft - lastLeft;
+              lastLeft = reel.scrollLeft;
+              skewTo(clampSkew(dx * -0.09));
+              window.clearTimeout(skewSettleTimer);
+              skewSettleTimer = window.setTimeout(() => skewTo(0), 90);
+            };
+            reel.addEventListener("scroll", onReelScroll, { passive: true });
+
+            const created = Draggable.create(reel, {
+              type: "scrollLeft",
+              inertia: true,
+              edgeResistance: 0.74,
+              dragClickables: false,
+              allowNativeTouchScrolling: true,
+              cursor: "grab",
+              activeCursor: "grabbing",
+              onDragStart: () => {
+                reel.style.scrollSnapType = "none";
+              },
+              onThrowComplete: () => {
+                skewTo(0);
+              },
+              onDragEnd: function () {
+                if (!this.tween) skewTo(0);
+              },
+            });
+            draggables.push(...created);
+          }
+
+          return () => {
+            splits.forEach((s) => s.revert());
+            draggables.forEach((d) => d.kill());
+            if (reel && onReelScroll) {
+              reel.removeEventListener("scroll", onReelScroll);
+              reel.style.scrollSnapType = "";
+            }
+            window.clearTimeout(skewSettleTimer);
+          };
+        },
+      );
     },
     { scope: sectionRef },
   );
@@ -171,7 +307,22 @@ export function LifeSection() {
     const reel = arcadeReelRef.current;
     if (!reel) return;
     const step = Math.max(320, Math.round(reel.clientWidth * 0.72));
-    reel.scrollBy({ left: dir * step, behavior: "smooth" });
+    const maxScroll = Math.max(0, reel.scrollWidth - reel.clientWidth);
+    const target = gsap.utils.clamp(0, maxScroll, reel.scrollLeft + dir * step);
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (reduced) {
+      reel.scrollLeft = target;
+      return;
+    }
+
+    reel.style.scrollSnapType = "none";
+    gsap.to(reel, {
+      scrollTo: { x: target },
+      duration: 0.65,
+      ease: "editorial",
+      overwrite: "auto",
+    });
   };
 
   return (
@@ -193,10 +344,10 @@ export function LifeSection() {
         </div>
 
         <div className="flex flex-col gap-8 sm:gap-11">
-          {/* Band 1: Unified Places & Visits Asymmetric Spread (8/4 split on desktop — cuts height ~50%) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-6 items-stretch">
+          {/* Band 1: Unified Places & Visits Asymmetric Spread with scrubbed window parallax */}
+          <div data-life-band1 className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-6 items-stretch">
             {/* Left 8 cols: Where I've Lived (2x2 panoramic grid) */}
-            <div className="lg:col-span-8 flex flex-col gap-3.5 sm:gap-4">
+            <div data-life-places-col className="lg:col-span-8 flex flex-col gap-3.5 sm:gap-4 will-change-transform">
               <h3 data-life-sub className="font-sans-display font-semibold text-[1.24rem] sm:text-[1.55rem] tracking-[-0.025em] text-[#0f0f0e]">
                 where i&apos;ve lived
               </h3>
@@ -206,15 +357,17 @@ export function LifeSection() {
                     key={place.name}
                     className="glass-card-isolate group relative rounded-[22px] sm:rounded-[26px] overflow-hidden aspect-[4/3.6] sm:aspect-[16/10] border border-[#0f0f0e]/18 bg-[#121215] shadow-[0_10px_24px_rgba(15,15,14,0.1)]"
                   >
-                    <img
-                      loading="lazy"
-                      decoding="async"
-                      src={place.image}
-                      width={place.width}
-                      height={place.height}
-                      alt={place.alt}
-                      className="absolute inset-0 size-full object-cover photo-zoom"
-                    />
+                    <div data-life-parallax className="absolute inset-0 will-change-transform">
+                      <img
+                        loading="lazy"
+                        decoding="async"
+                        src={place.image}
+                        width={place.width}
+                        height={place.height}
+                        alt={place.alt}
+                        className="size-full object-cover"
+                      />
+                    </div>
                     <div
                       aria-hidden="true"
                       className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/40 via-black/12 to-transparent"
@@ -251,7 +404,7 @@ export function LifeSection() {
             </div>
 
             {/* Right 4 cols: Where I Go (3-row vertical stack matching left height) */}
-            <div className="lg:col-span-4 flex flex-col gap-3.5 sm:gap-4">
+            <div data-life-visits-col className="lg:col-span-4 flex flex-col gap-3.5 sm:gap-4 will-change-transform">
               <h3 data-life-sub className="font-sans-display font-semibold text-[1.24rem] sm:text-[1.55rem] tracking-[-0.025em] text-[#0f0f0e]">
                 where i go
               </h3>
@@ -261,15 +414,17 @@ export function LifeSection() {
                     key={v.city}
                     className="glass-card-isolate group relative rounded-[22px] sm:rounded-[24px] overflow-hidden aspect-[16/8.5] sm:aspect-[4/3.6] lg:aspect-auto lg:min-h-[8.8rem] border border-[#0f0f0e]/18 bg-[#121215] shadow-[0_10px_22px_rgba(15,15,14,0.09)]"
                   >
-                    <img
-                      loading="lazy"
-                      decoding="async"
-                      src={v.image}
-                      width={v.width}
-                      height={v.height}
-                      alt={v.alt}
-                      className="absolute inset-0 size-full object-cover photo-zoom"
-                    />
+                    <div data-life-parallax className="absolute inset-0 will-change-transform">
+                      <img
+                        loading="lazy"
+                        decoding="async"
+                        src={v.image}
+                        width={v.width}
+                        height={v.height}
+                        alt={v.alt}
+                        className="size-full object-cover"
+                      />
+                    </div>
                     <div
                       aria-hidden="true"
                       className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/40 via-black/12 to-transparent"
@@ -302,7 +457,7 @@ export function LifeSection() {
             </div>
           </div>
 
-          {/* Band 2: Games I Play — Tighter asymmetric 12-col editorial bento */}
+          {/* Band 2: Games I Play — Tighter asymmetric 12-col editorial bento with curtain reveals */}
           <div className="flex flex-col gap-3.5 sm:gap-4">
             <h3 data-life-sub className="font-sans-display font-semibold text-[1.24rem] sm:text-[1.55rem] tracking-[-0.025em] text-[#0f0f0e]">
               games i play
@@ -319,17 +474,20 @@ export function LifeSection() {
                 return (
                   <li
                     key={g.title}
+                    data-game-card
                     className={`glass-card-isolate group relative rounded-[22px] sm:rounded-[26px] overflow-hidden border border-[#0f0f0e]/18 bg-[#121215] ${spanClass}`}
                   >
-                    <img
-                      loading="lazy"
-                      decoding="async"
-                      src={g.image}
-                      width={g.width}
-                      height={g.height}
-                      alt={g.alt}
-                      className="absolute inset-0 size-full object-cover photo-zoom"
-                    />
+                    <div data-life-parallax className="absolute inset-0 will-change-transform">
+                      <img
+                        loading="lazy"
+                        decoding="async"
+                        src={g.image}
+                        width={g.width}
+                        height={g.height}
+                        alt={g.alt}
+                        className="size-full object-cover"
+                      />
+                    </div>
                     <div
                       aria-hidden="true"
                       className="pointer-events-none absolute inset-x-0 bottom-0 h-16 sm:h-20 bg-gradient-to-t from-black/36 via-black/10 to-transparent"
@@ -357,7 +515,7 @@ export function LifeSection() {
             </ul>
           </div>
 
-          {/* Band 3: Random Games I Made — Single-row horizontal arcade reel with big cards + scroll controls */}
+          {/* Band 3: Random Games I Made — Draggable + Inertia horizontal arcade reel */}
           <div className="flex flex-col gap-3.5 sm:gap-4">
             <div className="flex items-center justify-between gap-3">
               <h3 data-life-sub className="font-sans-display font-semibold text-[1.24rem] sm:text-[1.55rem] tracking-[-0.025em] text-[#0f0f0e]">
@@ -373,7 +531,7 @@ export function LifeSection() {
                     type="button"
                     onClick={() => scrollArcade(-1)}
                     aria-label="scroll arcade games left"
-                    className="size-10 inline-flex items-center justify-center rounded-full border border-[#0f0f0e]/20 bg-white/55 text-[#0f0f0e] hover:bg-white transition-[background-color,transform] duration-150 cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f0f0e]"
+                    className="size-10 inline-flex items-center justify-center rounded-full border border-[#0f0f0e]/20 bg-white/55 text-[#0f0f0e] hover:bg-white transition-[background-color,transform] duration-150 cursor-pointer active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f0f0e]"
                   >
                     <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M15 18l-6-6 6-6" />
@@ -383,7 +541,7 @@ export function LifeSection() {
                     type="button"
                     onClick={() => scrollArcade(1)}
                     aria-label="scroll arcade games right"
-                    className="size-10 inline-flex items-center justify-center rounded-full border border-[#0f0f0e]/20 bg-white/55 text-[#0f0f0e] hover:bg-white transition-[background-color,transform] duration-150 cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f0f0e]"
+                    className="size-10 inline-flex items-center justify-center rounded-full border border-[#0f0f0e]/20 bg-white/55 text-[#0f0f0e] hover:bg-white transition-[background-color,transform] duration-150 cursor-pointer active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f0f0e]"
                   >
                     <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M9 18l6-6-6-6" />
@@ -395,12 +553,13 @@ export function LifeSection() {
 
             <ul
               ref={arcadeReelRef}
-              className="-mx-4 px-4 scroll-px-4 sm:-mx-[2.5vw] sm:px-[2.5vw] sm:scroll-px-[2.5vw] lg:mx-0 lg:px-0 lg:scroll-px-0 flex flex-nowrap overflow-x-auto snap-x snap-mandatory gap-3.5 sm:gap-5 no-scrollbar pb-1"
+              className="-mx-4 px-4 scroll-px-4 sm:-mx-[2.5vw] sm:px-[2.5vw] sm:scroll-px-[2.5vw] lg:mx-0 lg:px-0 lg:scroll-px-0 flex flex-nowrap overflow-x-auto snap-x snap-mandatory gap-3.5 sm:gap-5 no-scrollbar pb-1 select-none"
             >
               {ARCADE_GAMES.map((game) => (
                 <li
                   key={game.title}
-                  className="glass-card-isolate group relative snap-start shrink-0 w-[78vw] sm:w-[22rem] lg:w-[24.5rem] rounded-[22px] sm:rounded-[26px] overflow-hidden border border-[#0f0f0e]/18 bg-[#121215] shadow-[0_10px_24px_rgba(15,15,14,0.1)]"
+                  data-arcade-card
+                  className="glass-card-isolate group relative snap-start shrink-0 w-[78vw] sm:w-[22rem] lg:w-[24.5rem] rounded-[22px] sm:rounded-[26px] overflow-hidden border border-[#0f0f0e]/18 bg-[#121215] shadow-[0_10px_24px_rgba(15,15,14,0.1)] will-change-transform"
                 >
                   <div className="relative aspect-[16/10] overflow-hidden bg-[#0a0a0c]">
                     <video
