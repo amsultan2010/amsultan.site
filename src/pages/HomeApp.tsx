@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { inject } from "@vercel/analytics";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { BgField } from "@/components/BgField";
 import { CalBookingModal } from "@/components/CalBookingModal";
@@ -9,6 +7,7 @@ import { FloatingGlassDock, type ChapterId } from "@/components/FloatingGlassDoc
 import { ForegroundShapes } from "@/components/ForegroundShapes";
 import { KineticRibbon } from "@/components/KineticRibbon";
 import { LiquidCursor } from "@/components/LiquidCursor";
+import { gsap, ScrollTrigger, useGSAP } from "@/lib/motion";
 import { HeroSection } from "@/sections/HeroSection";
 import { StorySection } from "@/sections/StorySection";
 import { WorkCinemaSection } from "@/sections/WorkCinemaSection";
@@ -17,11 +16,10 @@ import { RecordSection } from "@/sections/RecordSection";
 import { LifeSection } from "@/sections/LifeSection";
 import { FinaleSection } from "@/sections/FinaleSection";
 
-gsap.registerPlugin(ScrollTrigger);
-
 const SMOOTH_EASE = (t: number) => 1 - Math.pow(1 - t, 4);
 
 export function HomeApp() {
+  const mainRef = useRef<HTMLElement>(null);
   const lenisRef = useRef<Lenis | null>(null);
   const dockSetterRef = useRef<((id: ChapterId) => void) | null>(null);
   const dockThemeSetterRef = useRef<((dark: boolean) => void) | null>(null);
@@ -164,6 +162,102 @@ export function HomeApp() {
     };
   }, []);
 
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(
+        {
+          ok: "(prefers-reduced-motion: no-preference)",
+          desktop: "(min-width: 768px)",
+        },
+        (context) => {
+          const { ok, desktop } = context.conditions ?? {};
+          if (!ok) return;
+
+          // Apple-keynote sheet-stack transitions:
+          // As each Obsidian chapter rises, it expands edge-to-edge while the
+          // preceding Starlight chapter recedes smoothly into depth behind it.
+          const pairs: Array<{
+            prevId: string;
+            nextId: string;
+            useClipExpand?: boolean;
+          }> = [
+            { prevId: "about", nextId: "work", useClipExpand: true },
+            { prevId: "leadership", nextId: "record" },
+            { prevId: "life", nextId: "contact" },
+          ];
+
+          pairs.forEach(({ prevId, nextId, useClipExpand }) => {
+            const prevEl = document.getElementById(prevId);
+            const nextEl = document.getElementById(nextId);
+            if (!nextEl) return;
+
+            if (useClipExpand) {
+              // Clip-path expansion preserves `position: sticky` inside #work
+              const insetX = desktop ? "4.2%" : "2.5%";
+              gsap.fromTo(
+                nextEl,
+                { clipPath: `inset(0% ${insetX} 0% ${insetX} round 42px 42px 0px 0px)` },
+                {
+                  clipPath: "inset(0% 0% 0% 0% round 26px 26px 0px 0px)",
+                  ease: "none",
+                  scrollTrigger: {
+                    trigger: nextEl,
+                    start: "top 95%",
+                    end: "top 16%",
+                    scrub: 0.4,
+                  },
+                },
+              );
+            } else {
+              gsap.fromTo(
+                nextEl,
+                {
+                  scale: desktop ? 0.935 : 0.96,
+                  y: desktop ? 34 : 18,
+                  transformOrigin: "center top",
+                },
+                {
+                  scale: 1,
+                  y: 0,
+                  ease: "none",
+                  force3D: true,
+                  scrollTrigger: {
+                    trigger: nextEl,
+                    start: "top 96%",
+                    end: "top 24%",
+                    scrub: 0.45,
+                  },
+                },
+              );
+            }
+
+            if (prevEl && desktop) {
+              gsap.fromTo(
+                prevEl,
+                { scale: 1, opacity: 1, y: 0, transformOrigin: "center bottom" },
+                {
+                  scale: 0.962,
+                  opacity: 0.56,
+                  y: 22,
+                  ease: "none",
+                  force3D: true,
+                  scrollTrigger: {
+                    trigger: nextEl,
+                    start: "top 96%",
+                    end: "top 18%",
+                    scrub: 0.45,
+                  },
+                },
+              );
+            }
+          });
+        },
+      );
+    },
+    { scope: mainRef },
+  );
+
   const scrollToChapter = useCallback((id: ChapterId) => {
     const el = document.getElementById(id);
     if (!el) return;
@@ -190,7 +284,7 @@ export function HomeApp() {
       <ForegroundShapes />
       <LiquidCursor />
 
-      <main id="content" className="relative z-10">
+      <main ref={mainRef} id="content" className="relative z-10">
         <HeroSection onScrollToStory={() => scrollToChapter("about")} />
         <StorySection />
         <KineticRibbon />
