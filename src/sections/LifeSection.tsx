@@ -292,15 +292,15 @@ export function LifeSection() {
           }
 
           placeYears.forEach((el, idx) => {
-            const finalText = el.textContent ?? "";
+            const finalText = el.dataset.placeYears || el.textContent || "";
             gsap.to(el, {
-              duration: 0.65,
-              delay: idx * 0.07,
+              duration: 0.55,
+              delay: idx * 0.06,
               scrambleText: {
                 text: finalText,
                 chars: "0123456789",
-                speed: 0.5,
-                revealDelay: 0.05,
+                speed: 0.65,
+                revealDelay: 0.04,
               },
               scrollTrigger: { trigger: el, start: "top 90%", once: true },
             });
@@ -635,8 +635,7 @@ export function LifeSection() {
                                   {place.name}
                                 </span>
                                 <span
-                                  data-place-years
-                                  style={{ contain: "layout style" }}
+                                  data-place-years={place.years}
                                   className="font-serif-body text-[0.82rem] sm:text-[0.98rem] tabular-nums-strict text-white/92 [text-shadow:0_1px_6px_rgba(0,0,0,0.65)] shrink-0"
                                 >
                                   {place.years}
