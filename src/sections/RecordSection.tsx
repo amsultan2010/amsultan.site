@@ -1,14 +1,8 @@
 import { useRef } from "react";
-import gsap from "gsap";
-import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { SplitText } from "gsap/SplitText";
-import { useGSAP } from "@gsap/react";
 import { Glass } from "glisse";
 import { BgField } from "@/components/BgField";
 import { AP_EXAMS, HONOURS, PYTORCH_RECORD, SAT_RECORD } from "@/data/portfolio";
-
-gsap.registerPlugin(ScrollTrigger, SplitText, ScrambleTextPlugin, useGSAP);
+import { gsap, SplitText, useGSAP } from "@/lib/motion";
 
 const RECORD_GLASS_STYLE = {
   borderRadius: 26,
@@ -32,140 +26,226 @@ export function RecordSection() {
       if (!root) return;
       const mm = gsap.matchMedia();
 
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const heading = root.querySelector<HTMLElement>("[data-record-heading]");
-        const rule = root.querySelector<HTMLElement>("[data-record-rule]");
-        const pytorchSub = root.querySelector<HTMLElement>("[data-pytorch-sub]");
-        const apScores = root.querySelectorAll<HTMLElement>("[data-ap-score]");
-        const honourRows = root.querySelectorAll<HTMLElement>("[data-honour-row]");
-        let split: SplitText | null = null;
+      mm.add(
+        {
+          ok: "(prefers-reduced-motion: no-preference)",
+          desktop: "(min-width: 1024px)",
+        },
+        (context) => {
+          const { ok, desktop } = context.conditions ?? {};
+          if (!ok) return;
 
-        if (heading) {
-          split = SplitText.create(heading, { type: "words", mask: "words" });
-          gsap.from(split.words, {
-            yPercent: 108,
-            opacity: 0,
-            duration: 0.6,
-            stagger: 0.05,
-            ease: "power4.out",
-            scrollTrigger: { trigger: heading, start: "top 90%", once: true },
-          });
-        }
-        if (rule) {
-          gsap.fromTo(
-            rule,
-            { scaleX: 0 },
-            {
-              scaleX: 1,
-              duration: 0.72,
-              ease: "power3.out",
-              scrollTrigger: { trigger: rule, start: "top 90%", once: true },
-            },
-          );
-        }
+          const heading = root.querySelector<HTMLElement>("[data-record-heading]");
+          const rule = root.querySelector<HTMLElement>("[data-record-rule]");
+          const satScoreBlock = root.querySelector<HTMLElement>("[data-sat-num-wrap]");
+          const satGauge = root.querySelector<SVGLineElement>("[data-sat-gauge]");
+          const pytorchSub = root.querySelector<HTMLElement>("[data-pytorch-sub]");
+          const apScores = root.querySelectorAll<HTMLElement>("[data-ap-score]");
+          const honourRows = root.querySelectorAll<HTMLElement>("[data-honour-row]");
+          const bentoGrid = root.querySelector<HTMLElement>("[data-record-bento]");
+          const bentoLeft = root.querySelectorAll<HTMLElement>("[data-bento-plane='near']");
+          const bentoRight = root.querySelectorAll<HTMLElement>("[data-bento-plane='far']");
+          let split: SplitText | null = null;
 
-        // Synchronized SAT 1590 rolling counters + pure-GPU scaleX bars (zero React re-renders)
-        const counters = { total: 1100, rw: 520, math: 520 };
-        const satTl = gsap.timeline({
-          scrollTrigger: { trigger: "#sat-score", start: "top 84%", once: true },
-        });
+          if (heading) {
+            split = SplitText.create(heading, { type: "words", mask: "words" });
+            gsap.from(split.words, {
+              yPercent: 108,
+              opacity: 0,
+              duration: 0.66,
+              stagger: 0.05,
+              ease: "editorial",
+              scrollTrigger: { trigger: heading, start: "top 90%", once: true },
+            });
+          }
 
-        satTl.to(
-          counters,
-          {
-            total: SAT_RECORD.total,
-            rw: SAT_RECORD.readingWriting,
-            math: SAT_RECORD.math,
-            duration: 1.15,
-            ease: "power3.out",
-            onUpdate: () => {
-              if (satNumRef.current) satNumRef.current.textContent = Math.round(counters.total).toString();
-              if (rwNumRef.current) rwNumRef.current.textContent = Math.round(counters.rw).toString();
-              if (mathNumRef.current) mathNumRef.current.textContent = Math.round(counters.math).toString();
-            },
-          },
-          0,
-        );
-
-        if (rwBarRef.current) {
-          satTl.fromTo(
-            rwBarRef.current,
-            { scaleX: 0 },
-            { scaleX: SAT_RECORD.readingWriting / SAT_RECORD.maxSection, duration: 1.15, ease: "power3.out" },
-            0,
-          );
-        }
-        if (mathBarRef.current) {
-          satTl.fromTo(
-            mathBarRef.current,
-            { scaleX: 0 },
-            { scaleX: SAT_RECORD.math / SAT_RECORD.maxSection, duration: 1.15, ease: "power3.out" },
-            0.08,
-          );
-        }
-
-        // PyTorch technical scramble accent
-        if (pytorchSub) {
-          gsap.to(pytorchSub, {
-            duration: 0.78,
-            scrambleText: {
-              text: PYTORCH_RECORD.sub,
-              chars: "01∇∑x",
-              speed: 0.45,
-              revealDelay: 0.08,
-            },
-            scrollTrigger: { trigger: "#pytorch", start: "top 86%", once: true },
-          });
-        }
-
-        // AP exam score counters + crisp scale pop
-        if (apScores.length) {
-          apScores.forEach((el, idx) => {
-            const target = Number(el.dataset.apScore);
-            if (!Number.isFinite(target)) return;
-            const p = { v: 1 };
+          if (rule) {
             gsap.fromTo(
-              el,
-              { scale: 0.85, opacity: 0 },
+              rule,
+              { scaleX: 0 },
               {
-                scale: 1,
-                opacity: 1,
-                duration: 0.45,
-                delay: idx * 0.08,
-                ease: "back.out(1.6)",
-                scrollTrigger: { trigger: el, start: "top 90%", once: true },
+                scaleX: 1,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: rule,
+                  start: "top 92%",
+                  end: "top 58%",
+                  scrub: 0.35,
+                },
               },
             );
-            gsap.to(p, {
-              v: target,
-              duration: 0.65,
-              delay: idx * 0.08,
-              ease: "power2.out",
-              scrollTrigger: { trigger: el, start: "top 90%", once: true },
+          }
+
+          // Synchronized SAT 1590 rolling counters + DrawSVG 99.4% hairline gauge + GPU scaleX bars
+          const counters = { total: 1100, rw: 520, math: 520 };
+          const satTl = gsap.timeline({
+            scrollTrigger: { trigger: "#sat-score", start: "top 84%", once: true },
+          });
+
+          satTl.to(
+            counters,
+            {
+              total: SAT_RECORD.total,
+              rw: SAT_RECORD.readingWriting,
+              math: SAT_RECORD.math,
+              duration: 1.2,
+              ease: "editorial",
               onUpdate: () => {
-                el.textContent = Math.round(p.v).toString();
+                if (satNumRef.current) satNumRef.current.textContent = Math.round(counters.total).toString();
+                if (rwNumRef.current) rwNumRef.current.textContent = Math.round(counters.rw).toString();
+                if (mathNumRef.current) mathNumRef.current.textContent = Math.round(counters.math).toString();
               },
-              onComplete: () => {
-                el.textContent = target.toString();
+            },
+            0,
+          );
+
+          if (satGauge) {
+            const pct = ((SAT_RECORD.total / SAT_RECORD.maxTotal) * 100).toFixed(2);
+            satTl.fromTo(
+              satGauge,
+              { drawSVG: "0% 0%" },
+              { drawSVG: `0% ${pct}%`, duration: 1.25, ease: "inkDraw" },
+              0,
+            );
+          }
+
+          if (rwBarRef.current) {
+            satTl.fromTo(
+              rwBarRef.current,
+              { scaleX: 0 },
+              { scaleX: SAT_RECORD.readingWriting / SAT_RECORD.maxSection, duration: 1.15, ease: "editorial" },
+              0,
+            );
+          }
+          if (mathBarRef.current) {
+            satTl.fromTo(
+              mathBarRef.current,
+              { scaleX: 0 },
+              { scaleX: SAT_RECORD.math / SAT_RECORD.maxSection, duration: 1.15, ease: "editorial" },
+              0.08,
+            );
+          }
+
+          // Subtle glass-engraved parallax on the oversized SAT 1590 display numeral
+          if (satScoreBlock && desktop) {
+            gsap.fromTo(
+              satScoreBlock,
+              { y: 16 },
+              {
+                y: -16,
+                ease: "none",
+                force3D: true,
+                scrollTrigger: {
+                  trigger: "#sat-score",
+                  start: "top bottom",
+                  end: "bottom top",
+                  scrub: 0.45,
+                },
               },
+            );
+          }
+
+          // Multi-plane bento depth parallax on desktop
+          if (desktop && bentoGrid) {
+            if (bentoLeft.length) {
+              gsap.fromTo(
+                bentoLeft,
+                { y: 14 },
+                {
+                  y: -14,
+                  ease: "none",
+                  force3D: true,
+                  scrollTrigger: {
+                    trigger: bentoGrid,
+                    start: "top bottom",
+                    end: "bottom top",
+                    scrub: 0.5,
+                  },
+                },
+              );
+            }
+            if (bentoRight.length) {
+              gsap.fromTo(
+                bentoRight,
+                { y: 36 },
+                {
+                  y: -22,
+                  ease: "none",
+                  force3D: true,
+                  scrollTrigger: {
+                    trigger: bentoGrid,
+                    start: "top bottom",
+                    end: "bottom top",
+                    scrub: 0.5,
+                  },
+                },
+              );
+            }
+          }
+
+          // PyTorch technical scramble accent
+          if (pytorchSub) {
+            gsap.to(pytorchSub, {
+              duration: 0.78,
+              scrambleText: {
+                text: PYTORCH_RECORD.sub,
+                chars: "01∇∑x",
+                speed: 0.45,
+                revealDelay: 0.08,
+              },
+              scrollTrigger: { trigger: "#pytorch", start: "top 86%", once: true },
             });
-          });
-        }
+          }
 
-        // Honours staggered entrance
-        if (honourRows.length) {
-          gsap.from(honourRows, {
-            y: 14,
-            opacity: 0,
-            duration: 0.5,
-            stagger: 0.08,
-            ease: "power3.out",
-            scrollTrigger: { trigger: honourRows[0], start: "top 88%", once: true },
-          });
-        }
+          // AP exam score counters + crisp scale pop (never from scale 0)
+          if (apScores.length) {
+            apScores.forEach((el, idx) => {
+              const target = Number(el.dataset.apScore);
+              if (!Number.isFinite(target)) return;
+              const p = { v: 1 };
+              gsap.fromTo(
+                el,
+                { scale: 0.9, opacity: 0.25 },
+                {
+                  scale: 1,
+                  opacity: 1,
+                  duration: 0.48,
+                  delay: idx * 0.08,
+                  ease: "editorial",
+                  scrollTrigger: { trigger: el, start: "top 90%", once: true },
+                },
+              );
+              gsap.to(p, {
+                v: target,
+                duration: 0.65,
+                delay: idx * 0.08,
+                ease: "power2.out",
+                scrollTrigger: { trigger: el, start: "top 90%", once: true },
+                onUpdate: () => {
+                  el.textContent = Math.round(p.v).toString();
+                },
+                onComplete: () => {
+                  el.textContent = target.toString();
+                },
+              });
+            });
+          }
 
-        return () => split?.revert();
-      });
+          // Honours staggered entrance
+          if (honourRows.length) {
+            gsap.from(honourRows, {
+              y: 16,
+              opacity: 0.25,
+              duration: 0.54,
+              stagger: 0.08,
+              ease: "editorial",
+              scrollTrigger: { trigger: honourRows[0], start: "top 88%", once: true },
+            });
+          }
+
+          return () => split?.revert();
+        },
+      );
     },
     { scope: sectionRef },
   );
@@ -222,17 +302,46 @@ export function RecordSection() {
                   </div>
                 </div>
 
-                <div className="flex items-baseline gap-2 sm:gap-3 shrink-0">
-                  <span
-                    ref={satNumRef}
-                    style={{ contain: "layout style" }}
-                    className="font-sans-display font-semibold tabular-nums-strict text-[clamp(3rem,9vw,6.2rem)] leading-[0.88] tracking-[-0.05em] text-white"
+                <div data-sat-num-wrap className="flex flex-col gap-2.5 shrink-0 will-change-transform">
+                  <div className="flex items-baseline gap-2 sm:gap-3">
+                    <span
+                      ref={satNumRef}
+                      style={{ contain: "layout style" }}
+                      className="font-sans-display font-semibold tabular-nums-strict text-[clamp(3rem,9vw,6.2rem)] leading-[0.88] tracking-[-0.05em] text-white"
+                    >
+                      {SAT_RECORD.total}
+                    </span>
+                    <span className="font-serif-display font-light tabular-nums-strict text-[clamp(1.25rem,2.8vw,2.25rem)] text-[#efece4]/58">
+                      / {SAT_RECORD.maxTotal}
+                    </span>
+                  </div>
+                  {/* Precision DrawSVG 99.4% composite hairline gauge */}
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 280 6"
+                    preserveAspectRatio="none"
+                    className="w-full h-[4px] overflow-visible"
                   >
-                    {SAT_RECORD.total}
-                  </span>
-                  <span className="font-serif-display font-light tabular-nums-strict text-[clamp(1.25rem,2.8vw,2.25rem)] text-[#efece4]/58">
-                    / {SAT_RECORD.maxTotal}
-                  </span>
+                    <line
+                      x1="0"
+                      y1="3"
+                      x2="280"
+                      y2="3"
+                      stroke="rgba(239,236,228,0.16)"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                    />
+                    <line
+                      data-sat-gauge
+                      x1="0"
+                      y1="3"
+                      x2="280"
+                      y2="3"
+                      stroke="#efece4"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                    />
+                  </svg>
                 </div>
               </div>
 
@@ -305,10 +414,10 @@ export function RecordSection() {
           </Glass>
         </article>
 
-        {/* Row 2 & 3: Alternating 7/5 + 5/7 Unified Editorial Bento */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
+        {/* Row 2 & 3: Alternating 7/5 + 5/7 Unified Editorial Bento with subtle parallax depth */}
+        <div data-record-bento className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
           {/* PyTorch / ML Spotlight (7 cols) */}
-          <div className="lg:col-span-7 flex">
+          <div data-bento-plane="near" className="lg:col-span-7 flex will-change-transform">
             <Glass
               id="pytorch"
               variant="clear"
@@ -344,7 +453,7 @@ export function RecordSection() {
           </div>
 
           {/* Full IB Diploma (5 cols) */}
-          <div className="lg:col-span-5 flex">
+          <div data-bento-plane="far" className="lg:col-span-5 flex will-change-transform">
             <Glass
               id="ib"
               variant="clear"
@@ -377,7 +486,7 @@ export function RecordSection() {
           </div>
 
           {/* Four AP Exams (5 cols) */}
-          <div className="lg:col-span-5 flex">
+          <div data-bento-plane="near" className="lg:col-span-5 flex will-change-transform">
             <Glass
               variant="clear"
               style={RECORD_GLASS_STYLE}
@@ -422,7 +531,7 @@ export function RecordSection() {
           </div>
 
           {/* School Honours & Distinctions (7 cols) */}
-          <div className="lg:col-span-7 flex">
+          <div data-bento-plane="far" className="lg:col-span-7 flex will-change-transform">
             <Glass
               variant="clear"
               style={RECORD_GLASS_STYLE}
