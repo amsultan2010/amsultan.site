@@ -5,7 +5,6 @@ import { BgField } from "@/components/BgField";
 import { CalBookingModal } from "@/components/CalBookingModal";
 import { FloatingGlassDock, type ChapterId } from "@/components/FloatingGlassDock";
 import { ForegroundShapes } from "@/components/ForegroundShapes";
-import { KineticRibbon } from "@/components/KineticRibbon";
 import { LiquidCursor } from "@/components/LiquidCursor";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/motion";
 import { HeroSection } from "@/sections/HeroSection";
@@ -287,7 +286,6 @@ export function HomeApp() {
       <main ref={mainRef} id="content" className="relative z-10">
         <HeroSection onScrollToStory={() => scrollToChapter("about")} />
         <StorySection />
-        <KineticRibbon />
         <WorkCinemaSection />
         <LeadershipSection />
         <RecordSection />

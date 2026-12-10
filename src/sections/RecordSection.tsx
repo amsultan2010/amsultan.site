@@ -1,7 +1,6 @@
 import { useRef } from "react";
 import { Glass } from "glisse";
 import { BgField } from "@/components/BgField";
-import { NeuralFieldCanvas } from "@/components/NeuralFieldCanvas";
 import { AP_EXAMS, HONOURS, PYTORCH_RECORD, SAT_RECORD } from "@/data/portfolio";
 import { gsap, SplitText, useGSAP } from "@/lib/motion";
 
@@ -40,7 +39,6 @@ export function RecordSection() {
           const rule = root.querySelector<HTMLElement>("[data-record-rule]");
           const satScoreBlock = root.querySelector<HTMLElement>("[data-sat-num-wrap]");
           const satGauge = root.querySelector<SVGLineElement>("[data-sat-gauge]");
-          const pytorchSub = root.querySelector<HTMLElement>("[data-pytorch-sub]");
           const apScores = root.querySelectorAll<HTMLElement>("[data-ap-score]");
           const honourRows = root.querySelectorAll<HTMLElement>("[data-honour-row]");
           const bentoGrid = root.querySelector<HTMLElement>("[data-record-bento]");
@@ -182,20 +180,6 @@ export function RecordSection() {
                 },
               );
             }
-          }
-
-          // PyTorch technical scramble accent
-          if (pytorchSub) {
-            gsap.to(pytorchSub, {
-              duration: 0.78,
-              scrambleText: {
-                text: PYTORCH_RECORD.sub,
-                chars: "01∇∑x",
-                speed: 0.45,
-                revealDelay: 0.08,
-              },
-              scrollTrigger: { trigger: "#pytorch", start: "top 86%", once: true },
-            });
           }
 
           // AP exam score counters + crisp scale pop (never from scale 0)
@@ -430,10 +414,7 @@ export function RecordSection() {
                   <h3 className="font-sans-display font-semibold text-[1.35rem] sm:text-[1.68rem] tracking-[-0.025em] text-white leading-tight">
                     {PYTORCH_RECORD.title}
                   </h3>
-                  <span
-                    data-pytorch-sub
-                    className="font-serif-body text-[0.98rem] sm:text-[1.1rem] text-[#efece4]/74 block mt-1"
-                  >
+                  <span className="font-serif-body text-[0.98rem] sm:text-[1.1rem] text-[#efece4]/74 block mt-1">
                     {PYTORCH_RECORD.sub}
                   </span>
                 </div>
@@ -450,8 +431,6 @@ export function RecordSection() {
               <p className="font-serif-body font-light text-[1.08rem] sm:text-[1.24rem] leading-[1.52] text-[#efece4]/90 text-pretty">
                 {PYTORCH_RECORD.desc}
               </p>
-
-              <NeuralFieldCanvas />
             </Glass>
           </div>
 
