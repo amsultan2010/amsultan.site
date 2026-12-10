@@ -109,7 +109,7 @@ export function HeroSection({
               trigger: root,
               start: "top top",
               end: "bottom top",
-              scrub: 0.4,
+              scrub: true,
             },
           });
 
@@ -294,7 +294,7 @@ export function HeroSection({
               width={HERO_DATA.stage.width}
               height={HERO_DATA.stage.height}
               fetchPriority="high"
-              className="absolute inset-0 size-full object-cover object-[center_32%] will-change-transform"
+              className="absolute inset-0 size-full object-cover object-[58%_28%] sm:object-[center_26%] will-change-transform"
             />
 
             <div
