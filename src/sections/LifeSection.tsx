@@ -6,7 +6,7 @@ import { Draggable, gsap, SplitText, useGSAP } from "@/lib/motion";
 
 export function LifeSection() {
   const sectionRef = useRef<HTMLElement>(null);
-  const arcadeReelRef = useRef<HTMLUListElement>(null);
+  const arcadeReelRef = useRef<HTMLDivElement>(null);
 
   useGSAP(
     () => {
@@ -551,11 +551,12 @@ export function LifeSection() {
               </div>
             </div>
 
-            <ul
+            <div
               ref={arcadeReelRef}
-              className="-mx-4 px-4 scroll-px-4 sm:-mx-[2.5vw] sm:px-[2.5vw] sm:scroll-px-[2.5vw] lg:mx-0 lg:px-0 lg:scroll-px-0 flex flex-nowrap overflow-x-auto snap-x snap-mandatory gap-3.5 sm:gap-5 no-scrollbar pb-1 select-none"
+              className="-mx-4 px-4 scroll-px-4 sm:-mx-[2.5vw] sm:px-[2.5vw] sm:scroll-px-[2.5vw] lg:mx-0 lg:px-0 lg:scroll-px-0 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-1 select-none"
             >
-              {ARCADE_GAMES.map((game) => (
+              <ul className="flex flex-nowrap gap-3.5 sm:gap-5 w-max">
+                {ARCADE_GAMES.map((game) => (
                 <li
                   key={game.title}
                   data-arcade-card
@@ -586,7 +587,7 @@ export function LifeSection() {
                         href={game.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-sans-display font-semibold text-[1.02rem] sm:text-[1.12rem] leading-tight text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.7)] truncate hover:underline underline-offset-4"
+                        className="font-sans-display font-semibold text-[1.02rem] sm:text-[1.12rem] leading-tight text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.7)] truncate hover:underline underline-offset-4 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                       >
                         {game.title}
                       </a>
@@ -622,7 +623,8 @@ export function LifeSection() {
                   </div>
                 </li>
               ))}
-            </ul>
+              </ul>
+            </div>
           </div>
         </div>
       </div>

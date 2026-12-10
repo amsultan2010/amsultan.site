@@ -342,7 +342,7 @@ export function LeadershipSection() {
         </article>
 
         {/* Secondary Leadership: stacked on mobile / 2-col staggered depth spread on desktop */}
-        <div ref={undefined} data-lead-secondary className="relative py-2 sm:py-5">
+        <div data-lead-secondary className="relative py-2 sm:py-5">
           <div
             data-glisse-refraction="off"
             className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 lg:gap-8"

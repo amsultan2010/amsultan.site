@@ -253,7 +253,7 @@ export function FinaleSection({
                   href={item.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full px-2.5 sm:px-4 py-2 font-sans-display font-medium text-[0.92rem] sm:text-[1.05rem] whitespace-nowrap text-[#efece4]/92 hover:text-white hover:bg-white/12 active:scale-[0.97] transition-[background-color,color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full px-2 sm:px-4 py-2 font-sans-display font-medium text-[0.86rem] sm:text-[1.05rem] whitespace-nowrap text-[#efece4]/92 hover:text-white hover:bg-white/12 active:scale-[0.97] transition-[background-color,color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
                   <img
                     loading="lazy"
