@@ -1,12 +1,15 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
+import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
 import { Glass } from "glisse";
 import { ArrowDownIcon, PinIcon } from "@/components/Icons";
 import { HERO_DATA } from "@/data/portfolio";
 import { attachSpringTilt } from "@/lib/springs";
 
-gsap.registerPlugin(useGSAP);
+gsap.registerPlugin(ScrollTrigger, SplitText, ScrambleTextPlugin, useGSAP);
 
 export function HeroSection({
   onScrollToStory,
@@ -32,13 +35,70 @@ export function HeroSection({
     () => {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-        tl.from("[data-hero-portrait]", { scale: 0.94, opacity: 0, duration: 0.42 })
-          .from("[data-hero-word]", { yPercent: 20, opacity: 0, duration: 0.52, stagger: 0.06 }, "-=0.32")
-          .fromTo("[data-sig-pen]", { scaleX: 0 }, { scaleX: 1, duration: 0.48 }, "-=0.32")
-          .from("[data-hero-meta]", { y: 10, opacity: 0, duration: 0.38 }, "-=0.32")
-          .from("[data-hero-stage]", { y: 16, scale: 0.985, duration: 0.52 }, "-=0.32")
-          .from("[data-hero-cta]", { y: 10, opacity: 0, duration: 0.38 }, "-=0.28");
+        const nameTargets = sectionRef.current?.querySelectorAll<HTMLElement>("[data-hero-split]");
+        const splits: SplitText[] = [];
+        const chars: Element[] = [];
+
+        nameTargets?.forEach((el) => {
+          const s = SplitText.create(el, { type: "chars", mask: "chars" });
+          splits.push(s);
+          chars.push(...s.chars);
+        });
+
+        const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
+        tl.from("[data-hero-portrait]", { scale: 0.9, opacity: 0, duration: 0.48 })
+          .from(
+            chars,
+            {
+              yPercent: 112,
+              rotateZ: 2.2,
+              opacity: 0,
+              duration: 0.62,
+              stagger: 0.02,
+            },
+            "-=0.34",
+          )
+          .fromTo("[data-sig-pen]", { scaleX: 0 }, { scaleX: 1, duration: 0.52, ease: "power3.out" }, "-=0.38")
+          .from("[data-hero-meta]", { y: 10, opacity: 0, duration: 0.42, ease: "power3.out" }, "-=0.38")
+          .to(
+            "[data-hero-tagline]",
+            {
+              duration: 0.68,
+              scrambleText: {
+                text: HERO_DATA.tagline,
+                chars: "mlai01x",
+                speed: 0.45,
+                revealDelay: 0.08,
+              },
+            },
+            "-=0.34",
+          )
+          .from("[data-hero-stage]", { y: 18, scale: 0.982, duration: 0.58, ease: "power3.out" }, "-=0.52")
+          .from("[data-hero-cta]", { y: 12, opacity: 0, duration: 0.42, ease: "power3.out" }, "-=0.32");
+
+        // Scroll-linked subtle depth parallax on the stage photo (pure GPU transform)
+        const stage = sectionRef.current?.querySelector<HTMLElement>("[data-hero-stage]");
+        const stageImg = sectionRef.current?.querySelector<HTMLElement>("[data-hero-stage-img]");
+        if (stage && stageImg) {
+          gsap.fromTo(
+            stageImg,
+            { scale: 1, yPercent: 0 },
+            {
+              scale: 1.06,
+              yPercent: 4,
+              ease: "none",
+              force3D: true,
+              scrollTrigger: {
+                trigger: stage,
+                start: "top top",
+                end: "bottom top",
+                scrub: 0.4,
+              },
+            },
+          );
+        }
+
+        return () => splits.forEach((s) => s.revert());
       });
     },
     { scope: sectionRef },
@@ -78,16 +138,15 @@ export function HeroSection({
                   className="flex flex-nowrap items-baseline gap-x-[0.16em] sm:gap-x-[0.22em] whitespace-nowrap text-[clamp(2.45rem,11vw,6.8rem)] leading-[0.94] text-[#0f0f0e]"
                 >
                   <span
-                    data-hero-word
+                    data-hero-split
                     className="font-sans-display font-semibold tracking-[-0.045em] inline-block"
                   >
                     {HERO_DATA.firstName}
                   </span>
-                  <span
-                    data-hero-word
-                    className="font-serif-display font-light tracking-[-0.02em] relative inline-block pb-[0.07em]"
-                  >
-                    {HERO_DATA.lastName}
+                  <span className="font-serif-display font-light tracking-[-0.02em] relative inline-block pb-[0.07em]">
+                    <span data-hero-split className="inline-block">
+                      {HERO_DATA.lastName}
+                    </span>
                     <span data-sig-pen className="sig-pen" aria-hidden="true" />
                   </span>
                 </h1>
@@ -104,7 +163,7 @@ export function HeroSection({
                   <span aria-hidden="true" className="opacity-45">
                     ·
                   </span>
-                  <span>{HERO_DATA.tagline}</span>
+                  <span data-hero-tagline>{HERO_DATA.tagline}</span>
                 </p>
               </div>
             </div>
@@ -121,7 +180,7 @@ export function HeroSection({
               <span aria-hidden="true" className="opacity-45">
                 ·
               </span>
-              <span className="truncate">{HERO_DATA.tagline}</span>
+              <span data-hero-tagline className="truncate">{HERO_DATA.tagline}</span>
             </p>
           </div>
         </header>
@@ -132,12 +191,13 @@ export function HeroSection({
           className="glass-card-isolate relative w-full aspect-[16/10] sm:aspect-[16/8.6] sm:max-h-[60vh] rounded-[26px] overflow-hidden border border-[#0f0f0e]/20 bg-[#121215] shadow-[0_24px_70px_rgba(15,15,14,0.16)]"
         >
           <img
+            data-hero-stage-img
             src={HERO_DATA.stage.src}
             alt={HERO_DATA.stage.alt}
             width={HERO_DATA.stage.width}
             height={HERO_DATA.stage.height}
             fetchPriority="high"
-            className="absolute inset-0 size-full object-cover object-[center_32%]"
+            className="absolute inset-0 size-full object-cover object-[center_32%] will-change-transform"
           />
 
           <div
