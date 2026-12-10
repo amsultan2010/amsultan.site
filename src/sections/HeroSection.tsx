@@ -102,14 +102,14 @@ export function HeroSection({
             )
             .from("[data-hero-cta]", { y: 14, scale: 0.94, opacity: 0, duration: 0.46 }, "-=0.38");
 
-          // 2. Hero-to-Story scrubbed depth choreography (distinct wrapper targets = zero collision with entrance)
+          // 2. Hero-to-Story scrubbed portal takeover: display name parts like curtains while stage expands
           const scrollTl = gsap.timeline({
             defaults: { ease: "none" },
             scrollTrigger: {
               trigger: root,
               start: "top top",
               end: "bottom top",
-              scrub: 0.45,
+              scrub: 0.4,
             },
           });
 
@@ -117,8 +117,9 @@ export function HeroSection({
             .to(
               "[data-hero-portrait-scroll]",
               {
-                y: desktop ? -42 : -18,
-                rotateZ: desktop ? -6 : -3,
+                y: desktop ? -68 : -24,
+                rotateZ: desktop ? -12 : -5,
+                opacity: 0.25,
                 force3D: true,
               },
               0,
@@ -126,8 +127,9 @@ export function HeroSection({
             .to(
               "[data-hero-first-wrap]",
               {
-                x: desktop ? -32 : -10,
-                y: desktop ? -18 : -8,
+                x: desktop ? -84 : -22,
+                y: desktop ? -26 : -10,
+                opacity: 0.16,
                 force3D: true,
               },
               0,
@@ -135,17 +137,19 @@ export function HeroSection({
             .to(
               "[data-hero-last-wrap]",
               {
-                x: desktop ? 38 : 12,
-                y: desktop ? -10 : -4,
+                x: desktop ? 94 : 24,
+                y: desktop ? -16 : -6,
+                opacity: 0.16,
                 force3D: true,
               },
               0,
             )
-            .to(
+            .fromTo(
               "[data-hero-stage-shell]",
+              { scale: desktop ? 0.985 : 1, y: 0 },
               {
-                scale: desktop ? 0.945 : 0.97,
-                y: desktop ? 24 : 12,
+                scale: desktop ? 1.045 : 1.015,
+                y: desktop ? 36 : 16,
                 force3D: true,
               },
               0,
@@ -153,14 +157,14 @@ export function HeroSection({
             .fromTo(
               "[data-hero-stage-img]",
               { scale: 1.0, yPercent: 0 },
-              { scale: desktop ? 1.15 : 1.09, yPercent: desktop ? 10 : 6, force3D: true },
+              { scale: desktop ? 1.19 : 1.12, yPercent: desktop ? 11 : 7, force3D: true },
               0,
             )
             .to(
               "[data-hero-cta-scroll]",
               {
-                y: desktop ? -26 : -14,
-                opacity: 0.15,
+                y: desktop ? -34 : -18,
+                opacity: 0,
                 force3D: true,
               },
               0,
