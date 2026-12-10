@@ -1,16 +1,11 @@
 import { useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { SplitText } from "gsap/SplitText";
-import { useGSAP } from "@gsap/react";
 import { Glass } from "glisse";
 import { BgField } from "@/components/BgField";
 import { ArrowUpRightIcon } from "@/components/Icons";
 import { KineticCopy } from "@/components/KineticNumber";
 import { WORK_ITEMS, type WorkItem } from "@/data/portfolio";
 import { animateKineticNumbers } from "@/lib/kinetic";
-
-gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
+import { gsap, SplitText, useGSAP } from "@/lib/motion";
 
 const THEME_STYLES: Record<
   WorkItem["theme"],
@@ -65,9 +60,9 @@ export function WorkCinemaSection() {
           gsap.from(split.words, {
             yPercent: 108,
             opacity: 0,
-            duration: 0.62,
+            duration: 0.66,
             stagger: 0.055,
-            ease: "power4.out",
+            ease: "editorial",
             scrollTrigger: { trigger: heading, start: "top 88%", once: true },
           });
         }
@@ -77,8 +72,8 @@ export function WorkCinemaSection() {
             { scaleX: 0 },
             {
               scaleX: 1,
-              duration: 0.72,
-              ease: "power3.out",
+              duration: 0.78,
+              ease: "editorial",
               scrollTrigger: { trigger: rule, start: "top 88%", once: true },
             },
           );
@@ -92,13 +87,13 @@ export function WorkCinemaSection() {
         if (!stageWrap || !track) return;
 
         const cards = [...track.querySelectorAll<HTMLElement>("[data-hcard]")];
-        const skewTo = gsap.quickTo(cards, "skewX", { duration: 0.35, ease: "power3.out" });
-        const clampSkew = gsap.utils.clamp(-1.6, 1.6);
+        const skewTo = gsap.quickTo(cards, "skewX", { duration: 0.36, ease: "power3.out" });
+        const clampSkew = gsap.utils.clamp(-2.2, 2.2);
 
         const getDistance = () => Math.max(0, track.scrollWidth - window.innerWidth);
         const syncStageHeight = () => {
           const dist = getDistance();
-          stageWrap.style.height = `${window.innerHeight + Math.max(1350, Math.round(dist * 1.45))}px`;
+          stageWrap.style.height = `${window.innerHeight + Math.max(1400, Math.round(dist * 1.48))}px`;
         };
 
         syncStageHeight();
@@ -112,14 +107,14 @@ export function WorkCinemaSection() {
             trigger: stageWrap,
             start: "top top",
             end: "bottom bottom",
-            scrub: 0.2,
+            scrub: 0.25,
             invalidateOnRefresh: true,
             onRefreshInit: syncStageHeight,
             onUpdate: (self) => {
               if (fillRef.current) {
                 fillRef.current.style.transform = `scaleX(${Math.max(0.06, self.progress).toFixed(4)})`;
               }
-              skewTo(clampSkew(self.getVelocity() / -1600));
+              skewTo(clampSkew(self.getVelocity() / -1350));
 
               const idx = Math.min(WORK_ITEMS.length - 1, Math.round(self.progress * (WORK_ITEMS.length - 1)));
               if (idx !== lastIdx) {
@@ -129,16 +124,16 @@ export function WorkCinemaSection() {
                   activeNameRef.current.textContent = WORK_ITEMS[idx]?.name ?? "";
                   gsap.fromTo(
                     activeNameRef.current,
-                    { yPercent: dir * 65, opacity: 0 },
-                    { yPercent: 0, opacity: 1, duration: 0.28, ease: "power3.out", overwrite: "auto" },
+                    { yPercent: dir * 70, opacity: 0 },
+                    { yPercent: 0, opacity: 1, duration: 0.3, ease: "editorial", overwrite: "auto" },
                   );
                 }
                 if (activeIdxRef.current) {
                   activeIdxRef.current.textContent = `0${idx + 1}`;
                   gsap.fromTo(
                     activeIdxRef.current,
-                    { yPercent: dir * 65, opacity: 0 },
-                    { yPercent: 0, opacity: 1, duration: 0.28, ease: "power3.out", overwrite: "auto" },
+                    { yPercent: dir * 70, opacity: 0 },
+                    { yPercent: 0, opacity: 1, duration: 0.3, ease: "editorial", overwrite: "auto" },
                   );
                 }
               }
@@ -147,6 +142,74 @@ export function WorkCinemaSection() {
               skewTo(0);
             },
           },
+        });
+
+        // Layered 3D depth inside each horizontal stage card synced 1:1 with containerAnimation
+        cards.forEach((card) => {
+          const shell = card.querySelector<HTMLElement>("[data-hcard-shell]");
+          const media = card.querySelector<HTMLElement>("[data-hmedia]");
+          const glassCluster = card.querySelector<HTMLElement>("[data-hglass]");
+
+          // 1. Background artwork camera pan inside frame (scale 1.18 ensures zero edge gap)
+          if (media) {
+            gsap.fromTo(
+              media,
+              { xPercent: -7.5, scale: 1.18 },
+              {
+                xPercent: 7.5,
+                scale: 1.18,
+                ease: "none",
+                force3D: true,
+                scrollTrigger: {
+                  trigger: card,
+                  containerAnimation: tween,
+                  start: "left right",
+                  end: "right left",
+                  scrub: true,
+                },
+              },
+            );
+          }
+
+          // 2. Floating Liquid Glass info cluster glides ahead of background for true 3D separation
+          if (glassCluster) {
+            gsap.fromTo(
+              glassCluster,
+              { x: 34 },
+              {
+                x: -34,
+                ease: "none",
+                force3D: true,
+                scrollTrigger: {
+                  trigger: card,
+                  containerAnimation: tween,
+                  start: "left right",
+                  end: "right left",
+                  scrub: true,
+                },
+              },
+            );
+          }
+
+          // 3. Subtle sculptural perspective focus (rises to 1.0 & 0deg at center stage)
+          if (shell) {
+            const focusTl = gsap.timeline({
+              scrollTrigger: {
+                trigger: card,
+                containerAnimation: tween,
+                start: "left right",
+                end: "right left",
+                scrub: true,
+              },
+            });
+            focusTl
+              .fromTo(
+                shell,
+                { scale: 0.945, rotateY: 3.2 },
+                { scale: 1, rotateY: 0, ease: "none", duration: 0.5, force3D: true },
+              )
+              .to(shell, { scale: 0.945, rotateY: -3.2, ease: "none", duration: 0.5, force3D: true });
+          }
         });
 
         // Animate first card numbers on vertical entry, subsequent cards as they glide into view
@@ -186,7 +249,7 @@ export function WorkCinemaSection() {
       aria-labelledby="work-heading"
       className="relative obsidian-chapter rounded-t-[26px] overflow-x-clip"
     >
-      {/* Static vector waves & geometric shapes cached on a GPU bitmap tile */}
+      {/* Multi-layer GPU parallax dark waves & geometric shapes */}
       <BgField theme="dark" local />
 
       <div ref={stageWrapRef} className="relative z-10">
@@ -234,12 +297,18 @@ export function WorkCinemaSection() {
               {WORK_ITEMS.map((item) => {
                 const s = THEME_STYLES[item.theme];
                 return (
-                  <div key={item.id} data-hcard className="shrink-0">
+                  <div
+                    key={item.id}
+                    data-hcard
+                    className="shrink-0"
+                    style={{ perspective: "1400px" }}
+                  >
                     <article
                       id={item.id}
-                      className={`group work-stage-card relative flex flex-col justify-end border ${s.border} bg-[#0d0d10] shadow-[0_14px_32px_rgba(0,0,0,0.34)]`}
+                      data-hcard-shell
+                      className={`group work-stage-card relative flex flex-col justify-end border ${s.border} bg-[#0d0d10] shadow-[0_18px_42px_rgba(0,0,0,0.42)] will-change-transform`}
                     >
-                      {/* Full-bleed edge-to-edge preview artwork extending completely behind the Liquid Glass panel */}
+                      {/* Full-bleed edge-to-edge preview artwork panning smoothly inside the frame */}
                       <img
                         data-hmedia
                         loading="lazy"
@@ -248,7 +317,7 @@ export function WorkCinemaSection() {
                         width={1024}
                         height={512}
                         alt={item.imageAlt}
-                        className="absolute inset-0 size-full object-cover object-top photo-zoom"
+                        className="absolute inset-0 size-full object-cover object-top will-change-transform"
                       />
                       <div
                         aria-hidden="true"
@@ -258,10 +327,11 @@ export function WorkCinemaSection() {
                       {/* Spacer keeps the upper artwork open and unobstructed */}
                       <div aria-hidden="true" className="min-h-[9.5rem] sm:min-h-[14.5rem]" />
 
-                      {/* Crystal-clear Glisse Liquid Glass floating cluster */}
+                      {/* Crystal-clear Glisse Liquid Glass floating cluster with foreground parallax */}
                       <div
+                        data-hglass
                         data-theme="dark"
-                        className="relative mx-2.5 sm:mx-5 mb-2.5 sm:mb-5 z-10 flex flex-col gap-2.5 sm:gap-3"
+                        className="relative mx-2.5 sm:mx-5 mb-2.5 sm:mb-5 z-10 flex flex-col gap-2.5 sm:gap-3 will-change-transform"
                       >
                         <div className="flex items-center justify-between gap-2.5 sm:gap-3">
                           <Glass
