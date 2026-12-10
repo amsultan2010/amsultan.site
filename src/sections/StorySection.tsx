@@ -227,8 +227,8 @@ export function StorySection() {
       data-theme="light"
       className="relative starlight-chapter overflow-x-clip"
     >
-      <div className="relative pt-6 pb-16 sm:pt-10 sm:pb-24">
-        <div className="site-container flex flex-col gap-9 sm:gap-12">
+      <div className="relative pt-4 pb-10 sm:pt-10 sm:pb-20">
+        <div className="site-container flex flex-col gap-6 sm:gap-11">
           {/* Full-width kinetic editorial manifesto */}
           <p
             data-manifesto

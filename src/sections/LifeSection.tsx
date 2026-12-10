@@ -481,17 +481,17 @@ export function LifeSection() {
       data-theme="light"
       data-glisse-refraction="off"
       aria-labelledby="life-heading"
-      className="relative starlight-chapter py-12 sm:py-20 overflow-x-clip"
+      className="relative starlight-chapter py-9 sm:py-18 overflow-x-clip"
     >
       <div className="site-container flex flex-col">
-        <div className="flex flex-col gap-2.5 sm:gap-4 mb-6 sm:mb-8">
+        <div className="flex flex-col gap-2.5 sm:gap-4 mb-5 sm:mb-8">
           <h2 id="life-heading" data-life-heading className="section-heading text-[#0f0f0e]">
             life
           </h2>
           <span data-life-rule className="section-rule bg-[#0f0f0e]/18" aria-hidden="true" />
         </div>
 
-        <div className="flex flex-col gap-8 sm:gap-11">
+        <div className="flex flex-col gap-7 sm:gap-11">
           {/* Band 1: Unified Places (Flip spotlight + Draggable desk) & Visits Spread */}
           <div data-life-band1 className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-6 items-stretch">
             {/* Left 8 cols: Where I've Lived — interactive Flip spread & Draggable photo desk */}
@@ -690,16 +690,21 @@ export function LifeSection() {
               </div>
             </div>
 
-            {/* Right 4 cols: Where I Go (3-row vertical stack matching left height) */}
-            <div data-life-visits-col className="lg:col-span-4 flex flex-col gap-3.5 sm:gap-4 will-change-transform">
-              <h3 data-life-sub className="font-sans-display font-semibold text-[1.24rem] sm:text-[1.55rem] tracking-[-0.025em] text-[#0f0f0e]">
-                where i go
-              </h3>
-              <ul className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-3 sm:gap-4 flex-1">
+            {/* Right 4 cols: Where I Go — horizontal snap shelf on mobile (zero vertical card stack), 3-row stack on desktop */}
+            <div data-life-visits-col className="lg:col-span-4 flex flex-col gap-3 sm:gap-4 will-change-transform">
+              <div className="flex items-center justify-between gap-2">
+                <h3 data-life-sub className="font-sans-display font-semibold text-[1.24rem] sm:text-[1.55rem] tracking-[-0.025em] text-[#0f0f0e]">
+                  where i go
+                </h3>
+                <span className="sm:hidden font-sans-display text-[0.88rem] font-medium text-[#0f0f0e]/58">
+                  swipe →
+                </span>
+              </div>
+              <ul className="-mx-4 px-4 scroll-px-4 flex flex-nowrap overflow-x-auto snap-x snap-mandatory gap-3 no-scrollbar pb-1 sm:mx-0 sm:px-0 sm:pb-0 sm:overflow-visible sm:grid sm:grid-cols-3 lg:grid-cols-1 sm:gap-4 flex-1">
                 {VISITS.map((v) => (
                   <li
                     key={v.city}
-                    className="glass-card-isolate group relative rounded-[22px] sm:rounded-[24px] overflow-hidden aspect-[16/8.5] sm:aspect-[4/3.6] lg:aspect-auto lg:min-h-[8.8rem] border border-[#0f0f0e]/18 bg-[#121215] shadow-[0_10px_22px_rgba(15,15,14,0.09)]"
+                    className="glass-card-isolate group relative snap-start shrink-0 w-[68vw] sm:w-auto rounded-[20px] sm:rounded-[24px] overflow-hidden aspect-[16/10] sm:aspect-[4/3.6] lg:aspect-auto lg:min-h-[8.8rem] border border-[#0f0f0e]/18 bg-[#121215] shadow-[0_10px_22px_rgba(15,15,14,0.09)]"
                   >
                     <div data-life-parallax className="absolute inset-0 will-change-transform">
                       <img
