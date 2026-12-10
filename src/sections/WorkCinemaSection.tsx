@@ -3,10 +3,12 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
-import { Button, Glass } from "glisse";
+import { Glass } from "glisse";
 import { BgField } from "@/components/BgField";
 import { ArrowUpRightIcon } from "@/components/Icons";
+import { KineticCopy } from "@/components/KineticNumber";
 import { WORK_ITEMS, type WorkItem } from "@/data/portfolio";
+import { animateKineticNumbers } from "@/lib/kinetic";
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 
@@ -46,23 +48,26 @@ export function WorkCinemaSection() {
   const trackRef = useRef<HTMLDivElement>(null);
   const fillRef = useRef<HTMLSpanElement>(null);
   const activeNameRef = useRef<HTMLSpanElement>(null);
+  const activeIdxRef = useRef<HTMLSpanElement>(null);
 
   useGSAP(
     () => {
+      const root = sectionRef.current;
+      if (!root) return;
       const mm = gsap.matchMedia();
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const heading = sectionRef.current?.querySelector<HTMLElement>("[data-work-heading]");
-        const rule = sectionRef.current?.querySelector<HTMLElement>("[data-work-rule]");
+        const heading = root.querySelector<HTMLElement>("[data-work-heading]");
+        const rule = root.querySelector<HTMLElement>("[data-work-rule]");
         let split: SplitText | null = null;
         if (heading) {
-          split = new SplitText(heading, { type: "words", mask: "words" });
+          split = SplitText.create(heading, { type: "words", mask: "words" });
           gsap.from(split.words, {
             yPercent: 108,
             opacity: 0,
-            duration: 0.6,
+            duration: 0.62,
             stagger: 0.055,
-            ease: "power3.out",
+            ease: "power4.out",
             scrollTrigger: { trigger: heading, start: "top 88%", once: true },
           });
         }
@@ -72,7 +77,7 @@ export function WorkCinemaSection() {
             { scaleX: 0 },
             {
               scaleX: 1,
-              duration: 0.7,
+              duration: 0.72,
               ease: "power3.out",
               scrollTrigger: { trigger: rule, start: "top 88%", once: true },
             },
@@ -85,6 +90,10 @@ export function WorkCinemaSection() {
         const stageWrap = stageWrapRef.current;
         const track = trackRef.current;
         if (!stageWrap || !track) return;
+
+        const cards = [...track.querySelectorAll<HTMLElement>("[data-hcard]")];
+        const skewTo = gsap.quickTo(cards, "skewX", { duration: 0.35, ease: "power3.out" });
+        const clampSkew = gsap.utils.clamp(-1.6, 1.6);
 
         const getDistance = () => Math.max(0, track.scrollWidth - window.innerWidth);
         const syncStageHeight = () => {
@@ -103,27 +112,66 @@ export function WorkCinemaSection() {
             trigger: stageWrap,
             start: "top top",
             end: "bottom bottom",
-            scrub: true,
+            scrub: 0.4,
             invalidateOnRefresh: true,
             onRefreshInit: syncStageHeight,
             onUpdate: (self) => {
               if (fillRef.current) {
                 fillRef.current.style.transform = `scaleX(${Math.max(0.06, self.progress).toFixed(4)})`;
               }
+              skewTo(clampSkew(self.getVelocity() / -1600));
+
               const idx = Math.min(WORK_ITEMS.length - 1, Math.round(self.progress * (WORK_ITEMS.length - 1)));
               if (idx !== lastIdx) {
+                const dir = idx > lastIdx ? 1 : -1;
                 lastIdx = idx;
-                if (activeNameRef.current) activeNameRef.current.textContent = WORK_ITEMS[idx]?.name ?? "";
+                if (activeNameRef.current) {
+                  activeNameRef.current.textContent = WORK_ITEMS[idx]?.name ?? "";
+                  gsap.fromTo(
+                    activeNameRef.current,
+                    { yPercent: dir * 65, opacity: 0 },
+                    { yPercent: 0, opacity: 1, duration: 0.28, ease: "power3.out", overwrite: "auto" },
+                  );
+                }
+                if (activeIdxRef.current) {
+                  activeIdxRef.current.textContent = `0${idx + 1}`;
+                  gsap.fromTo(
+                    activeIdxRef.current,
+                    { yPercent: dir * 65, opacity: 0 },
+                    { yPercent: 0, opacity: 1, duration: 0.28, ease: "power3.out", overwrite: "auto" },
+                  );
+                }
               }
             },
+            onScrubComplete: () => {
+              skewTo(0);
+            },
           },
+        });
+
+        // Animate first card numbers on vertical entry, subsequent cards as they glide into view
+        if (cards[0]) {
+          animateKineticNumbers(cards[0], { trigger: stageWrap, start: "top 75%", duration: 0.95 });
+        }
+        cards.slice(1).forEach((card) => {
+          animateKineticNumbers(card, {
+            trigger: card,
+            start: "left 80%",
+            containerAnimation: tween,
+            duration: 0.95,
+          });
         });
 
         return () => {
           tween.kill();
           stageWrap.style.height = "";
           gsap.set(track, { clearProps: "transform" });
+          gsap.set(cards, { clearProps: "transform" });
         };
+      });
+
+      mm.add("(max-width: 960px) and (prefers-reduced-motion: no-preference)", () => {
+        animateKineticNumbers(root, { duration: 0.95, start: "top 90%" });
       });
     },
     { scope: sectionRef },
@@ -138,7 +186,7 @@ export function WorkCinemaSection() {
       aria-labelledby="work-heading"
       className="relative obsidian-chapter rounded-t-[26px] overflow-x-clip"
     >
-      {/* Static vector waves & geometric shapes baked onto a single composited layer */}
+      {/* Static vector waves & geometric shapes cached on a GPU bitmap tile */}
       <BgField theme="dark" local />
 
       <div ref={stageWrapRef} className="relative z-10">
@@ -154,11 +202,19 @@ export function WorkCinemaSection() {
               </span>
 
               <div className="hidden lg:flex items-center gap-4" aria-hidden="true">
-                <span
-                  ref={activeNameRef}
-                  className="font-sans-display text-[1rem] font-medium text-[#efece4]/80 tabular-nums-strict"
-                >
-                  {WORK_ITEMS[0]?.name}
+                <span className="inline-flex items-baseline gap-1 font-sans-display text-[0.95rem] font-medium text-[#efece4]/60 tabular-nums-strict overflow-hidden">
+                  <span ref={activeIdxRef} className="inline-block text-[#efece4] font-semibold">
+                    01
+                  </span>
+                  <span>/ 0{WORK_ITEMS.length}</span>
+                </span>
+                <span className="overflow-hidden inline-block">
+                  <span
+                    ref={activeNameRef}
+                    className="inline-block font-sans-display text-[1rem] font-medium text-[#efece4]/86 tabular-nums-strict"
+                  >
+                    {WORK_ITEMS[0]?.name}
+                  </span>
                 </span>
                 <span className="w-36 h-[3px] rounded-full bg-white/15 overflow-hidden block">
                   <span
@@ -186,6 +242,7 @@ export function WorkCinemaSection() {
                       {/* Full-bleed edge-to-edge preview artwork extending completely behind the Liquid Glass panel */}
                       <img
                         data-hmedia
+                        loading="lazy"
                         decoding="async"
                         src={item.image}
                         width={1024}
@@ -201,7 +258,7 @@ export function WorkCinemaSection() {
                       {/* Spacer keeps the upper artwork open and unobstructed */}
                       <div aria-hidden="true" className="min-h-[9.5rem] sm:min-h-[14.5rem]" />
 
-                      {/* Crystal-clear Glisse Liquid Glass floating cluster (unstacked controls, crisp GPU backdrop) */}
+                      {/* Crystal-clear Glisse Liquid Glass floating cluster */}
                       <div
                         data-theme="dark"
                         className="relative mx-2.5 sm:mx-5 mb-2.5 sm:mb-5 z-10 flex flex-col gap-2.5 sm:gap-3"
@@ -222,6 +279,7 @@ export function WorkCinemaSection() {
                             className="flex items-center gap-2.5 sm:gap-3.5 min-w-0 max-w-full"
                           >
                             <img
+                              loading="lazy"
                               src={item.icon}
                               alt=""
                               width={56}
@@ -234,7 +292,8 @@ export function WorkCinemaSection() {
                                   href={item.href}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="hover:underline underline-offset-4"
+                                  translate="no"
+                                  className="hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-sm"
                                 >
                                   {item.name}
                                 </a>
@@ -245,25 +304,35 @@ export function WorkCinemaSection() {
                             </div>
                           </Glass>
 
-                          <Button
-                            variant="glass"
-                            size="lg"
-                            icon={<ArrowUpRightIcon />}
-                            onClick={() => window.open(item.href, "_blank", "noopener,noreferrer")}
+                          <a
+                            href={item.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
                             aria-label={`visit ${item.name}`}
-                            style={
-                              {
-                                "--lg-field-glass": "rgb(14 14 18 / 0.22)",
-                                "--lg-field-glass-active": "rgb(14 14 18 / 0.36)",
-                                "--lg-blur": "1.25px",
-                                "--lg-saturate": 1.9,
-                                "--lg-rim-shine": 1,
-                              } as React.CSSProperties
-                            }
-                            className="font-sans-display shrink-0"
+                            className="group/btn shrink-0 rounded-full outline-none transition-transform duration-150 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0d0d10]"
                           >
-                            visit
-                          </Button>
+                            <Glass
+                              variant="clear"
+                              interactive
+                              style={
+                                {
+                                  borderRadius: 999,
+                                  padding: "11px 20px",
+                                  "--lg-glass-clear": "rgb(14 14 18 / 0.24)",
+                                  "--lg-glass-clear-active": "rgb(14 14 18 / 0.38)",
+                                  "--lg-blur": "1.25px",
+                                  "--lg-saturate": 1.9,
+                                  "--lg-rim-shine": 1,
+                                } as React.CSSProperties
+                              }
+                              className="inline-flex items-center gap-2 font-sans-display font-semibold text-[1rem] sm:text-[1.06rem] text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.55)]"
+                            >
+                              <span>visit</span>
+                              <span className="size-4 inline-flex items-center justify-center transition-transform duration-150 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5">
+                                <ArrowUpRightIcon />
+                              </span>
+                            </Glass>
+                          </a>
                         </div>
 
                         <div className="w-full sm:max-w-[46rem]">
@@ -287,7 +356,9 @@ export function WorkCinemaSection() {
                                     className={`size-1.5 rounded-full shrink-0 translate-y-[-2px] ${s.accentDot}`}
                                     aria-hidden="true"
                                   />
-                                  <span>{pt}</span>
+                                  <span>
+                                    <KineticCopy text={pt} numberClassName="font-sans-display font-semibold text-white" />
+                                  </span>
                                 </li>
                               ))}
                             </ul>

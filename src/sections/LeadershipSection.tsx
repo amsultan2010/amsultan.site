@@ -5,7 +5,9 @@ import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
 import { Glass } from "glisse";
 import { ArrowUpRightIcon } from "@/components/Icons";
+import { KineticCopy } from "@/components/KineticNumber";
 import { OTHER_LEADERSHIP, Z_COMBINATOR } from "@/data/portfolio";
+import { animateKineticNumbers } from "@/lib/kinetic";
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 
@@ -14,37 +16,102 @@ export function LeadershipSection() {
 
   useGSAP(
     () => {
+      const root = sectionRef.current;
+      if (!root) return;
       const mm = gsap.matchMedia();
+
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const heading = sectionRef.current?.querySelector<HTMLElement>("[data-lead-heading]");
-        const rule = sectionRef.current?.querySelector<HTMLElement>("[data-lead-rule]");
-        let split: SplitText | null = null;
+        const heading = root.querySelector<HTMLElement>("[data-lead-heading]");
+        const rule = root.querySelector<HTMLElement>("[data-lead-rule]");
+        const lede = root.querySelector<HTMLElement>("[data-zc-lede]");
+        const zcImg = root.querySelector<HTMLElement>("[data-zc-img]");
+        const zcTracks = root.querySelectorAll<HTMLElement>("[data-zc-track]");
+        const zcNums = root.querySelectorAll<HTMLElement>("[data-zc-num]");
+        const splits: SplitText[] = [];
 
         if (heading) {
-          split = new SplitText(heading, { type: "words", mask: "words" });
-          gsap.from(split.words, {
+          const s = SplitText.create(heading, { type: "words", mask: "words" });
+          splits.push(s);
+          gsap.from(s.words, {
             yPercent: 108,
             opacity: 0,
-            duration: 0.58,
+            duration: 0.6,
             stagger: 0.05,
-            ease: "power3.out",
+            ease: "power4.out",
             scrollTrigger: { trigger: heading, start: "top 90%", once: true },
           });
         }
+
         if (rule) {
           gsap.fromTo(
             rule,
             { scaleX: 0 },
             {
               scaleX: 1,
-              duration: 0.7,
+              duration: 0.72,
               ease: "power3.out",
               scrollTrigger: { trigger: rule, start: "top 90%", once: true },
             },
           );
         }
 
-        return () => split?.revert();
+        if (lede) {
+          const s = SplitText.create(lede, { type: "lines", mask: "lines" });
+          splits.push(s);
+          gsap.from(s.lines, {
+            yPercent: 108,
+            opacity: 0,
+            duration: 0.62,
+            stagger: 0.075,
+            ease: "power3.out",
+            scrollTrigger: { trigger: lede, start: "top 88%", once: true },
+          });
+        }
+
+        if (zcImg) {
+          gsap.fromTo(
+            zcImg,
+            { scale: 1.07 },
+            {
+              scale: 1,
+              ease: "none",
+              force3D: true,
+              scrollTrigger: {
+                trigger: zcImg,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 0.45,
+              },
+            },
+          );
+        }
+
+        if (zcNums.length) {
+          gsap.from(zcNums, {
+            yPercent: 60,
+            opacity: 0,
+            scale: 0.88,
+            duration: 0.55,
+            stagger: 0.08,
+            ease: "back.out(1.5)",
+            scrollTrigger: { trigger: zcNums[0], start: "top 88%", once: true },
+          });
+        }
+
+        if (zcTracks.length) {
+          gsap.from(zcTracks, {
+            y: 16,
+            opacity: 0,
+            duration: 0.52,
+            stagger: 0.08,
+            ease: "power3.out",
+            scrollTrigger: { trigger: zcTracks[0], start: "top 88%", once: true },
+          });
+        }
+
+        animateKineticNumbers(root, { duration: 1.0, stagger: 0.08 });
+
+        return () => splits.forEach((s) => s.revert());
       });
     },
     { scope: sectionRef },
@@ -77,18 +144,20 @@ export function LeadershipSection() {
             <div className="lg:col-span-5 relative min-h-[12.5rem] sm:min-h-[18rem] lg:min-h-[25rem] overflow-hidden border-b-2 lg:border-b-0 lg:border-r-2 border-[#0f0f0e] bg-[#220858]">
               <img
                 data-zc-img
+                loading="lazy"
                 decoding="async"
                 src={Z_COMBINATOR.image}
                 width={1024}
                 height={512}
                 alt={Z_COMBINATOR.imageAlt}
-                className="absolute inset-0 size-full object-cover"
+                className="absolute inset-0 size-full object-cover will-change-transform"
               />
             </div>
 
             <div className="lg:col-span-7 p-5 sm:p-9 lg:p-11 flex flex-col justify-center gap-6 sm:gap-7" data-theme="dark">
               <div className="flex items-center gap-4 min-w-0">
                 <img
+                  loading="lazy"
                   src={Z_COMBINATOR.icon}
                   alt=""
                   width={64}
@@ -101,6 +170,7 @@ export function LeadershipSection() {
                       href={Z_COMBINATOR.href}
                       target="_blank"
                       rel="noopener noreferrer"
+                      translate="no"
                       className="group inline-flex items-center gap-1.5 sm:gap-2 underline underline-offset-4 decoration-white/75 hover:decoration-white rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                     >
                       <span>{Z_COMBINATOR.name}</span>
@@ -128,7 +198,10 @@ export function LeadershipSection() {
                   } as React.CSSProperties
                 }
               >
-                <p className="font-serif-body font-light text-center text-[clamp(1.45rem,2.4vw,2.08rem)] leading-[1.32] text-white text-balance">
+                <p
+                  data-zc-lede
+                  className="font-serif-body font-light text-center text-[clamp(1.45rem,2.4vw,2.08rem)] leading-[1.32] text-white"
+                >
                   {Z_COMBINATOR.lede}
                 </p>
               </Glass>
@@ -145,9 +218,11 @@ export function LeadershipSection() {
               {Z_COMBINATOR.tracks.map((track, idx) => (
                 <div
                   key={track.num}
+                  data-zc-track
                   className={`py-4 first:pt-0 last:pb-0 md:py-0 flex items-start gap-3.5 sm:gap-4 ${idx > 0 ? "md:pl-7 md:border-l md:border-[#0f0f0e]/12" : ""}`}
                 >
                   <span
+                    data-zc-num
                     aria-hidden="true"
                     className="font-serif-display font-light text-[2.1rem] sm:text-[2.5rem] leading-[0.88] tabular-nums-strict text-[#5e0fea] shrink-0"
                   >
@@ -202,7 +277,9 @@ export function LeadershipSection() {
                   {item.points.map((pt, idx) => (
                     <li key={idx} className="flex items-baseline gap-2.5">
                       <span className="size-1.5 rounded-full bg-[#0f0f0e]/60 shrink-0 translate-y-[-2px]" aria-hidden="true" />
-                      <span>{pt}</span>
+                      <span>
+                        <KineticCopy text={pt} numberClassName="font-sans-display font-semibold text-[#0f0f0e]" />
+                      </span>
                     </li>
                   ))}
                 </ul>

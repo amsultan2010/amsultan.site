@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { inject } from "@vercel/analytics";
 import gsap from "gsap";
+import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Lenis from "lenis";
 import { BgField } from "@/components/BgField";
 import { CalBookingModal } from "@/components/CalBookingModal";
 import { FloatingGlassDock, type ChapterId } from "@/components/FloatingGlassDock";
@@ -15,10 +15,9 @@ import { RecordSection } from "@/sections/RecordSection";
 import { LifeSection } from "@/sections/LifeSection";
 import { FinaleSection } from "@/sections/FinaleSection";
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
 
 export function HomeApp() {
-  const lenisRef = useRef<Lenis | null>(null);
   const dockSetterRef = useRef<((id: ChapterId) => void) | null>(null);
   const dockThemeSetterRef = useRef<((dark: boolean) => void) | null>(null);
   const [calOpen, setCalOpen] = useState(false);
@@ -26,8 +25,11 @@ export function HomeApp() {
   const openCalModal = useCallback(() => setCalOpen(true), []);
 
   useEffect(() => {
-    if (calOpen) lenisRef.current?.stop();
-    else lenisRef.current?.start();
+    // Lock scroll on body (never documentElement) so Glisse's root MutationObserver stays silent
+    document.body.style.overflow = calOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
   }, [calOpen]);
 
   useEffect(() => {
@@ -51,49 +53,7 @@ export function HomeApp() {
   }, []);
 
   useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let smooth: Lenis | null = null;
-    let tick: ((time: number) => void) | null = null;
-
-    let scrollIdleTimer = 0;
-    let isScrollingClass = false;
-    const markScrolling = () => {
-      if (!isScrollingClass) {
-        isScrollingClass = true;
-        document.documentElement.classList.add("is-scrolling");
-      }
-      window.clearTimeout(scrollIdleTimer);
-      scrollIdleTimer = window.setTimeout(() => {
-        isScrollingClass = false;
-        document.documentElement.classList.remove("is-scrolling");
-      }, 340);
-    };
-
-    // Preemptively enter scroll fast-path on wheel/touch before the first Lenis frame paints
-    window.addEventListener("wheel", markScrolling, { passive: true });
-    window.addEventListener("touchmove", markScrolling, { passive: true });
-
-    if (!reduced) {
-      ScrollTrigger.config({ ignoreMobileResize: true });
-      smooth = new Lenis({
-        lerp: 0.11,
-        wheelMultiplier: 0.92,
-        touchMultiplier: 0.95,
-        smoothWheel: true,
-        syncTouch: false,
-      });
-      lenisRef.current = smooth;
-      smooth.on("scroll", () => {
-        markScrolling();
-        ScrollTrigger.update();
-      });
-
-      tick = (time: number) => smooth?.raf(time * 1000);
-      gsap.ticker.add(tick);
-      gsap.ticker.lagSmoothing(0);
-    } else {
-      window.addEventListener("scroll", markScrolling, { passive: true });
-    }
+    ScrollTrigger.config({ ignoreMobileResize: true });
 
     // Track active chapter without re-rendering HomeApp or any of its 7 sections
     const chapterIds: ChapterId[] = ["top", "about", "work", "leadership", "record", "life", "contact"];
@@ -112,7 +72,6 @@ export function HomeApp() {
       .filter((t): t is ScrollTrigger => t !== null);
 
     // Track exact dark/light surface directly beneath the bottom floating dock (~94% viewport)
-    // so icon contrast switches the moment the dock actually glides onto a dark chapter
     const darkIds: ChapterId[] = ["work", "record", "contact"];
     const activeDark = new Set<ChapterId>();
     const syncDockTheme = () => dockThemeSetterRef.current?.(activeDark.size > 0);
@@ -159,24 +118,24 @@ export function HomeApp() {
       const targetEl = document.getElementById(targetId);
       if (targetEl) {
         window.setTimeout(() => {
-          if (smooth) smooth.scrollTo(targetEl, { offset: -12 });
-          else targetEl.scrollIntoView({ behavior: "auto" });
+          const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          if (reduced) {
+            targetEl.scrollIntoView({ behavior: "auto" });
+          } else {
+            gsap.to(window, {
+              duration: 0.65,
+              ease: "power3.out",
+              scrollTo: { y: targetEl, offsetY: 12, autoKill: true },
+            });
+          }
         }, 120);
       }
     }
 
     return () => {
       window.removeEventListener("load", refresh);
-      window.removeEventListener("scroll", markScrolling);
-      window.removeEventListener("wheel", markScrolling);
-      window.removeEventListener("touchmove", markScrolling);
-      window.clearTimeout(scrollIdleTimer);
-      document.documentElement.classList.remove("is-scrolling");
       triggers.forEach((t) => t.kill());
       themeTriggers.forEach((t) => t.kill());
-      if (tick) gsap.ticker.remove(tick);
-      smooth?.destroy();
-      lenisRef.current = null;
     };
   }, []);
 
@@ -184,10 +143,16 @@ export function HomeApp() {
     const el = document.getElementById(id);
     if (!el) return;
     dockSetterRef.current?.(id);
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(el, { offset: id === "top" ? 0 : -12 });
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      el.scrollIntoView({ behavior: "auto", block: "start" });
     } else {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      gsap.to(window, {
+        duration: 0.72,
+        ease: "power3.out",
+        overwrite: "auto",
+        scrollTo: { y: id === "top" ? 0 : el, offsetY: id === "top" || id === "work" ? 0 : 12, autoKill: true },
+      });
     }
     window.history.replaceState(null, "", id === "top" ? "/" : `#${id}`);
   }, []);

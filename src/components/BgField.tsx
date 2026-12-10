@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useState } from "react";
 
 function mulberry32(seed: number) {
   let a = seed >>> 0;
@@ -11,11 +11,7 @@ function mulberry32(seed: number) {
   };
 }
 
-/**
- * Generates a seamlessly tileable vector SVG data-URI of parallel monochrome sine waves
- * (exact 1-wavelength period = 720px wide, 390px tall = 3 wave tiers).
- */
-function buildWaveTileUri(isDark: boolean): string {
+function buildWaveSvg(isDark: boolean): string {
   const W = 720;
   const H = 390;
   const spacing = 130;
@@ -46,16 +42,10 @@ function buildWaveTileUri(isDark: boolean): string {
     return `<path d='${d}' fill='none' stroke='${st.color}' stroke-width='${st.width}' stroke-linecap='round' stroke-linejoin='round'/>`;
   });
 
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${W}' height='${H}' viewBox='0 0 ${W} ${H}'>${paths.join("")}</svg>`;
-  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+  return `<svg xmlns='http://www.w3.org/2000/svg' width='${W}' height='${H}' viewBox='0 0 ${W} ${H}'>${paths.join("")}</svg>`;
 }
 
-/**
- * Generates a crisp, evenly scattered 6-column vector SVG tile of monochrome geometric
- * shapes with hard offset shadows — zero 2D canvas redraws, zero GPU texture uploads,
- * native Retina vector sharpness across corners, top, center, and sides.
- */
-function buildShapeTileUri(isDark: boolean): string {
+function buildShapeSvg(isDark: boolean): string {
   const W = 1440;
   const H = 960;
   const cols = 6;
@@ -128,18 +118,76 @@ function buildShapeTileUri(isDark: boolean): string {
     nodes.push(`<g transform='translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${deg})' opacity='${alpha}'>${inner}</g>`);
   }
 
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${W}' height='${H}' viewBox='0 0 ${W} ${H}'>${nodes.join("")}</svg>`;
+  return `<svg xmlns='http://www.w3.org/2000/svg' width='${W}' height='${H}' viewBox='0 0 ${W} ${H}'>${nodes.join("")}</svg>`;
+}
+
+const SVG_CACHE = {
+  light: { shapes: buildShapeSvg(false), waves: buildWaveSvg(false) },
+  dark: { shapes: buildShapeSvg(true), waves: buildWaveSvg(true) },
+};
+
+function toCssUri(svg: string): string {
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 
-const LIGHT_WAVES = buildWaveTileUri(false);
-const DARK_WAVES = buildWaveTileUri(true);
-const LIGHT_SHAPES = buildShapeTileUri(false);
-const DARK_SHAPES = buildShapeTileUri(true);
+const INITIAL_BG = {
+  light: `${toCssUri(SVG_CACHE.light.shapes)}, ${toCssUri(SVG_CACHE.light.waves)}`,
+  dark: `${toCssUri(SVG_CACHE.dark.shapes)}, ${toCssUri(SVG_CACHE.dark.waves)}`,
+};
+
+const RASTER_PROMISES: Partial<Record<"light" | "dark", Promise<string>>> = {};
+const RASTER_READY: Partial<Record<"light" | "dark", string>> = {};
+
+function rasterizeSvg(svg: string, width: number, height: number, scale: number): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.decoding = "async";
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(width * scale);
+      canvas.height = Math.round(height * scale);
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        reject(new Error("no 2d ctx"));
+        return;
+      }
+      ctx.scale(scale, scale);
+      ctx.drawImage(img, 0, 0, width, height);
+      canvas.toBlob(
+        (blob) => {
+          if (!blob) reject(new Error("no blob"));
+          else resolve(`url("${URL.createObjectURL(blob)}")`);
+        },
+        "image/png",
+      );
+    };
+    img.onerror = reject;
+    img.src = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+  });
+}
+
+function getRasterizedBg(theme: "light" | "dark"): Promise<string> {
+  if (RASTER_READY[theme]) return Promise.resolve(RASTER_READY[theme]!);
+  if (RASTER_PROMISES[theme]) return RASTER_PROMISES[theme]!;
+  const scale = Math.min(2, window.devicePixelRatio || 1);
+  const { shapes, waves } = SVG_CACHE[theme];
+  const promise = Promise.all([
+    rasterizeSvg(shapes, 1440, 960, scale),
+    rasterizeSvg(waves, 720, 390, scale),
+  ])
+    .then(([shapeUrl, waveUrl]) => {
+      const combined = `${shapeUrl}, ${waveUrl}`;
+      RASTER_READY[theme] = combined;
+      return combined;
+    })
+    .catch(() => INITIAL_BG[theme]);
+  RASTER_PROMISES[theme] = promise;
+  return promise;
+}
 
 /**
- * Pure GPU-composited vector wave & scattered geometric shape backdrop.
- * Zero 2D canvas redraws, zero rAF loops, zero GPU texture uploads, native Retina crispness.
+ * GPU-cached Retina bitmap tile backdrop (rasterized once from deterministic SVG).
+ * Eliminates per-frame CPU SVG rasterization behind Liquid Glass surfaces during scroll.
  */
 export function BgField({
   theme = "light",
@@ -150,11 +198,17 @@ export function BgField({
   local?: boolean;
   className?: string;
 }) {
-  const isDark = theme === "dark";
-  const combinedBg = useMemo(
-    () => `${isDark ? DARK_SHAPES : LIGHT_SHAPES}, ${isDark ? DARK_WAVES : LIGHT_WAVES}`,
-    [isDark],
-  );
+  const [bg, setBg] = useState<string>(() => RASTER_READY[theme] ?? INITIAL_BG[theme]);
+
+  useEffect(() => {
+    let active = true;
+    getRasterizedBg(theme).then((resolved) => {
+      if (active) setBg(resolved);
+    });
+    return () => {
+      active = false;
+    };
+  }, [theme]);
 
   if (local) {
     return (
@@ -162,7 +216,7 @@ export function BgField({
         aria-hidden="true"
         className={`pointer-events-none absolute inset-0 overflow-hidden z-0 rounded-[inherit] ${className}`}
         style={{
-          backgroundImage: combinedBg,
+          backgroundImage: bg,
           backgroundSize: "1440px 960px, 720px 390px",
           backgroundRepeat: "repeat, repeat",
           contain: "strict",
@@ -177,7 +231,7 @@ export function BgField({
       aria-hidden="true"
       className={`bg-field overflow-hidden ${className}`}
       style={{
-        backgroundImage: combinedBg,
+        backgroundImage: bg,
         backgroundSize: "1440px 960px, 720px 390px",
         backgroundRepeat: "repeat, repeat",
         contain: "strict",

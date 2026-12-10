@@ -116,23 +116,6 @@
     }
   }
 
-  html.lenis,
-  html.lenis body {
-    height: auto;
-  }
-
-  .lenis.lenis-smooth {
-    scroll-behavior: auto !important;
-  }
-
-  .lenis.lenis-smooth [data-lenis-prevent] {
-    overscroll-behavior: contain;
-  }
-
-  .lenis.lenis-stopped {
-    overflow: clip;
-  }
-
   body {
     position: relative;
     margin: 0;
@@ -217,7 +200,7 @@
   top: max(0.75rem, env(safe-area-inset-top));
 }
 
-/* Ambient viewport-fixed geometric wave backdrop (single composited static layer) */
+/* Ambient viewport-fixed geometric wave backdrop (single frozen GPU layer) */
 .bg-field {
   position: fixed;
   inset: 0;
@@ -225,6 +208,19 @@
   height: 100vh;
   z-index: 0;
   pointer-events: none;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Isolate opaque photo/video cards so inner Liquid Glass only composites the card media */
+.glass-card-isolate {
+  isolation: isolate;
+  contain: layout paint;
+}
+
+/* Isolate chapter-level backdrop compositing */
+.obsidian-chapter,
+.starlight-chapter {
+  isolation: isolate;
 }
 
 /* Nested glass buttons inside a glass panel skip redundant double backdrop-filter */
@@ -300,6 +296,11 @@ a.bio-inline:active {
   transform: scale(0.97);
 }
 
+a.bio-inline:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
 /* Z Combinator architectural grid surface */
 .zc-grid-surface {
   background-color: var(--zc-purple);
@@ -352,6 +353,8 @@ a.bio-inline:active {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
+  isolation: isolate;
+  contain: layout paint;
 }
 
 @media (max-width: 960px) {
@@ -388,14 +391,47 @@ a.bio-inline:active {
   display: none;
 }
 
-/* Floating Glisse TabBar dock */
+/* Floating Glisse TabBar dock (theme swaps via class — zero React re-renders on scroll) */
 .glass-dock-wrap {
   position: fixed;
   left: 50%;
   bottom: max(1rem, env(safe-area-inset-bottom));
-  transform: translateX(-50%);
+  transform: translate3d(-50%, 0, 0);
   z-index: 60;
   max-width: calc(100vw - 1.25rem);
+  --lg-foreground: rgba(15, 15, 14, 0.84);
+  --lg-muted: rgba(15, 15, 14, 0.56);
+  --lg-fill: #0f0f0e;
+  --lg-tab-selected: #0f0f0e;
+  --lg-glass: rgb(255 255 255 / 0.18);
+  --lg-field-glass: rgb(255 255 255 / 0.16);
+  --lg-glass-active: rgb(255 255 255 / 0.30);
+  --lg-selection: rgba(15, 15, 14, 0.09);
+  --lg-tab-selection: rgba(15, 15, 14, 0.09);
+  --lg-tab-vivid: #000 8%;
+  --lg-tab-well: transparent;
+  --lg-field-outline: rgba(0, 0, 0, 0.08);
+  --lg-field-shade: rgba(0, 0, 0, 0.07);
+  --lg-blur: 1.25px;
+  --lg-saturate: 1.85;
+  --lg-glass-bend: 2.0;
+  --lg-glass-dispersion: 0.45;
+  --lg-rim-shine: 1;
+}
+
+.glass-dock-wrap.dock-over-dark {
+  --lg-foreground: rgba(239, 236, 228, 0.88);
+  --lg-muted: rgba(239, 236, 228, 0.64);
+  --lg-fill: #ffffff;
+  --lg-tab-selected: #ffffff;
+  --lg-glass: rgb(255 255 255 / 0.10);
+  --lg-field-glass: rgb(255 255 255 / 0.09);
+  --lg-glass-active: rgb(255 255 255 / 0.20);
+  --lg-selection: rgba(255, 255, 255, 0.16);
+  --lg-tab-selection: rgba(255, 255, 255, 0.16);
+  --lg-tab-vivid: #fff 18%;
+  --lg-field-outline: rgba(255, 255, 255, 0.18);
+  --lg-field-shade: rgba(0, 0, 0, 0.22);
 }
 
 /* Refine TabBar icon optical sizing & keep active tab icon/label crisp ABOVE the pill */
@@ -489,15 +525,6 @@ a.bio-inline:active {
 
 .slide-chevron {
   animation: chevron-wave 1.8s var(--ease-in-out) infinite;
-}
-
-/* Scroll-active compositor fast path: drop Chromium's multi-pass SVG displacement
-   only while actively scrolling so every frame stays locked at 60-120fps, while
-   preserving native GPU frost, saturation, translucency, and Glisse's lit rim.
-   Full live optical refraction restores automatically once scrolling settles. */
-html.is-scrolling .lg-glass[style*="--lg-filter"]:not(.lg-tab-lens) {
-  -webkit-backdrop-filter: blur(var(--lg-blur, 1.5px)) var(--lg-finish, saturate(1.85)) !important;
-  backdrop-filter: blur(var(--lg-blur, 1.5px)) var(--lg-finish, saturate(1.85)) !important;
 }
 
 /* Reduced motion overrides */

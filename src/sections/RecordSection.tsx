@@ -1,13 +1,14 @@
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import gsap from "gsap";
+import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
-import { Glass, Progress } from "glisse";
+import { Glass } from "glisse";
 import { BgField } from "@/components/BgField";
 import { AP_EXAMS, HONOURS, PYTORCH_RECORD, SAT_RECORD } from "@/data/portfolio";
 
-gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
+gsap.registerPlugin(ScrollTrigger, SplitText, ScrambleTextPlugin, useGSAP);
 
 const RECORD_GLASS_STYLE = {
   borderRadius: 26,
@@ -22,25 +23,31 @@ export function RecordSection() {
   const satNumRef = useRef<HTMLSpanElement>(null);
   const rwNumRef = useRef<HTMLSpanElement>(null);
   const mathNumRef = useRef<HTMLSpanElement>(null);
-  const [rwBar, setRwBar] = useState(SAT_RECORD.readingWriting);
-  const [mathBar, setMathBar] = useState(SAT_RECORD.math);
+  const rwBarRef = useRef<HTMLSpanElement>(null);
+  const mathBarRef = useRef<HTMLSpanElement>(null);
 
   useGSAP(
     () => {
+      const root = sectionRef.current;
+      if (!root) return;
       const mm = gsap.matchMedia();
+
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const heading = sectionRef.current?.querySelector<HTMLElement>("[data-record-heading]");
-        const rule = sectionRef.current?.querySelector<HTMLElement>("[data-record-rule]");
+        const heading = root.querySelector<HTMLElement>("[data-record-heading]");
+        const rule = root.querySelector<HTMLElement>("[data-record-rule]");
+        const pytorchSub = root.querySelector<HTMLElement>("[data-pytorch-sub]");
+        const apScores = root.querySelectorAll<HTMLElement>("[data-ap-score]");
+        const honourRows = root.querySelectorAll<HTMLElement>("[data-honour-row]");
         let split: SplitText | null = null;
 
         if (heading) {
-          split = new SplitText(heading, { type: "words", mask: "words" });
+          split = SplitText.create(heading, { type: "words", mask: "words" });
           gsap.from(split.words, {
             yPercent: 108,
             opacity: 0,
-            duration: 0.58,
+            duration: 0.6,
             stagger: 0.05,
-            ease: "power3.out",
+            ease: "power4.out",
             scrollTrigger: { trigger: heading, start: "top 90%", once: true },
           });
         }
@@ -50,35 +57,112 @@ export function RecordSection() {
             { scaleX: 0 },
             {
               scaleX: 1,
-              duration: 0.7,
+              duration: 0.72,
               ease: "power3.out",
               scrollTrigger: { trigger: rule, start: "top 90%", once: true },
             },
           );
         }
 
-        const counters = { total: 1200, rw: 580, math: 580 };
-        gsap.to(counters, {
-          total: SAT_RECORD.total,
-          rw: SAT_RECORD.readingWriting,
-          math: SAT_RECORD.math,
-          duration: 1.05,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: "#sat-score",
-            start: "top 84%",
-            once: true,
-            onEnter: () => {
-              setRwBar(SAT_RECORD.readingWriting);
-              setMathBar(SAT_RECORD.math);
+        // Synchronized SAT 1590 rolling counters + pure-GPU scaleX bars (zero React re-renders)
+        const counters = { total: 1100, rw: 520, math: 520 };
+        const satTl = gsap.timeline({
+          scrollTrigger: { trigger: "#sat-score", start: "top 84%", once: true },
+        });
+
+        satTl.to(
+          counters,
+          {
+            total: SAT_RECORD.total,
+            rw: SAT_RECORD.readingWriting,
+            math: SAT_RECORD.math,
+            duration: 1.15,
+            ease: "power3.out",
+            onUpdate: () => {
+              if (satNumRef.current) satNumRef.current.textContent = Math.round(counters.total).toString();
+              if (rwNumRef.current) rwNumRef.current.textContent = Math.round(counters.rw).toString();
+              if (mathNumRef.current) mathNumRef.current.textContent = Math.round(counters.math).toString();
             },
           },
-          onUpdate: () => {
-            if (satNumRef.current) satNumRef.current.textContent = Math.round(counters.total).toString();
-            if (rwNumRef.current) rwNumRef.current.textContent = Math.round(counters.rw).toString();
-            if (mathNumRef.current) mathNumRef.current.textContent = Math.round(counters.math).toString();
-          },
-        });
+          0,
+        );
+
+        if (rwBarRef.current) {
+          satTl.fromTo(
+            rwBarRef.current,
+            { scaleX: 0 },
+            { scaleX: SAT_RECORD.readingWriting / SAT_RECORD.maxSection, duration: 1.15, ease: "power3.out" },
+            0,
+          );
+        }
+        if (mathBarRef.current) {
+          satTl.fromTo(
+            mathBarRef.current,
+            { scaleX: 0 },
+            { scaleX: SAT_RECORD.math / SAT_RECORD.maxSection, duration: 1.15, ease: "power3.out" },
+            0.08,
+          );
+        }
+
+        // PyTorch technical scramble accent
+        if (pytorchSub) {
+          gsap.to(pytorchSub, {
+            duration: 0.78,
+            scrambleText: {
+              text: PYTORCH_RECORD.sub,
+              chars: "01∇∑x",
+              speed: 0.45,
+              revealDelay: 0.08,
+            },
+            scrollTrigger: { trigger: "#pytorch", start: "top 86%", once: true },
+          });
+        }
+
+        // AP exam score counters + crisp scale pop
+        if (apScores.length) {
+          apScores.forEach((el, idx) => {
+            const target = Number(el.dataset.apScore);
+            if (!Number.isFinite(target)) return;
+            const p = { v: 1 };
+            gsap.fromTo(
+              el,
+              { scale: 0.85, opacity: 0 },
+              {
+                scale: 1,
+                opacity: 1,
+                duration: 0.45,
+                delay: idx * 0.08,
+                ease: "back.out(1.6)",
+                scrollTrigger: { trigger: el, start: "top 90%", once: true },
+              },
+            );
+            gsap.to(p, {
+              v: target,
+              duration: 0.65,
+              delay: idx * 0.08,
+              ease: "power2.out",
+              scrollTrigger: { trigger: el, start: "top 90%", once: true },
+              onUpdate: () => {
+                el.textContent = Math.round(p.v).toString();
+              },
+              onComplete: () => {
+                el.textContent = target.toString();
+              },
+            });
+          });
+        }
+
+        // Honours staggered entrance
+        if (honourRows.length) {
+          gsap.from(honourRows, {
+            y: 14,
+            opacity: 0,
+            duration: 0.5,
+            stagger: 0.08,
+            ease: "power3.out",
+            scrollTrigger: { trigger: honourRows[0], start: "top 88%", once: true },
+          });
+        }
 
         return () => split?.revert();
       });
@@ -120,6 +204,7 @@ export function RecordSection() {
                 <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
                   <div className="inline-flex items-center rounded-[12px] bg-white px-3 py-2 sm:px-4 sm:py-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.35)] shrink-0">
                     <img
+                      loading="lazy"
                       src={SAT_RECORD.logo}
                       alt={SAT_RECORD.logoAlt}
                       width={120}
@@ -168,7 +253,20 @@ export function RecordSection() {
                       <span className="font-serif-body text-[1rem] sm:text-[1.08rem] text-[#efece4]/62">/ 800</span>
                     </div>
                   </div>
-                  <Progress aria-label="sat reading and writing score 800 out of 800" value={rwBar} max={800} />
+                  <div
+                    role="progressbar"
+                    aria-label="sat reading and writing score 800 out of 800"
+                    aria-valuemin={0}
+                    aria-valuemax={SAT_RECORD.maxSection}
+                    aria-valuenow={SAT_RECORD.readingWriting}
+                    className="h-[6px] w-full rounded-full bg-white/14 overflow-hidden"
+                  >
+                    <span
+                      ref={rwBarRef}
+                      className="block size-full rounded-full bg-[#efece4] origin-left will-change-transform"
+                      style={{ transform: `scaleX(${SAT_RECORD.readingWriting / SAT_RECORD.maxSection})` }}
+                    />
+                  </div>
                 </div>
 
                 <div className="flex flex-col gap-2.5">
@@ -187,7 +285,20 @@ export function RecordSection() {
                       <span className="font-serif-body text-[1rem] sm:text-[1.08rem] text-[#efece4]/62">/ 800</span>
                     </div>
                   </div>
-                  <Progress aria-label="sat math score 790 out of 800" value={mathBar} max={800} />
+                  <div
+                    role="progressbar"
+                    aria-label="sat math score 790 out of 800"
+                    aria-valuemin={0}
+                    aria-valuemax={SAT_RECORD.maxSection}
+                    aria-valuenow={SAT_RECORD.math}
+                    className="h-[6px] w-full rounded-full bg-white/14 overflow-hidden"
+                  >
+                    <span
+                      ref={mathBarRef}
+                      className="block size-full rounded-full bg-[#efece4] origin-left will-change-transform"
+                      style={{ transform: `scaleX(${SAT_RECORD.math / SAT_RECORD.maxSection})` }}
+                    />
+                  </div>
                 </div>
               </div>
             </div>
@@ -209,11 +320,15 @@ export function RecordSection() {
                   <h3 className="font-sans-display font-semibold text-[1.35rem] sm:text-[1.68rem] tracking-[-0.025em] text-white leading-tight">
                     {PYTORCH_RECORD.title}
                   </h3>
-                  <span className="font-serif-body text-[0.98rem] sm:text-[1.1rem] text-[#efece4]/74 block mt-1">
+                  <span
+                    data-pytorch-sub
+                    className="font-serif-body text-[0.98rem] sm:text-[1.1rem] text-[#efece4]/74 block mt-1"
+                  >
                     {PYTORCH_RECORD.sub}
                   </span>
                 </div>
                 <img
+                  loading="lazy"
                   src={PYTORCH_RECORD.logo}
                   alt={PYTORCH_RECORD.logoAlt}
                   width={56}
@@ -246,6 +361,7 @@ export function RecordSection() {
                   </span>
                 </div>
                 <img
+                  loading="lazy"
                   src="/images/logosicons/ib.png"
                   alt=""
                   width={56}
@@ -277,6 +393,7 @@ export function RecordSection() {
                   </span>
                 </div>
                 <img
+                  loading="lazy"
                   src="/images/logosicons/ap.png"
                   alt=""
                   width={56}
@@ -291,7 +408,11 @@ export function RecordSection() {
                     <dt className="font-serif-body font-light text-[1.06rem] sm:text-[1.18rem] leading-snug text-[#efece4]/92">
                       {exam.name.replace(/^ap /, "")}
                     </dt>
-                    <dd className="font-sans-display font-semibold text-[1.35rem] sm:text-[1.6rem] tabular-nums-strict text-white shrink-0">
+                    <dd
+                      data-ap-score={exam.score}
+                      style={{ contain: "layout style" }}
+                      className="font-sans-display font-semibold text-[1.35rem] sm:text-[1.6rem] tabular-nums-strict text-white shrink-0"
+                    >
                       {exam.score}
                     </dd>
                   </div>
@@ -308,12 +429,17 @@ export function RecordSection() {
               className="w-full p-6 sm:p-8 lg:p-9 flex flex-col justify-between divide-y divide-white/14"
             >
               {HONOURS.map((h) => (
-                <article key={h.id} id={h.id} className="py-4 sm:py-5 first:pt-0 last:pb-0 flex flex-col gap-1.5 sm:gap-2">
+                <article
+                  key={h.id}
+                  id={h.id}
+                  data-honour-row
+                  className="py-4 sm:py-5 first:pt-0 last:pb-0 flex flex-col gap-1.5 sm:gap-2"
+                >
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                     <h3 className="font-sans-display font-semibold text-[1.22rem] sm:text-[1.45rem] tracking-[-0.02em] text-white leading-snug">
                       {h.title}
                     </h3>
-                    <span className="font-sans-display text-[0.94rem] sm:text-[1.04rem] text-[#efece4]/72">
+                    <span className="font-sans-display text-[0.94rem] sm:text-[1.04rem] text-[#efece4]/72 tabular-nums-strict">
                       {h.note}
                     </span>
                   </div>

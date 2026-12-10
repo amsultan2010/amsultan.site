@@ -4,14 +4,56 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
 const ORIGIN = "https://abdullahsultan.tech";
-const ROUTES = ["/", "/resume", "/links"];
+const LASTMOD = new Date().toISOString().slice(0, 10);
+
+const ROUTES = [
+  {
+    path: "/",
+    changefreq: "weekly",
+    priority: "1.0",
+    images: [
+      {
+        loc: `${ORIGIN}/og-v6.jpg`,
+        title: "Abdullah Sultan | Machine Learning, AI and Startups",
+        caption: "Abdullah Sultan speaking on stage at Z Combinator in Riyadh",
+      },
+      {
+        loc: `${ORIGIN}/images/portraits/portrait-stage.jpg`,
+        title: "Abdullah Sultan speaking on stage at Z Combinator",
+        caption: "Abdullah M. Sultan presenting Z Combinator in Riyadh, Saudi Arabia",
+      },
+      {
+        loc: `${ORIGIN}/images/portraits/portrait-night.jpg`,
+        title: "Abdullah Sultan portrait",
+        caption: "Portrait of Abdullah Sultan in Riyadh, Saudi Arabia",
+      },
+      {
+        loc: `${ORIGIN}/images/myimage.jpg`,
+        title: "Abdullah M. Sultan profile photo",
+        caption: "Abdullah Muhammad Sultan (amsultan), student founder and machine learning researcher",
+      },
+    ],
+  },
+  { path: "/resume", changefreq: "monthly", priority: "0.9", images: [] },
+  { path: "/links", changefreq: "monthly", priority: "0.8", images: [] },
+];
+
+function escapeXml(str) {
+  return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
 
 function sitemapXml() {
-  const urls = ROUTES.map(
-    (path) => `  <url><loc>${ORIGIN}${path === "/" ? "/" : path}</loc></url>`,
-  ).join("\n");
+  const urls = ROUTES.map(({ path, changefreq, priority, images }) => {
+    const imgTags = images
+      .map(
+        (img) =>
+          `\n    <image:image>\n      <image:loc>${img.loc}</image:loc>\n      <image:title>${escapeXml(img.title)}</image:title>\n      <image:caption>${escapeXml(img.caption)}</image:caption>\n    </image:image>`,
+      )
+      .join("");
+    return `  <url>\n    <loc>${ORIGIN}${path === "/" ? "/" : path}</loc>\n    <lastmod>${LASTMOD}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>${imgTags}\n  </url>`;
+  }).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${urls}
 </urlset>
 `;
