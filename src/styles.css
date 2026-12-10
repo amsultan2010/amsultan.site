@@ -213,7 +213,7 @@
   top: max(0.75rem, env(safe-area-inset-top));
 }
 
-/* Ambient viewport-fixed geometric wave backdrop (single frozen GPU layer) */
+/* Ambient viewport-fixed geometric wave backdrop (multi-layer GPU parallax) */
 .bg-field {
   position: fixed;
   inset: 0;
@@ -222,6 +222,14 @@
   z-index: 0;
   pointer-events: none;
   transform: translate3d(0, 0, 0);
+}
+
+.bg-parallax-layer {
+  position: absolute;
+  background-repeat: repeat;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  pointer-events: none;
 }
 
 /* Isolate opaque photo/video cards so inner Liquid Glass only composites the card media */

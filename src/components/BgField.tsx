@@ -1,4 +1,34 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { gsap } from "@/lib/motion";
+
+const SHAPE_W = 1440;
+const SHAPE_H = 960;
+const WAVE_W = 720;
+const WAVE_H = 390;
+
+type Theme = "light" | "dark";
+type DepthTier = "far" | "mid" | "near";
+
+interface LayerSpec {
+  tier: DepthTier;
+  /** Viewport-relative scroll speed (0 = fixed to screen, 1 = moves with document) */
+  speed: number;
+  /** Horizontal pointer shift amplitude in px */
+  pointerX: number;
+  /** Vertical pointer shift amplitude in px */
+  pointerY: number;
+  /** Scroll velocity micro-skew amplitude in deg */
+  velSkew: number;
+}
+
+const DEPTH_LAYERS: readonly LayerSpec[] = [
+  { tier: "far", speed: 0.2, pointerX: 6, pointerY: 4, velSkew: 0.12 },
+  { tier: "mid", speed: 0.5, pointerX: 15, pointerY: 9, velSkew: 0.28 },
+  { tier: "near", speed: 0.86, pointerX: 28, pointerY: 16, velSkew: 0.48 },
+] as const;
+
+const WAVE_SPEED = 0.14;
+const WAVE_DRIFT_PX_PER_SEC = 28;
 
 function mulberry32(seed: number) {
   let a = seed >>> 0;
@@ -12,15 +42,13 @@ function mulberry32(seed: number) {
 }
 
 function buildWaveSvg(isDark: boolean): string {
-  const W = 720;
-  const H = 390;
   const spacing = 130;
   const amp = 28;
   const strokes = isDark
     ? [
         { color: "rgba(239,236,228,0.24)", width: 1.4 },
-        { color: "rgba(239,236,228,0.17)", width: 1.2 },
-        { color: "rgba(239,236,228,0.11)", width: 1.0 },
+        { color: "rgba(239,236,228,0.16)", width: 1.2 },
+        { color: "rgba(239,236,228,0.10)", width: 1.0 },
       ]
     : [
         { color: "rgba(15,15,14,0.18)", width: 1.35 },
@@ -32,39 +60,51 @@ function buildWaveSvg(isDark: boolean): string {
     const yBase = i * spacing + 65;
     const xOff = i * 64;
     let d = "";
-    const steps = 24;
+    const steps = 28;
     for (let s = 0; s <= steps; s++) {
-      const x = (s / steps) * W;
-      const theta = ((x + xOff) / W) * Math.PI * 2;
+      const x = (s / steps) * WAVE_W;
+      const theta = ((x + xOff) / WAVE_W) * Math.PI * 2;
       const y = yBase + Math.sin(theta) * amp;
       d += `${s === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
     }
     return `<path d='${d}' fill='none' stroke='${st.color}' stroke-width='${st.width}' stroke-linecap='round' stroke-linejoin='round'/>`;
   });
 
-  return `<svg xmlns='http://www.w3.org/2000/svg' width='${W}' height='${H}' viewBox='0 0 ${W} ${H}'>${paths.join("")}</svg>`;
+  return `<svg xmlns='http://www.w3.org/2000/svg' width='${WAVE_W}' height='${WAVE_H}' viewBox='0 0 ${WAVE_W} ${WAVE_H}'>${paths.join("")}</svg>`;
 }
 
-function buildShapeSvg(isDark: boolean): string {
-  const W = 1440;
-  const H = 960;
-  const cols = 6;
-  const rows = 4;
-  const rand = mulberry32(isDark ? 20261208 : 20261129);
-  const types = ["ring", "square", "rect", "triangle", "line", "pill", "dot"] as const;
+function buildDepthShapeSvg(isDark: boolean, tier: DepthTier): string {
+  const seedBase = isDark ? 20261208 : 20261129;
+  const tierOffset = tier === "far" ? 101 : tier === "mid" ? 307 : 619;
+  const rand = mulberry32(seedBase + tierOffset);
+  const types = ["ring", "square", "rect", "triangle", "line", "pill", "dot", "cross"] as const;
   const fill = isDark ? "#0a0a0c" : "#efece4";
-  const off = 3.5;
+
+  // Distinct scale, shadow depth, opacity, and density per parallax plane
+  const config =
+    tier === "far"
+      ? { cols: 5, rows: 3, scale: 0.74, off: 2.2, strokeW: 1.35, alphaMin: 0.2, alphaMax: 0.3, gutterBias: 0.15 }
+      : tier === "mid"
+        ? { cols: 4, rows: 3, scale: 1.02, off: 3.6, strokeW: 1.7, alphaMin: 0.34, alphaMax: 0.48, gutterBias: 0.35 }
+        : { cols: 4, rows: 2, scale: 1.34, off: 5.2, strokeW: 2.0, alphaMin: 0.46, alphaMax: 0.64, gutterBias: 0.62 };
 
   const nodes: string[] = [];
-  for (let idx = 0; idx < cols * rows; idx++) {
-    const type = types[idx % types.length];
-    const col = idx % cols;
-    const row = Math.floor(idx / cols);
-    const x = ((col + 0.14 + rand() * 0.72) / cols) * W;
-    const y = ((row + 0.14 + rand() * 0.72) / rows) * H;
-    const depth = [0.22, 0.42, 0.68][idx % 3];
-    const deg = ((rand() - 0.5) * 52).toFixed(1);
-    const darkStroke = rand() > 0.4;
+  const total = config.cols * config.rows;
+
+  for (let idx = 0; idx < total; idx++) {
+    const type = types[(idx + (tier === "mid" ? 2 : tier === "near" ? 5 : 0)) % types.length];
+    const col = idx % config.cols;
+    const row = Math.floor(idx / config.cols);
+
+    // Near shapes bias gently toward outer gutters so center prose stays razor-legible
+    let xNorm = (col + 0.16 + rand() * 0.68) / config.cols;
+    if (rand() < config.gutterBias) {
+      xNorm = rand() < 0.5 ? 0.03 + rand() * 0.16 : 0.81 + rand() * 0.16;
+    }
+    const x = xNorm * SHAPE_W;
+    const y = ((row + 0.16 + rand() * 0.68) / config.rows) * SHAPE_H;
+    const deg = ((rand() - 0.5) * 58).toFixed(1);
+    const darkStroke = tier === "near" ? rand() > 0.22 : rand() > 0.42;
     const stroke = isDark
       ? darkStroke
         ? "#efece4"
@@ -72,43 +112,60 @@ function buildShapeSvg(isDark: boolean): string {
       : darkStroke
         ? "#0f0f0e"
         : "#444340";
-    const alpha = (isDark ? 0.30 + depth * 0.24 : 0.28 + depth * 0.22).toFixed(2);
-    const size =
+
+    const alpha = (
+      config.alphaMin +
+      rand() * (config.alphaMax - config.alphaMin) +
+      (isDark ? 0.04 : 0)
+    ).toFixed(2);
+
+    const baseSize =
       type === "dot"
         ? 11 + rand() * 7
-        : type === "line"
-          ? 44 + rand() * 44
-          : type === "pill"
-            ? 46 + rand() * 38
-            : type === "rect"
-              ? 36 + rand() * 42
-              : type === "triangle"
-                ? 28 + rand() * 32
-                : 28 + rand() * 44;
+        : type === "cross"
+          ? 24 + rand() * 20
+          : type === "line"
+            ? 46 + rand() * 44
+            : type === "pill"
+              ? 46 + rand() * 38
+              : type === "rect"
+                ? 36 + rand() * 40
+                : type === "triangle"
+                  ? 28 + rand() * 30
+                  : 28 + rand() * 42;
+
+    const size = baseSize * config.scale;
+    const off = config.off;
+    const sw = config.strokeW;
 
     let inner = "";
     if (type === "ring" || type === "dot") {
       const r = (size * 0.5).toFixed(1);
-      inner = `<circle cx='${off}' cy='${off}' r='${r}' fill='${stroke}'/><circle cx='0' cy='0' r='${r}' fill='${fill}' stroke='${stroke}' stroke-width='1.65'/>`;
+      inner = `<circle cx='${off}' cy='${off}' r='${r}' fill='${stroke}'/><circle cx='0' cy='0' r='${r}' fill='${fill}' stroke='${stroke}' stroke-width='${sw}'/>`;
     } else if (type === "square") {
       const h = (-size * 0.5).toFixed(1);
       const s = size.toFixed(1);
       const ho = (-size * 0.5 + off).toFixed(1);
-      inner = `<rect x='${ho}' y='${ho}' width='${s}' height='${s}' fill='${stroke}'/><rect x='${h}' y='${h}' width='${s}' height='${s}' fill='${fill}' stroke='${stroke}' stroke-width='1.65'/>`;
+      inner = `<rect x='${ho}' y='${ho}' width='${s}' height='${s}' fill='${stroke}'/><rect x='${h}' y='${h}' width='${s}' height='${s}' fill='${fill}' stroke='${stroke}' stroke-width='${sw}'/>`;
     } else if (type === "rect") {
       const rw = size * 1.45;
       const rh = size * 0.65;
-      inner = `<rect x='${(-rw / 2 + off).toFixed(1)}' y='${(-rh / 2 + off).toFixed(1)}' width='${rw.toFixed(1)}' height='${rh.toFixed(1)}' fill='${stroke}'/><rect x='${(-rw / 2).toFixed(1)}' y='${(-rh / 2).toFixed(1)}' width='${rw.toFixed(1)}' height='${rh.toFixed(1)}' fill='${fill}' stroke='${stroke}' stroke-width='1.65'/>`;
+      inner = `<rect x='${(-rw / 2 + off).toFixed(1)}' y='${(-rh / 2 + off).toFixed(1)}' width='${rw.toFixed(1)}' height='${rh.toFixed(1)}' fill='${stroke}'/><rect x='${(-rw / 2).toFixed(1)}' y='${(-rh / 2).toFixed(1)}' width='${rw.toFixed(1)}' height='${rh.toFixed(1)}' fill='${fill}' stroke='${stroke}' stroke-width='${sw}'/>`;
     } else if (type === "triangle") {
       const r = size * 0.58;
       const p1 = `${off.toFixed(1)},${(off - r).toFixed(1)} ${(off + r * 0.88).toFixed(1)},${(off + r * 0.68).toFixed(1)} ${(off - r * 0.88).toFixed(1)},${(off + r * 0.68).toFixed(1)}`;
       const p2 = `0,${(-r).toFixed(1)} ${(r * 0.88).toFixed(1)},${(r * 0.68).toFixed(1)} ${(-r * 0.88).toFixed(1)},${(r * 0.68).toFixed(1)}`;
-      inner = `<polygon points='${p1}' fill='${stroke}'/><polygon points='${p2}' fill='${fill}' stroke='${stroke}' stroke-width='1.65'/>`;
+      inner = `<polygon points='${p1}' fill='${stroke}'/><polygon points='${p2}' fill='${fill}' stroke='${stroke}' stroke-width='${sw}'/>`;
     } else if (type === "pill") {
       const pw = size;
       const ph = Math.max(14, size * 0.28);
       const pr = (ph / 2).toFixed(1);
-      inner = `<rect x='${(-pw / 2 + off).toFixed(1)}' y='${(-ph / 2 + off).toFixed(1)}' width='${pw.toFixed(1)}' height='${ph.toFixed(1)}' rx='${pr}' fill='${stroke}'/><rect x='${(-pw / 2).toFixed(1)}' y='${(-ph / 2).toFixed(1)}' width='${pw.toFixed(1)}' height='${ph.toFixed(1)}' rx='${pr}' fill='${fill}' stroke='${stroke}' stroke-width='1.65'/>`;
+      inner = `<rect x='${(-pw / 2 + off).toFixed(1)}' y='${(-ph / 2 + off).toFixed(1)}' width='${pw.toFixed(1)}' height='${ph.toFixed(1)}' rx='${pr}' fill='${stroke}'/><rect x='${(-pw / 2).toFixed(1)}' y='${(-ph / 2).toFixed(1)}' width='${pw.toFixed(1)}' height='${ph.toFixed(1)}' rx='${pr}' fill='${fill}' stroke='${stroke}' stroke-width='${sw}'/>`;
+    } else if (type === "cross") {
+      const arm = (size * 0.45).toFixed(1);
+      const shadowStroke = isDark ? "rgba(239,236,228,0.34)" : "rgba(68,67,64,0.48)";
+      const o = (off * 0.65).toFixed(1);
+      inner = `<path d='M${(-Number(arm) + Number(o)).toFixed(1)},${o} L${(Number(arm) + Number(o)).toFixed(1)},${o} M${o},${(-Number(arm) + Number(o)).toFixed(1)} L${o},${(Number(arm) + Number(o)).toFixed(1)}' stroke='${shadowStroke}' stroke-width='${(sw + 0.9).toFixed(1)}' stroke-linecap='round'/><path d='M-${arm},0 L${arm},0 M0,-${arm} L0,${arm}' stroke='${stroke}' stroke-width='${(sw + 0.9).toFixed(1)}' stroke-linecap='round'/>`;
     } else if (type === "line") {
       const half = (size * 0.5).toFixed(1);
       const shadowStroke = isDark ? "rgba(239,236,228,0.35)" : "rgba(68,67,64,0.55)";
@@ -118,25 +175,52 @@ function buildShapeSvg(isDark: boolean): string {
     nodes.push(`<g transform='translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${deg})' opacity='${alpha}'>${inner}</g>`);
   }
 
-  return `<svg xmlns='http://www.w3.org/2000/svg' width='${W}' height='${H}' viewBox='0 0 ${W} ${H}'>${nodes.join("")}</svg>`;
+  return `<svg xmlns='http://www.w3.org/2000/svg' width='${SHAPE_W}' height='${SHAPE_H}' viewBox='0 0 ${SHAPE_W} ${SHAPE_H}'>${nodes.join("")}</svg>`;
 }
 
-const SVG_CACHE = {
-  light: { shapes: buildShapeSvg(false), waves: buildWaveSvg(false) },
-  dark: { shapes: buildShapeSvg(true), waves: buildWaveSvg(true) },
+interface ThemeTileSet {
+  waves: string;
+  far: string;
+  mid: string;
+  near: string;
+}
+
+const SVG_CACHE: Record<Theme, ThemeTileSet> = {
+  light: {
+    waves: buildWaveSvg(false),
+    far: buildDepthShapeSvg(false, "far"),
+    mid: buildDepthShapeSvg(false, "mid"),
+    near: buildDepthShapeSvg(false, "near"),
+  },
+  dark: {
+    waves: buildWaveSvg(true),
+    far: buildDepthShapeSvg(true, "far"),
+    mid: buildDepthShapeSvg(true, "mid"),
+    near: buildDepthShapeSvg(true, "near"),
+  },
 };
 
 function toCssUri(svg: string): string {
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 
-const INITIAL_BG = {
-  light: `${toCssUri(SVG_CACHE.light.shapes)}, ${toCssUri(SVG_CACHE.light.waves)}`,
-  dark: `${toCssUri(SVG_CACHE.dark.shapes)}, ${toCssUri(SVG_CACHE.dark.waves)}`,
+const INITIAL_TILES: Record<Theme, ThemeTileSet> = {
+  light: {
+    waves: toCssUri(SVG_CACHE.light.waves),
+    far: toCssUri(SVG_CACHE.light.far),
+    mid: toCssUri(SVG_CACHE.light.mid),
+    near: toCssUri(SVG_CACHE.light.near),
+  },
+  dark: {
+    waves: toCssUri(SVG_CACHE.dark.waves),
+    far: toCssUri(SVG_CACHE.dark.far),
+    mid: toCssUri(SVG_CACHE.dark.mid),
+    near: toCssUri(SVG_CACHE.dark.near),
+  },
 };
 
-const RASTER_PROMISES: Partial<Record<"light" | "dark", Promise<string>>> = {};
-const RASTER_READY: Partial<Record<"light" | "dark", string>> = {};
+const RASTER_PROMISES: Partial<Record<Theme, Promise<ThemeTileSet>>> = {};
+const RASTER_READY: Partial<Record<Theme, ThemeTileSet>> = {};
 
 function rasterizeSvg(svg: string, width: number, height: number, scale: number): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -166,76 +250,256 @@ function rasterizeSvg(svg: string, width: number, height: number, scale: number)
   });
 }
 
-function getRasterizedBg(theme: "light" | "dark"): Promise<string> {
+function getRasterizedTiles(theme: Theme): Promise<ThemeTileSet> {
   if (RASTER_READY[theme]) return Promise.resolve(RASTER_READY[theme]!);
   if (RASTER_PROMISES[theme]) return RASTER_PROMISES[theme]!;
   const scale = Math.min(2, window.devicePixelRatio || 1);
-  const { shapes, waves } = SVG_CACHE[theme];
+  const src = SVG_CACHE[theme];
   const promise = Promise.all([
-    rasterizeSvg(shapes, 1440, 960, scale),
-    rasterizeSvg(waves, 720, 390, scale),
+    rasterizeSvg(src.waves, WAVE_W, WAVE_H, scale),
+    rasterizeSvg(src.far, SHAPE_W, SHAPE_H, scale),
+    rasterizeSvg(src.mid, SHAPE_W, SHAPE_H, scale),
+    rasterizeSvg(src.near, SHAPE_W, SHAPE_H, scale),
   ])
-    .then(([shapeUrl, waveUrl]) => {
-      const combined = `${shapeUrl}, ${waveUrl}`;
-      RASTER_READY[theme] = combined;
-      return combined;
+    .then(([waves, far, mid, near]) => {
+      const set: ThemeTileSet = { waves, far, mid, near };
+      RASTER_READY[theme] = set;
+      return set;
     })
-    .catch(() => INITIAL_BG[theme]);
+    .catch(() => INITIAL_TILES[theme]);
+
   RASTER_PROMISES[theme] = promise;
   return promise;
 }
 
+// ---------------------------------------------------------------------------
+// Single shared GSAP ticker coordinator across all mounted BgField instances.
+// Drives 3-depth scroll parallax + drifting waves + subtle pointer depth +
+// scroll-velocity micro-tilt using pure GPU translate3d / skewY transforms.
+// ---------------------------------------------------------------------------
+interface BgInstance {
+  local: boolean;
+  visible: boolean;
+  waveEl: HTMLDivElement | null;
+  layerEls: (HTMLDivElement | null)[];
+}
+
+const activeInstances = new Set<BgInstance>();
+let tickerAttached = false;
+let wavePhase = 0;
+let lastScrollY = 0;
+let smoothVel = 0;
+let pointerNormX = 0;
+let pointerNormY = 0;
+let targetPointerX = 0;
+let targetPointerY = 0;
+let finePointerBound = false;
+
+const wrapShapeY = gsap.utils.wrap(-SHAPE_H, 0);
+const wrapWaveX = gsap.utils.wrap(-WAVE_W, 0);
+const wrapWaveY = gsap.utils.wrap(-WAVE_H, 0);
+const clampVel = gsap.utils.clamp(-1, 1);
+
+function onPointerMove(e: PointerEvent) {
+  const vw = Math.max(1, window.innerWidth);
+  const vh = Math.max(1, window.innerHeight);
+  targetPointerX = (e.clientX / vw - 0.5) * 2;
+  targetPointerY = (e.clientY / vh - 0.5) * 2;
+}
+
+function tickBgFields(_time: number, deltaTime: number) {
+  if (document.hidden || activeInstances.size === 0) return;
+
+  const dt = Math.min(0.05, deltaTime / 1000);
+  const scrollY = window.scrollY || 0;
+  const scrollDelta = scrollY - lastScrollY;
+  lastScrollY = scrollY;
+
+  // Normalized scroll velocity (-1..1) with smooth spring-like decay
+  const targetVel = clampVel(scrollDelta / 48);
+  smoothVel += (targetVel - smoothVel) * Math.min(1, dt * 10);
+
+  // Damped pointer parallax
+  const pLerp = Math.min(1, dt * 5.5);
+  pointerNormX += (targetPointerX - pointerNormX) * pLerp;
+  pointerNormY += (targetPointerY - pointerNormY) * pLerp;
+
+  // Continuous rightward wave drift (gently accelerates with scroll momentum)
+  wavePhase += (WAVE_DRIFT_PX_PER_SEC + Math.abs(smoothVel) * 26) * dt;
+
+  for (const inst of activeInstances) {
+    if (!inst.visible) continue;
+
+    // 1. Drifting parallel sine waves
+    if (inst.waveEl) {
+      const wx = wrapWaveX(wavePhase);
+      // Local dark chapters already move up with document (-1 * scrollY), so counter-shift by +(1 - speed)
+      const wyRaw = inst.local ? scrollY * (1 - WAVE_SPEED) : -scrollY * WAVE_SPEED;
+      const wy = wrapWaveY(wyRaw);
+      inst.waveEl.style.transform = `translate3d(${wx.toFixed(2)}px, ${wy.toFixed(2)}px, 0)`;
+    }
+
+    // 2. Three distinct geometric parallax depth planes (far / mid / near)
+    for (let i = 0; i < DEPTH_LAYERS.length; i++) {
+      const el = inst.layerEls[i];
+      if (!el) continue;
+      const spec = DEPTH_LAYERS[i];
+      const yRaw = inst.local ? scrollY * (1 - spec.speed) : -scrollY * spec.speed;
+      const y = wrapShapeY(yRaw) + pointerNormY * spec.pointerY;
+      const x = pointerNormX * spec.pointerX;
+      const skew = smoothVel * spec.velSkew;
+      el.style.transform =
+        Math.abs(skew) > 0.015
+          ? `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) skewY(${skew.toFixed(3)}deg)`
+          : `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
+    }
+  }
+}
+
+function attachSharedTicker() {
+  if (tickerAttached) return;
+  tickerAttached = true;
+  lastScrollY = window.scrollY || 0;
+  gsap.ticker.add(tickBgFields);
+
+  if (!finePointerBound && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    finePointerBound = true;
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+  }
+}
+
+function detachSharedTickerIfIdle() {
+  if (!tickerAttached || activeInstances.size > 0) return;
+  tickerAttached = false;
+  gsap.ticker.remove(tickBgFields);
+  if (finePointerBound) {
+    finePointerBound = false;
+    window.removeEventListener("pointermove", onPointerMove);
+  }
+}
+
 /**
- * GPU-cached Retina bitmap tile backdrop (rasterized once from deterministic SVG).
- * Eliminates per-frame CPU SVG rasterization behind Liquid Glass surfaces during scroll.
+ * Multi-layer GPU-composited parallax backdrop:
+ * - Continuously drifting parallel sine waves
+ * - 3 distinct depth planes (far / mid / near) of deterministic geometric shapes
+ *   with hard offset ink shadows, moving at calibrated scroll speeds + subtle pointer depth.
+ * Rasterized once to Retina PNG blobs so Liquid Glass surfaces stay locked at 60fps.
  */
 export function BgField({
   theme = "light",
   local = false,
   className = "",
 }: {
-  theme?: "light" | "dark";
+  theme?: Theme;
   local?: boolean;
   className?: string;
 }) {
-  const [bg, setBg] = useState<string>(() => RASTER_READY[theme] ?? INITIAL_BG[theme]);
+  const hostRef = useRef<HTMLDivElement>(null);
+  const waveRef = useRef<HTMLDivElement>(null);
+  const farRef = useRef<HTMLDivElement>(null);
+  const midRef = useRef<HTMLDivElement>(null);
+  const nearRef = useRef<HTMLDivElement>(null);
+
+  const [tiles, setTiles] = useState<ThemeTileSet>(() => RASTER_READY[theme] ?? INITIAL_TILES[theme]);
 
   useEffect(() => {
     let active = true;
-    getRasterizedBg(theme).then((resolved) => {
-      if (active) setBg(resolved);
+    getRasterizedTiles(theme).then((resolved) => {
+      if (active) setTiles(resolved);
     });
     return () => {
       active = false;
     };
   }, [theme]);
 
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
+
+    const inst: BgInstance = {
+      local,
+      visible: !local,
+      waveEl: waveRef.current,
+      layerEls: [farRef.current, midRef.current, nearRef.current],
+    };
+
+    activeInstances.add(inst);
+    attachSharedTicker();
+
+    let obs: IntersectionObserver | null = null;
+    if (local && hostRef.current) {
+      obs = new IntersectionObserver(
+        (entries) => {
+          inst.visible = entries[0]?.isIntersecting ?? false;
+        },
+        { rootMargin: "220px 0px" },
+      );
+      obs.observe(hostRef.current);
+    }
+
+    return () => {
+      obs?.disconnect();
+      activeInstances.delete(inst);
+      detachSharedTickerIfIdle();
+    };
+  }, [local]);
+
+  const layerRefs = [farRef, midRef, nearRef] as const;
+
+  const layersMarkup = (
+    <>
+      <div
+        ref={waveRef}
+        className="bg-parallax-layer"
+        style={{
+          top: -WAVE_H,
+          left: -WAVE_W,
+          right: -WAVE_W,
+          bottom: -WAVE_H,
+          backgroundImage: tiles.waves,
+          backgroundSize: `${WAVE_W}px ${WAVE_H}px`,
+        }}
+      />
+      {DEPTH_LAYERS.map((spec, idx) => (
+        <div
+          key={spec.tier}
+          ref={layerRefs[idx]}
+          className="bg-parallax-layer"
+          style={{
+            top: -SHAPE_H,
+            left: -48,
+            right: -48,
+            bottom: -SHAPE_H,
+            backgroundImage: tiles[spec.tier],
+            backgroundSize: `${SHAPE_W}px ${SHAPE_H}px`,
+          }}
+        />
+      ))}
+    </>
+  );
+
   if (local) {
     return (
       <div
+        ref={hostRef}
         aria-hidden="true"
         className={`pointer-events-none absolute inset-0 overflow-hidden z-0 rounded-[inherit] ${className}`}
-        style={{
-          backgroundImage: bg,
-          backgroundSize: "1440px 960px, 720px 390px",
-          backgroundRepeat: "repeat, repeat",
-          contain: "strict",
-        }}
-      />
+        style={{ contain: "strict" }}
+      >
+        {layersMarkup}
+      </div>
     );
   }
 
   return (
     <div
+      ref={hostRef}
       id="bg-field"
       aria-hidden="true"
       className={`bg-field overflow-hidden ${className}`}
-      style={{
-        backgroundImage: bg,
-        backgroundSize: "1440px 960px, 720px 390px",
-        backgroundRepeat: "repeat, repeat",
-        contain: "strict",
-      }}
-    />
+      style={{ contain: "strict" }}
+    >
+      {layersMarkup}
+    </div>
   );
 }
