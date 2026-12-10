@@ -129,7 +129,7 @@ export function WorkCinemaSection() {
                   );
                 }
                 if (activeIdxRef.current) {
-                  activeIdxRef.current.textContent = `0${idx + 1}`;
+                  activeIdxRef.current.textContent = String(idx + 1);
                   gsap.fromTo(
                     activeIdxRef.current,
                     { yPercent: dir * 70, opacity: 0 },
@@ -267,9 +267,9 @@ export function WorkCinemaSection() {
               <div className="hidden lg:flex items-center gap-4" aria-hidden="true">
                 <span className="inline-flex items-baseline gap-1 font-sans-display text-[0.95rem] font-medium text-[#efece4]/60 tabular-nums-strict overflow-hidden">
                   <span ref={activeIdxRef} className="inline-block text-[#efece4] font-semibold">
-                    01
+                    1
                   </span>
-                  <span>/ 0{WORK_ITEMS.length}</span>
+                  <span>/ {WORK_ITEMS.length}</span>
                 </span>
                 <span className="overflow-hidden inline-block">
                   <span
