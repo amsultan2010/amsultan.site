@@ -98,7 +98,7 @@ export function WorkCinemaSection() {
         const getDistance = () => Math.max(0, track.scrollWidth - window.innerWidth);
         const syncStageHeight = () => {
           const dist = getDistance();
-          stageWrap.style.height = `${window.innerHeight + Math.max(1100, Math.round(dist * 1.25))}px`;
+          stageWrap.style.height = `${window.innerHeight + Math.max(1350, Math.round(dist * 1.45))}px`;
         };
 
         syncStageHeight();
@@ -112,7 +112,7 @@ export function WorkCinemaSection() {
             trigger: stageWrap,
             start: "top top",
             end: "bottom bottom",
-            scrub: 0.4,
+            scrub: 0.2,
             invalidateOnRefresh: true,
             onRefreshInit: syncStageHeight,
             onUpdate: (self) => {
