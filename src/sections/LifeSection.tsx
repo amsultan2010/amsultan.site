@@ -1,13 +1,14 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
+import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
-import { Button, Glass } from "glisse";
+import { Glass } from "glisse";
 import { ArrowUpRightIcon } from "@/components/Icons";
 import { ARCADE_GAMES, GAMES_PLAYED, PLACES, VISITS } from "@/data/portfolio";
 
-gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
+gsap.registerPlugin(ScrollTrigger, SplitText, ScrambleTextPlugin, useGSAP);
 
 export function LifeSection() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -15,20 +16,26 @@ export function LifeSection() {
 
   useGSAP(
     () => {
+      const root = sectionRef.current;
+      if (!root) return;
       const mm = gsap.matchMedia();
+
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const heading = sectionRef.current?.querySelector<HTMLElement>("[data-life-heading]");
-        const rule = sectionRef.current?.querySelector<HTMLElement>("[data-life-rule]");
-        let split: SplitText | null = null;
+        const heading = root.querySelector<HTMLElement>("[data-life-heading]");
+        const rule = root.querySelector<HTMLElement>("[data-life-rule]");
+        const subHeadings = root.querySelectorAll<HTMLElement>("[data-life-sub]");
+        const placeYears = root.querySelectorAll<HTMLElement>("[data-place-years]");
+        const splits: SplitText[] = [];
 
         if (heading) {
-          split = new SplitText(heading, { type: "words", mask: "words" });
-          gsap.from(split.words, {
+          const s = SplitText.create(heading, { type: "words", mask: "words" });
+          splits.push(s);
+          gsap.from(s.words, {
             yPercent: 108,
             opacity: 0,
-            duration: 0.58,
+            duration: 0.6,
             stagger: 0.05,
-            ease: "power3.out",
+            ease: "power4.out",
             scrollTrigger: { trigger: heading, start: "top 90%", once: true },
           });
         }
@@ -38,14 +45,42 @@ export function LifeSection() {
             { scaleX: 0 },
             {
               scaleX: 1,
-              duration: 0.7,
+              duration: 0.72,
               ease: "power3.out",
               scrollTrigger: { trigger: rule, start: "top 90%", once: true },
             },
           );
         }
 
-        return () => split?.revert();
+        subHeadings.forEach((el) => {
+          const s = SplitText.create(el, { type: "words", mask: "words" });
+          splits.push(s);
+          gsap.from(s.words, {
+            yPercent: 105,
+            opacity: 0,
+            duration: 0.52,
+            stagger: 0.04,
+            ease: "power3.out",
+            scrollTrigger: { trigger: el, start: "top 90%", once: true },
+          });
+        });
+
+        placeYears.forEach((el, idx) => {
+          const finalText = el.textContent ?? "";
+          gsap.to(el, {
+            duration: 0.65,
+            delay: idx * 0.07,
+            scrambleText: {
+              text: finalText,
+              chars: "0123456789",
+              speed: 0.5,
+              revealDelay: 0.05,
+            },
+            scrollTrigger: { trigger: el, start: "top 90%", once: true },
+          });
+        });
+
+        return () => splits.forEach((s) => s.revert());
       });
     },
     { scope: sectionRef },
@@ -162,7 +197,7 @@ export function LifeSection() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-6 items-stretch">
             {/* Left 8 cols: Where I've Lived (2x2 panoramic grid) */}
             <div className="lg:col-span-8 flex flex-col gap-3.5 sm:gap-4">
-              <h3 className="font-sans-display font-semibold text-[1.24rem] sm:text-[1.55rem] tracking-[-0.025em] text-[#0f0f0e]">
+              <h3 data-life-sub className="font-sans-display font-semibold text-[1.24rem] sm:text-[1.55rem] tracking-[-0.025em] text-[#0f0f0e]">
                 where i&apos;ve lived
               </h3>
               <ol className="grid grid-cols-2 gap-3 sm:gap-4 flex-1">
@@ -172,6 +207,7 @@ export function LifeSection() {
                     className="glass-card-isolate group relative rounded-[22px] sm:rounded-[26px] overflow-hidden aspect-[4/3.6] sm:aspect-[16/10] border border-[#0f0f0e]/18 bg-[#121215] shadow-[0_10px_24px_rgba(15,15,14,0.1)]"
                   >
                     <img
+                      loading="lazy"
                       decoding="async"
                       src={place.image}
                       width={place.width}
@@ -200,7 +236,11 @@ export function LifeSection() {
                         <span className="font-sans-display font-semibold text-[0.94rem] sm:text-[1.12rem] leading-tight text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.65)] truncate">
                           {place.name}
                         </span>
-                        <span className="font-serif-body text-[0.82rem] sm:text-[0.98rem] tabular-nums-strict text-white/92 [text-shadow:0_1px_6px_rgba(0,0,0,0.65)] shrink-0">
+                        <span
+                          data-place-years
+                          style={{ contain: "layout style" }}
+                          className="font-serif-body text-[0.82rem] sm:text-[0.98rem] tabular-nums-strict text-white/92 [text-shadow:0_1px_6px_rgba(0,0,0,0.65)] shrink-0"
+                        >
                           {place.years}
                         </span>
                       </Glass>
@@ -212,7 +252,7 @@ export function LifeSection() {
 
             {/* Right 4 cols: Where I Go (3-row vertical stack matching left height) */}
             <div className="lg:col-span-4 flex flex-col gap-3.5 sm:gap-4">
-              <h3 className="font-sans-display font-semibold text-[1.24rem] sm:text-[1.55rem] tracking-[-0.025em] text-[#0f0f0e]">
+              <h3 data-life-sub className="font-sans-display font-semibold text-[1.24rem] sm:text-[1.55rem] tracking-[-0.025em] text-[#0f0f0e]">
                 where i go
               </h3>
               <ul className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-3 sm:gap-4 flex-1">
@@ -222,6 +262,7 @@ export function LifeSection() {
                     className="glass-card-isolate group relative rounded-[22px] sm:rounded-[24px] overflow-hidden aspect-[16/8.5] sm:aspect-[4/3.6] lg:aspect-auto lg:min-h-[8.8rem] border border-[#0f0f0e]/18 bg-[#121215] shadow-[0_10px_22px_rgba(15,15,14,0.09)]"
                   >
                     <img
+                      loading="lazy"
                       decoding="async"
                       src={v.image}
                       width={v.width}
@@ -263,7 +304,7 @@ export function LifeSection() {
 
           {/* Band 2: Games I Play — Tighter asymmetric 12-col editorial bento */}
           <div className="flex flex-col gap-3.5 sm:gap-4">
-            <h3 className="font-sans-display font-semibold text-[1.24rem] sm:text-[1.55rem] tracking-[-0.025em] text-[#0f0f0e]">
+            <h3 data-life-sub className="font-sans-display font-semibold text-[1.24rem] sm:text-[1.55rem] tracking-[-0.025em] text-[#0f0f0e]">
               games i play
             </h3>
             <ul className="grid grid-cols-12 gap-3 sm:gap-4">
@@ -281,6 +322,7 @@ export function LifeSection() {
                     className={`glass-card-isolate group relative rounded-[22px] sm:rounded-[26px] overflow-hidden border border-[#0f0f0e]/18 bg-[#121215] ${spanClass}`}
                   >
                     <img
+                      loading="lazy"
                       decoding="async"
                       src={g.image}
                       width={g.width}
@@ -318,7 +360,7 @@ export function LifeSection() {
           {/* Band 3: Random Games I Made — Single-row horizontal arcade reel with big cards + scroll controls */}
           <div className="flex flex-col gap-3.5 sm:gap-4">
             <div className="flex items-center justify-between gap-3">
-              <h3 className="font-sans-display font-semibold text-[1.24rem] sm:text-[1.55rem] tracking-[-0.025em] text-[#0f0f0e]">
+              <h3 data-life-sub className="font-sans-display font-semibold text-[1.24rem] sm:text-[1.55rem] tracking-[-0.025em] text-[#0f0f0e]">
                 random games i made
               </h3>
 
@@ -331,7 +373,7 @@ export function LifeSection() {
                     type="button"
                     onClick={() => scrollArcade(-1)}
                     aria-label="scroll arcade games left"
-                    className="size-10 inline-flex items-center justify-center rounded-full border border-[#0f0f0e]/20 bg-white/55 text-[#0f0f0e] hover:bg-white transition-[background-color,transform] duration-150 cursor-pointer active:scale-95"
+                    className="size-10 inline-flex items-center justify-center rounded-full border border-[#0f0f0e]/20 bg-white/55 text-[#0f0f0e] hover:bg-white transition-[background-color,transform] duration-150 cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f0f0e]"
                   >
                     <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M15 18l-6-6 6-6" />
@@ -341,7 +383,7 @@ export function LifeSection() {
                     type="button"
                     onClick={() => scrollArcade(1)}
                     aria-label="scroll arcade games right"
-                    className="size-10 inline-flex items-center justify-center rounded-full border border-[#0f0f0e]/20 bg-white/55 text-[#0f0f0e] hover:bg-white transition-[background-color,transform] duration-150 cursor-pointer active:scale-95"
+                    className="size-10 inline-flex items-center justify-center rounded-full border border-[#0f0f0e]/20 bg-white/55 text-[#0f0f0e] hover:bg-white transition-[background-color,transform] duration-150 cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f0f0e]"
                   >
                     <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M9 18l6-6-6-6" />
@@ -389,26 +431,34 @@ export function LifeSection() {
                       >
                         {game.title}
                       </a>
-                      <span className="inline-flex shrink-0">
-                        <Button
-                          variant="glass"
-                          size="md"
-                          icon={<ArrowUpRightIcon />}
-                          onClick={() => window.open(game.href, "_blank", "noopener,noreferrer")}
-                          aria-label={`play ${game.title}`}
+                      <a
+                        href={game.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`play ${game.title}`}
+                        className="group/play inline-flex shrink-0 rounded-full outline-none transition-transform duration-150 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0c]"
+                      >
+                        <Glass
+                          variant="clear"
+                          interactive
                           style={
                             {
-                              "--lg-field-glass": "rgb(12 12 16 / 0.28)",
-                              "--lg-field-glass-active": "rgb(12 12 16 / 0.42)",
+                              borderRadius: 999,
+                              padding: "7px 14px",
+                              "--lg-glass-clear": "rgb(12 12 16 / 0.28)",
+                              "--lg-glass-clear-active": "rgb(12 12 16 / 0.42)",
                               "--lg-blur": "1.5px",
                               "--lg-rim-shine": 1,
                             } as React.CSSProperties
                           }
-                          className="font-sans-display [text-shadow:0_1px_6px_rgba(0,0,0,0.6)]"
+                          className="inline-flex items-center gap-1.5 font-sans-display font-semibold text-[0.9rem] text-white [text-shadow:0_1px_6px_rgba(0,0,0,0.6)]"
                         >
-                          play
-                        </Button>
-                      </span>
+                          <span>play</span>
+                          <span className="size-3.5 inline-flex items-center justify-center transition-transform duration-150 group-hover/play:translate-x-0.5 group-hover/play:-translate-y-0.5">
+                            <ArrowUpRightIcon />
+                          </span>
+                        </Glass>
+                      </a>
                     </div>
                   </div>
                 </li>
