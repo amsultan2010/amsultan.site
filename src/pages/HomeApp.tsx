@@ -151,7 +151,7 @@ export function HomeApp() {
         duration: 0.72,
         ease: "power3.out",
         overwrite: "auto",
-        scrollTo: { y: id === "top" ? 0 : el, offsetY: id === "top" ? 0 : 12, autoKill: true },
+        scrollTo: { y: id === "top" ? 0 : el, offsetY: id === "top" || id === "work" ? 0 : 12, autoKill: true },
       });
     }
     window.history.replaceState(null, "", id === "top" ? "/" : `#${id}`);

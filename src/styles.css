@@ -296,6 +296,11 @@ a.bio-inline:active {
   transform: scale(0.97);
 }
 
+a.bio-inline:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
 /* Z Combinator architectural grid surface */
 .zc-grid-surface {
   background-color: var(--zc-purple);
