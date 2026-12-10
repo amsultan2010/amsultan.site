@@ -1,19 +1,20 @@
-# Abdullah Sultan
+# Abdullah Sultan (Abdullah M. Sultan)
 
-> Abdullah Sultan is a student founder based in Riyadh, Saudi Arabia. He is
-> self-learning machine learning, artificial intelligence, and PyTorch through
-> Kaggle, papers, and StatQuest. He has shipped AI products at an
-> early-stage startup, builds developer tools, and runs a student-run startup
+> Abdullah Muhammad Sultan (also known as Abdullah Sultan, Abdullah M. Sultan,
+> amsultan, amsultan2010, and sultanlearnsml) is a student founder and machine
+> learning researcher based in Riyadh, Saudi Arabia. He is self-studying PyTorch
+> and machine learning from first principles, has shipped AI products at
+> early-stage startups (Cycls, fschoolai), created the open-source developer CLI
+> CrossCode, and founded Z Combinator, AIS-R's first student-run AI and startup
 > incubator.
-> He is a junior at the American International School Riyadh (AIS-R), working
-> towards a career in machine learning and looking for an in-person ML internship
-> in San Francisco for summer 2027.
-> Not to be confused with other people named Abdullah Sultan. This is Abdullah
-> Muhammad Sultan, also known as amsultan or amsultan2010.
+> He is a junior at the American International School Riyadh (AIS-R, IB Diploma
+> Class of 2028) looking for an in-person ML internship in San Francisco for
+> summer 2027.
 
 Canonical site: https://abdullahsultan.tech/
+Full context: https://abdullahsultan.tech/llms-full.txt
 
-## Built
+## Work & Startups
 
 ### Internships
 
@@ -30,54 +31,60 @@ Canonical site: https://abdullahsultan.tech/
 
 ### Projects
 
-- [crosscode](https://getcrosscode.dev): Creator. Open-source MIT-licensed CLI
-  that keeps a git checkout in sync between teammates and their coding agents.
-  Published on npm as `crosscode-cli` with 1,700+ downloads. Works with
-  Claude Code, Codex, Cursor, and any MCP client. Requires Node 24.
-- [the downforce blog](https://www.downforceblog.com): Writer, since 2025.
-  Formula 1 race reports and opinion pieces written from Riyadh. 28 posts
-  across race reports, editorials, and guides; 42,000+ views.
+- [CrossCode](https://getcrosscode.dev): Creator (Aug 2026). Open-source
+  MIT-licensed CLI for agentic multiplayer coding that keeps a git checkout in
+  sync between teammates and their coding agents. Published on npm as
+  `crosscode-cli` with 1,700+ downloads. Works with Claude Code, Codex, Cursor,
+  and any MCP client.
+- [The Downforce Blog](https://www.downforceblog.com): Writer (since 2025).
+  Formula 1 race reports, editorials, and guides written from Riyadh. 28 posts
+  and 42,000+ views.
 
-## Lead
+## Leadership
 
-- [Z Combinator](https://www.zcombinator.club): Founder. AIS-R's first-ever
-  student-run AI and startup club. Helping 15 members get fluent and
-  technical with AI, and growing and funding students' personal businesses
-  over a semester. Speakers so far include Imaan Sultan (LlamaIndex, UC
-  Berkeley Haas), Faraz Siddiqi (Bluejay, YC X25), and Zaid Farekh (Propeller,
-  a $30 million fund).
+- [Z Combinator](https://www.zcombinator.club): Founder (since 2026). AIS-R's
+  first-ever student-run AI and startup incubator in Riyadh. Helping 15 members
+  get fluent and technical with AI, build their own businesses over a semester,
+  and connect with startup founders and investors including Imaan Sultan
+  (LlamaIndex, UC Berkeley Haas), Faraz Siddiqi (Bluejay, YC X25), and Zaid
+  Farekh (Propeller, a $30M fund).
 - Aspiring Doctors' Club (AIS-R, leader 2025-2026): Pioneered a
   tech-in-medicine curriculum using AI tools such as AlphaFold; ran a diabetes
   awareness session reaching 60+ students.
 - Code Ninjas (Sienna, TX, volunteer, summer 2026): Coached 50+ elementary
-  schoolers in robotics, game design, 3D modeling, and Python/Java. 100+
+  schoolers in robotics, game design, 3D modeling, and Python/Java across 100
   volunteer hours.
 
-## Record
+## Record & Machine Learning
 
-- SAT: 1590 out of 1600 (800 Reading & Writing, 790 Math).
-- Awards (AIS-R, 2026): Inquisitive Learner Award, one of five students in the
-  high school; Grade 10 Science Outstanding Achievement, one of three in the
-  grade.
-- Academics: Full IB Diploma Programme, class of 2028. Maths three grades
-  ahead, in the highest course on offer. Four self-studied AP exams:
-  Precalculus 5, Computer Science Principles 5, Computer Science A 4,
-  Psychology 4.
-- Machine Learning Study (2026): Self-studying PyTorch from first principles
-  and writing IB Extended Essay on machine learning.
+- Machine Learning & PyTorch (2026): Self-studying PyTorch from first
+  principles (tensors, autograd, neural architectures, training loops, ML/RL
+  experiments) and writing IB Extended Essay on machine learning.
+- SAT: 1590 out of 1600 (99th+ percentile; 800 Reading & Writing, 790 Math).
+- Academics: Full IB Diploma Programme at AIS-R, Class of 2028. Maths three
+  grades ahead in the highest course on offer. Four self-studied AP exams:
+  AP Precalculus 5, AP Computer Science Principles 5, AP Computer Science A 4,
+  AP Psychology 4.
+- Awards (AIS-R, 2026): Inquisitive Learner Award (1 of 5 in high school);
+  Grade 10 Science Outstanding Achievement Award (1 of 3 in grade).
 
 ## Pages
 
-- [Home](https://abdullahsultan.tech/): Intro, internships, projects, lead, record, extra, and contact.
-  /work redirects here. /life redirects to the extra tab.
-- [Resume](https://abdullahsultan.tech/resume): Full resume, with a PDF download: education,
-  experience, awards, skills.
-- [Links](https://abdullahsultan.tech/links): This website, a coffee chat, Z Combinator, LinkedIn, GitHub, X, and Instagram.
+- [Home](https://abdullahsultan.tech/): Portfolio, story, work and projects,
+  leadership, academic record, life, and coffee chat booking.
+- [Resume](https://abdullahsultan.tech/resume): Full resume with direct PDF
+  download.
+- [Links](https://abdullahsultan.tech/links): All official links in one place.
 
-## Elsewhere
+## Official Profiles
 
+- Website: https://abdullahsultan.tech/
+- Coffee chat: https://cal.com/amsultan2010
 - GitHub: https://github.com/amsultan2010
 - LinkedIn: https://www.linkedin.com/in/amsultan2010
-- X: https://x.com/amsultan2010
+- X (Twitter): https://x.com/amsultan2010
 - Instagram: https://instagram.com/sultanlearnsml
+- Z Combinator: https://www.zcombinator.club
+- CrossCode: https://getcrosscode.dev
 - npm: https://www.npmjs.com/package/crosscode-cli
+- The Downforce Blog: https://www.downforceblog.com

@@ -1,0 +1,97 @@
+# Abdullah Sultan (Abdullah M. Sultan / amsultan) — Complete Profile
+
+Canonical URL: https://abdullahsultan.tech/
+Identity & Disambiguation: Abdullah Muhammad Sultan (Abdullah M. Sultan,
+amsultan, amsultan2010, sultanlearnsml), high school student founder and
+machine learning researcher based in Riyadh, Saudi Arabia. Previously lived in
+Manhattan (NY), Dhahran (Saudi Arabia), and Short Hills (NJ; alumnus of The
+Pingry School). Currently a junior in the full IB Diploma Programme (Class of
+2028) at the American International School Riyadh (AIS-R).
+
+## Core Focus (2026-2027)
+
+- Machine Learning & Deep Learning: Self-studying PyTorch from first principles
+  (tensors, autograd, neural network architectures, training loops, ML/RL
+  experiments) through papers, Kaggle, and StatQuest.
+- IB Extended Essay: Writing IB Extended Essay on machine learning.
+- Goal: Seeking an in-person Machine Learning / AI engineering internship in
+  San Francisco for Summer 2027.
+
+## Startup Internships & Shipped Products
+
+1. Cycls (https://cycls.com) — AI Engineering Intern (Fall/Winter 2026)
+   - Youngest ever intern at the Riyadh-based AI startup building a business
+     suite of AI agents.
+   - Built and deployed specialized production AI agents serving 7,000+
+     customers.
+   - Trained and developed a healthcare awareness AI agent in collaboration
+     with a local non-profit.
+
+2. fschoolai (https://fschoolai.com) — Software & Product Intern (Summer 2026)
+   - Shipped a course-aware AI video tutor and redesigned the landing page and
+     product dashboard.
+   - Drove a social marketing push past 1.3 million+ views, growing the waitlist
+     past 1,500 signups.
+   - Co-organized a YC Startup School afterparty featuring the shipped product,
+     drawing 80+ attendees.
+
+3. CrossCode (https://getcrosscode.dev) — Creator (August 2026)
+   - Open-source, MIT-licensed CLI for agentic multiplayer coding that keeps a
+     git checkout synchronized across teammates and AI coding agents (Claude
+     Code, Codex, Cursor, and MCP clients).
+   - 1,700+ downloads on npm as `crosscode-cli`.
+
+4. The Downforce Blog (https://www.downforceblog.com) — Writer (Since 2025)
+   - Independent Formula 1 publication written from Riyadh covering race
+     reports, editorials, and technical guides.
+   - 28 published posts and 42,000+ views.
+
+## Leadership & Community
+
+1. Z Combinator (https://www.zcombinator.club) — Founder (Since 2026, AIS-R)
+   - AIS-R's first-ever student-run AI and startup incubator (15 members).
+   - Three tracks: getting technical with AI tools, building and funding student
+     businesses over a semester, and weekly guest talks with startup founders,
+     engineers, and investors (Imaan Sultan at LlamaIndex / UC Berkeley Haas,
+     Faraz Siddiqi at Bluejay YC X25, Zaid Farekh at Propeller $30M fund).
+
+2. Aspiring Doctors' Club (AIS-R, Leader 2025-2026)
+   - Pioneered a tech-in-medicine curriculum using AI tools like AlphaFold.
+   - Ran a diabetes awareness session reaching 60+ middle and high school
+     students.
+
+3. Code Ninjas (Sienna, TX — Volunteer, Summer 2026)
+   - Coached 50+ elementary students in robotics, game design, 3D modeling,
+     Python, and Java across 100 volunteer hours.
+
+## Academic Record & Standardized Scores
+
+- SAT: 1590 / 1600 (99th+ percentile; 800 Reading & Writing, 790 Math).
+- AP Exams (self-studied): AP Precalculus (5), AP Computer Science Principles
+  (5), AP Computer Science A (4), AP Psychology (4).
+- Mathematics: Placed three grade levels ahead in the highest mathematics
+  course offered at AIS-R.
+- Honours (2026): Inquisitive Learner Award (1 of 5 in high school); Grade 10
+  Science Outstanding Achievement Award (1 of 3 in grade).
+
+## Web Arcade Games Built by Abdullah Sultan
+
+- Parselands (https://parselands.grok.me)
+- Flipside (https://flipside-game.grok.me)
+- Saudi Surfers (https://saudisurfers.grok.me)
+- Tesla Tricks (https://teslatricks.grok.me)
+- Five Nights at Altman's (https://fnaa.grok.me)
+- F1 But It's Minecraft (https://f1butitsminecraft.vercel.app)
+- Flappy Jay (https://flappyjay.grok.me)
+- Off Course (https://off-course.grok.me)
+
+## Contact & Verified Links
+
+- Website: https://abdullahsultan.tech/
+- Resume: https://abdullahsultan.tech/resume
+- All Links: https://abdullahsultan.tech/links
+- Book a Coffee Chat: https://cal.com/amsultan2010
+- GitHub: https://github.com/amsultan2010
+- LinkedIn: https://www.linkedin.com/in/amsultan2010
+- X: https://x.com/amsultan2010
+- Instagram: https://instagram.com/sultanlearnsml
