@@ -287,7 +287,7 @@ export function RecordSection() {
                   </div>
                 </div>
 
-                <div data-sat-num-wrap className="flex flex-col gap-2.5 shrink-0 will-change-transform">
+                <div data-sat-num-wrap className="flex flex-col gap-2.5 shrink-0">
                   <div className="flex items-baseline gap-2 sm:gap-3">
                     <span
                       ref={satNumRef}
@@ -357,7 +357,7 @@ export function RecordSection() {
                   >
                     <span
                       ref={rwBarRef}
-                      className="block size-full rounded-full bg-[#efece4] origin-left will-change-transform"
+                      className="block size-full rounded-full bg-[#efece4] origin-left"
                       style={{ transform: `scaleX(${SAT_RECORD.readingWriting / SAT_RECORD.maxSection})` }}
                     />
                   </div>
@@ -389,7 +389,7 @@ export function RecordSection() {
                   >
                     <span
                       ref={mathBarRef}
-                      className="block size-full rounded-full bg-[#efece4] origin-left will-change-transform"
+                      className="block size-full rounded-full bg-[#efece4] origin-left"
                       style={{ transform: `scaleX(${SAT_RECORD.math / SAT_RECORD.maxSection})` }}
                     />
                   </div>
@@ -405,7 +405,7 @@ export function RecordSection() {
           className="grid grid-cols-1 lg:grid-cols-12 divide-y divide-white/14 lg:divide-y-0 lg:gap-6 items-stretch"
         >
           {/* PyTorch / ML Spotlight (7 cols) */}
-          <div data-bento-plane="near" className="lg:col-span-7 flex py-5 first:pt-2 lg:py-0 will-change-transform">
+          <div data-bento-plane="near" className="lg:col-span-7 flex py-5 first:pt-2 lg:py-0">
             <Glass
               id="pytorch"
               variant="clear"
@@ -438,7 +438,7 @@ export function RecordSection() {
           </div>
 
           {/* Full IB Diploma (5 cols) */}
-          <div data-bento-plane="far" className="lg:col-span-5 flex py-5 lg:py-0 will-change-transform">
+          <div data-bento-plane="far" className="lg:col-span-5 flex py-5 lg:py-0">
             <Glass
               id="ib"
               variant="clear"
@@ -471,7 +471,7 @@ export function RecordSection() {
           </div>
 
           {/* Four AP Exams (5 cols) — compact 2x2 score grid on mobile */}
-          <div data-bento-plane="near" className="lg:col-span-5 flex py-5 lg:py-0 will-change-transform">
+          <div data-bento-plane="near" className="lg:col-span-5 flex py-5 lg:py-0">
             <Glass
               variant="clear"
               style={RECORD_GLASS_STYLE}
@@ -516,7 +516,7 @@ export function RecordSection() {
           </div>
 
           {/* School Honours & Distinctions (7 cols) */}
-          <div data-bento-plane="far" className="lg:col-span-7 flex pt-5 pb-0 lg:py-0 will-change-transform">
+          <div data-bento-plane="far" className="lg:col-span-7 flex pt-5 pb-0 lg:py-0">
             <Glass
               variant="clear"
               style={RECORD_GLASS_STYLE}

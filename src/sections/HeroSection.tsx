@@ -189,7 +189,7 @@ export function HeroSection({
         <header className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-3 sm:gap-6">
           <div className="flex flex-col gap-1.5 sm:gap-0 min-w-0">
             <div className="flex items-center gap-2.5 sm:gap-6 min-w-0">
-              <span data-hero-portrait-scroll className="inline-flex shrink-0 will-change-transform">
+              <span data-hero-portrait-scroll className="inline-flex shrink-0">
                 <span ref={portraitTiltRef} className="inline-flex shrink-0">
                   <span
                     data-hero-portrait
@@ -212,7 +212,7 @@ export function HeroSection({
                   id="name"
                   className="flex flex-nowrap items-baseline gap-x-[0.16em] sm:gap-x-[0.22em] whitespace-nowrap text-[clamp(2.45rem,11vw,6.8rem)] leading-[0.94] text-[#0f0f0e]"
                 >
-                  <span data-hero-first-wrap className="inline-block will-change-transform">
+                  <span data-hero-first-wrap className="inline-block">
                     <span
                       data-hero-split
                       className="font-sans-display font-semibold tracking-[-0.045em] inline-block"
@@ -222,7 +222,7 @@ export function HeroSection({
                   </span>
                   <span
                     data-hero-last-wrap
-                    className="font-serif-display font-light tracking-[-0.02em] relative inline-block pb-[0.1em] will-change-transform"
+                    className="font-serif-display font-light tracking-[-0.02em] relative inline-block pb-[0.1em]"
                   >
                     <span data-hero-split className="inline-block">
                       {HERO_DATA.lastName}
@@ -282,7 +282,7 @@ export function HeroSection({
         </header>
 
         {/* Full-bleed stage photo with camera-dolly scroll depth & Liquid Glass CTA */}
-        <div data-hero-stage-shell className="w-full will-change-transform">
+        <div data-hero-stage-shell className="w-full">
           <figure
             data-hero-stage
             className="glass-card-isolate relative w-full aspect-[16/10] sm:aspect-[16/8.6] sm:max-h-[60vh] rounded-[26px] overflow-hidden border border-[#0f0f0e]/20 bg-[#121215] shadow-[0_24px_70px_rgba(15,15,14,0.16)]"
@@ -294,7 +294,7 @@ export function HeroSection({
               width={HERO_DATA.stage.width}
               height={HERO_DATA.stage.height}
               fetchPriority="high"
-              className="absolute inset-0 size-full object-cover object-[58%_28%] sm:object-[center_26%] will-change-transform"
+              className="absolute inset-0 size-full object-cover object-[58%_28%] sm:object-[center_26%]"
             />
 
             <div
@@ -304,7 +304,7 @@ export function HeroSection({
 
             <div
               data-hero-cta-scroll
-              className="absolute inset-x-0 bottom-4 sm:bottom-6 z-10 flex justify-center px-4 will-change-transform"
+              className="absolute inset-x-0 bottom-4 sm:bottom-6 z-10 flex justify-center px-4"
             >
               <div data-hero-cta data-theme="dark">
                 <button

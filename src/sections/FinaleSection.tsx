@@ -136,7 +136,7 @@ export function FinaleSection({
 
       <section aria-labelledby="contact-title" className="relative z-10 pt-8 sm:pt-14 pb-10 sm:pb-16">
         <div className="site-container flex flex-col items-center text-center gap-5 sm:gap-9">
-          <div data-finale-title-wrap className="relative inline-flex flex-col items-center will-change-transform">
+          <div data-finale-title-wrap className="relative inline-flex flex-col items-center">
             <h2
               id="contact-title"
               data-finale-title
@@ -171,7 +171,7 @@ export function FinaleSection({
           </p>
 
           {/* Apple-Grade Spring-Physics Liquid Glass Slide-to-Book */}
-          <div data-finale-actions className="w-full flex flex-col items-center gap-6 pt-2 will-change-transform">
+          <div data-finale-actions className="w-full flex flex-col items-center gap-6 pt-2">
             <GlassSlideToBook confirmedLabel="opening booking…" onConfirm={onOpenCal} />
 
             {/* Crisp Monochrome Secondary Actions: Resume + /links Page */}
