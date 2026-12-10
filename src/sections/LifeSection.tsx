@@ -495,7 +495,7 @@ export function LifeSection() {
           {/* Band 1: Unified Places (Flip spotlight + Draggable desk) & Visits Spread */}
           <div data-life-band1 className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-6 items-stretch">
             {/* Left 8 cols: Where I've Lived — interactive Flip spread & Draggable photo desk */}
-            <div data-life-places-col className="lg:col-span-8 flex flex-col gap-3.5 sm:gap-4 will-change-transform">
+            <div data-life-places-col className="lg:col-span-8 flex flex-col gap-3.5 sm:gap-4">
               <div className="flex flex-wrap items-center justify-between gap-2.5">
                 <h3 data-life-sub className="font-sans-display font-semibold text-[1.24rem] sm:text-[1.55rem] tracking-[-0.025em] text-[#0f0f0e]">
                   where i&apos;ve lived
@@ -590,7 +590,7 @@ export function LifeSection() {
                               ? ({ "--spread-tilt": `${tilt}deg` } as React.CSSProperties)
                               : undefined
                         }
-                        className={`glass-card-isolate group relative overflow-hidden bg-[#121215] will-change-transform ${cardLayoutClass} ${
+                        className={`glass-card-isolate group relative overflow-hidden bg-[#121215] ${cardLayoutClass} ${
                           placesMode === "spread" && !focusedPlace ? "place-spread-card" : ""
                         }`}
                       >
@@ -602,7 +602,7 @@ export function LifeSection() {
                             aria-label={isFocused ? `collapse ${place.name}` : `expand ${place.name}`}
                             className="block relative size-full text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f0f0e] focus-visible:ring-inset"
                           >
-                            <div data-life-parallax className="absolute inset-0 will-change-transform">
+                            <div data-life-parallax className="absolute inset-0">
                               <img
                                 loading="lazy"
                                 decoding="async"
@@ -691,7 +691,7 @@ export function LifeSection() {
             </div>
 
             {/* Right 4 cols: Where I Go — horizontal snap shelf on mobile (zero vertical card stack), 3-row stack on desktop */}
-            <div data-life-visits-col className="lg:col-span-4 flex flex-col gap-3 sm:gap-4 will-change-transform">
+            <div data-life-visits-col className="lg:col-span-4 flex flex-col gap-3 sm:gap-4">
               <div className="flex items-center justify-between gap-2">
                 <h3 data-life-sub className="font-sans-display font-semibold text-[1.24rem] sm:text-[1.55rem] tracking-[-0.025em] text-[#0f0f0e]">
                   where i go
@@ -706,7 +706,7 @@ export function LifeSection() {
                     key={v.city}
                     className="glass-card-isolate group relative snap-start shrink-0 w-[68vw] sm:w-auto rounded-[20px] sm:rounded-[24px] overflow-hidden aspect-[16/10] sm:aspect-[4/3.6] lg:aspect-auto lg:min-h-[8.8rem] border border-[#0f0f0e]/18 bg-[#121215] shadow-[0_10px_22px_rgba(15,15,14,0.09)]"
                   >
-                    <div data-life-parallax className="absolute inset-0 will-change-transform">
+                    <div data-life-parallax className="absolute inset-0">
                       <img
                         loading="lazy"
                         decoding="async"
@@ -769,7 +769,7 @@ export function LifeSection() {
                     data-game-card
                     className={`glass-card-isolate group relative rounded-[22px] sm:rounded-[26px] overflow-hidden border border-[#0f0f0e]/18 bg-[#121215] ${spanClass}`}
                   >
-                    <div data-life-parallax className="absolute inset-0 will-change-transform">
+                    <div data-life-parallax className="absolute inset-0">
                       <img
                         loading="lazy"
                         decoding="async"
@@ -852,7 +852,7 @@ export function LifeSection() {
                   <li
                     key={game.title}
                     data-arcade-card
-                    className="glass-card-isolate group relative snap-start shrink-0 w-[78vw] sm:w-[22rem] lg:w-[24.5rem] rounded-[22px] sm:rounded-[26px] overflow-hidden border border-[#0f0f0e]/18 bg-[#121215] shadow-[0_10px_24px_rgba(15,15,14,0.1)] will-change-transform"
+                    className="glass-card-isolate group relative snap-start shrink-0 w-[78vw] sm:w-[22rem] lg:w-[24.5rem] rounded-[22px] sm:rounded-[26px] overflow-hidden border border-[#0f0f0e]/18 bg-[#121215] shadow-[0_10px_24px_rgba(15,15,14,0.1)]"
                   >
                     <div className="relative aspect-[16/10] overflow-hidden bg-[#0a0a0c]">
                       <video

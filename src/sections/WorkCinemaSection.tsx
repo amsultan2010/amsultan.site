@@ -249,11 +249,11 @@ export function WorkCinemaSection() {
       aria-labelledby="work-heading"
       className="relative obsidian-chapter rounded-t-[26px] overflow-x-clip"
     >
-      {/* Multi-layer GPU parallax dark waves & geometric shapes */}
-      <BgField theme="dark" local />
-
       <div ref={stageWrapRef} className="relative z-10">
-        <div className="lg:sticky lg:top-0 lg:h-[100dvh] flex flex-col justify-start pt-7 pb-9 sm:pt-9 lg:pt-8 lg:pb-6 gap-4 sm:gap-5 lg:gap-6">
+        <div className="relative lg:sticky lg:top-0 lg:h-[100dvh] rounded-t-[26px] overflow-hidden flex flex-col justify-start pt-7 pb-9 sm:pt-9 lg:pt-8 lg:pb-6 gap-4 sm:gap-5 lg:gap-6">
+          {/* Scoped strictly to the 100dvh sticky viewport (~80% less GPU VRAM than spanning the 4000px track) */}
+          <BgField theme="dark" local pinned />
+
           <div className="site-container flex flex-col gap-3 sm:gap-4">
             <div className="flex flex-wrap items-end justify-between gap-3 sm:gap-4">
               <h2 id="work-heading" data-work-heading className="section-heading text-[#efece4]">
@@ -292,7 +292,7 @@ export function WorkCinemaSection() {
             <span data-work-rule className="section-rule bg-white/18" aria-hidden="true" />
           </div>
 
-          <div className="hscroll-viewport" data-glisse-refraction="off">
+          <div className="relative z-10 hscroll-viewport" data-glisse-refraction="off">
             <div ref={trackRef} className="hscroll-track">
               {WORK_ITEMS.map((item) => {
                 const s = THEME_STYLES[item.theme];
@@ -305,7 +305,7 @@ export function WorkCinemaSection() {
                     <article
                       id={item.id}
                       data-hcard-shell
-                      className={`group work-stage-card relative flex flex-col justify-end border ${s.border} bg-[#0d0d10] shadow-[0_18px_42px_rgba(0,0,0,0.42)] will-change-transform`}
+                      className={`group work-stage-card relative flex flex-col justify-end border ${s.border} bg-[#0d0d10] shadow-[0_18px_42px_rgba(0,0,0,0.42)]`}
                     >
                       {/* Full-bleed edge-to-edge preview artwork panning smoothly inside the frame */}
                       <img
@@ -316,7 +316,7 @@ export function WorkCinemaSection() {
                         width={1024}
                         height={512}
                         alt={item.imageAlt}
-                        className="absolute inset-0 size-full object-cover object-top will-change-transform"
+                        className="absolute inset-0 size-full object-cover object-top"
                       />
                       <div
                         aria-hidden="true"
@@ -330,7 +330,7 @@ export function WorkCinemaSection() {
                       <div
                         data-hglass
                         data-theme="dark"
-                        className="relative mx-2.5 sm:mx-5 mb-2.5 sm:mb-5 z-10 flex flex-col gap-2.5 sm:gap-3 will-change-transform"
+                        className="relative mx-2.5 sm:mx-5 mb-2.5 sm:mb-5 z-10 flex flex-col gap-2.5 sm:gap-3"
                       >
                         <div className="flex items-center justify-between gap-2.5 sm:gap-3">
                           <Glass

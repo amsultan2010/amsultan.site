@@ -43,6 +43,16 @@ export function ensureGsap() {
 
 ensureGsap();
 
+/**
+ * Shared scroll position updated by Lenis (or native scroll) at the very start
+ * of each GSAP ticker frame so BgField and ForegroundShapes stay 100% phase-locked
+ * with zero per-frame `window.scrollY` DOM reads.
+ */
+export const scrollState = {
+  y: typeof window !== "undefined" ? window.scrollY || 0 : 0,
+  velocity: 0,
+};
+
 export {
   gsap,
   CustomEase,

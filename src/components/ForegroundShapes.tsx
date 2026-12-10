@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { gsap } from "@/lib/motion";
+import { gsap, scrollState } from "@/lib/motion";
 
 interface FgShapeDef {
   id: string;
@@ -125,9 +125,11 @@ export function ForegroundShapes() {
     const wrapY = gsap.utils.wrap(-160, CYCLE_H - 160);
     const clampVel = gsap.utils.clamp(-14, 14);
 
+    let vw = window.innerWidth;
+    let vh = window.innerHeight;
     let pointerX = -9999;
     let pointerY = -9999;
-    let lastScrollY = window.scrollY || 0;
+    let lastScrollY = scrollState.y;
     let smoothVel = 0;
 
     // Per-shape spring state for magnetic cursor repulsion
@@ -138,8 +140,13 @@ export function ForegroundShapes() {
       vy: 0,
       rotBoost: 0,
       vRot: 0,
+      shown: false,
     }));
 
+    const onResize = () => {
+      vw = window.innerWidth;
+      vh = window.innerHeight;
+    };
     const onMove = (e: PointerEvent) => {
       pointerX = e.clientX;
       pointerY = e.clientY;
@@ -149,15 +156,14 @@ export function ForegroundShapes() {
       pointerY = -9999;
     };
 
+    window.addEventListener("resize", onResize, { passive: true });
     window.addEventListener("pointermove", onMove, { passive: true });
     document.addEventListener("pointerleave", onLeave);
 
     const tick = (_time: number, deltaTime: number) => {
       if (document.hidden) return;
       const dt = Math.min(0.033, deltaTime / 1000);
-      const scrollY = window.scrollY || 0;
-      const vh = window.innerHeight;
-      const vw = window.innerWidth;
+      const scrollY = scrollState.y;
       const scrollDelta = scrollY - lastScrollY;
       lastScrollY = scrollY;
       smoothVel += (clampVel(scrollDelta * 0.25) - smoothVel) * Math.min(1, dt * 9);
@@ -171,10 +177,16 @@ export function ForegroundShapes() {
         const baseY = wrapY(spec.yWorld - scrollY * spec.speed);
         const visible = baseY > -150 && baseY < vh + 150;
         if (!visible) {
-          el.style.opacity = "0";
+          if (st.shown) {
+            st.shown = false;
+            el.style.visibility = "hidden";
+          }
           continue;
         }
-        el.style.opacity = "0.92";
+        if (!st.shown) {
+          st.shown = true;
+          el.style.visibility = "visible";
+        }
 
         const baseX = spec.side === "left" ? spec.edgePx + spec.size * 0.5 : vw - spec.edgePx - spec.size * 0.5;
         const dx = baseX + st.rx - pointerX;
@@ -206,7 +218,7 @@ export function ForegroundShapes() {
         const tx = st.rx;
         const ty = baseY + st.ry;
 
-        el.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) rotate(${rot.toFixed(2)}deg)`;
+        el.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg)`;
       }
     };
 
@@ -214,6 +226,7 @@ export function ForegroundShapes() {
 
     return () => {
       gsap.ticker.remove(tick);
+      window.removeEventListener("resize", onResize);
       window.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerleave", onLeave);
     };
@@ -234,8 +247,8 @@ export function ForegroundShapes() {
           className="absolute top-0 will-change-transform"
           style={{
             [shape.side]: `${shape.edgePx}px`,
-            opacity: 0,
-            filter: "drop-shadow(0 8px 18px rgba(15, 15, 14, 0.14))",
+            visibility: "hidden",
+            opacity: 0.92,
           }}
         >
           {renderShapeSvg(shape)}

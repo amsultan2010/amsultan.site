@@ -6,7 +6,7 @@ import { CalBookingModal } from "@/components/CalBookingModal";
 import { FloatingGlassDock, type ChapterId } from "@/components/FloatingGlassDock";
 import { ForegroundShapes } from "@/components/ForegroundShapes";
 import { LiquidCursor } from "@/components/LiquidCursor";
-import { gsap, ScrollTrigger, useGSAP } from "@/lib/motion";
+import { gsap, scrollState, ScrollTrigger, useGSAP } from "@/lib/motion";
 import { HeroSection } from "@/sections/HeroSection";
 import { StorySection } from "@/sections/StorySection";
 import { WorkCinemaSection } from "@/sections/WorkCinemaSection";
@@ -65,6 +65,12 @@ export function HomeApp() {
     let smooth: Lenis | null = null;
     let tick: ((time: number) => void) | null = null;
 
+    const onNativeScroll = () => {
+      if (!smooth) {
+        scrollState.y = window.scrollY || 0;
+      }
+    };
+
     if (!reduced) {
       // Calibrated damped wheel inertia synced 1:1 with GSAP ScrollTrigger
       smooth = new Lenis({
@@ -75,11 +81,25 @@ export function HomeApp() {
         syncTouch: false,
       });
       lenisRef.current = smooth;
-      smooth.on("scroll", ScrollTrigger.update);
+      smooth.on("scroll", (e: { scroll: number; velocity: number }) => {
+        scrollState.y = e.scroll;
+        scrollState.velocity = e.velocity;
+        ScrollTrigger.update();
+      });
 
-      tick = (time: number) => smooth?.raf(time * 1000);
-      gsap.ticker.add(tick);
+      tick = (time: number) => {
+        smooth?.raf(time * 1000);
+        if (smooth) {
+          scrollState.y = smooth.scroll;
+          scrollState.velocity = smooth.velocity;
+        }
+      };
+      // Prioritize Lenis at the head of GSAP's ticker so scrollState.y & ScrollTrigger
+      // update BEFORE BgField / ForegroundShapes paint on the exact same frame (zero 1-frame lag).
+      gsap.ticker.add(tick, false, true);
       gsap.ticker.lagSmoothing(0);
+    } else {
+      window.addEventListener("scroll", onNativeScroll, { passive: true });
     }
 
     // Track active chapter without re-rendering HomeApp or any of its 7 sections
@@ -153,6 +173,7 @@ export function HomeApp() {
 
     return () => {
       window.removeEventListener("load", refresh);
+      window.removeEventListener("scroll", onNativeScroll);
       triggers.forEach((t) => t.kill());
       themeTriggers.forEach((t) => t.kill());
       if (tick) gsap.ticker.remove(tick);
@@ -163,45 +184,8 @@ export function HomeApp() {
 
   useGSAP(
     () => {
-      const mm = gsap.matchMedia();
-      mm.add(
-        {
-          ok: "(prefers-reduced-motion: no-preference)",
-          desktop: "(min-width: 768px)",
-        },
-        (context) => {
-          const { ok, desktop } = context.conditions ?? {};
-          if (!ok) return;
-
-          // Lightweight pure-GPU sheet rise on non-sticky Obsidian chapters.
-          // Uses `scrub: true` (1:1 with Lenis) and avoids clip-path/parent-section
-          // compositing spikes that cause scroll micro-stutter over backdrop-filter Glass.
-          (["record", "contact"] as const).forEach((id) => {
-            const el = document.getElementById(id);
-            if (!el) return;
-            gsap.fromTo(
-              el,
-              {
-                scale: desktop ? 0.975 : 0.985,
-                y: desktop ? 24 : 12,
-                transformOrigin: "center top",
-              },
-              {
-                scale: 1,
-                y: 0,
-                ease: "none",
-                force3D: true,
-                scrollTrigger: {
-                  trigger: el,
-                  start: "top 96%",
-                  end: "top 30%",
-                  scrub: true,
-                },
-              },
-            );
-          });
-        },
-      );
+      // Avoid scaling/transforming entire Obsidian sections containing backdrop-filter Glass;
+      // inner section timelines handle all chapter motion cleanly without compositing spikes.
     },
     { scope: mainRef },
   );

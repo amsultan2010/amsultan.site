@@ -274,7 +274,7 @@ export function StorySection() {
                     href={seg.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="bio-inline will-change-transform"
+                    className="bio-inline"
                   >
                     {seg.icon && <img src={seg.icon} alt="" width={64} height={64} />}
                     {seg.text}
@@ -283,7 +283,7 @@ export function StorySection() {
               }
               if (seg.kind === "school") {
                 return (
-                  <span key={i} data-manifesto-token data-manifesto-chip className="bio-inline will-change-transform">
+                  <span key={i} data-manifesto-token data-manifesto-chip className="bio-inline">
                     {seg.icon && <img src={seg.icon} alt="" width={64} height={64} />}
                     {seg.text}
                   </span>
@@ -305,7 +305,7 @@ export function StorySection() {
             />
             <ul
               data-story-proof-col
-              className="lg:col-span-7 lg:pr-10 flex flex-col divide-y divide-[#0f0f0e]/14 will-change-transform"
+              className="lg:col-span-7 lg:pr-10 flex flex-col divide-y divide-[#0f0f0e]/14"
             >
               {proofPoints.map((fact, idx) => (
                 <li
@@ -327,7 +327,7 @@ export function StorySection() {
             {focalPoint && (
               <div
                 data-story-focal-col
-                className="relative lg:col-span-5 pt-6 lg:pt-0 border-t lg:border-t-0 border-[#0f0f0e]/22 lg:pl-10 flex items-center will-change-transform"
+                className="relative lg:col-span-5 pt-6 lg:pt-0 border-t lg:border-t-0 border-[#0f0f0e]/22 lg:pl-10 flex items-center"
               >
                 <span
                   data-story-vrule

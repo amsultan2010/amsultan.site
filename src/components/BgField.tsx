@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { gsap } from "@/lib/motion";
+import { gsap, scrollState } from "@/lib/motion";
 
 const SHAPE_W = 1440;
 const SHAPE_H = 960;
@@ -251,13 +251,15 @@ function rasterizeSvg(svg: string, width: number, height: number, scale: number)
 function getRasterizedTiles(theme: Theme): Promise<ThemeTileSet> {
   if (RASTER_READY[theme]) return Promise.resolve(RASTER_READY[theme]!);
   if (RASTER_PROMISES[theme]) return RASTER_PROMISES[theme]!;
-  const scale = Math.min(2, window.devicePixelRatio || 1);
+  const dpr = window.devicePixelRatio || 1;
+  const softScale = Math.min(1.25, dpr);
+  const crispScale = Math.min(1.5, dpr);
   const src = SVG_CACHE[theme];
   const promise = Promise.all([
-    rasterizeSvg(src.waves, WAVE_W, WAVE_H, scale),
-    rasterizeSvg(src.far, SHAPE_W, SHAPE_H, scale),
-    rasterizeSvg(src.mid, SHAPE_W, SHAPE_H, scale),
-    rasterizeSvg(src.near, SHAPE_W, SHAPE_H, scale),
+    rasterizeSvg(src.waves, WAVE_W, WAVE_H, softScale),
+    rasterizeSvg(src.far, SHAPE_W, SHAPE_H, softScale),
+    rasterizeSvg(src.mid, SHAPE_W, SHAPE_H, crispScale),
+    rasterizeSvg(src.near, SHAPE_W, SHAPE_H, crispScale),
   ])
     .then(([waves, far, mid, near]) => {
       const set: ThemeTileSet = { waves, far, mid, near };
@@ -276,7 +278,7 @@ function getRasterizedTiles(theme: Theme): Promise<ThemeTileSet> {
 // scroll-velocity micro-tilt using pure GPU translate3d / skewY transforms.
 // ---------------------------------------------------------------------------
 interface BgInstance {
-  local: boolean;
+  counterDocument: boolean;
   visible: boolean;
   waveEl: HTMLDivElement | null;
   layerEls: (HTMLDivElement | null)[];
@@ -292,24 +294,29 @@ let pointerNormY = 0;
 let targetPointerX = 0;
 let targetPointerY = 0;
 let finePointerBound = false;
+let cachedVw = typeof window !== "undefined" ? Math.max(1, window.innerWidth) : 1440;
+let cachedVh = typeof window !== "undefined" ? Math.max(1, window.innerHeight) : 900;
 
 const wrapShapeY = gsap.utils.wrap(-SHAPE_H, 0);
 const wrapWaveX = gsap.utils.wrap(-WAVE_W, 0);
 const wrapWaveY = gsap.utils.wrap(-WAVE_H, 0);
 const clampVel = gsap.utils.clamp(-1, 1);
 
+function onViewportResize() {
+  cachedVw = Math.max(1, window.innerWidth);
+  cachedVh = Math.max(1, window.innerHeight);
+}
+
 function onPointerMove(e: PointerEvent) {
-  const vw = Math.max(1, window.innerWidth);
-  const vh = Math.max(1, window.innerHeight);
-  targetPointerX = (e.clientX / vw - 0.5) * 2;
-  targetPointerY = (e.clientY / vh - 0.5) * 2;
+  targetPointerX = (e.clientX / cachedVw - 0.5) * 2;
+  targetPointerY = (e.clientY / cachedVh - 0.5) * 2;
 }
 
 function tickBgFields(_time: number, deltaTime: number) {
   if (document.hidden || activeInstances.size === 0) return;
 
   const dt = Math.min(0.05, deltaTime / 1000);
-  const scrollY = window.scrollY || 0;
+  const scrollY = scrollState.y;
   const scrollDelta = scrollY - lastScrollY;
   lastScrollY = scrollY;
 
@@ -331,10 +338,9 @@ function tickBgFields(_time: number, deltaTime: number) {
     // 1. Drifting parallel sine waves
     if (inst.waveEl) {
       const wx = wrapWaveX(wavePhase);
-      // Local dark chapters already move up with document (-1 * scrollY), so counter-shift by +(1 - speed)
-      const wyRaw = inst.local ? scrollY * (1 - WAVE_SPEED) : -scrollY * WAVE_SPEED;
+      const wyRaw = inst.counterDocument ? scrollY * (1 - WAVE_SPEED) : -scrollY * WAVE_SPEED;
       const wy = wrapWaveY(wyRaw);
-      inst.waveEl.style.transform = `translate3d(${wx.toFixed(2)}px, ${wy.toFixed(2)}px, 0)`;
+      inst.waveEl.style.transform = `translate3d(${wx.toFixed(1)}px, ${wy.toFixed(1)}px, 0)`;
     }
 
     // 2. Three distinct geometric parallax depth planes (pure GPU translate3d — zero resampling jitter)
@@ -342,7 +348,7 @@ function tickBgFields(_time: number, deltaTime: number) {
       const el = inst.layerEls[i];
       if (!el) continue;
       const spec = DEPTH_LAYERS[i];
-      const yRaw = inst.local ? scrollY * (1 - spec.speed) : -scrollY * spec.speed;
+      const yRaw = inst.counterDocument ? scrollY * (1 - spec.speed) : -scrollY * spec.speed;
       const y = wrapShapeY(yRaw) + pointerNormY * spec.pointerY;
       const x = pointerNormX * spec.pointerX;
       el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
@@ -353,7 +359,9 @@ function tickBgFields(_time: number, deltaTime: number) {
 function attachSharedTicker() {
   if (tickerAttached) return;
   tickerAttached = true;
-  lastScrollY = window.scrollY || 0;
+  lastScrollY = scrollState.y;
+  onViewportResize();
+  window.addEventListener("resize", onViewportResize, { passive: true });
   gsap.ticker.add(tickBgFields);
 
   if (!finePointerBound && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
@@ -366,6 +374,7 @@ function detachSharedTickerIfIdle() {
   if (!tickerAttached || activeInstances.size > 0) return;
   tickerAttached = false;
   gsap.ticker.remove(tickBgFields);
+  window.removeEventListener("resize", onViewportResize);
   if (finePointerBound) {
     finePointerBound = false;
     window.removeEventListener("pointermove", onPointerMove);
@@ -377,15 +386,18 @@ function detachSharedTickerIfIdle() {
  * - Continuously drifting parallel sine waves
  * - 3 distinct depth planes (far / mid / near) of deterministic geometric shapes
  *   with hard offset ink shadows, moving at calibrated scroll speeds + subtle pointer depth.
- * Rasterized once to Retina PNG blobs so Liquid Glass surfaces stay locked at 60fps.
+ * Rasterized once to PNG blobs and phase-locked to Lenis via shared scrollState.
  */
 export function BgField({
   theme = "light",
   local = false,
+  pinned = false,
   className = "",
 }: {
   theme?: Theme;
   local?: boolean;
+  /** Set true when mounted inside a viewport-pinned sticky stage (e.g. Work Cinema) */
+  pinned?: boolean;
   className?: string;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -411,7 +423,7 @@ export function BgField({
     if (reduced) return;
 
     const inst: BgInstance = {
-      local,
+      counterDocument: local && !pinned,
       visible: !local,
       waveEl: waveRef.current,
       layerEls: [farRef.current, midRef.current, nearRef.current],
@@ -426,7 +438,7 @@ export function BgField({
         (entries) => {
           inst.visible = entries[0]?.isIntersecting ?? false;
         },
-        { rootMargin: "220px 0px" },
+        { rootMargin: "120px 0px" },
       );
       obs.observe(hostRef.current);
     }
@@ -436,7 +448,7 @@ export function BgField({
       activeInstances.delete(inst);
       detachSharedTickerIfIdle();
     };
-  }, [local]);
+  }, [local, pinned]);
 
   const layerRefs = [farRef, midRef, nearRef] as const;
 
@@ -446,8 +458,8 @@ export function BgField({
         ref={waveRef}
         className="bg-parallax-layer"
         style={{
-          top: -WAVE_H,
-          left: -WAVE_W,
+          top: 0,
+          left: 0,
           right: -WAVE_W,
           bottom: -WAVE_H,
           backgroundImage: tiles.waves,
@@ -460,10 +472,10 @@ export function BgField({
           ref={layerRefs[idx]}
           className="bg-parallax-layer"
           style={{
-            top: -SHAPE_H,
-            left: -48,
-            right: -48,
-            bottom: -SHAPE_H,
+            top: -24,
+            left: -40,
+            right: -40,
+            bottom: -(SHAPE_H + 24),
             backgroundImage: tiles[spec.tier],
             backgroundSize: `${SHAPE_W}px ${SHAPE_H}px`,
           }}

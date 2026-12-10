@@ -232,7 +232,7 @@ export function LeadershipSection() {
             <div
               data-zc-grid-bg
               aria-hidden="true"
-              className="zc-grid-surface pointer-events-none absolute -inset-y-12 inset-x-0 z-0 will-change-transform"
+              className="zc-grid-surface pointer-events-none absolute -inset-y-12 inset-x-0 z-0"
             />
 
             <div className="lg:col-span-5 relative z-10 min-h-[11rem] sm:min-h-[18rem] lg:min-h-[25rem] overflow-hidden border-b-2 lg:border-b-0 lg:border-r-2 border-[#0f0f0e] bg-[#220858]">
@@ -244,7 +244,7 @@ export function LeadershipSection() {
                 width={1024}
                 height={512}
                 alt={Z_COMBINATOR.imageAlt}
-                className="absolute inset-0 size-full object-cover will-change-transform"
+                className="absolute inset-0 size-full object-cover"
               />
             </div>
 
@@ -280,7 +280,7 @@ export function LeadershipSection() {
                 </div>
               </div>
 
-              <div data-zc-glass-float className="will-change-transform">
+              <div data-zc-glass-float>
                 <Glass
                   variant="clear"
                   style={
@@ -348,7 +348,7 @@ export function LeadershipSection() {
             className="relative z-10 grid grid-cols-1 md:grid-cols-2 divide-y divide-[#0f0f0e]/14 md:divide-y-0 md:gap-6 lg:gap-8"
           >
             {OTHER_LEADERSHIP.map((item) => (
-              <div key={item.id} data-lead-card className="py-4 first:pt-1 last:pb-0 md:py-0 will-change-transform">
+              <div key={item.id} data-lead-card className="py-4 first:pt-1 last:pb-0 md:py-0">
                 <Glass
                   id={item.id}
                   variant="clear"
