@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { Glass } from "glisse";
 import { BgField } from "@/components/BgField";
+import { NeuralFieldCanvas } from "@/components/NeuralFieldCanvas";
 import { AP_EXAMS, HONOURS, PYTORCH_RECORD, SAT_RECORD } from "@/data/portfolio";
 import { gsap, SplitText, useGSAP } from "@/lib/motion";
 
@@ -449,6 +450,8 @@ export function RecordSection() {
               <p className="font-serif-body font-light text-[1.08rem] sm:text-[1.24rem] leading-[1.52] text-[#efece4]/90 text-pretty">
                 {PYTORCH_RECORD.desc}
               </p>
+
+              <NeuralFieldCanvas />
             </Glass>
           </div>
 
