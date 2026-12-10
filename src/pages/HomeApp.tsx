@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { inject } from "@vercel/analytics";
 import gsap from "gsap";
-import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Lenis from "lenis";
 import { BgField } from "@/components/BgField";
 import { CalBookingModal } from "@/components/CalBookingModal";
 import { FloatingGlassDock, type ChapterId } from "@/components/FloatingGlassDock";
@@ -15,9 +15,12 @@ import { RecordSection } from "@/sections/RecordSection";
 import { LifeSection } from "@/sections/LifeSection";
 import { FinaleSection } from "@/sections/FinaleSection";
 
-gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+gsap.registerPlugin(ScrollTrigger);
+
+const SMOOTH_EASE = (t: number) => 1 - Math.pow(1 - t, 4);
 
 export function HomeApp() {
+  const lenisRef = useRef<Lenis | null>(null);
   const dockSetterRef = useRef<((id: ChapterId) => void) | null>(null);
   const dockThemeSetterRef = useRef<((dark: boolean) => void) | null>(null);
   const [calOpen, setCalOpen] = useState(false);
@@ -25,8 +28,13 @@ export function HomeApp() {
   const openCalModal = useCallback(() => setCalOpen(true), []);
 
   useEffect(() => {
-    // Lock scroll on body (never documentElement) so Glisse's root MutationObserver stays silent
-    document.body.style.overflow = calOpen ? "hidden" : "";
+    if (calOpen) {
+      lenisRef.current?.stop();
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+      lenisRef.current?.start();
+    }
     return () => {
       document.body.style.overflow = "";
     };
@@ -54,6 +62,26 @@ export function HomeApp() {
 
   useEffect(() => {
     ScrollTrigger.config({ ignoreMobileResize: true });
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let smooth: Lenis | null = null;
+    let tick: ((time: number) => void) | null = null;
+
+    if (!reduced) {
+      // Calibrated damped wheel inertia: slower, calmer editorial pace without touching documentElement classes
+      smooth = new Lenis({
+        lerp: 0.075,
+        wheelMultiplier: 0.68,
+        touchMultiplier: 0.9,
+        smoothWheel: true,
+        syncTouch: false,
+      });
+      lenisRef.current = smooth;
+      smooth.on("scroll", ScrollTrigger.update);
+
+      tick = (time: number) => smooth?.raf(time * 1000);
+      gsap.ticker.add(tick);
+      gsap.ticker.lagSmoothing(0);
+    }
 
     // Track active chapter without re-rendering HomeApp or any of its 7 sections
     const chapterIds: ChapterId[] = ["top", "about", "work", "leadership", "record", "life", "contact"];
@@ -118,16 +146,8 @@ export function HomeApp() {
       const targetEl = document.getElementById(targetId);
       if (targetEl) {
         window.setTimeout(() => {
-          const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-          if (reduced) {
-            targetEl.scrollIntoView({ behavior: "auto" });
-          } else {
-            gsap.to(window, {
-              duration: 0.65,
-              ease: "power3.out",
-              scrollTo: { y: targetEl, offsetY: 12, autoKill: true },
-            });
-          }
+          if (smooth) smooth.scrollTo(targetEl, { offset: targetId === "work" ? 0 : -12, duration: 1.0, easing: SMOOTH_EASE });
+          else targetEl.scrollIntoView({ behavior: "auto" });
         }, 120);
       }
     }
@@ -136,6 +156,9 @@ export function HomeApp() {
       window.removeEventListener("load", refresh);
       triggers.forEach((t) => t.kill());
       themeTriggers.forEach((t) => t.kill());
+      if (tick) gsap.ticker.remove(tick);
+      smooth?.destroy();
+      lenisRef.current = null;
     };
   }, []);
 
@@ -143,16 +166,14 @@ export function HomeApp() {
     const el = document.getElementById(id);
     if (!el) return;
     dockSetterRef.current?.(id);
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
-      el.scrollIntoView({ behavior: "auto", block: "start" });
-    } else {
-      gsap.to(window, {
-        duration: 0.72,
-        ease: "power3.out",
-        overwrite: "auto",
-        scrollTo: { y: id === "top" ? 0 : el, offsetY: id === "top" || id === "work" ? 0 : 12, autoKill: true },
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(id === "top" ? 0 : el, {
+        offset: id === "top" || id === "work" ? 0 : -12,
+        duration: 1.15,
+        easing: SMOOTH_EASE,
       });
+    } else {
+      el.scrollIntoView({ behavior: "auto", block: "start" });
     }
     window.history.replaceState(null, "", id === "top" ? "/" : `#${id}`);
   }, []);
