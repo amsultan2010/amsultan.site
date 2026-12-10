@@ -6,6 +6,7 @@ import Lenis from "lenis";
 import { BgField } from "@/components/BgField";
 import { CalBookingModal } from "@/components/CalBookingModal";
 import { FloatingGlassDock, type ChapterId } from "@/components/FloatingGlassDock";
+import { ForegroundShapes } from "@/components/ForegroundShapes";
 import { LiquidCursor } from "@/components/LiquidCursor";
 import { HeroSection } from "@/sections/HeroSection";
 import { StorySection } from "@/sections/StorySection";
@@ -185,6 +186,7 @@ export function HomeApp() {
       </a>
 
       <BgField />
+      <ForegroundShapes />
       <LiquidCursor />
 
       <main id="content" className="relative z-10">

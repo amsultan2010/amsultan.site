@@ -22,13 +22,13 @@ interface LayerSpec {
 }
 
 const DEPTH_LAYERS: readonly LayerSpec[] = [
-  { tier: "far", speed: 0.2, pointerX: 6, pointerY: 4, velSkew: 0.12 },
-  { tier: "mid", speed: 0.5, pointerX: 15, pointerY: 9, velSkew: 0.28 },
-  { tier: "near", speed: 0.86, pointerX: 28, pointerY: 16, velSkew: 0.48 },
+  { tier: "far", speed: 0.16, pointerX: 8, pointerY: 5, velSkew: 0.18 },
+  { tier: "mid", speed: 0.52, pointerX: 20, pointerY: 12, velSkew: 0.42 },
+  { tier: "near", speed: 0.94, pointerX: 36, pointerY: 20, velSkew: 0.72 },
 ] as const;
 
-const WAVE_SPEED = 0.14;
-const WAVE_DRIFT_PX_PER_SEC = 28;
+const WAVE_SPEED = 0.12;
+const WAVE_DRIFT_PX_PER_SEC = 34;
 
 function mulberry32(seed: number) {
   let a = seed >>> 0;
@@ -83,10 +83,10 @@ function buildDepthShapeSvg(isDark: boolean, tier: DepthTier): string {
   // Distinct scale, shadow depth, opacity, and density per parallax plane
   const config =
     tier === "far"
-      ? { cols: 5, rows: 3, scale: 0.74, off: 2.2, strokeW: 1.35, alphaMin: 0.2, alphaMax: 0.3, gutterBias: 0.15 }
+      ? { cols: 5, rows: 3, scale: 0.72, off: 2.2, strokeW: 1.4, alphaMin: 0.22, alphaMax: 0.34, gutterBias: 0.18 }
       : tier === "mid"
-        ? { cols: 4, rows: 3, scale: 1.02, off: 3.6, strokeW: 1.7, alphaMin: 0.34, alphaMax: 0.48, gutterBias: 0.35 }
-        : { cols: 4, rows: 2, scale: 1.34, off: 5.2, strokeW: 2.0, alphaMin: 0.46, alphaMax: 0.64, gutterBias: 0.62 };
+        ? { cols: 4, rows: 3, scale: 1.12, off: 4.0, strokeW: 1.85, alphaMin: 0.42, alphaMax: 0.58, gutterBias: 0.38 }
+        : { cols: 4, rows: 2, scale: 1.56, off: 6.2, strokeW: 2.25, alphaMin: 0.58, alphaMax: 0.78, gutterBias: 0.68 };
 
   const nodes: string[] = [];
   const total = config.cols * config.rows;

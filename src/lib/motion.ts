@@ -2,6 +2,7 @@ import gsap from "gsap";
 import { CustomEase } from "gsap/CustomEase";
 import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
 import { Draggable } from "gsap/Draggable";
+import { Flip } from "gsap/Flip";
 import { InertiaPlugin } from "gsap/InertiaPlugin";
 import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin";
 import { ScrollToPlugin } from "gsap/ScrollToPlugin";
@@ -23,6 +24,7 @@ export function ensureGsap() {
     CustomEase,
     DrawSVGPlugin,
     Draggable,
+    Flip,
     InertiaPlugin,
     ScrambleTextPlugin,
     ScrollToPlugin,
@@ -46,6 +48,7 @@ export {
   CustomEase,
   DrawSVGPlugin,
   Draggable,
+  Flip,
   InertiaPlugin,
   ScrambleTextPlugin,
   ScrollToPlugin,
