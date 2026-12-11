@@ -241,6 +241,12 @@
   backdrop-filter: none !important;
 }
 
+/* Preemptive Glisse scroll fast path: only Tier-1 SVG refraction drops to GPU blur during active scroll */
+html.is-scrolling .lg-glass[style*="--lg-filter"]:not(.lg-tab-lens) {
+  -webkit-backdrop-filter: blur(var(--lg-blur, 1.25px)) saturate(var(--lg-saturate, 1.85)) !important;
+  backdrop-filter: blur(var(--lg-blur, 1.25px)) saturate(var(--lg-saturate, 1.85)) !important;
+}
+
 /* Mobile anti-cardocalypse: flatten secondary glass cards into open hairline-divided editorial entries */
 @media (max-width: 1023px) {
   .record-flat-mobile.lg-glass {

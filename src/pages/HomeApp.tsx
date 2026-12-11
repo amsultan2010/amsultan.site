@@ -4,7 +4,7 @@ import Lenis from "lenis";
 import { BgField, wakeBgFields } from "@/components/BgField";
 import { CalBookingModal } from "@/components/CalBookingModal";
 import { FloatingGlassDock, type ChapterId } from "@/components/FloatingGlassDock";
-import { ForegroundShapes } from "@/components/ForegroundShapes";
+import { ForegroundShapes, wakeForegroundShapes } from "@/components/ForegroundShapes";
 import { LiquidCursor } from "@/components/LiquidCursor";
 import { gsap, scrollState, ScrollTrigger, useGSAP } from "@/lib/motion";
 import { startMediaPrewarm } from "@/lib/prewarm";
@@ -21,6 +21,7 @@ const SMOOTH_EASE = (t: number) => 1 - Math.pow(1 - t, 4);
 export function HomeApp() {
   const mainRef = useRef<HTMLElement>(null);
   const lenisRef = useRef<Lenis | null>(null);
+  const wakeLenisRef = useRef<(() => void) | null>(null);
   const dockSetterRef = useRef<((id: ChapterId) => void) | null>(null);
   const dockThemeSetterRef = useRef<((dark: boolean) => void) | null>(null);
   const [calOpen, setCalOpen] = useState(false);
@@ -52,15 +53,58 @@ export function HomeApp() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let smooth: Lenis | null = null;
     let tick: ((time: number) => void) | null = null;
+    let lenisTickerOn = false;
+    let idleFrames = 0;
+    let scrollClassTimer = 0;
 
-    const onNativeScroll = () => {
-      if (!smooth) {
-        scrollState.y = window.scrollY || 0;
+    // Preemptive Glisse scroll fast path: drop only Tier-1 SVG displacement to GPU blur during active scroll
+    const markScrolling = () => {
+      if (!document.documentElement.classList.contains("is-scrolling")) {
+        document.documentElement.classList.add("is-scrolling");
+      }
+      window.clearTimeout(scrollClassTimer);
+      scrollClassTimer = window.setTimeout(() => {
+        document.documentElement.classList.remove("is-scrolling");
+      }, 340);
+    };
+
+    const wakeLenis = () => {
+      if (!smooth || !tick) return;
+      idleFrames = 0;
+      if (!lenisTickerOn) {
+        lenisTickerOn = true;
+        gsap.ticker.add(tick, false, true);
       }
     };
 
+    const sleepLenis = () => {
+      if (!lenisTickerOn || !tick) return;
+      lenisTickerOn = false;
+      gsap.ticker.remove(tick);
+    };
+
+    const onScrollIntent = () => {
+      markScrolling();
+      wakeLenis();
+    };
+
+    const onNativeScroll = () => {
+      markScrolling();
+      if (!smooth) {
+        scrollState.y = window.scrollY || 0;
+        wakeBgFields();
+        wakeForegroundShapes();
+      } else {
+        wakeLenis();
+      }
+    };
+
+    window.addEventListener("wheel", onScrollIntent, { passive: true });
+    window.addEventListener("touchmove", onScrollIntent, { passive: true });
+    window.addEventListener("scroll", onNativeScroll, { passive: true });
+
     if (!reduced) {
-      // Calibrated damped wheel inertia synced 1:1 with GSAP ScrollTrigger
+      // Calibrated damped wheel inertia synced 1:1 with GSAP ScrollTrigger, auto-sleeping when idle
       smooth = new Lenis({
         lerp: 0.085,
         wheelMultiplier: 0.72,
@@ -69,26 +113,46 @@ export function HomeApp() {
         syncTouch: false,
       });
       lenisRef.current = smooth;
+      wakeLenisRef.current = wakeLenis;
+
       smooth.on("scroll", (e: { scroll: number; velocity: number }) => {
         scrollState.y = e.scroll;
         scrollState.velocity = e.velocity;
         wakeBgFields();
+        wakeForegroundShapes();
         ScrollTrigger.update();
       });
 
       tick = (time: number) => {
-        smooth?.raf(time * 1000);
-        if (smooth) {
-          scrollState.y = smooth.scroll;
-          scrollState.velocity = smooth.velocity;
+        if (!smooth || document.hidden) {
+          sleepLenis();
+          return;
+        }
+        smooth.raf(time * 1000);
+        scrollState.y = smooth.scroll;
+        scrollState.velocity = smooth.velocity;
+
+        const settled =
+          !smooth.isScrolling &&
+          Math.abs(smooth.velocity) < 0.001 &&
+          Math.abs(smooth.targetScroll - smooth.animatedScroll) < 0.05;
+
+        if (settled) {
+          idleFrames++;
+          if (idleFrames > 12) {
+            scrollState.velocity = 0;
+            sleepLenis();
+          }
+        } else {
+          idleFrames = 0;
         }
       };
-      // Prioritize Lenis at the head of GSAP's ticker so scrollState.y & ScrollTrigger
-      // update BEFORE BgField / ForegroundShapes paint on the exact same frame (zero 1-frame lag).
-      gsap.ticker.add(tick, false, true);
-      gsap.ticker.lagSmoothing(0);
-    } else {
-      window.addEventListener("scroll", onNativeScroll, { passive: true });
+
+      window.addEventListener("keydown", wakeLenis, { passive: true });
+      window.addEventListener("touchstart", wakeLenis, { passive: true });
+      window.addEventListener("resize", wakeLenis, { passive: true });
+      gsap.ticker.lagSmoothing(500, 33);
+      wakeLenis();
     }
 
     // Track active chapter without re-rendering HomeApp or any of its 7 sections
@@ -161,21 +225,33 @@ export function HomeApp() {
       const targetEl = document.getElementById(targetId);
       if (targetEl) {
         window.setTimeout(() => {
-          if (smooth) smooth.scrollTo(targetEl, { offset: targetId === "work" ? 0 : -12, duration: 1.0, easing: SMOOTH_EASE });
-          else targetEl.scrollIntoView({ behavior: "auto" });
+          if (smooth) {
+            wakeLenis();
+            smooth.scrollTo(targetEl, { offset: targetId === "work" ? 0 : -12, duration: 1.0, easing: SMOOTH_EASE });
+          } else {
+            targetEl.scrollIntoView({ behavior: "auto" });
+          }
         }, 120);
       }
     }
 
     return () => {
       window.clearTimeout(refreshTimer);
+      window.clearTimeout(scrollClassTimer);
+      document.documentElement.classList.remove("is-scrolling");
       window.removeEventListener("load", scheduleRefresh);
+      window.removeEventListener("wheel", onScrollIntent);
+      window.removeEventListener("touchmove", onScrollIntent);
       window.removeEventListener("scroll", onNativeScroll);
+      window.removeEventListener("keydown", wakeLenis);
+      window.removeEventListener("touchstart", wakeLenis);
+      window.removeEventListener("resize", wakeLenis);
       triggers.forEach((t) => t.kill());
       themeTriggers.forEach((t) => t.kill());
-      if (tick) gsap.ticker.remove(tick);
+      sleepLenis();
       smooth?.destroy();
       lenisRef.current = null;
+      wakeLenisRef.current = null;
     };
   }, []);
 
@@ -192,6 +268,7 @@ export function HomeApp() {
     if (!el) return;
     dockSetterRef.current?.(id);
     if (lenisRef.current) {
+      wakeLenisRef.current?.();
       lenisRef.current.scrollTo(id === "top" ? 0 : el, {
         offset: id === "top" || id === "work" ? 0 : -12,
         duration: 1.15,
