@@ -260,10 +260,45 @@
   will-change: auto !important;
 }
 
+/* Zero-observer pure-CSS frosted Liquid Glass for static cards & pills */
+.crystal-glass {
+  position: relative;
+  background: var(--cg-bg, rgb(14 14 18 / 0.2));
+  -webkit-backdrop-filter: blur(var(--cg-blur, 1.5px)) saturate(var(--cg-saturate, 1.85));
+  backdrop-filter: blur(var(--cg-blur, 1.5px)) saturate(var(--cg-saturate, 1.85));
+  border: 1px solid var(--cg-edge, rgb(255 255 255 / 0.22));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    inset 0 -1px 0 rgb(255 255 255 / 0.06),
+    0 8px 24px rgb(0 0 0 / 0.14);
+}
+
+.crystal-glass[data-tone="light"] {
+  background: var(--cg-bg, rgb(255 255 255 / 0.18));
+  border-color: var(--cg-edge, rgb(255 255 255 / 0.48));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.62),
+    inset 0 -1px 0 rgb(15 15 14 / 0.06),
+    0 8px 24px rgb(15 15 14 / 0.06);
+}
+
+.crystal-glass[data-interactive="true"] {
+  transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .crystal-glass[data-interactive="true"]:hover {
+    background: var(--cg-bg-active, rgb(14 14 18 / 0.36));
+    border-color: rgb(255 255 255 / 0.34);
+  }
+}
+
 /* Mobile anti-cardocalypse: flatten secondary leadership glass cards into open hairline-divided entries */
 @media (max-width: 767px) {
-  .lead-flat-mobile.lg-glass {
+  .lead-flat-mobile.lg-glass,
+  .lead-flat-mobile.crystal-glass {
     background: transparent !important;
+    border-color: transparent !important;
     box-shadow: none !important;
     border-radius: 0 !important;
     -webkit-backdrop-filter: none !important;

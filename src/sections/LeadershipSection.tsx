@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { Glass } from "glisse";
+import { CrystalGlass } from "@/components/CrystalGlass";
 import { ArrowUpRightIcon } from "@/components/Icons";
 import { KineticCopy } from "@/components/KineticNumber";
 import { OTHER_LEADERSHIP, Z_COMBINATOR } from "@/data/portfolio";
@@ -349,16 +350,15 @@ export function LeadershipSection() {
           >
             {OTHER_LEADERSHIP.map((item) => (
               <div key={item.id} data-lead-card className="py-4 first:pt-1 last:pb-0 md:py-0">
-                <Glass
+                <CrystalGlass
                   id={item.id}
-                  variant="clear"
+                  tone="light"
                   style={
                     {
                       borderRadius: 24,
-                      "--lg-glass-clear": "rgb(255 255 255 / 0.16)",
-                      "--lg-blur": "1.25px",
-                      "--lg-saturate": 1.85,
-                      "--lg-rim-shine": 1,
+                      "--cg-bg": "rgb(255 255 255 / 0.22)",
+                      "--cg-blur": "1.5px",
+                      "--cg-saturate": 1.85,
                     } as React.CSSProperties
                   }
                   className="lead-flat-mobile h-full p-0 md:p-8 flex flex-col gap-2.5 md:gap-4"
@@ -382,7 +382,7 @@ export function LeadershipSection() {
                       </li>
                     ))}
                   </ul>
-                </Glass>
+                </CrystalGlass>
               </div>
             ))}
           </div>

@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { Glass } from "glisse";
+import { CrystalGlass } from "@/components/CrystalGlass";
 import { BgField } from "@/components/BgField";
 import { ArrowUpRightIcon } from "@/components/Icons";
 import { KineticCopy } from "@/components/KineticNumber";
@@ -327,16 +327,14 @@ export function WorkCinemaSection() {
                         className="relative mx-2.5 sm:mx-5 mb-2.5 sm:mb-5 z-10 flex flex-col gap-2.5 sm:gap-3"
                       >
                         <div className="flex items-center justify-between gap-2.5 sm:gap-3">
-                          <Glass
-                            variant="clear"
+                          <CrystalGlass
                             style={
                               {
                                 borderRadius: 20,
                                 padding: "10px 16px 10px 12px",
-                                "--lg-glass-clear": "rgb(14 14 18 / 0.18)",
-                                "--lg-blur": "1.25px",
-                                "--lg-saturate": 1.9,
-                                "--lg-rim-shine": 1,
+                                "--cg-bg": "rgb(14 14 18 / 0.22)",
+                                "--cg-blur": "1.5px",
+                                "--cg-saturate": 1.9,
                               } as React.CSSProperties
                             }
                             className="flex items-center gap-2.5 sm:gap-3.5 min-w-0 max-w-full"
@@ -365,7 +363,7 @@ export function WorkCinemaSection() {
                                 {item.role}
                               </p>
                             </div>
-                          </Glass>
+                          </CrystalGlass>
 
                           <a
                             href={item.href}
@@ -374,18 +372,16 @@ export function WorkCinemaSection() {
                             aria-label={`visit ${item.name}`}
                             className="group/btn shrink-0 rounded-full outline-none transition-transform duration-150 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0d0d10]"
                           >
-                            <Glass
-                              variant="clear"
+                            <CrystalGlass
                               interactive
                               style={
                                 {
                                   borderRadius: 999,
                                   padding: "11px 20px",
-                                  "--lg-glass-clear": "rgb(14 14 18 / 0.24)",
-                                  "--lg-glass-clear-active": "rgb(14 14 18 / 0.38)",
-                                  "--lg-blur": "1.25px",
-                                  "--lg-saturate": 1.9,
-                                  "--lg-rim-shine": 1,
+                                  "--cg-bg": "rgb(14 14 18 / 0.26)",
+                                  "--cg-bg-active": "rgb(14 14 18 / 0.40)",
+                                  "--cg-blur": "1.5px",
+                                  "--cg-saturate": 1.9,
                                 } as React.CSSProperties
                               }
                               className="inline-flex items-center gap-2 font-sans-display font-semibold text-[1rem] sm:text-[1.06rem] text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.55)]"
@@ -394,21 +390,19 @@ export function WorkCinemaSection() {
                               <span className="size-4 inline-flex items-center justify-center transition-transform duration-150 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5">
                                 <ArrowUpRightIcon />
                               </span>
-                            </Glass>
+                            </CrystalGlass>
                           </a>
                         </div>
 
                         <div className="w-full sm:max-w-[46rem]">
-                          <Glass
-                            variant="clear"
+                          <CrystalGlass
                             style={
                               {
                                 borderRadius: 20,
                                 padding: "clamp(0.85rem, 1.6vw, 1.1rem) clamp(1.05rem, 2vw, 1.4rem)",
-                                "--lg-glass-clear": "rgb(14 14 18 / 0.20)",
-                                "--lg-blur": "2px",
-                                "--lg-saturate": 1.85,
-                                "--lg-rim-shine": 1,
+                                "--cg-bg": "rgb(14 14 18 / 0.22)",
+                                "--cg-blur": "2px",
+                                "--cg-saturate": 1.85,
                               } as React.CSSProperties
                             }
                           >
@@ -425,7 +419,7 @@ export function WorkCinemaSection() {
                                 </li>
                               ))}
                             </ul>
-                          </Glass>
+                          </CrystalGlass>
                         </div>
                       </div>
                     </article>
