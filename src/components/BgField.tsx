@@ -78,13 +78,13 @@ function buildDepthShapeSvg(isDark: boolean, tier: DepthTier): string {
   const types = ["ring", "square", "rect", "triangle", "line", "pill", "dot", "cross"] as const;
   const fill = isDark ? "#0a0a0c" : "#efece4";
 
-  // Distinct scale, shadow depth, opacity, and density per parallax plane (~26 shapes/tile)
+  // Distinct scale, shadow depth, opacity, and density per parallax plane (18 shapes/tile)
   const config =
     tier === "far"
-      ? { cols: 4, rows: 3, scale: 0.72, off: 2.2, strokeW: 1.4, alphaMin: 0.22, alphaMax: 0.34, gutterBias: 0.18 }
+      ? { cols: 4, rows: 2, scale: 0.72, off: 2.2, strokeW: 1.4, alphaMin: 0.22, alphaMax: 0.34, gutterBias: 0.18 }
       : tier === "mid"
-        ? { cols: 4, rows: 2, scale: 1.12, off: 4.0, strokeW: 1.85, alphaMin: 0.42, alphaMax: 0.58, gutterBias: 0.38 }
-        : { cols: 3, rows: 2, scale: 1.56, off: 6.2, strokeW: 2.25, alphaMin: 0.58, alphaMax: 0.78, gutterBias: 0.68 };
+        ? { cols: 3, rows: 2, scale: 1.12, off: 4.0, strokeW: 1.85, alphaMin: 0.42, alphaMax: 0.58, gutterBias: 0.38 }
+        : { cols: 2, rows: 2, scale: 1.56, off: 6.2, strokeW: 2.25, alphaMin: 0.58, alphaMax: 0.78, gutterBias: 0.68 };
 
   const nodes: string[] = [];
   const total = config.cols * config.rows;
