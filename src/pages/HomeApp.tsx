@@ -44,31 +44,53 @@ export function HomeApp() {
   useEffect(() => {
     inject({ mode: import.meta.env.DEV ? "development" : "production" });
 
-    // Hibernate GPU compositor surfaces (backdrop-filter, glass rims, will-change)
-    // for chapters >380px outside the viewport — zero visual change, huge VRAM savings.
+    // Hibernate GPU compositor surfaces & Chromium tile caches for chapters >240px
+    // outside the viewport using height-locked content-visibility: hidden.
+    // Exact height is locked before hiding so ScrollTrigger offsets never shift.
     let chapterObs: IntersectionObserver | null = null;
     const chapters = [...document.querySelectorAll<HTMLElement>("main [data-chapter]")];
+    const wakeChapter = (el: HTMLElement) => {
+      if (el.dataset.offscreen) {
+        delete el.dataset.offscreen;
+        el.style.containIntrinsicBlockSize = "";
+      }
+    };
+    const sleepChapter = (el: HTMLElement) => {
+      if (el.dataset.offscreen === "true") return;
+      const h = Math.round(el.getBoundingClientRect().height);
+      if (h > 0) {
+        el.style.containIntrinsicBlockSize = `${h}px`;
+        el.dataset.offscreen = "true";
+      }
+    };
+    const onResizeWake = () => {
+      for (const ch of chapters) wakeChapter(ch);
+    };
+
     if (typeof IntersectionObserver !== "undefined" && chapters.length) {
       chapterObs = new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {
             const el = entry.target as HTMLElement;
             if (entry.isIntersecting) {
-              delete el.dataset.offscreen;
+              wakeChapter(el);
             } else {
-              el.dataset.offscreen = "true";
+              sleepChapter(el);
             }
           }
         },
-        { rootMargin: "380px 0px" },
+        { rootMargin: "240px 0px" },
       );
       for (const ch of chapters) chapterObs.observe(ch);
+      window.addEventListener("resize", onResizeWake, { passive: true });
     }
 
     // Progressively decode images right before they enter the viewport
     const stopPrewarm = startMediaPrewarm();
     return () => {
       chapterObs?.disconnect();
+      window.removeEventListener("resize", onResizeWake);
+      for (const ch of chapters) wakeChapter(ch);
       stopPrewarm();
     };
   }, []);
@@ -277,6 +299,10 @@ export function HomeApp() {
   const scrollToChapter = useCallback((id: ChapterId) => {
     const el = document.getElementById(id);
     if (!el) return;
+    if (el.dataset.offscreen) {
+      delete el.dataset.offscreen;
+      el.style.containIntrinsicBlockSize = "";
+    }
     dockSetterRef.current?.(id);
     if (lenisRef.current) {
       wakeLenisRef.current?.();
