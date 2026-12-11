@@ -31,7 +31,7 @@ export function startMediaPrewarm(): () => void {
         }
       }
     },
-    { rootMargin: "900px 0px" },
+    { rootMargin: "260px 0px" },
   );
 
   for (const img of imgs) obs.observe(img);
