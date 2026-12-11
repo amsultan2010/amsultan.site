@@ -4,13 +4,6 @@ import { ArrowUpRightIcon } from "@/components/Icons";
 import { ARCADE_GAMES, GAMES_PLAYED, PLACES, VISITS } from "@/data/portfolio";
 import { Draggable, Flip, gsap, ScrollTrigger, SplitText, useGSAP } from "@/lib/motion";
 
-const DESK_REST_POSITIONS = [
-  { left: "4%", top: "6%", rot: -5.5 },
-  { left: "42%", top: "4%", rot: 3.8 },
-  { left: "14%", top: "44%", rot: 4.4 },
-  { left: "50%", top: "42%", rot: -4.2 },
-] as const;
-
 const SPREAD_TILTS = [-1.1, 0.9, 0.85, -1.0] as const;
 
 export function LifeSection() {
@@ -18,9 +11,7 @@ export function LifeSection() {
   const placesHostRef = useRef<HTMLDivElement>(null);
   const arcadeReelRef = useRef<HTMLDivElement>(null);
   const flipStateRef = useRef<Flip.FlipState | null>(null);
-  const deskDraggablesRef = useRef<Draggable[]>([]);
 
-  const [placesMode, setPlacesMode] = useState<"spread" | "desk">("spread");
   const [focusedPlace, setFocusedPlace] = useState<string | null>(null);
 
   const capturePlacesFlip = useCallback(() => {
@@ -33,46 +24,13 @@ export function LifeSection() {
     }
   }, []);
 
-  const switchPlacesMode = useCallback(
-    (nextMode: "spread" | "desk") => {
-      if (nextMode === placesMode) return;
-      // Clear any active desk draggables & inline x/y before capturing Flip state
-      deskDraggablesRef.current.forEach((d) => d.kill());
-      deskDraggablesRef.current = [];
-      capturePlacesFlip();
-      if (nextMode === "desk") setFocusedPlace(null);
-      setPlacesMode(nextMode);
-    },
-    [placesMode, capturePlacesFlip],
-  );
-
   const togglePlaceFocus = useCallback(
     (name: string) => {
-      if (placesMode !== "spread") return;
       capturePlacesFlip();
       setFocusedPlace((curr) => (curr === name ? null : name));
     },
-    [placesMode, capturePlacesFlip],
+    [capturePlacesFlip],
   );
-
-  const tidyDesk = useCallback(() => {
-    const host = placesHostRef.current;
-    if (!host) return;
-    const cards = host.querySelectorAll<HTMLElement>("[data-place-card]");
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    cards.forEach((card, idx) => {
-      const rest = DESK_REST_POSITIONS[idx % DESK_REST_POSITIONS.length];
-      gsap.to(card, {
-        x: 0,
-        y: 0,
-        rotation: rest.rot,
-        zIndex: idx + 1,
-        duration: reduced ? 0 : 0.56,
-        ease: "editorial",
-        overwrite: "auto",
-      });
-    });
-  }, []);
 
   // Close Flip spotlight on Escape
   useEffect(() => {
@@ -87,24 +45,8 @@ export function LifeSection() {
     return () => window.removeEventListener("keydown", onKey);
   }, [focusedPlace, capturePlacesFlip]);
 
-  // Execute GSAP Flip right after React commits mode/spotlight changes
+  // Execute GSAP Flip right after React commits spotlight changes
   useLayoutEffect(() => {
-    const host = placesHostRef.current;
-    if (!host) return;
-    const cards = [...host.querySelectorAll<HTMLElement>("[data-place-card]")];
-
-    if (placesMode === "spread") {
-      // Clear any desk inline drag transforms cleanly before Flip animates
-      cards.forEach((card) => {
-        gsap.set(card, { clearProps: "transform,zIndex" });
-      });
-    } else {
-      cards.forEach((card, idx) => {
-        const rest = DESK_REST_POSITIONS[idx % DESK_REST_POSITIONS.length];
-        gsap.set(card, { x: 0, y: 0, rotation: rest.rot, zIndex: idx + 1 });
-      });
-    }
-
     const prevState = flipStateRef.current;
     if (prevState) {
       flipStateRef.current = null;
@@ -119,34 +61,7 @@ export function LifeSection() {
         },
       });
     }
-
-    // Attach GSAP Draggable + Inertia physics in "desk" mode
-    deskDraggablesRef.current.forEach((d) => d.kill());
-    deskDraggablesRef.current = [];
-
-    if (placesMode === "desk" && cards.length) {
-      const clampTilt = gsap.utils.clamp(-14, 14);
-      const created = Draggable.create(cards, {
-        type: "x,y",
-        bounds: host,
-        inertia: true,
-        edgeResistance: 0.72,
-        zIndexBoost: true,
-        cursor: "grab",
-        activeCursor: "grabbing",
-        onDrag: function () {
-          const rot = clampTilt(this.deltaX * 0.45);
-          gsap.to(this.target, { rotation: `+=${rot * 0.15}`, duration: 0.18, overwrite: "auto" });
-        },
-      });
-      deskDraggablesRef.current = created;
-    }
-
-    return () => {
-      deskDraggablesRef.current.forEach((d) => d.kill());
-      deskDraggablesRef.current = [];
-    };
-  }, [placesMode, focusedPlace]);
+  }, [focusedPlace]);
 
   useGSAP(
     () => {
@@ -506,91 +421,32 @@ export function LifeSection() {
         </div>
 
         <div className="flex flex-col gap-7 sm:gap-11">
-          {/* Band 1: Unified Places (Flip spotlight + Draggable desk) & Visits Spread */}
+          {/* Band 1: Unified Places (Flip spotlight) & Visits Spread */}
           <div data-life-band1 className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-6 items-stretch">
-            {/* Left 8 cols: Where I've Lived — interactive Flip spread & Draggable photo desk */}
+            {/* Left 8 cols: Where I've Lived — interactive Flip spread */}
             <div data-life-places-col className="lg:col-span-8 flex flex-col gap-3.5 sm:gap-4">
-              <div className="flex flex-wrap items-center justify-between gap-2.5">
-                <h3 data-life-sub className="font-sans-display font-semibold text-[1.24rem] sm:text-[1.55rem] tracking-[-0.025em] text-[#0f0f0e]">
-                  where i&apos;ve lived
-                </h3>
+              <h3 data-life-sub className="font-sans-display font-semibold text-[1.24rem] sm:text-[1.55rem] tracking-[-0.025em] text-[#0f0f0e]">
+                where i&apos;ve lived
+              </h3>
 
-                <div className="flex items-center gap-2">
-                  {placesMode === "desk" && (
-                    <button
-                      type="button"
-                      onClick={tidyDesk}
-                      className="rounded-full border border-[#0f0f0e]/20 bg-white/60 px-3 py-1 font-sans-display text-[0.84rem] font-medium text-[#0f0f0e] hover:bg-white active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f0f0e]"
-                    >
-                      tidy
-                    </button>
-                  )}
-
-                  {/* Connected segmented toggle: spread (click to Flip expand) vs desk (grab & fling) */}
-                  <div
-                    role="group"
-                    aria-label="places layout mode"
-                    className="hidden sm:inline-flex items-center rounded-full border border-[#0f0f0e]/18 bg-[#e4dfd3]/75 p-0.5"
-                  >
-                    <button
-                      type="button"
-                      aria-pressed={placesMode === "spread"}
-                      onClick={() => switchPlacesMode("spread")}
-                      className={`rounded-full px-3 py-1 font-sans-display text-[0.84rem] font-medium transition-[background-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f0f0e] ${
-                        placesMode === "spread"
-                          ? "bg-[#0f0f0e] text-[#efece4]"
-                          : "text-[#0f0f0e]/70 hover:text-[#0f0f0e]"
-                      }`}
-                    >
-                      spread
-                    </button>
-                    <button
-                      type="button"
-                      aria-pressed={placesMode === "desk"}
-                      onClick={() => switchPlacesMode("desk")}
-                      className={`rounded-full px-3 py-1 font-sans-display text-[0.84rem] font-medium transition-[background-color,color,transform] duration-150 active:scale-[0.97] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f0f0e] ${
-                        placesMode === "desk"
-                          ? "bg-[#0f0f0e] text-[#efece4]"
-                          : "text-[#0f0f0e]/70 hover:text-[#0f0f0e]"
-                      }`}
-                    >
-                      desk
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div
-                ref={placesHostRef}
-                className={
-                  placesMode === "desk"
-                    ? "relative flex-1 min-h-[25rem] sm:min-h-[30rem] rounded-[26px] border border-dashed border-[#0f0f0e]/24 bg-[#e4dfd3]/45 overflow-hidden select-none"
-                    : "flex-1 flex flex-col"
-                }
-              >
+              <div ref={placesHostRef} className="flex-1 flex flex-col">
                 <ol
                   className={
-                    placesMode === "desk"
-                      ? "relative size-full min-h-[25rem] sm:min-h-[30rem]"
-                      : focusedPlace
-                        ? "grid grid-cols-3 gap-3 sm:gap-4 flex-1"
-                        : "grid grid-cols-2 gap-3 sm:gap-4 flex-1"
+                    focusedPlace
+                      ? "grid grid-cols-3 gap-3 sm:gap-4 flex-1"
+                      : "grid grid-cols-2 gap-3 sm:gap-4 flex-1"
                   }
                 >
                   {orderedPlaces.map((place) => {
                     const origIdx = PLACES.findIndex((p) => p.name === place.name);
-                    const isFocused = placesMode === "spread" && focusedPlace === place.name;
-                    const rest = DESK_REST_POSITIONS[origIdx % DESK_REST_POSITIONS.length];
+                    const isFocused = focusedPlace === place.name;
                     const tilt = SPREAD_TILTS[origIdx % SPREAD_TILTS.length];
 
-                    const cardLayoutClass =
-                      placesMode === "desk"
-                        ? "absolute w-[44%] sm:w-[44%] aspect-[16/10] rounded-[22px] border-2 border-[#0f0f0e] shadow-[0.35rem_0.35rem_0_#0f0f0e]"
-                        : isFocused
-                          ? "col-span-3 aspect-[16/8.2] sm:aspect-[16/7.4] rounded-[24px] sm:rounded-[26px] border-2 border-[#0f0f0e] shadow-[0_18px_40px_rgba(15,15,14,0.18)]"
-                          : focusedPlace
-                            ? "col-span-1 aspect-[4/3.6] sm:aspect-[16/10] rounded-[20px] sm:rounded-[22px] border border-[#0f0f0e]/18 shadow-[0_10px_24px_rgba(15,15,14,0.1)]"
-                            : "aspect-[4/3.6] sm:aspect-[16/10] rounded-[22px] sm:rounded-[26px] border border-[#0f0f0e]/18 shadow-[0_10px_24px_rgba(15,15,14,0.1)]";
+                    const cardLayoutClass = isFocused
+                      ? "col-span-3 aspect-[16/8.2] sm:aspect-[16/7.4] rounded-[24px] sm:rounded-[26px] border-2 border-[#0f0f0e] shadow-[0_18px_40px_rgba(15,15,14,0.18)]"
+                      : focusedPlace
+                        ? "col-span-1 aspect-[4/3.6] sm:aspect-[16/10] rounded-[20px] sm:rounded-[22px] border border-[#0f0f0e]/18 shadow-[0_10px_24px_rgba(15,15,14,0.1)]"
+                        : "aspect-[4/3.6] sm:aspect-[16/10] rounded-[22px] sm:rounded-[26px] border border-[#0f0f0e]/18 shadow-[0_10px_24px_rgba(15,15,14,0.1)]";
 
                     return (
                       <li
@@ -598,67 +454,22 @@ export function LifeSection() {
                         data-place-card
                         data-flip-id={`place-${place.name}`}
                         style={
-                          placesMode === "desk"
-                            ? { left: rest.left, top: rest.top }
-                            : !focusedPlace
-                              ? ({ "--spread-tilt": `${tilt}deg` } as React.CSSProperties)
-                              : undefined
+                          !focusedPlace
+                            ? ({ "--spread-tilt": `${tilt}deg` } as React.CSSProperties)
+                            : undefined
                         }
                         className={`glass-card-isolate group relative overflow-hidden bg-[#121215] ${cardLayoutClass} ${
-                          placesMode === "spread" && !focusedPlace ? "place-spread-card" : ""
+                          !focusedPlace ? "place-spread-card" : ""
                         }`}
                       >
-                        {placesMode === "spread" ? (
-                          <button
-                            type="button"
-                            onClick={() => togglePlaceFocus(place.name)}
-                            aria-expanded={isFocused}
-                            aria-label={isFocused ? `collapse ${place.name}` : `expand ${place.name}`}
-                            className="block relative size-full text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f0f0e] focus-visible:ring-inset"
-                          >
-                            <div data-life-parallax className="absolute inset-0">
-                              <img
-                                loading="lazy"
-                                decoding="async"
-                                src={place.image}
-                                width={place.width}
-                                height={place.height}
-                                alt={place.alt}
-                                className="size-full object-cover"
-                              />
-                            </div>
-                            <div
-                              aria-hidden="true"
-                              className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/44 via-black/14 to-transparent"
-                            />
-                            <div data-theme="dark" className="absolute inset-x-2.5 bottom-2.5 sm:inset-x-3 sm:bottom-3">
-                              <Glass
-                                variant="clear"
-                                style={
-                                  {
-                                    borderRadius: 16,
-                                    "--lg-glass-clear": "rgb(14 14 18 / 0.18)",
-                                    "--lg-blur": "1.25px",
-                                    "--lg-saturate": 1.9,
-                                    "--lg-rim-shine": 1,
-                                  } as React.CSSProperties
-                                }
-                                className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-2 px-3 py-2 sm:px-4 sm:py-2.5"
-                              >
-                                <span className="font-sans-display font-semibold text-[0.94rem] sm:text-[1.12rem] leading-tight text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.65)] truncate">
-                                  {place.name}
-                                </span>
-                                <span
-                                  data-place-years={place.years}
-                                  className="font-serif-body text-[0.82rem] sm:text-[0.98rem] tabular-nums-strict text-white/92 [text-shadow:0_1px_6px_rgba(0,0,0,0.65)] shrink-0"
-                                >
-                                  {place.years}
-                                </span>
-                              </Glass>
-                            </div>
-                          </button>
-                        ) : (
-                          <div className="relative size-full">
+                        <button
+                          type="button"
+                          onClick={() => togglePlaceFocus(place.name)}
+                          aria-expanded={isFocused}
+                          aria-label={isFocused ? `collapse ${place.name}` : `expand ${place.name}`}
+                          className="block relative size-full text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f0f0e] focus-visible:ring-inset"
+                        >
+                          <div data-life-parallax className="absolute inset-0">
                             <img
                               loading="lazy"
                               decoding="async"
@@ -666,37 +477,39 @@ export function LifeSection() {
                               width={place.width}
                               height={place.height}
                               alt={place.alt}
-                              draggable={false}
-                              className="absolute inset-0 size-full object-cover pointer-events-none"
+                              className="size-full object-cover"
                             />
-                            <div
-                              aria-hidden="true"
-                              className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/44 via-black/14 to-transparent"
-                            />
-                            <div data-theme="dark" className="pointer-events-none absolute inset-x-2.5 bottom-2.5 sm:inset-x-3 sm:bottom-3">
-                              <Glass
-                                variant="clear"
-                                style={
-                                  {
-                                    borderRadius: 14,
-                                    "--lg-glass-clear": "rgb(14 14 18 / 0.22)",
-                                    "--lg-blur": "1.25px",
-                                    "--lg-saturate": 1.9,
-                                    "--lg-rim-shine": 1,
-                                  } as React.CSSProperties
-                                }
-                                className="flex items-baseline justify-between gap-2 px-3 py-2"
-                              >
-                                <span className="font-sans-display font-semibold text-[0.92rem] sm:text-[1.04rem] leading-tight text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.65)] truncate">
-                                  {place.name}
-                                </span>
-                                <span className="font-serif-body text-[0.8rem] sm:text-[0.9rem] tabular-nums-strict text-white/92 shrink-0">
-                                  {place.years}
-                                </span>
-                              </Glass>
-                            </div>
                           </div>
-                        )}
+                          <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/44 via-black/14 to-transparent"
+                          />
+                          <div data-theme="dark" className="absolute inset-x-2.5 bottom-2.5 sm:inset-x-3 sm:bottom-3">
+                            <Glass
+                              variant="clear"
+                              style={
+                                {
+                                  borderRadius: 16,
+                                  "--lg-glass-clear": "rgb(14 14 18 / 0.18)",
+                                  "--lg-blur": "1.25px",
+                                  "--lg-saturate": 1.9,
+                                  "--lg-rim-shine": 1,
+                                } as React.CSSProperties
+                              }
+                              className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-2 px-3 py-2 sm:px-4 sm:py-2.5"
+                            >
+                              <span className="font-sans-display font-semibold text-[0.94rem] sm:text-[1.12rem] leading-tight text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.65)] truncate">
+                                {place.name}
+                              </span>
+                              <span
+                                data-place-years={place.years}
+                                className="font-serif-body text-[0.82rem] sm:text-[0.98rem] tabular-nums-strict text-white/92 [text-shadow:0_1px_6px_rgba(0,0,0,0.65)] shrink-0"
+                              >
+                                {place.years}
+                              </span>
+                            </Glass>
+                          </div>
+                        </button>
                       </li>
                     );
                   })}
