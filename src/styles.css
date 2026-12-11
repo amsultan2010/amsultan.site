@@ -213,22 +213,13 @@
   top: max(0.75rem, env(safe-area-inset-top));
 }
 
-/* Ambient viewport-fixed geometric wave backdrop (multi-layer GPU parallax) */
+/* Ambient viewport-fixed geometric wave backdrop (single idle-sleeping canvas) */
 .bg-field {
   position: fixed;
   inset: 0;
   width: 100vw;
   height: 100vh;
   z-index: 0;
-  pointer-events: none;
-  transform: translate3d(0, 0, 0);
-}
-
-.bg-parallax-layer {
-  position: absolute;
-  background-repeat: repeat;
-  will-change: transform;
-  transform: translate3d(0, 0, 0);
   pointer-events: none;
 }
 

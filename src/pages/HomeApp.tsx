@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { inject } from "@vercel/analytics";
 import Lenis from "lenis";
-import { BgField, prewarmBgTiles } from "@/components/BgField";
+import { BgField, wakeBgFields } from "@/components/BgField";
 import { CalBookingModal } from "@/components/CalBookingModal";
 import { FloatingGlassDock, type ChapterId } from "@/components/FloatingGlassDock";
 import { ForegroundShapes } from "@/components/ForegroundShapes";
@@ -43,9 +43,7 @@ export function HomeApp() {
   useEffect(() => {
     inject({ mode: import.meta.env.DEV ? "development" : "production" });
 
-    // Pre-decode both light & dark BgField PNG blobs and all below-the-fold images/posters
-    // during idle slices so the first scroll pass is just as smooth as subsequent passes.
-    prewarmBgTiles();
+    // Progressively decode images right before they enter the viewport
     return startMediaPrewarm();
   }, []);
 
@@ -74,6 +72,7 @@ export function HomeApp() {
       smooth.on("scroll", (e: { scroll: number; velocity: number }) => {
         scrollState.y = e.scroll;
         scrollState.velocity = e.velocity;
+        wakeBgFields();
         ScrollTrigger.update();
       });
 
