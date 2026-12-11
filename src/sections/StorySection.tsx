@@ -2,29 +2,29 @@ import { Fragment, useRef } from "react";
 import { KineticCopy } from "@/components/KineticNumber";
 import { STORY_FACTS } from "@/data/portfolio";
 import { animateKineticNumbers } from "@/lib/kinetic";
-import { gsap, SplitText, useGSAP } from "@/lib/motion";
+import { gsap, useGSAP } from "@/lib/motion";
 
 interface TokenSegment {
   kind: "text" | "strong" | "ml" | "link" | "school";
   text: string;
   href?: string;
   icon?: string;
+  punct?: string;
 }
 
 const MANIFESTO_SEGMENTS: TokenSegment[] = [
   { kind: "strong", text: "working towards a career in " },
   { kind: "ml", text: "machine learning." },
   { kind: "text", text: " interned at " },
-  { kind: "link", text: "cycls", href: "https://cycls.com", icon: "/images/projects/cycls-icon.png" },
-  { kind: "text", text: ", after a summer at " },
-  { kind: "link", text: "fschoolai", href: "https://fschoolai.com", icon: "/images/projects/fschoolai-icon.png" },
-  { kind: "text", text: ". i founded and run " },
-  { kind: "link", text: "z combinator", href: "https://www.zcombinator.club", icon: "/images/projects/zcombinator-icon.png" },
-  { kind: "text", text: ". i built " },
-  { kind: "link", text: "crosscode", href: "https://getcrosscode.dev", icon: "/images/projects/crosscode-icon.png" },
-  { kind: "text", text: ". currently in my junior year of high school at " },
-  { kind: "school", text: "ais-r", icon: "/images/logosicons/aisr.png" },
-  { kind: "text", text: "." },
+  { kind: "link", text: "cycls", href: "https://cycls.com", icon: "/images/projects/cycls-icon.png", punct: "," },
+  { kind: "text", text: " after a summer at " },
+  { kind: "link", text: "fschoolai", href: "https://fschoolai.com", icon: "/images/projects/fschoolai-icon.png", punct: "." },
+  { kind: "text", text: " i founded and run " },
+  { kind: "link", text: "z combinator", href: "https://www.zcombinator.club", icon: "/images/projects/zcombinator-icon.png", punct: "." },
+  { kind: "text", text: " i built " },
+  { kind: "link", text: "crosscode", href: "https://getcrosscode.dev", icon: "/images/projects/crosscode-icon.png", punct: "." },
+  { kind: "text", text: " currently in my junior year of high school at " },
+  { kind: "school", text: "ais-r", icon: "/images/logosicons/aisr.png", punct: "." },
 ];
 
 function renderWordTokens(text: string, strong: boolean) {
@@ -74,7 +74,6 @@ export function StorySection() {
           const focalCol = root.querySelector<HTMLElement>("[data-story-focal-col]");
           const proofItems = root.querySelectorAll<HTMLElement>("[data-story-proof]");
           const focal = root.querySelector<HTMLElement>("[data-story-focal]");
-          let focalSplit: SplitText | null = null;
 
           // 1. Scrubbed reading spotlight + DrawSVG ink trace under "machine learning."
           if (manifesto && tokens.length) {
@@ -165,15 +164,18 @@ export function StorySection() {
           }
 
           if (focal) {
-            focalSplit = SplitText.create(focal, { type: "lines", mask: "lines" });
-            gsap.from(focalSplit.lines, {
-              yPercent: 108,
-              opacity: 0,
-              duration: 0.72,
-              stagger: 0.08,
-              ease: "editorial",
-              scrollTrigger: { trigger: focal, start: "top 88%", once: true },
-            });
+            gsap.fromTo(
+              focal,
+              { y: 20, opacity: 0 },
+              {
+                y: 0,
+                opacity: 1,
+                duration: 0.72,
+                ease: "editorial",
+                clearProps: "transform",
+                scrollTrigger: { trigger: focal, start: "top 88%", once: true },
+              },
+            );
           }
 
           // 4. Opposing magazine-spread parallax across the two editorial columns on desktop
@@ -211,8 +213,6 @@ export function StorySection() {
           }
 
           animateKineticNumbers(root, { duration: 1.05, stagger: 0.08 });
-
-          return () => focalSplit?.revert();
         },
       );
     },
@@ -267,25 +267,38 @@ export function StorySection() {
               }
               if (seg.kind === "link" && seg.href) {
                 return (
-                  <a
-                    key={i}
-                    data-manifesto-token
-                    data-manifesto-chip
-                    href={seg.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="bio-inline"
-                  >
-                    {seg.icon && <img src={seg.icon} alt="" width={64} height={64} />}
-                    {seg.text}
-                  </a>
+                  <span key={i} className="whitespace-nowrap">
+                    <a
+                      data-manifesto-token
+                      data-manifesto-chip
+                      href={seg.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="bio-inline"
+                    >
+                      {seg.icon && <img src={seg.icon} alt="" width={64} height={64} />}
+                      {seg.text}
+                    </a>
+                    {seg.punct && (
+                      <span data-manifesto-token className="inline">
+                        {seg.punct}
+                      </span>
+                    )}
+                  </span>
                 );
               }
               if (seg.kind === "school") {
                 return (
-                  <span key={i} data-manifesto-token data-manifesto-chip className="bio-inline">
-                    {seg.icon && <img src={seg.icon} alt="" width={64} height={64} />}
-                    {seg.text}
+                  <span key={i} className="whitespace-nowrap">
+                    <span data-manifesto-token data-manifesto-chip className="bio-inline">
+                      {seg.icon && <img src={seg.icon} alt="" width={64} height={64} />}
+                      {seg.text}
+                    </span>
+                    {seg.punct && (
+                      <span data-manifesto-token className="inline">
+                        {seg.punct}
+                      </span>
+                    )}
                   </span>
                 );
               }
@@ -327,7 +340,7 @@ export function StorySection() {
             {focalPoint && (
               <div
                 data-story-focal-col
-                className="relative lg:col-span-5 pt-6 lg:pt-0 border-t lg:border-t-0 border-[#0f0f0e]/22 lg:pl-10 flex items-center"
+                className="relative lg:col-span-5 pt-6 lg:pt-0 border-t lg:border-t-0 border-[#0f0f0e]/22 lg:pl-10 flex items-center justify-center text-center"
               >
                 <span
                   data-story-vrule
@@ -336,7 +349,7 @@ export function StorySection() {
                 />
                 <p
                   data-story-focal
-                  className="font-sans-display font-semibold text-[clamp(1.42rem,2.35vw,2.15rem)] leading-[1.22] tracking-[-0.032em] text-[#0f0f0e]"
+                  className="font-sans-display font-semibold text-[clamp(1.42rem,2.35vw,2.15rem)] leading-[1.24] tracking-[-0.032em] text-[#0f0f0e] text-center text-balance max-w-[24ch] mx-auto"
                 >
                   {focalPoint.text}
                 </p>
