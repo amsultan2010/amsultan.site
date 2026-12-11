@@ -22,18 +22,24 @@ export function KineticNumber({
   suffix?: string;
   className?: string;
 }) {
+  const finalText = formatKineticValue(to, decimals, comma, prefix, suffix);
   return (
-    <span
-      data-knum=""
-      data-kto={to}
-      data-kfrom={from}
-      data-kdec={decimals}
-      data-kcomma={comma ? "1" : "0"}
-      data-kprefix={prefix}
-      data-ksuffix={suffix}
-      className={`tabular-nums-strict inline ${className}`}
-    >
-      {formatKineticValue(to, decimals, comma, prefix, suffix)}
+    <span className={`inline-grid align-baseline tabular-nums-strict ${className}`}>
+      <span aria-hidden="true" className="invisible col-start-1 row-start-1 select-none pointer-events-none">
+        {finalText}
+      </span>
+      <span
+        data-knum=""
+        data-kto={to}
+        data-kfrom={from}
+        data-kdec={decimals}
+        data-kcomma={comma ? "1" : "0"}
+        data-kprefix={prefix}
+        data-ksuffix={suffix}
+        className="col-start-1 row-start-1 text-right"
+      >
+        {finalText}
+      </span>
     </span>
   );
 }

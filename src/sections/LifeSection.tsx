@@ -274,18 +274,19 @@ export function LifeSection() {
             );
           }
 
-          // Clip-path curtain reveals on Games I Play bento (always remains legible)
+          // Pure-GPU entrance on Games I Play bento (zero clip-path mask re-rasterization over Glass)
           if (gameCards.length) {
             gsap.fromTo(
               gameCards,
-              { clipPath: "inset(10% 0% 0% 0% round 24px)", y: 20 },
+              { y: 18, scale: 0.975, opacity: 0.25 },
               {
-                clipPath: "inset(0% 0% 0% 0% round 24px)",
                 y: 0,
-                duration: 0.72,
-                stagger: { amount: 0.24, from: "start" },
+                scale: 1,
+                opacity: 1,
+                duration: 0.64,
+                stagger: { amount: 0.2, from: "start" },
                 ease: "editorial",
-                clearProps: "clipPath",
+                clearProps: "transform",
                 scrollTrigger: { trigger: gameCards[0], start: "top 90%", once: true },
               },
             );

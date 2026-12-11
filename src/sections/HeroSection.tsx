@@ -93,10 +93,10 @@ export function HeroSection({
             .from(
               "[data-hero-stage]",
               {
-                y: 22,
-                scale: 0.972,
-                clipPath: "inset(4% 0% 0% 0% round 26px)",
-                duration: 0.74,
+                y: 20,
+                scale: 0.975,
+                opacity: 0,
+                duration: 0.68,
               },
               "-=0.58",
             )

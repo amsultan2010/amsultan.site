@@ -54,21 +54,24 @@ export function animateKineticNumbers(
       ...(opts?.containerAnimation ? { containerAnimation: opts.containerAnimation } : {}),
     };
 
+    let lastText = "";
+    const write = (val: number) => {
+      const next = formatKineticValue(val, decimals, comma, prefix, suffix);
+      if (next !== lastText) {
+        lastText = next;
+        el.textContent = next;
+      }
+    };
+
     gsap.to(proxy, {
       val: to,
       duration: opts?.duration ?? 1.05,
       delay: (opts?.stagger ?? 0.06) * idx,
       ease: "power3.out",
       scrollTrigger: st,
-      onStart: () => {
-        el.textContent = formatKineticValue(from, decimals, comma, prefix, suffix);
-      },
-      onUpdate: () => {
-        el.textContent = formatKineticValue(proxy.val, decimals, comma, prefix, suffix);
-      },
-      onComplete: () => {
-        el.textContent = formatKineticValue(to, decimals, comma, prefix, suffix);
-      },
+      onStart: () => write(from),
+      onUpdate: () => write(proxy.val),
+      onComplete: () => write(to),
     });
   });
 }
