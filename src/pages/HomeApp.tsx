@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { inject } from "@vercel/analytics";
 import Lenis from "lenis";
-import { BgField } from "@/components/BgField";
+import { BgField, prewarmBgTiles } from "@/components/BgField";
 import { CalBookingModal } from "@/components/CalBookingModal";
 import { FloatingGlassDock, type ChapterId } from "@/components/FloatingGlassDock";
 import { ForegroundShapes } from "@/components/ForegroundShapes";
 import { LiquidCursor } from "@/components/LiquidCursor";
 import { gsap, scrollState, ScrollTrigger, useGSAP } from "@/lib/motion";
+import { startMediaPrewarm } from "@/lib/prewarm";
 import { HeroSection } from "@/sections/HeroSection";
 import { StorySection } from "@/sections/StorySection";
 import { WorkCinemaSection } from "@/sections/WorkCinemaSection";
@@ -42,21 +43,10 @@ export function HomeApp() {
   useEffect(() => {
     inject({ mode: import.meta.env.DEV ? "development" : "production" });
 
-    // Pre-decode below-the-fold images while idle so Chromium never stalls mid-scroll decoding JPEGs/PNGs
-    const predecode = () => {
-      document.querySelectorAll<HTMLImageElement>("main img").forEach((img) => {
-        if (img.complete && typeof img.decode === "function") {
-          img.decode().catch(() => {});
-        }
-      });
-    };
-    const ric = window.requestIdleCallback as ((cb: IdleRequestCallback, opts?: IdleRequestOptions) => number) | undefined;
-    const cic = window.cancelIdleCallback as ((id: number) => void) | undefined;
-    const idleId = ric ? ric(predecode, { timeout: 1500 }) : window.setTimeout(predecode, 400);
-    return () => {
-      if (cic) cic(idleId);
-      else window.clearTimeout(idleId);
-    };
+    // Pre-decode both light & dark BgField PNG blobs and all below-the-fold images/posters
+    // during idle slices so the first scroll pass is just as smooth as subsequent passes.
+    prewarmBgTiles();
+    return startMediaPrewarm();
   }, []);
 
   useEffect(() => {
