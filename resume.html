@@ -47,8 +47,27 @@
     <link rel="icon" href="/favicon.ico?v=9" sizes="any" />
     <link rel="shortcut icon" href="/favicon.ico?v=9" />
     <link rel="apple-touch-icon" href="/icons/apple-v9.png" />
+    <link rel="preload" href="/fonts/google-sans-variable.ttf" as="font" type="font/ttf" crossorigin />
     <link rel="preload" href="/fonts/anthropic-serif-display-light.otf" as="font" type="font/otf" crossorigin />
     <link rel="preload" href="/fonts/anthropic-serif-text-light.otf" as="font" type="font/otf" crossorigin />
+    <script>
+      document.documentElement.classList.add("js-boot");
+      window.__bootTimer = setTimeout(function () {
+        document.documentElement.classList.remove("js-boot");
+      }, 3500);
+    </script>
+    <style>
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: #efece4;
+        color: #1c1c1a;
+      }
+      html.js-boot #root > [data-ssr-fallback] {
+        display: none;
+      }
+    </style>
     <title>Resume | Abdullah Sultan (ML &amp; Startups)</title>
     <script type="application/ld+json">
       {
@@ -110,6 +129,7 @@
   </head>
   <body>
     <div id="root">
+      <div data-ssr-fallback>
       <main id="content">
         <header><a href="/">abdullahsultan.tech</a></header>
         <h1>abdullah sultan's resume</h1>
@@ -117,6 +137,7 @@
         <p><a href="https://docs.google.com/document/d/1nVHxfiJFt9ZZVExdiRI2Mn0z1p83P-_988iCctnIAm8/export?format=pdf">download the pdf</a></p>
         <footer><nav aria-label="elsewhere"><a href="/">home</a> <a href="/resume">resume</a> <a href="/links">links</a></nav></footer>
       </main>
+      </div>
     </div>
     <script type="module" src="/src/entries/resume.tsx"></script>
   </body>

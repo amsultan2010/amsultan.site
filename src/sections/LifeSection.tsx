@@ -274,18 +274,19 @@ export function LifeSection() {
             );
           }
 
-          // Clip-path curtain reveals on Games I Play bento (always remains legible)
+          // Pure-GPU entrance on Games I Play bento (zero clip-path mask re-rasterization over Glass)
           if (gameCards.length) {
             gsap.fromTo(
               gameCards,
-              { clipPath: "inset(10% 0% 0% 0% round 24px)", y: 20 },
+              { y: 18, scale: 0.975, opacity: 0.25 },
               {
-                clipPath: "inset(0% 0% 0% 0% round 24px)",
                 y: 0,
-                duration: 0.72,
-                stagger: { amount: 0.24, from: "start" },
+                scale: 1,
+                opacity: 1,
+                duration: 0.64,
+                stagger: { amount: 0.2, from: "start" },
                 ease: "editorial",
-                clearProps: "clipPath",
+                clearProps: "transform",
                 scrollTrigger: { trigger: gameCards[0], start: "top 90%", once: true },
               },
             );
@@ -377,17 +378,28 @@ export function LifeSection() {
     let reelInViewport = false;
     let isScrollingFast = false;
     let scrollSettleTimer = 0;
+    const playTimers: number[] = [];
     const visibleInReel = new Set<HTMLVideoElement>();
 
+    const clearPlayTimers = () => {
+      while (playTimers.length) window.clearTimeout(playTimers.pop());
+    };
+
     const syncVideos = () => {
+      clearPlayTimers();
       let playing = 0;
       for (const video of videos) {
-        const shouldPlay = reelInViewport && !isScrollingFast && visibleInReel.has(video) && playing < 3;
+        const shouldPlay = reelInViewport && !isScrollingFast && visibleInReel.has(video) && playing < 2;
         if (shouldPlay) {
+          const delay = playing * 140;
           playing++;
           if (video.paused) {
-            const p = video.play();
-            if (p && typeof p.catch === "function") p.catch(() => {});
+            const id = window.setTimeout(() => {
+              if (!reelInViewport || isScrollingFast || !visibleInReel.has(video)) return;
+              const p = video.play();
+              if (p && typeof p.catch === "function") p.catch(() => {});
+            }, delay);
+            playTimers.push(id);
           }
         } else if (!video.paused) {
           video.pause();
@@ -421,6 +433,7 @@ export function LifeSection() {
       if (!reelInViewport) return;
       if (!isScrollingFast) {
         isScrollingFast = true;
+        clearPlayTimers();
         videos.forEach((v) => {
           if (!v.paused) v.pause();
         });
@@ -429,12 +442,13 @@ export function LifeSection() {
       scrollSettleTimer = window.setTimeout(() => {
         isScrollingFast = false;
         syncVideos();
-      }, 140);
+      }, 280);
     };
 
     window.addEventListener("scroll", onScroll, { passive: true });
 
     return () => {
+      clearPlayTimers();
       viewportObs.disconnect();
       horizontalObs.disconnect();
       window.removeEventListener("scroll", onScroll);

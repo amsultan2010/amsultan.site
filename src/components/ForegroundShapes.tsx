@@ -19,12 +19,10 @@ interface FgShapeDef {
 const CYCLE_H = 2600;
 
 const FG_SHAPES: readonly FgShapeDef[] = [
-  { id: "fg-ring-1", kind: "ring", side: "right", edgePx: 26, yWorld: 190, speed: 1.32, size: 68, baseRotate: -12, spinPerScroll: 0.045 },
-  { id: "fg-tri-1", kind: "triangle", side: "left", edgePx: 22, yWorld: 540, speed: 1.42, size: 62, baseRotate: 16, spinPerScroll: -0.06 },
-  { id: "fg-sq-1", kind: "square", side: "right", edgePx: 30, yWorld: 980, speed: 1.28, size: 54, baseRotate: 22, spinPerScroll: 0.055 },
-  { id: "fg-pill-1", kind: "pill", side: "left", edgePx: 18, yWorld: 1380, speed: 1.38, size: 84, baseRotate: -26, spinPerScroll: -0.04 },
-  { id: "fg-cross-1", kind: "cross", side: "right", edgePx: 24, yWorld: 1820, speed: 1.36, size: 52, baseRotate: 14, spinPerScroll: 0.07 },
-  { id: "fg-dia-1", kind: "diamond", side: "left", edgePx: 28, yWorld: 2260, speed: 1.3, size: 58, baseRotate: 8, spinPerScroll: -0.05 },
+  { id: "fg-ring-1", kind: "ring", side: "right", edgePx: 26, yWorld: 240, speed: 1.32, size: 68, baseRotate: -12, spinPerScroll: 0.045 },
+  { id: "fg-tri-1", kind: "triangle", side: "left", edgePx: 22, yWorld: 880, speed: 1.42, size: 62, baseRotate: 16, spinPerScroll: -0.06 },
+  { id: "fg-sq-1", kind: "square", side: "right", edgePx: 30, yWorld: 1560, speed: 1.28, size: 54, baseRotate: 22, spinPerScroll: 0.055 },
+  { id: "fg-pill-1", kind: "pill", side: "left", edgePx: 18, yWorld: 2200, speed: 1.38, size: 84, baseRotate: -26, spinPerScroll: -0.04 },
 ] as const;
 
 function renderShapeSvg(shape: FgShapeDef) {

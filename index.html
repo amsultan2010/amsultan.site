@@ -58,8 +58,28 @@
     <link rel="icon" href="/favicon.ico?v=9" sizes="any" />
     <link rel="shortcut icon" href="/favicon.ico?v=9" />
     <link rel="apple-touch-icon" href="/icons/apple-v9.png" />
+    <link rel="preload" href="/fonts/google-sans-variable.ttf" as="font" type="font/ttf" crossorigin />
     <link rel="preload" href="/fonts/anthropic-serif-display-light.otf" as="font" type="font/otf" crossorigin />
     <link rel="preload" href="/fonts/anthropic-serif-text-light.otf" as="font" type="font/otf" crossorigin />
+    <link rel="preload" href="/images/portraits/portrait-stage.jpg" as="image" fetchpriority="high" />
+    <script>
+      document.documentElement.classList.add("js-boot");
+      window.__bootTimer = setTimeout(function () {
+        document.documentElement.classList.remove("js-boot");
+      }, 3500);
+    </script>
+    <style>
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: #efece4;
+        color: #1c1c1a;
+      }
+      html.js-boot #root > [data-ssr-fallback] {
+        display: none;
+      }
+    </style>
     <title>Abdullah Sultan | Machine Learning, AI &amp; Startups</title>
     <script type="application/ld+json">
       {
@@ -352,6 +372,7 @@
   </head>
   <body data-page="home">
     <div id="root">
+      <div data-ssr-fallback>
       <header>
         <h1>abdullah sultan</h1>
         <p>riyadh, saudi arabia · machine learning · ai &amp; startups</p>
@@ -434,6 +455,7 @@
         </nav>
         <p>© 2026 abdullah sultan</p>
       </footer>
+      </div>
     </div>
     <script type="module" src="/src/entries/home.tsx"></script>
   </body>
