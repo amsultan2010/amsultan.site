@@ -148,7 +148,7 @@ export function RecordSection() {
               {
                 y: -16,
                 ease: "none",
-                force3D: true,
+                force3D: "auto",
                 scrollTrigger: {
                   trigger: "#sat-score",
                   start: "top bottom",
@@ -168,7 +168,7 @@ export function RecordSection() {
                 {
                   y: -14,
                   ease: "none",
-                  force3D: true,
+                  force3D: "auto",
                   scrollTrigger: {
                     trigger: bentoGrid,
                     start: "top bottom",
@@ -185,7 +185,7 @@ export function RecordSection() {
                 {
                   y: -22,
                   ease: "none",
-                  force3D: true,
+                  force3D: "auto",
                   scrollTrigger: {
                     trigger: bentoGrid,
                     start: "top bottom",

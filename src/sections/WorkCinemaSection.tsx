@@ -87,8 +87,6 @@ export function WorkCinemaSection() {
         if (!stageWrap || !track) return;
 
         const cards = [...track.querySelectorAll<HTMLElement>("[data-hcard]")];
-        const skewTo = gsap.quickTo(cards, "skewX", { duration: 0.36, ease: "power3.out" });
-        const clampSkew = gsap.utils.clamp(-2.2, 2.2);
 
         const getDistance = () => Math.max(0, track.scrollWidth - window.innerWidth);
         const syncStageHeight = () => {
@@ -102,7 +100,7 @@ export function WorkCinemaSection() {
         const tween = gsap.to(track, {
           x: () => -getDistance(),
           ease: "none",
-          force3D: true,
+          force3D: "auto",
           scrollTrigger: {
             trigger: stageWrap,
             start: "top top",
@@ -114,7 +112,6 @@ export function WorkCinemaSection() {
               if (fillRef.current) {
                 fillRef.current.style.transform = `scaleX(${Math.max(0.06, self.progress).toFixed(4)})`;
               }
-              skewTo(clampSkew(self.getVelocity() / -1350));
 
               const idx = Math.min(WORK_ITEMS.length - 1, Math.round(self.progress * (WORK_ITEMS.length - 1)));
               if (idx !== lastIdx) {
@@ -138,9 +135,6 @@ export function WorkCinemaSection() {
                 }
               }
             },
-            onScrubComplete: () => {
-              skewTo(0);
-            },
           },
         });
 
@@ -159,7 +153,7 @@ export function WorkCinemaSection() {
                 xPercent: 7.5,
                 scale: 1.18,
                 ease: "none",
-                force3D: true,
+                force3D: "auto",
                 scrollTrigger: {
                   trigger: card,
                   containerAnimation: tween,
@@ -179,7 +173,7 @@ export function WorkCinemaSection() {
               {
                 x: -34,
                 ease: "none",
-                force3D: true,
+                force3D: "auto",
                 scrollTrigger: {
                   trigger: card,
                   containerAnimation: tween,
@@ -206,9 +200,9 @@ export function WorkCinemaSection() {
               .fromTo(
                 shell,
                 { scale: 0.96 },
-                { scale: 1, ease: "none", duration: 0.5, force3D: true },
+                { scale: 1, ease: "none", duration: 0.5, force3D: "auto" },
               )
-              .to(shell, { scale: 0.96, ease: "none", duration: 0.5, force3D: true });
+              .to(shell, { scale: 0.96, ease: "none", duration: 0.5, force3D: "auto" });
           }
         });
 

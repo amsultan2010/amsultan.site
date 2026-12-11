@@ -62,7 +62,7 @@ export function FinaleSection({
           ascentTl.fromTo(
             titleWrap,
             { scale: 0.87, y: 52 },
-            { scale: 1, y: 0, force3D: true },
+            { scale: 1, y: 0, force3D: "auto" },
             0,
           );
         }
@@ -80,7 +80,7 @@ export function FinaleSection({
           ascentTl.fromTo(
             actionsWrap,
             { y: 38 },
-            { y: 0, force3D: true },
+            { y: 0, force3D: "auto" },
             0.05,
           );
         }

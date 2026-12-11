@@ -33,6 +33,8 @@ export function ensureGsap() {
     useGSAP,
   );
 
+  gsap.config({ force3D: "auto" });
+
   // Emil-grade strong ease-out with ultra-clean settle
   CustomEase.create("editorial", "M0,0 C0.19,1 0.22,1 1,1");
   // Asymmetric spring-like snap without cartoon overshoot

@@ -144,7 +144,7 @@ export function LifeSection() {
                 yPercent: 7.5,
                 scale: 1.18,
                 ease: "none",
-                force3D: true,
+                force3D: "auto",
                 scrollTrigger: {
                   trigger: card,
                   start: "top bottom",
@@ -163,7 +163,7 @@ export function LifeSection() {
               {
                 y: -12,
                 ease: "none",
-                force3D: true,
+                force3D: "auto",
                 scrollTrigger: {
                   trigger: band1,
                   start: "top bottom",
@@ -178,7 +178,7 @@ export function LifeSection() {
               {
                 y: -22,
                 ease: "none",
-                force3D: true,
+                force3D: "auto",
                 scrollTrigger: {
                   trigger: band1,
                   start: "top bottom",

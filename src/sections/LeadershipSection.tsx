@@ -76,7 +76,7 @@ export function LeadershipSection() {
                 {
                   y: 32,
                   ease: "none",
-                  force3D: true,
+                  force3D: "auto",
                   scrollTrigger: {
                     trigger: zcCard,
                     start: "top bottom",
@@ -95,7 +95,7 @@ export function LeadershipSection() {
                   scale: 1.06,
                   yPercent: 8,
                   ease: "none",
-                  force3D: true,
+                  force3D: "auto",
                   scrollTrigger: {
                     trigger: zcCard,
                     start: "top bottom",
@@ -113,7 +113,7 @@ export function LeadershipSection() {
                 {
                   y: -18,
                   ease: "none",
-                  force3D: true,
+                  force3D: "auto",
                   scrollTrigger: {
                     trigger: zcCard,
                     start: "top bottom",
@@ -169,7 +169,7 @@ export function LeadershipSection() {
               {
                 y: -14,
                 ease: "none",
-                force3D: true,
+                force3D: "auto",
                 scrollTrigger: {
                   trigger: secondaryWrap,
                   start: "top bottom",
@@ -184,7 +184,7 @@ export function LeadershipSection() {
               {
                 y: -26,
                 ease: "none",
-                force3D: true,
+                force3D: "auto",
                 scrollTrigger: {
                   trigger: secondaryWrap,
                   start: "top bottom",
