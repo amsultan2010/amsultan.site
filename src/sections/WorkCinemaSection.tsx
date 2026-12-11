@@ -300,7 +300,7 @@ export function WorkCinemaSection() {
                   <div
                     key={item.id}
                     data-hcard
-                    className="shrink-0"
+                    className="shrink-0 flex"
                   >
                     <article
                       id={item.id}

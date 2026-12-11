@@ -384,6 +384,7 @@ a.bio-inline:focus-visible {
 
 .hscroll-track {
   display: flex;
+  align-items: stretch;
   gap: clamp(1.5rem, 2.8vw, 2.6rem);
   padding-inline: clamp(1.25rem, 5vw, 5rem);
   width: max-content;
@@ -392,6 +393,7 @@ a.bio-inline:focus-visible {
 
 .work-stage-card {
   width: min(72vw, 58rem);
+  height: 100%;
   min-height: min(68vh, 38rem);
   flex: none;
   border-radius: var(--radius-xl);
@@ -424,6 +426,7 @@ a.bio-inline:focus-visible {
   }
   .work-stage-card {
     width: min(80vw, 22rem);
+    height: 100%;
     min-height: 24.5rem;
     scroll-snap-align: start;
   }
