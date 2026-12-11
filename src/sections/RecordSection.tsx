@@ -77,6 +77,9 @@ export function RecordSection() {
 
           // Synchronized SAT 1590 rolling counters + DrawSVG 99.4% hairline gauge + GPU scaleX bars
           const counters = { total: 1100, rw: 520, math: 520 };
+          let lastTotal = -1;
+          let lastRw = -1;
+          let lastMath = -1;
           const satTl = gsap.timeline({
             scrollTrigger: { trigger: "#sat-score", start: "top 84%", once: true },
           });
@@ -90,9 +93,21 @@ export function RecordSection() {
               duration: 1.2,
               ease: "editorial",
               onUpdate: () => {
-                if (satNumRef.current) satNumRef.current.textContent = Math.round(counters.total).toString();
-                if (rwNumRef.current) rwNumRef.current.textContent = Math.round(counters.rw).toString();
-                if (mathNumRef.current) mathNumRef.current.textContent = Math.round(counters.math).toString();
+                const t = Math.round(counters.total);
+                const r = Math.round(counters.rw);
+                const m = Math.round(counters.math);
+                if (t !== lastTotal && satNumRef.current) {
+                  lastTotal = t;
+                  satNumRef.current.textContent = String(t);
+                }
+                if (r !== lastRw && rwNumRef.current) {
+                  lastRw = r;
+                  rwNumRef.current.textContent = String(r);
+                }
+                if (m !== lastMath && mathNumRef.current) {
+                  lastMath = m;
+                  mathNumRef.current.textContent = String(m);
+                }
               },
             },
             0,

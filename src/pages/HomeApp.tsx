@@ -140,15 +140,22 @@ export function HomeApp() {
       })
       .filter((t): t is ScrollTrigger => t !== null);
 
-    const refresh = () => {
+    let refreshTimer = 0;
+    const scheduleRefresh = () => {
+      window.clearTimeout(refreshTimer);
+      // Never run a synchronous ScrollTrigger.refresh() mid-scroll — wait until wheel inertia settles
+      if (Math.abs(scrollState.velocity) > 0.08) {
+        refreshTimer = window.setTimeout(scheduleRefresh, 160);
+        return;
+      }
       ScrollTrigger.sort();
       ScrollTrigger.refresh();
     };
 
     if (document.fonts?.ready) {
-      document.fonts.ready.then(refresh);
+      document.fonts.ready.then(scheduleRefresh);
     }
-    window.addEventListener("load", refresh, { once: true });
+    window.addEventListener("load", scheduleRefresh, { once: true });
 
     if (window.location.hash) {
       const targetId = window.location.hash.slice(1);
@@ -162,7 +169,8 @@ export function HomeApp() {
     }
 
     return () => {
-      window.removeEventListener("load", refresh);
+      window.clearTimeout(refreshTimer);
+      window.removeEventListener("load", scheduleRefresh);
       window.removeEventListener("scroll", onNativeScroll);
       triggers.forEach((t) => t.kill());
       themeTriggers.forEach((t) => t.kill());

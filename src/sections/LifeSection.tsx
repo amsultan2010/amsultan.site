@@ -378,17 +378,28 @@ export function LifeSection() {
     let reelInViewport = false;
     let isScrollingFast = false;
     let scrollSettleTimer = 0;
+    const playTimers: number[] = [];
     const visibleInReel = new Set<HTMLVideoElement>();
 
+    const clearPlayTimers = () => {
+      while (playTimers.length) window.clearTimeout(playTimers.pop());
+    };
+
     const syncVideos = () => {
+      clearPlayTimers();
       let playing = 0;
       for (const video of videos) {
-        const shouldPlay = reelInViewport && !isScrollingFast && visibleInReel.has(video) && playing < 3;
+        const shouldPlay = reelInViewport && !isScrollingFast && visibleInReel.has(video) && playing < 2;
         if (shouldPlay) {
+          const delay = playing * 140;
           playing++;
           if (video.paused) {
-            const p = video.play();
-            if (p && typeof p.catch === "function") p.catch(() => {});
+            const id = window.setTimeout(() => {
+              if (!reelInViewport || isScrollingFast || !visibleInReel.has(video)) return;
+              const p = video.play();
+              if (p && typeof p.catch === "function") p.catch(() => {});
+            }, delay);
+            playTimers.push(id);
           }
         } else if (!video.paused) {
           video.pause();
@@ -422,6 +433,7 @@ export function LifeSection() {
       if (!reelInViewport) return;
       if (!isScrollingFast) {
         isScrollingFast = true;
+        clearPlayTimers();
         videos.forEach((v) => {
           if (!v.paused) v.pause();
         });
@@ -430,12 +442,13 @@ export function LifeSection() {
       scrollSettleTimer = window.setTimeout(() => {
         isScrollingFast = false;
         syncVideos();
-      }, 140);
+      }, 280);
     };
 
     window.addEventListener("scroll", onScroll, { passive: true });
 
     return () => {
+      clearPlayTimers();
       viewportObs.disconnect();
       horizontalObs.disconnect();
       window.removeEventListener("scroll", onScroll);
