@@ -80,18 +80,6 @@ export function HomeApp() {
     let tick: ((time: number) => void) | null = null;
     let lenisTickerOn = false;
     let idleFrames = 0;
-    let scrollClassTimer = 0;
-
-    // Preemptive Glisse scroll fast path: drop only Tier-1 SVG displacement to GPU blur during active scroll
-    const markScrolling = () => {
-      if (!document.documentElement.classList.contains("is-scrolling")) {
-        document.documentElement.classList.add("is-scrolling");
-      }
-      window.clearTimeout(scrollClassTimer);
-      scrollClassTimer = window.setTimeout(() => {
-        document.documentElement.classList.remove("is-scrolling");
-      }, 340);
-    };
 
     const wakeLenis = () => {
       if (!smooth || !tick) return;
@@ -109,12 +97,10 @@ export function HomeApp() {
     };
 
     const onScrollIntent = () => {
-      markScrolling();
       wakeLenis();
     };
 
     const onNativeScroll = () => {
-      markScrolling();
       if (!smooth || !smooth.isScrolling) {
         scrollState.y = window.scrollY || 0;
         wakeBgFields();
@@ -178,7 +164,7 @@ export function HomeApp() {
       window.addEventListener("keydown", wakeLenis, { passive: true });
       window.addEventListener("touchstart", wakeLenis, { passive: true });
       window.addEventListener("resize", wakeLenis, { passive: true });
-      gsap.ticker.lagSmoothing(500, 33);
+      gsap.ticker.lagSmoothing(0);
       wakeLenis();
     }
 
@@ -264,8 +250,6 @@ export function HomeApp() {
 
     return () => {
       window.clearTimeout(refreshTimer);
-      window.clearTimeout(scrollClassTimer);
-      document.documentElement.classList.remove("is-scrolling");
       window.removeEventListener("load", scheduleRefresh);
       window.removeEventListener("wheel", onScrollIntent);
       window.removeEventListener("touchmove", onScrollIntent);

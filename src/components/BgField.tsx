@@ -461,7 +461,7 @@ function syncCanvasSize(inst: BgInstance) {
   const rect = canvas.getBoundingClientRect();
   const w = Math.max(1, Math.round(rect.width || cachedVw));
   const h = Math.max(1, Math.round(rect.height || cachedVh));
-  const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+  const dpr = 1;
   // Avoid mid-scroll canvas reallocation jitter when mobile browser chrome shrinks height slightly
   if (inst.w === w && inst.dpr === dpr && inst.h >= h && inst.h - h < 140) {
     return;
@@ -676,10 +676,10 @@ export function BgField({
         className={`pointer-events-none absolute inset-0 overflow-clip z-0 rounded-[inherit] ${className}`}
       >
         {pinned ? (
-          <canvas ref={canvasRef} className="block size-full" />
+          <canvas ref={canvasRef} width={0} height={0} className="block size-full" />
         ) : (
           <div className="sticky top-0 h-[100lvh] w-full">
-            <canvas ref={canvasRef} className="block size-full" />
+            <canvas ref={canvasRef} width={0} height={0} className="block size-full" />
           </div>
         )}
       </div>
@@ -694,7 +694,7 @@ export function BgField({
       className={`bg-field overflow-clip ${className}`}
       style={{ contain: "strict" }}
     >
-      <canvas ref={canvasRef} className="block size-full" />
+      <canvas ref={canvasRef} width={0} height={0} className="block size-full" />
     </div>
   );
 }
