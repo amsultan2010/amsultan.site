@@ -297,7 +297,7 @@ export function HomeApp() {
         <LeadershipSection />
         <RecordSection />
         <LifeSection />
-        <FinaleSection onBackToTop={() => scrollToChapter("top")} onOpenCal={openCalModal} />
+        <FinaleSection onOpenCal={openCalModal} />
       </main>
 
       <FloatingGlassDock
