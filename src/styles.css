@@ -588,6 +588,11 @@ a.bio-inline:focus-visible {
   animation: chevron-wave 1.8s var(--ease-in-out) infinite;
 }
 
+.slide-paused .slide-shimmer-text,
+.slide-paused .slide-chevron {
+  animation-play-state: paused;
+}
+
 /* Reduced motion overrides */
 @media (prefers-reduced-motion: reduce) {
   *,

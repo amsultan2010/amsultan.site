@@ -165,8 +165,9 @@ export function GlassSlideToBook({
       io = new IntersectionObserver(
         (entries) => {
           inView = entries[0]?.isIntersecting ?? false;
+          trackRef.current?.classList.toggle("slide-paused", !inView);
         },
-        { threshold: 0.15 },
+        { threshold: 0.05 },
       );
       io.observe(trackRef.current);
     }
@@ -290,7 +291,7 @@ export function GlassSlideToBook({
   };
 
   return (
-    <div ref={trackRef} data-glisse-refraction="off" className="relative w-full max-w-[35rem] select-none touch-none">
+    <div ref={trackRef} data-glisse-refraction="off" className="slide-paused relative w-full max-w-[35rem] select-none touch-none">
       <Glass
         variant="clear"
         style={

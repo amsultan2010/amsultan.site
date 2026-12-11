@@ -285,8 +285,16 @@ export function LifeSection() {
     const videos = [...root.querySelectorAll<HTMLVideoElement>("[data-arcade-loop]")];
     if (!videos.length) return;
 
+    const unloadVideo = (video: HTMLVideoElement) => {
+      if (!video.paused) video.pause();
+      if (video.getAttribute("src")) {
+        video.removeAttribute("src");
+        video.load();
+      }
+    };
+
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      videos.forEach((v) => v.pause());
+      videos.forEach(unloadVideo);
       return;
     }
 
@@ -302,20 +310,29 @@ export function LifeSection() {
 
     const syncVideos = () => {
       clearPlayTimers();
+      if (!reelInViewport) {
+        videos.forEach(unloadVideo);
+        return;
+      }
       let playing = 0;
       for (const video of videos) {
-        const shouldPlay = reelInViewport && !isScrollingFast && visibleInReel.has(video) && playing < 2;
+        const shouldPlay = !isScrollingFast && visibleInReel.has(video) && playing < 2;
         if (shouldPlay) {
           const delay = playing * 140;
           playing++;
           if (video.paused) {
             const id = window.setTimeout(() => {
               if (!reelInViewport || isScrollingFast || !visibleInReel.has(video)) return;
+              if (!video.getAttribute("src") && video.dataset.src) {
+                video.setAttribute("src", video.dataset.src);
+              }
               const p = video.play();
               if (p && typeof p.catch === "function") p.catch(() => {});
             }, delay);
             playTimers.push(id);
           }
+        } else if (!visibleInReel.has(video)) {
+          unloadVideo(video);
         } else if (!video.paused) {
           video.pause();
         }
@@ -368,7 +385,7 @@ export function LifeSection() {
       horizontalObs.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.clearTimeout(scrollSettleTimer);
-      videos.forEach((v) => v.pause());
+      videos.forEach(unloadVideo);
     };
   }, []);
 
@@ -688,12 +705,11 @@ export function LifeSection() {
                         playsInline
                         preload="none"
                         poster={game.poster}
+                        data-src={game.video}
                         aria-hidden="true"
                         data-arcade-loop
                         className="absolute inset-0 size-full object-cover photo-zoom"
-                      >
-                        <source src={game.video} type="video/mp4" />
-                      </video>
+                      />
                       <div
                         aria-hidden="true"
                         className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/52 via-black/18 to-transparent"
