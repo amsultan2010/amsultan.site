@@ -414,18 +414,18 @@ export function RecordSection() {
           </Glass>
         </article>
 
-        {/* Row 2 & 3: Open hairline ledger on mobile (zero cardocalypse), 7/5 + 5/7 Glass bento on desktop */}
+        {/* Row 2 & 3: Frosted Liquid Glass bento on mobile and desktop (7/5 + 5/7 on desktop) */}
         <div
           data-record-bento
-          className="grid grid-cols-1 lg:grid-cols-12 divide-y divide-white/14 lg:divide-y-0 lg:gap-6 items-stretch"
+          className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 lg:gap-6 items-stretch"
         >
           {/* PyTorch / ML Spotlight (7 cols) */}
-          <div data-bento-plane="near" className="lg:col-span-7 flex py-5 first:pt-2 lg:py-0">
+          <div data-bento-plane="near" className="lg:col-span-7 flex">
             <Glass
               id="pytorch"
               variant="clear"
               style={RECORD_GLASS_STYLE}
-              className="record-flat-mobile w-full p-0 lg:p-9 flex flex-col justify-between gap-3.5 lg:gap-5"
+              className="w-full p-5 sm:p-7 lg:p-9 flex flex-col justify-between gap-4 lg:gap-5"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -442,23 +442,23 @@ export function RecordSection() {
                   alt={PYTORCH_RECORD.logoAlt}
                   width={56}
                   height={56}
-                  className="size-10 sm:size-14 rounded-[10px] sm:rounded-[12px] bg-white p-1.5 sm:p-2 object-contain shrink-0"
+                  className="size-11 sm:size-14 rounded-[12px] bg-white p-1.5 sm:p-2 object-contain shrink-0 shadow-[0_6px_18px_rgba(0,0,0,0.28)]"
                 />
               </div>
 
-              <p className="font-serif-body font-light text-[1.02rem] sm:text-[1.24rem] leading-[1.48] sm:leading-[1.52] text-[#efece4]/90 text-pretty">
+              <p className="font-serif-body font-light text-[1rem] sm:text-[1.24rem] leading-[1.48] sm:leading-[1.52] text-[#efece4]/90 text-pretty">
                 {PYTORCH_RECORD.desc}
               </p>
             </Glass>
           </div>
 
           {/* Full IB Diploma (5 cols) */}
-          <div data-bento-plane="far" className="lg:col-span-5 flex py-5 lg:py-0">
+          <div data-bento-plane="far" className="lg:col-span-5 flex">
             <Glass
               id="ib"
               variant="clear"
               style={RECORD_GLASS_STYLE}
-              className="record-flat-mobile w-full p-0 lg:p-9 flex flex-col justify-between gap-3.5 lg:gap-5"
+              className="w-full p-5 sm:p-7 lg:p-9 flex flex-col justify-between gap-4 lg:gap-5"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -475,22 +475,22 @@ export function RecordSection() {
                   alt=""
                   width={56}
                   height={56}
-                  className="size-10 sm:size-14 rounded-[10px] sm:rounded-[12px] bg-white p-1.5 sm:p-2 object-contain shrink-0"
+                  className="size-11 sm:size-14 rounded-[12px] bg-white p-1.5 sm:p-2 object-contain shrink-0 shadow-[0_6px_18px_rgba(0,0,0,0.28)]"
                 />
               </div>
 
-              <p className="font-serif-body font-light text-[1.02rem] sm:text-[1.18rem] leading-[1.48] sm:leading-[1.52] text-[#efece4]/88 text-pretty">
+              <p className="font-serif-body font-light text-[1rem] sm:text-[1.18rem] leading-[1.48] sm:leading-[1.52] text-[#efece4]/88 text-pretty">
                 enrolled in the full international baccalaureate diploma programme at the american international school riyadh.
               </p>
             </Glass>
           </div>
 
-          {/* Four AP Exams (5 cols) — compact 2x2 score grid on mobile */}
-          <div data-bento-plane="near" className="lg:col-span-5 flex py-5 lg:py-0">
+          {/* Four AP Exams (5 cols) — single-column rows so course and score always sit on one line */}
+          <div data-bento-plane="near" className="lg:col-span-5 flex">
             <Glass
               variant="clear"
               style={RECORD_GLASS_STYLE}
-              className="record-flat-mobile w-full p-0 lg:p-9 flex flex-col justify-between gap-4 lg:gap-6"
+              className="w-full p-5 sm:p-7 lg:p-9 flex flex-col justify-between gap-4 lg:gap-6"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -507,20 +507,23 @@ export function RecordSection() {
                   alt=""
                   width={56}
                   height={56}
-                  className="size-10 sm:size-14 rounded-[10px] sm:rounded-[12px] bg-white p-1.5 sm:p-2 object-contain shrink-0"
+                  className="size-11 sm:size-14 rounded-[12px] bg-white p-1.5 sm:p-2 object-contain shrink-0 shadow-[0_6px_18px_rgba(0,0,0,0.28)]"
                 />
               </div>
 
-              <dl className="grid grid-cols-2 lg:grid-cols-1 gap-x-5 gap-y-2.5 lg:gap-0 lg:divide-y lg:divide-white/14">
+              <dl className="flex flex-col divide-y divide-white/12">
                 {AP_EXAMS.map((exam) => (
-                  <div key={exam.name} className="flex items-baseline justify-between gap-2 lg:py-3 lg:first:pt-0 lg:last:pb-0">
-                    <dt className="font-serif-body font-light text-[0.96rem] sm:text-[1.18rem] leading-snug text-[#efece4]/92">
+                  <div
+                    key={exam.name}
+                    className="flex items-center justify-between gap-3 py-2.5 sm:py-3 first:pt-0 last:pb-0"
+                  >
+                    <dt className="font-serif-body font-light text-[0.98rem] sm:text-[1.16rem] leading-snug text-[#efece4]/92 min-w-0">
                       {exam.name.replace(/^ap /, "")}
                     </dt>
                     <dd
                       data-ap-score={exam.score}
                       style={{ contain: "layout style" }}
-                      className="font-sans-display font-semibold text-[1.2rem] sm:text-[1.6rem] tabular-nums-strict text-white shrink-0"
+                      className="inline-flex items-center justify-center min-w-[2rem] h-[2rem] sm:min-w-[2.35rem] sm:h-[2.35rem] rounded-full bg-white/10 border border-white/16 font-sans-display font-semibold text-[1.05rem] sm:text-[1.32rem] tabular-nums-strict text-white shrink-0"
                     >
                       {exam.score}
                     </dd>
@@ -531,11 +534,11 @@ export function RecordSection() {
           </div>
 
           {/* School Honours & Distinctions (7 cols) */}
-          <div data-bento-plane="far" className="lg:col-span-7 flex pt-5 pb-0 lg:py-0">
+          <div data-bento-plane="far" className="lg:col-span-7 flex">
             <Glass
               variant="clear"
               style={RECORD_GLASS_STYLE}
-              className="record-flat-mobile w-full p-0 lg:p-9 flex flex-col justify-between divide-y divide-white/14"
+              className="w-full p-5 sm:p-7 lg:p-9 flex flex-col justify-between divide-y divide-white/14"
             >
               {HONOURS.map((h) => (
                 <article
@@ -548,11 +551,11 @@ export function RecordSection() {
                     <h3 className="font-sans-display font-semibold text-[1.12rem] sm:text-[1.45rem] tracking-[-0.02em] text-white leading-snug">
                       {h.title}
                     </h3>
-                    <span className="font-sans-display text-[0.88rem] sm:text-[1.04rem] text-[#efece4]/72 tabular-nums-strict">
+                    <span className="font-sans-display text-[0.86rem] sm:text-[1.04rem] text-[#efece4]/72 tabular-nums-strict">
                       {h.note}
                     </span>
                   </div>
-                  <p className="font-serif-body font-light text-[0.98rem] sm:text-[1.14rem] leading-[1.46] sm:leading-[1.5] text-[#efece4]/86">
+                  <p className="font-serif-body font-light text-[0.96rem] sm:text-[1.14rem] leading-[1.46] sm:leading-[1.5] text-[#efece4]/86">
                     {h.desc}
                   </p>
                 </article>

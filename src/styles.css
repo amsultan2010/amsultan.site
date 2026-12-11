@@ -247,21 +247,7 @@ html.is-scrolling .lg-glass[style*="--lg-filter"]:not(.lg-tab-lens) {
   backdrop-filter: blur(var(--lg-blur, 1.25px)) saturate(var(--lg-saturate, 1.85)) !important;
 }
 
-/* Mobile anti-cardocalypse: flatten secondary glass cards into open hairline-divided editorial entries */
-@media (max-width: 1023px) {
-  .record-flat-mobile.lg-glass {
-    background: transparent !important;
-    box-shadow: none !important;
-    border-radius: 0 !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-  }
-  .record-flat-mobile.lg-glass::before,
-  .record-flat-mobile.lg-glass::after {
-    display: none !important;
-  }
-}
-
+/* Mobile anti-cardocalypse: flatten secondary leadership glass cards into open hairline-divided entries */
 @media (max-width: 767px) {
   .lead-flat-mobile.lg-glass {
     background: transparent !important;
