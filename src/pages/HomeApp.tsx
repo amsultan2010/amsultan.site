@@ -44,8 +44,33 @@ export function HomeApp() {
   useEffect(() => {
     inject({ mode: import.meta.env.DEV ? "development" : "production" });
 
+    // Hibernate GPU compositor surfaces (backdrop-filter, glass rims, will-change)
+    // for chapters >380px outside the viewport — zero visual change, huge VRAM savings.
+    let chapterObs: IntersectionObserver | null = null;
+    const chapters = [...document.querySelectorAll<HTMLElement>("main [data-chapter]")];
+    if (typeof IntersectionObserver !== "undefined" && chapters.length) {
+      chapterObs = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            const el = entry.target as HTMLElement;
+            if (entry.isIntersecting) {
+              delete el.dataset.offscreen;
+            } else {
+              el.dataset.offscreen = "true";
+            }
+          }
+        },
+        { rootMargin: "380px 0px" },
+      );
+      for (const ch of chapters) chapterObs.observe(ch);
+    }
+
     // Progressively decode images right before they enter the viewport
-    return startMediaPrewarm();
+    const stopPrewarm = startMediaPrewarm();
+    return () => {
+      chapterObs?.disconnect();
+      stopPrewarm();
+    };
   }, []);
 
   useEffect(() => {
