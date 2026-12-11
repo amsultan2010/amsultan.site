@@ -250,7 +250,8 @@
 }
 
 [data-chapter][data-offscreen="true"] .lg-glass,
-[data-chapter][data-offscreen="true"] .crystal-glass {
+[data-chapter][data-offscreen="true"] .crystal-glass,
+[data-hcard][data-hoffscreen="true"] .crystal-glass {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
   box-shadow: none !important;
@@ -428,7 +429,6 @@ a.bio-inline:focus-visible {
   gap: clamp(1.5rem, 2.8vw, 2.6rem);
   padding-inline: clamp(1.25rem, 5vw, 5rem);
   width: max-content;
-  will-change: transform;
 }
 
 .work-stage-card {

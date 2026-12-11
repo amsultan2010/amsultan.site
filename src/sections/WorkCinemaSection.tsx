@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { CrystalGlass } from "@/components/CrystalGlass";
 import { BgField } from "@/components/BgField";
 import { ArrowUpRightIcon } from "@/components/Icons";
@@ -40,10 +40,33 @@ const THEME_STYLES: Record<
 export function WorkCinemaSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const stageWrapRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const fillRef = useRef<HTMLSpanElement>(null);
   const activeNameRef = useRef<HTMLSpanElement>(null);
   const activeIdxRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const vp = viewportRef.current;
+    const track = trackRef.current;
+    if (!vp || !track || typeof IntersectionObserver === "undefined") return;
+    const cards = [...track.querySelectorAll<HTMLElement>("[data-hcard]")];
+    const obs = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const el = entry.target as HTMLElement;
+          if (entry.isIntersecting) delete el.dataset.hoffscreen;
+          else el.dataset.hoffscreen = "true";
+        }
+      },
+      { root: vp, rootMargin: "0px 80px" },
+    );
+    for (const c of cards) obs.observe(c);
+    return () => {
+      obs.disconnect();
+      for (const c of cards) delete c.dataset.hoffscreen;
+    };
+  }, []);
 
   useGSAP(
     () => {
@@ -138,9 +161,8 @@ export function WorkCinemaSection() {
           },
         });
 
-        // Layered 3D depth inside each horizontal stage card synced 1:1 with containerAnimation
+        // Layered depth inside each horizontal stage card synced 1:1 with containerAnimation
         cards.forEach((card) => {
-          const shell = card.querySelector<HTMLElement>("[data-hcard-shell]");
           const media = card.querySelector<HTMLElement>("[data-hmedia]");
           const glassCluster = card.querySelector<HTMLElement>("[data-hglass]");
 
@@ -183,26 +205,6 @@ export function WorkCinemaSection() {
                 },
               },
             );
-          }
-
-          // 3. Clean 2D GPU scale focus (avoids 3D perspective backdrop-filter stutter)
-          if (shell) {
-            const focusTl = gsap.timeline({
-              scrollTrigger: {
-                trigger: card,
-                containerAnimation: tween,
-                start: "left right",
-                end: "right left",
-                scrub: true,
-              },
-            });
-            focusTl
-              .fromTo(
-                shell,
-                { scale: 0.96 },
-                { scale: 1, ease: "none", duration: 0.5, force3D: "auto" },
-              )
-              .to(shell, { scale: 0.96, ease: "none", duration: 0.5, force3D: "auto" });
           }
         });
 
@@ -286,7 +288,7 @@ export function WorkCinemaSection() {
             <span data-work-rule className="section-rule bg-white/18" aria-hidden="true" />
           </div>
 
-          <div className="relative z-10 hscroll-viewport" data-glisse-refraction="off">
+          <div ref={viewportRef} className="relative z-10 hscroll-viewport" data-glisse-refraction="off">
             <div ref={trackRef} className="hscroll-track">
               {WORK_ITEMS.map((item) => {
                 const s = THEME_STYLES[item.theme];

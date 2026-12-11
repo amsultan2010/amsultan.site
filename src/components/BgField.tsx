@@ -652,7 +652,7 @@ export function BgField({
             if (nextVisible) wakeTicker();
           }
         },
-        { rootMargin: "320px 0px" },
+        { rootMargin: "140px 0px" },
       );
       obs.observe(hostRef.current);
     }

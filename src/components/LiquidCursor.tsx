@@ -11,9 +11,16 @@ import { canUsePointerPhysics, createSpring, stepSpring } from "@/lib/springs";
 export function LiquidCursor() {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [enabled, setEnabled] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    if (canUsePointerPhysics()) setEnabled(true);
+    if (!canUsePointerPhysics()) return;
+    const onFirstPointer = () => {
+      setEnabled(true);
+      setMounted(true);
+    };
+    window.addEventListener("pointermove", onFirstPointer, { passive: true, once: true });
+    return () => window.removeEventListener("pointermove", onFirstPointer);
   }, []);
 
   useEffect(() => {
@@ -40,6 +47,7 @@ export function LiquidCursor() {
       const stretchY = Math.min(0.18, Math.abs(sy.v) / 4800);
       const scaleX = sc.x * (1 + stretchX - stretchY * 0.45);
       const scaleY = sc.x * (1 + stretchY - stretchX * 0.45);
+      el.style.visibility = op.x < 0.005 ? "hidden" : "visible";
       el.style.opacity = op.x.toFixed(3);
       el.style.transform = `translate3d(${sx.x.toFixed(2)}px, ${sy.x.toFixed(2)}px, 0) translate(-50%, -50%) scale(${scaleX.toFixed(4)}, ${scaleY.toFixed(4)})`;
     };
@@ -130,7 +138,7 @@ export function LiquidCursor() {
     };
   }, [enabled]);
 
-  if (!enabled) return null;
+  if (!enabled || !mounted) return null;
 
   return (
     <div
