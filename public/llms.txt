@@ -43,7 +43,7 @@ Full context: https://abdullahsultan.tech/llms-full.txt
 ## Leadership
 
 - [Z Combinator](https://www.zcombinator.club): Founder (since 2026). AIS-R's
-  first-ever student-run AI and startup incubator in Riyadh. Helping 15 members
+  first-ever student-run AI builder studio turning students into shippers. Helping 15 members
   get fluent and technical with AI, build their own businesses over a semester,
   and connect with startup founders and investors including Imaan Sultan
   (LlamaIndex, UC Berkeley Haas), Faraz Siddiqi (Bluejay, YC X25), and Zaid
