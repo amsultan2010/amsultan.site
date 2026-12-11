@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { Glass } from "glisse";
+import { CrystalGlass } from "@/components/CrystalGlass";
 import { BgField } from "@/components/BgField";
 import { GlassSlideToBook } from "@/components/GlassSlideToBook";
 import {
@@ -62,7 +62,7 @@ export function FinaleSection({
           ascentTl.fromTo(
             titleWrap,
             { scale: 0.87, y: 52 },
-            { scale: 1, y: 0, force3D: true },
+            { scale: 1, y: 0, force3D: "auto" },
             0,
           );
         }
@@ -80,7 +80,7 @@ export function FinaleSection({
           ascentTl.fromTo(
             actionsWrap,
             { y: 38 },
-            { y: 0, force3D: true },
+            { y: 0, force3D: "auto" },
             0.05,
           );
         }
@@ -191,19 +191,16 @@ export function FinaleSection({
                 href="/links"
                 className="group outline-none rounded-full focus-visible:ring-2 focus-visible:ring-[#efece4] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0c]"
               >
-                <Glass
-                  variant="clear"
+                <CrystalGlass
                   interactive
                   style={
                     {
                       borderRadius: 999,
                       padding: "13px 26px",
-                      "--lg-glass-clear": "rgb(255 255 255 / 0.09)",
-                      "--lg-blur": "1px",
-                      "--lg-saturate": 1.85,
-                      "--lg-glass-bend": 2.45,
-                      "--lg-glass-dispersion": 0.7,
-                      "--lg-rim-shine": 1,
+                      "--cg-bg": "rgb(255 255 255 / 0.09)",
+                      "--cg-bg-active": "rgb(255 255 255 / 0.16)",
+                      "--cg-blur": "1.5px",
+                      "--cg-saturate": 1.85,
                     } as React.CSSProperties
                   }
                   className="inline-flex items-center gap-2.5 font-sans-display font-medium text-[1.08rem] text-[#efece4]"
@@ -212,7 +209,7 @@ export function FinaleSection({
                     <LinkChainIcon />
                   </span>
                   <span>all links</span>
-                </Glass>
+                </CrystalGlass>
               </a>
             </div>
           </div>
@@ -228,19 +225,14 @@ export function FinaleSection({
         />
         <div className="site-container flex flex-col items-center gap-7">
           <nav aria-label="elsewhere" data-glisse-refraction="off" className="max-w-full">
-            <Glass
-              variant="clear"
+            <CrystalGlass
               style={
                 {
                   borderRadius: 999,
                   padding: "6px 10px",
-                  "--lg-glass": "rgb(255 255 255 / 0.085)",
-                  "--lg-glass-clear": "rgb(255 255 255 / 0.085)",
-                  "--lg-blur": "1.25px",
-                  "--lg-saturate": 1.85,
-                  "--lg-glass-bend": 2.4,
-                  "--lg-glass-dispersion": 0.7,
-                  "--lg-rim-shine": 1,
+                  "--cg-bg": "rgb(255 255 255 / 0.085)",
+                  "--cg-blur": "1.5px",
+                  "--cg-saturate": 1.85,
                 } as React.CSSProperties
               }
               className="flex flex-nowrap items-center justify-center gap-0.5 sm:gap-1.5"
@@ -264,7 +256,7 @@ export function FinaleSection({
                   <span>{item.label}</span>
                 </a>
               ))}
-            </Glass>
+            </CrystalGlass>
           </nav>
 
           <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-sans-display text-[1rem] sm:text-[1.06rem] text-[#efece4]/74">

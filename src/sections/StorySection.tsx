@@ -186,7 +186,7 @@ export function StorySection() {
               {
                 y: -14,
                 ease: "none",
-                force3D: true,
+                force3D: "auto",
                 scrollTrigger: {
                   trigger: ledger,
                   start: "top bottom",
@@ -201,7 +201,7 @@ export function StorySection() {
               {
                 y: -28,
                 ease: "none",
-                force3D: true,
+                force3D: "auto",
                 scrollTrigger: {
                   trigger: ledger,
                   start: "top bottom",

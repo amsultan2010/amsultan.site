@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Glass } from "glisse";
+import { CrystalGlass } from "@/components/CrystalGlass";
 import { ArrowUpRightIcon } from "@/components/Icons";
 import { ARCADE_GAMES, GAMES_PLAYED, PLACES, VISITS } from "@/data/portfolio";
 import { Draggable, Flip, gsap, ScrollTrigger, SplitText, useGSAP } from "@/lib/motion";
@@ -144,7 +144,7 @@ export function LifeSection() {
                 yPercent: 7.5,
                 scale: 1.18,
                 ease: "none",
-                force3D: true,
+                force3D: "auto",
                 scrollTrigger: {
                   trigger: card,
                   start: "top bottom",
@@ -163,7 +163,7 @@ export function LifeSection() {
               {
                 y: -12,
                 ease: "none",
-                force3D: true,
+                force3D: "auto",
                 scrollTrigger: {
                   trigger: band1,
                   start: "top bottom",
@@ -178,7 +178,7 @@ export function LifeSection() {
               {
                 y: -22,
                 ease: "none",
-                force3D: true,
+                force3D: "auto",
                 scrollTrigger: {
                   trigger: band1,
                   start: "top bottom",
@@ -522,15 +522,13 @@ export function LifeSection() {
                             className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/44 via-black/14 to-transparent"
                           />
                           <div data-theme="dark" className="absolute inset-x-2.5 bottom-2.5 sm:inset-x-3 sm:bottom-3">
-                            <Glass
-                              variant="clear"
+                            <CrystalGlass
                               style={
                                 {
                                   borderRadius: 16,
-                                  "--lg-glass-clear": "rgb(14 14 18 / 0.18)",
-                                  "--lg-blur": "1.25px",
-                                  "--lg-saturate": 1.9,
-                                  "--lg-rim-shine": 1,
+                                  "--cg-bg": "rgb(14 14 18 / 0.22)",
+                                  "--cg-blur": "1.5px",
+                                  "--cg-saturate": 1.9,
                                 } as React.CSSProperties
                               }
                               className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-2 px-3 py-2 sm:px-4 sm:py-2.5"
@@ -544,7 +542,7 @@ export function LifeSection() {
                               >
                                 {place.years}
                               </span>
-                            </Glass>
+                            </CrystalGlass>
                           </div>
                         </button>
                       </li>
@@ -586,15 +584,13 @@ export function LifeSection() {
                       className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/40 via-black/12 to-transparent"
                     />
                     <div data-theme="dark" className="absolute inset-x-2.5 bottom-2.5 sm:inset-x-3 sm:bottom-3">
-                      <Glass
-                        variant="clear"
+                      <CrystalGlass
                         style={
                           {
                             borderRadius: 15,
-                            "--lg-glass-clear": "rgb(14 14 18 / 0.18)",
-                            "--lg-blur": "1.25px",
-                            "--lg-saturate": 1.9,
-                            "--lg-rim-shine": 1,
+                            "--cg-bg": "rgb(14 14 18 / 0.22)",
+                            "--cg-blur": "1.5px",
+                            "--cg-saturate": 1.9,
                           } as React.CSSProperties
                         }
                         className="flex items-baseline justify-between gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5"
@@ -605,7 +601,7 @@ export function LifeSection() {
                         <span className="font-serif-body text-[0.86rem] sm:text-[0.98rem] leading-tight text-white/90 [text-shadow:0_1px_6px_rgba(0,0,0,0.65)] shrink-0">
                           {v.region}
                         </span>
-                      </Glass>
+                      </CrystalGlass>
                     </div>
                   </li>
                 ))}
@@ -649,21 +645,19 @@ export function LifeSection() {
                       className="pointer-events-none absolute inset-x-0 bottom-0 h-16 sm:h-20 bg-gradient-to-t from-black/36 via-black/10 to-transparent"
                     />
                     <div data-theme="dark" className="absolute left-2.5 bottom-2.5 sm:left-3.5 sm:bottom-3.5 max-w-[calc(100%-1.25rem)]">
-                      <Glass
-                        variant="clear"
+                      <CrystalGlass
                         style={
                           {
                             borderRadius: 999,
-                            "--lg-glass-clear": "rgb(14 14 18 / 0.20)",
-                            "--lg-blur": "1.25px",
-                            "--lg-saturate": 1.9,
-                            "--lg-rim-shine": 1,
+                            "--cg-bg": "rgb(14 14 18 / 0.24)",
+                            "--cg-blur": "1.5px",
+                            "--cg-saturate": 1.9,
                           } as React.CSSProperties
                         }
                         className="font-sans-display font-semibold text-[0.9rem] sm:text-[1.08rem] text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.65)] truncate px-3.5 py-1.5 sm:px-4 sm:py-1.5"
                       >
                         {g.title}
-                      </Glass>
+                      </CrystalGlass>
                     </div>
                   </li>
                 );
@@ -761,17 +755,15 @@ export function LifeSection() {
                           aria-label={`play ${game.title}`}
                           className="group/play inline-flex shrink-0 rounded-full outline-none transition-transform duration-150 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0c]"
                         >
-                          <Glass
-                            variant="clear"
+                          <CrystalGlass
                             interactive
                             style={
                               {
                                 borderRadius: 999,
                                 padding: "7px 14px",
-                                "--lg-glass-clear": "rgb(12 12 16 / 0.28)",
-                                "--lg-glass-clear-active": "rgb(12 12 16 / 0.42)",
-                                "--lg-blur": "1.5px",
-                                "--lg-rim-shine": 1,
+                                "--cg-bg": "rgb(12 12 16 / 0.30)",
+                                "--cg-bg-active": "rgb(12 12 16 / 0.44)",
+                                "--cg-blur": "1.5px",
                               } as React.CSSProperties
                             }
                             className="inline-flex items-center gap-1.5 font-sans-display font-semibold text-[0.9rem] text-white [text-shadow:0_1px_6px_rgba(0,0,0,0.6)]"
@@ -780,7 +772,7 @@ export function LifeSection() {
                             <span className="size-3.5 inline-flex items-center justify-center transition-transform duration-150 group-hover/play:translate-x-0.5 group-hover/play:-translate-y-0.5">
                               <ArrowUpRightIcon />
                             </span>
-                          </Glass>
+                          </CrystalGlass>
                         </a>
                       </div>
                     </div>

@@ -1,15 +1,14 @@
 import { useRef } from "react";
-import { Glass } from "glisse";
+import { CrystalGlass } from "@/components/CrystalGlass";
 import { BgField } from "@/components/BgField";
 import { AP_EXAMS, HONOURS, PYTORCH_RECORD, SAT_RECORD } from "@/data/portfolio";
 import { gsap, SplitText, useGSAP } from "@/lib/motion";
 
 const RECORD_GLASS_STYLE = {
   borderRadius: 26,
-  "--lg-glass-clear": "rgb(255 255 255 / 0.08)",
-  "--lg-blur": "1.25px",
-  "--lg-saturate": 1.85,
-  "--lg-rim-shine": 1,
+  "--cg-bg": "rgb(255 255 255 / 0.08)",
+  "--cg-blur": "1.5px",
+  "--cg-saturate": 1.85,
 } as React.CSSProperties;
 
 export function RecordSection() {
@@ -148,7 +147,7 @@ export function RecordSection() {
               {
                 y: -16,
                 ease: "none",
-                force3D: true,
+                force3D: "auto",
                 scrollTrigger: {
                   trigger: "#sat-score",
                   start: "top bottom",
@@ -168,7 +167,7 @@ export function RecordSection() {
                 {
                   y: -14,
                   ease: "none",
-                  force3D: true,
+                  force3D: "auto",
                   scrollTrigger: {
                     trigger: bentoGrid,
                     start: "top bottom",
@@ -185,7 +184,7 @@ export function RecordSection() {
                 {
                   y: -22,
                   ease: "none",
-                  force3D: true,
+                  force3D: "auto",
                   scrollTrigger: {
                     trigger: bentoGrid,
                     start: "top bottom",
@@ -272,8 +271,7 @@ export function RecordSection() {
 
         {/* Row 1: SAT 1590 Flagship Showcase */}
         <article id="sat-score" className="relative">
-          <Glass
-            variant="clear"
+          <CrystalGlass
             style={{
               ...RECORD_GLASS_STYLE,
               padding: "clamp(1.1rem, 3vw, 2.5rem)",
@@ -411,7 +409,7 @@ export function RecordSection() {
                 </div>
               </div>
             </div>
-          </Glass>
+          </CrystalGlass>
         </article>
 
         {/* Row 2 & 3: Frosted Liquid Glass bento on mobile and desktop (7/5 + 5/7 on desktop) */}
@@ -421,9 +419,8 @@ export function RecordSection() {
         >
           {/* PyTorch / ML Spotlight (7 cols) */}
           <div data-bento-plane="near" className="lg:col-span-7 flex">
-            <Glass
+            <CrystalGlass
               id="pytorch"
-              variant="clear"
               style={RECORD_GLASS_STYLE}
               className="w-full p-5 sm:p-7 lg:p-9 flex flex-col justify-between gap-4 lg:gap-5"
             >
@@ -449,14 +446,13 @@ export function RecordSection() {
               <p className="font-serif-body font-light text-[1rem] sm:text-[1.24rem] leading-[1.48] sm:leading-[1.52] text-[#efece4]/90 text-pretty">
                 {PYTORCH_RECORD.desc}
               </p>
-            </Glass>
+            </CrystalGlass>
           </div>
 
           {/* Full IB Diploma (5 cols) */}
           <div data-bento-plane="far" className="lg:col-span-5 flex">
-            <Glass
+            <CrystalGlass
               id="ib"
-              variant="clear"
               style={RECORD_GLASS_STYLE}
               className="w-full p-5 sm:p-7 lg:p-9 flex flex-col justify-between gap-4 lg:gap-5"
             >
@@ -482,13 +478,12 @@ export function RecordSection() {
               <p className="font-serif-body font-light text-[1rem] sm:text-[1.18rem] leading-[1.48] sm:leading-[1.52] text-[#efece4]/88 text-pretty">
                 enrolled in the full international baccalaureate diploma programme at the american international school riyadh.
               </p>
-            </Glass>
+            </CrystalGlass>
           </div>
 
           {/* Four AP Exams (5 cols) — single-column rows so course and score always sit on one line */}
           <div data-bento-plane="near" className="lg:col-span-5 flex">
-            <Glass
-              variant="clear"
+            <CrystalGlass
               style={RECORD_GLASS_STYLE}
               className="w-full p-5 sm:p-7 lg:p-9 flex flex-col justify-between gap-4 lg:gap-6"
             >
@@ -530,13 +525,12 @@ export function RecordSection() {
                   </div>
                 ))}
               </dl>
-            </Glass>
+            </CrystalGlass>
           </div>
 
           {/* School Honours & Distinctions (7 cols) */}
           <div data-bento-plane="far" className="lg:col-span-7 flex">
-            <Glass
-              variant="clear"
+            <CrystalGlass
               style={RECORD_GLASS_STYLE}
               className="w-full p-5 sm:p-7 lg:p-9 flex flex-col justify-between divide-y divide-white/14"
             >
@@ -560,7 +554,7 @@ export function RecordSection() {
                   </p>
                 </article>
               ))}
-            </Glass>
+            </CrystalGlass>
           </div>
         </div>
       </div>

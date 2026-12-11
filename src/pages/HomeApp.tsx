@@ -44,8 +44,55 @@ export function HomeApp() {
   useEffect(() => {
     inject({ mode: import.meta.env.DEV ? "development" : "production" });
 
+    // Hibernate GPU compositor surfaces & Chromium tile caches for chapters >240px
+    // outside the viewport using height-locked content-visibility: hidden.
+    // Exact height is locked before hiding so ScrollTrigger offsets never shift.
+    let chapterObs: IntersectionObserver | null = null;
+    const chapters = [...document.querySelectorAll<HTMLElement>("main [data-chapter]")];
+    const wakeChapter = (el: HTMLElement) => {
+      if (el.dataset.offscreen) {
+        delete el.dataset.offscreen;
+        el.style.containIntrinsicBlockSize = "";
+      }
+    };
+    const sleepChapter = (el: HTMLElement) => {
+      if (el.dataset.offscreen === "true") return;
+      const h = Math.round(el.getBoundingClientRect().height);
+      if (h > 0) {
+        el.style.containIntrinsicBlockSize = `${h}px`;
+        el.dataset.offscreen = "true";
+      }
+    };
+    const onResizeWake = () => {
+      for (const ch of chapters) wakeChapter(ch);
+    };
+
+    if (typeof IntersectionObserver !== "undefined" && chapters.length) {
+      chapterObs = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            const el = entry.target as HTMLElement;
+            if (entry.isIntersecting) {
+              wakeChapter(el);
+            } else {
+              sleepChapter(el);
+            }
+          }
+        },
+        { rootMargin: "240px 0px" },
+      );
+      for (const ch of chapters) chapterObs.observe(ch);
+      window.addEventListener("resize", onResizeWake, { passive: true });
+    }
+
     // Progressively decode images right before they enter the viewport
-    return startMediaPrewarm();
+    const stopPrewarm = startMediaPrewarm();
+    return () => {
+      chapterObs?.disconnect();
+      window.removeEventListener("resize", onResizeWake);
+      for (const ch of chapters) wakeChapter(ch);
+      stopPrewarm();
+    };
   }, []);
 
   useEffect(() => {
@@ -55,18 +102,6 @@ export function HomeApp() {
     let tick: ((time: number) => void) | null = null;
     let lenisTickerOn = false;
     let idleFrames = 0;
-    let scrollClassTimer = 0;
-
-    // Preemptive Glisse scroll fast path: drop only Tier-1 SVG displacement to GPU blur during active scroll
-    const markScrolling = () => {
-      if (!document.documentElement.classList.contains("is-scrolling")) {
-        document.documentElement.classList.add("is-scrolling");
-      }
-      window.clearTimeout(scrollClassTimer);
-      scrollClassTimer = window.setTimeout(() => {
-        document.documentElement.classList.remove("is-scrolling");
-      }, 340);
-    };
 
     const wakeLenis = () => {
       if (!smooth || !tick) return;
@@ -84,12 +119,10 @@ export function HomeApp() {
     };
 
     const onScrollIntent = () => {
-      markScrolling();
       wakeLenis();
     };
 
     const onNativeScroll = () => {
-      markScrolling();
       if (!smooth || !smooth.isScrolling) {
         scrollState.y = window.scrollY || 0;
         wakeBgFields();
@@ -153,7 +186,7 @@ export function HomeApp() {
       window.addEventListener("keydown", wakeLenis, { passive: true });
       window.addEventListener("touchstart", wakeLenis, { passive: true });
       window.addEventListener("resize", wakeLenis, { passive: true });
-      gsap.ticker.lagSmoothing(500, 33);
+      gsap.ticker.lagSmoothing(0);
       wakeLenis();
     }
 
@@ -239,8 +272,6 @@ export function HomeApp() {
 
     return () => {
       window.clearTimeout(refreshTimer);
-      window.clearTimeout(scrollClassTimer);
-      document.documentElement.classList.remove("is-scrolling");
       window.removeEventListener("load", scheduleRefresh);
       window.removeEventListener("wheel", onScrollIntent);
       window.removeEventListener("touchmove", onScrollIntent);
@@ -268,6 +299,10 @@ export function HomeApp() {
   const scrollToChapter = useCallback((id: ChapterId) => {
     const el = document.getElementById(id);
     if (!el) return;
+    if (el.dataset.offscreen) {
+      delete el.dataset.offscreen;
+      el.style.containIntrinsicBlockSize = "";
+    }
     dockSetterRef.current?.(id);
     if (lenisRef.current) {
       wakeLenisRef.current?.();

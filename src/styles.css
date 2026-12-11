@@ -242,16 +242,70 @@
   backdrop-filter: none !important;
 }
 
-/* Preemptive Glisse scroll fast path: only Tier-1 SVG refraction drops to GPU blur during active scroll */
-html.is-scrolling .lg-glass[style*="--lg-filter"]:not(.lg-tab-lens) {
-  -webkit-backdrop-filter: blur(var(--lg-blur, 1.25px)) saturate(var(--lg-saturate, 1.85)) !important;
-  backdrop-filter: blur(var(--lg-blur, 1.25px)) saturate(var(--lg-saturate, 1.85)) !important;
+/* Hibernate offscreen chapters (>240px from viewport) so Chromium immediately frees
+   dead GPU IOSurfaces, Skia tile caches, backdrop-filter buffers, and glass rim layers.
+   Exact block height is locked via inline contain-intrinsic-block-size before hiding. */
+[data-chapter][data-offscreen="true"] {
+  content-visibility: hidden;
+}
+
+[data-chapter][data-offscreen="true"] .lg-glass,
+[data-chapter][data-offscreen="true"] .crystal-glass,
+[data-hcard][data-hoffscreen="true"] .crystal-glass {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
+[data-chapter][data-offscreen="true"] .lg-glass::before,
+[data-chapter][data-offscreen="true"] .lg-glass::after {
+  display: none !important;
+}
+
+[data-chapter][data-offscreen="true"] .hscroll-track,
+[data-chapter][data-offscreen="true"] * {
+  will-change: auto !important;
+}
+
+/* Zero-observer pure-CSS frosted Liquid Glass for static cards & pills */
+.crystal-glass {
+  position: relative;
+  background: var(--cg-bg, rgb(14 14 18 / 0.2));
+  -webkit-backdrop-filter: blur(var(--cg-blur, 1.5px)) saturate(var(--cg-saturate, 1.85));
+  backdrop-filter: blur(var(--cg-blur, 1.5px)) saturate(var(--cg-saturate, 1.85));
+  border: 1px solid var(--cg-edge, rgb(255 255 255 / 0.22));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    inset 0 -1px 0 rgb(255 255 255 / 0.06),
+    0 8px 24px rgb(0 0 0 / 0.14);
+}
+
+.crystal-glass[data-tone="light"] {
+  background: var(--cg-bg, rgb(255 255 255 / 0.18));
+  border-color: var(--cg-edge, rgb(255 255 255 / 0.48));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.62),
+    inset 0 -1px 0 rgb(15 15 14 / 0.06),
+    0 8px 24px rgb(15 15 14 / 0.06);
+}
+
+.crystal-glass[data-interactive="true"] {
+  transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .crystal-glass[data-interactive="true"]:hover {
+    background: var(--cg-bg-active, rgb(14 14 18 / 0.36));
+    border-color: rgb(255 255 255 / 0.34);
+  }
 }
 
 /* Mobile anti-cardocalypse: flatten secondary leadership glass cards into open hairline-divided entries */
 @media (max-width: 767px) {
-  .lead-flat-mobile.lg-glass {
+  .lead-flat-mobile.lg-glass,
+  .lead-flat-mobile.crystal-glass {
     background: transparent !important;
+    border-color: transparent !important;
     box-shadow: none !important;
     border-radius: 0 !important;
     -webkit-backdrop-filter: none !important;
@@ -375,7 +429,6 @@ a.bio-inline:focus-visible {
   gap: clamp(1.5rem, 2.8vw, 2.6rem);
   padding-inline: clamp(1.25rem, 5vw, 5rem);
   width: max-content;
-  will-change: transform;
 }
 
 .work-stage-card {

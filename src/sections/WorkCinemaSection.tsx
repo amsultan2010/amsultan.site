@@ -1,5 +1,5 @@
-import { useRef } from "react";
-import { Glass } from "glisse";
+import { useEffect, useRef } from "react";
+import { CrystalGlass } from "@/components/CrystalGlass";
 import { BgField } from "@/components/BgField";
 import { ArrowUpRightIcon } from "@/components/Icons";
 import { KineticCopy } from "@/components/KineticNumber";
@@ -40,10 +40,33 @@ const THEME_STYLES: Record<
 export function WorkCinemaSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const stageWrapRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const fillRef = useRef<HTMLSpanElement>(null);
   const activeNameRef = useRef<HTMLSpanElement>(null);
   const activeIdxRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const vp = viewportRef.current;
+    const track = trackRef.current;
+    if (!vp || !track || typeof IntersectionObserver === "undefined") return;
+    const cards = [...track.querySelectorAll<HTMLElement>("[data-hcard]")];
+    const obs = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const el = entry.target as HTMLElement;
+          if (entry.isIntersecting) delete el.dataset.hoffscreen;
+          else el.dataset.hoffscreen = "true";
+        }
+      },
+      { root: vp, rootMargin: "0px 80px" },
+    );
+    for (const c of cards) obs.observe(c);
+    return () => {
+      obs.disconnect();
+      for (const c of cards) delete c.dataset.hoffscreen;
+    };
+  }, []);
 
   useGSAP(
     () => {
@@ -87,8 +110,6 @@ export function WorkCinemaSection() {
         if (!stageWrap || !track) return;
 
         const cards = [...track.querySelectorAll<HTMLElement>("[data-hcard]")];
-        const skewTo = gsap.quickTo(cards, "skewX", { duration: 0.36, ease: "power3.out" });
-        const clampSkew = gsap.utils.clamp(-2.2, 2.2);
 
         const getDistance = () => Math.max(0, track.scrollWidth - window.innerWidth);
         const syncStageHeight = () => {
@@ -102,7 +123,7 @@ export function WorkCinemaSection() {
         const tween = gsap.to(track, {
           x: () => -getDistance(),
           ease: "none",
-          force3D: true,
+          force3D: "auto",
           scrollTrigger: {
             trigger: stageWrap,
             start: "top top",
@@ -114,7 +135,6 @@ export function WorkCinemaSection() {
               if (fillRef.current) {
                 fillRef.current.style.transform = `scaleX(${Math.max(0.06, self.progress).toFixed(4)})`;
               }
-              skewTo(clampSkew(self.getVelocity() / -1350));
 
               const idx = Math.min(WORK_ITEMS.length - 1, Math.round(self.progress * (WORK_ITEMS.length - 1)));
               if (idx !== lastIdx) {
@@ -138,15 +158,11 @@ export function WorkCinemaSection() {
                 }
               }
             },
-            onScrubComplete: () => {
-              skewTo(0);
-            },
           },
         });
 
-        // Layered 3D depth inside each horizontal stage card synced 1:1 with containerAnimation
+        // Layered depth inside each horizontal stage card synced 1:1 with containerAnimation
         cards.forEach((card) => {
-          const shell = card.querySelector<HTMLElement>("[data-hcard-shell]");
           const media = card.querySelector<HTMLElement>("[data-hmedia]");
           const glassCluster = card.querySelector<HTMLElement>("[data-hglass]");
 
@@ -159,7 +175,7 @@ export function WorkCinemaSection() {
                 xPercent: 7.5,
                 scale: 1.18,
                 ease: "none",
-                force3D: true,
+                force3D: "auto",
                 scrollTrigger: {
                   trigger: card,
                   containerAnimation: tween,
@@ -179,7 +195,7 @@ export function WorkCinemaSection() {
               {
                 x: -34,
                 ease: "none",
-                force3D: true,
+                force3D: "auto",
                 scrollTrigger: {
                   trigger: card,
                   containerAnimation: tween,
@@ -189,26 +205,6 @@ export function WorkCinemaSection() {
                 },
               },
             );
-          }
-
-          // 3. Clean 2D GPU scale focus (avoids 3D perspective backdrop-filter stutter)
-          if (shell) {
-            const focusTl = gsap.timeline({
-              scrollTrigger: {
-                trigger: card,
-                containerAnimation: tween,
-                start: "left right",
-                end: "right left",
-                scrub: true,
-              },
-            });
-            focusTl
-              .fromTo(
-                shell,
-                { scale: 0.96 },
-                { scale: 1, ease: "none", duration: 0.5, force3D: true },
-              )
-              .to(shell, { scale: 0.96, ease: "none", duration: 0.5, force3D: true });
           }
         });
 
@@ -292,7 +288,7 @@ export function WorkCinemaSection() {
             <span data-work-rule className="section-rule bg-white/18" aria-hidden="true" />
           </div>
 
-          <div className="relative z-10 hscroll-viewport" data-glisse-refraction="off">
+          <div ref={viewportRef} className="relative z-10 hscroll-viewport" data-glisse-refraction="off">
             <div ref={trackRef} className="hscroll-track">
               {WORK_ITEMS.map((item) => {
                 const s = THEME_STYLES[item.theme];
@@ -333,16 +329,14 @@ export function WorkCinemaSection() {
                         className="relative mx-2.5 sm:mx-5 mb-2.5 sm:mb-5 z-10 flex flex-col gap-2.5 sm:gap-3"
                       >
                         <div className="flex items-center justify-between gap-2.5 sm:gap-3">
-                          <Glass
-                            variant="clear"
+                          <CrystalGlass
                             style={
                               {
                                 borderRadius: 20,
                                 padding: "10px 16px 10px 12px",
-                                "--lg-glass-clear": "rgb(14 14 18 / 0.18)",
-                                "--lg-blur": "1.25px",
-                                "--lg-saturate": 1.9,
-                                "--lg-rim-shine": 1,
+                                "--cg-bg": "rgb(14 14 18 / 0.22)",
+                                "--cg-blur": "1.5px",
+                                "--cg-saturate": 1.9,
                               } as React.CSSProperties
                             }
                             className="flex items-center gap-2.5 sm:gap-3.5 min-w-0 max-w-full"
@@ -371,7 +365,7 @@ export function WorkCinemaSection() {
                                 {item.role}
                               </p>
                             </div>
-                          </Glass>
+                          </CrystalGlass>
 
                           <a
                             href={item.href}
@@ -380,18 +374,16 @@ export function WorkCinemaSection() {
                             aria-label={`visit ${item.name}`}
                             className="group/btn shrink-0 rounded-full outline-none transition-transform duration-150 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0d0d10]"
                           >
-                            <Glass
-                              variant="clear"
+                            <CrystalGlass
                               interactive
                               style={
                                 {
                                   borderRadius: 999,
                                   padding: "11px 20px",
-                                  "--lg-glass-clear": "rgb(14 14 18 / 0.24)",
-                                  "--lg-glass-clear-active": "rgb(14 14 18 / 0.38)",
-                                  "--lg-blur": "1.25px",
-                                  "--lg-saturate": 1.9,
-                                  "--lg-rim-shine": 1,
+                                  "--cg-bg": "rgb(14 14 18 / 0.26)",
+                                  "--cg-bg-active": "rgb(14 14 18 / 0.40)",
+                                  "--cg-blur": "1.5px",
+                                  "--cg-saturate": 1.9,
                                 } as React.CSSProperties
                               }
                               className="inline-flex items-center gap-2 font-sans-display font-semibold text-[1rem] sm:text-[1.06rem] text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.55)]"
@@ -400,21 +392,19 @@ export function WorkCinemaSection() {
                               <span className="size-4 inline-flex items-center justify-center transition-transform duration-150 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5">
                                 <ArrowUpRightIcon />
                               </span>
-                            </Glass>
+                            </CrystalGlass>
                           </a>
                         </div>
 
                         <div className="w-full sm:max-w-[46rem]">
-                          <Glass
-                            variant="clear"
+                          <CrystalGlass
                             style={
                               {
                                 borderRadius: 20,
                                 padding: "clamp(0.85rem, 1.6vw, 1.1rem) clamp(1.05rem, 2vw, 1.4rem)",
-                                "--lg-glass-clear": "rgb(14 14 18 / 0.20)",
-                                "--lg-blur": "2px",
-                                "--lg-saturate": 1.85,
-                                "--lg-rim-shine": 1,
+                                "--cg-bg": "rgb(14 14 18 / 0.22)",
+                                "--cg-blur": "2px",
+                                "--cg-saturate": 1.85,
                               } as React.CSSProperties
                             }
                           >
@@ -431,7 +421,7 @@ export function WorkCinemaSection() {
                                 </li>
                               ))}
                             </ul>
-                          </Glass>
+                          </CrystalGlass>
                         </div>
                       </div>
                     </article>

@@ -120,7 +120,7 @@ export function HeroSection({
                 y: desktop ? -68 : -24,
                 rotateZ: desktop ? -12 : -5,
                 opacity: 0.25,
-                force3D: true,
+                force3D: "auto",
               },
               0,
             )
@@ -130,7 +130,7 @@ export function HeroSection({
                 x: desktop ? -84 : -22,
                 y: desktop ? -26 : -10,
                 opacity: 0.16,
-                force3D: true,
+                force3D: "auto",
               },
               0,
             )
@@ -140,7 +140,7 @@ export function HeroSection({
                 x: desktop ? 94 : 24,
                 y: desktop ? -16 : -6,
                 opacity: 0.16,
-                force3D: true,
+                force3D: "auto",
               },
               0,
             )
@@ -150,14 +150,14 @@ export function HeroSection({
               {
                 scale: desktop ? 1.045 : 1.015,
                 y: desktop ? 36 : 16,
-                force3D: true,
+                force3D: "auto",
               },
               0,
             )
             .fromTo(
               "[data-hero-stage-img]",
               { scale: 1.0, yPercent: 0 },
-              { scale: desktop ? 1.19 : 1.12, yPercent: desktop ? 11 : 7, force3D: true },
+              { scale: desktop ? 1.19 : 1.12, yPercent: desktop ? 11 : 7, force3D: "auto" },
               0,
             )
             .to(
@@ -165,7 +165,7 @@ export function HeroSection({
               {
                 y: desktop ? -34 : -18,
                 opacity: 0,
-                force3D: true,
+                force3D: "auto",
               },
               0,
             );
