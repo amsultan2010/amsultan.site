@@ -90,11 +90,12 @@ export function HomeApp() {
 
     const onNativeScroll = () => {
       markScrolling();
-      if (!smooth) {
+      if (!smooth || !smooth.isScrolling) {
         scrollState.y = window.scrollY || 0;
         wakeBgFields();
         wakeForegroundShapes();
-      } else {
+      }
+      if (smooth) {
         wakeLenis();
       }
     };
@@ -103,7 +104,8 @@ export function HomeApp() {
     window.addEventListener("touchmove", onScrollIntent, { passive: true });
     window.addEventListener("scroll", onNativeScroll, { passive: true });
 
-    if (!reduced) {
+    const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
+    if (!reduced && !isCoarsePointer) {
       // Calibrated damped wheel inertia synced 1:1 with GSAP ScrollTrigger, auto-sleeping when idle
       smooth = new Lenis({
         lerp: 0.085,
@@ -297,7 +299,7 @@ export function HomeApp() {
         <LeadershipSection />
         <RecordSection />
         <LifeSection />
-        <FinaleSection onBackToTop={() => scrollToChapter("top")} onOpenCal={openCalModal} />
+        <FinaleSection onOpenCal={openCalModal} />
       </main>
 
       <FloatingGlassDock

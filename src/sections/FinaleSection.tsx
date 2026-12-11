@@ -12,10 +12,8 @@ import { SOCIAL_LINKS } from "@/data/portfolio";
 import { gsap, SplitText, useGSAP } from "@/lib/motion";
 
 export function FinaleSection({
-  onBackToTop,
   onOpenCal,
 }: {
-  onBackToTop: () => void;
   onOpenCal: () => void;
 }) {
   const sectionRef = useRef<HTMLDivElement>(null);
@@ -273,14 +271,6 @@ export function FinaleSection({
             <span>© 2026 abdullah sultan</span>
             <span aria-hidden="true">·</span>
             <RiyadhClock />
-            <span aria-hidden="true">·</span>
-            <button
-              type="button"
-              onClick={onBackToTop}
-              className="text-[#efece4]/86 hover:text-white underline-offset-4 hover:underline transition-colors duration-200 cursor-pointer rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-            >
-              back to top ↑
-            </button>
           </div>
         </div>
       </footer>

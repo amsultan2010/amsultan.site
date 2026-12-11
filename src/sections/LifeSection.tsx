@@ -286,12 +286,29 @@ export function LifeSection() {
     if (!videos.length) return;
 
     const unloadVideo = (video: HTMLVideoElement) => {
+      video.style.opacity = "0";
       if (!video.paused) video.pause();
       if (video.getAttribute("src")) {
         video.removeAttribute("src");
         video.load();
       }
     };
+
+    const onVideoPlaying = (e: Event) => {
+      const video = e.currentTarget as HTMLVideoElement;
+      const reveal = () => {
+        if (!video.paused && video.readyState >= 2) {
+          video.style.opacity = "1";
+        }
+      };
+      if (typeof video.requestVideoFrameCallback === "function") {
+        video.requestVideoFrameCallback(reveal);
+      } else {
+        window.requestAnimationFrame(reveal);
+      }
+    };
+
+    videos.forEach((v) => v.addEventListener("playing", onVideoPlaying));
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       videos.forEach(unloadVideo);
@@ -385,7 +402,10 @@ export function LifeSection() {
       horizontalObs.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.clearTimeout(scrollSettleTimer);
-      videos.forEach(unloadVideo);
+      videos.forEach((v) => {
+        v.removeEventListener("playing", onVideoPlaying);
+        unloadVideo(v);
+      });
     };
   }, []);
 
@@ -699,16 +719,24 @@ export function LifeSection() {
                     className="glass-card-isolate group relative snap-start shrink-0 w-[78vw] sm:w-[22rem] lg:w-[24.5rem] rounded-[22px] sm:rounded-[26px] overflow-hidden border border-[#0f0f0e]/18 bg-[#121215] shadow-[0_10px_24px_rgba(15,15,14,0.1)]"
                   >
                     <div className="relative aspect-[16/10] overflow-hidden bg-[#0a0a0c]">
+                      <img
+                        loading="lazy"
+                        decoding="async"
+                        src={game.poster}
+                        alt=""
+                        aria-hidden="true"
+                        className="absolute inset-0 size-full object-cover photo-zoom"
+                      />
                       <video
                         muted
                         loop
                         playsInline
                         preload="none"
-                        poster={game.poster}
                         data-src={game.video}
                         aria-hidden="true"
                         data-arcade-loop
-                        className="absolute inset-0 size-full object-cover photo-zoom"
+                        style={{ opacity: 0 }}
+                        className="absolute inset-0 size-full object-cover photo-zoom transition-opacity duration-200"
                       />
                       <div
                         aria-hidden="true"

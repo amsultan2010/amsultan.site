@@ -21,9 +21,9 @@ interface LayerSpec {
 }
 
 const DEPTH_LAYERS: readonly LayerSpec[] = [
-  { tier: "far", speed: 0.16, pointerX: 8, pointerY: 5 },
-  { tier: "mid", speed: 0.52, pointerX: 20, pointerY: 12 },
-  { tier: "near", speed: 0.94, pointerX: 36, pointerY: 20 },
+  { tier: "far", speed: 0.12, pointerX: 8, pointerY: 5 },
+  { tier: "mid", speed: 0.44, pointerX: 20, pointerY: 12 },
+  { tier: "near", speed: 0.78, pointerX: 36, pointerY: 20 },
 ] as const;
 
 const WAVE_SPEED_Y = 0.12;
@@ -177,13 +177,22 @@ function drawRoundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, w:
   }
 }
 
-function drawShape(ctx: CanvasRenderingContext2D, n: ShapeNode, tx: number, ty: number) {
+function drawShape(
+  ctx: CanvasRenderingContext2D,
+  n: ShapeNode,
+  tx: number,
+  ty: number,
+  scale: number,
+) {
   ctx.save();
   ctx.globalAlpha = n.alpha;
   ctx.translate(tx, ty);
   ctx.rotate(n.rad);
 
-  const { kind, size, off, sw, stroke, fill, shadowStroke } = n;
+  const size = n.size * scale;
+  const off = n.off * scale;
+  const sw = Math.max(1.1, n.sw * scale);
+  const { kind, stroke, fill, shadowStroke } = n;
 
   if (kind === "ring" || kind === "dot") {
     const r = size * 0.5;
@@ -373,7 +382,10 @@ function paintCanvas(
   const wy = wrapWaveY(-scrollY * WAVE_SPEED_Y);
   drawWaves(ctx, inst.theme, w, h, wx, wy);
 
-  // 2. Three geometric parallax depth planes
+  // 2. Three geometric parallax depth planes (proportionally scaled on mobile so all tiers stay crisp and visible)
+  const shapeScale = w < 640 ? 0.56 : w < 1024 ? 0.78 : 1;
+  const tileW = w < 768 ? Math.max(w, 420) : SHAPE_W;
+  const xScale = tileW / SHAPE_W;
   const themeShapes = SHAPE_DATA[inst.theme];
   for (let l = 0; l < DEPTH_LAYERS.length; l++) {
     const spec = DEPTH_LAYERS[l];
@@ -383,15 +395,15 @@ function paintCanvas(
 
     for (let tileY = baseY; tileY < h + SHAPE_H; tileY += SHAPE_H) {
       if (tileY + SHAPE_H < -120 || tileY > h + 120) continue;
-      for (let tileX = -SHAPE_W; tileX < w + SHAPE_W; tileX += SHAPE_W) {
+      for (let tileX = -tileW; tileX < w + tileW; tileX += tileW) {
         const originX = tileX + baseX;
-        if (originX + SHAPE_W < -120 || originX > w + 120) continue;
+        if (originX + tileW < -120 || originX > w + 120) continue;
         for (let i = 0; i < nodes.length; i++) {
           const n = nodes[i];
-          const px = originX + n.x;
+          const px = originX + n.x * xScale;
           const py = tileY + n.y;
           if (px < -140 || px > w + 140 || py < -140 || py > h + 140) continue;
-          drawShape(ctx, n, px, py);
+          drawShape(ctx, n, px, py, shapeScale);
         }
       }
     }
@@ -450,6 +462,10 @@ function syncCanvasSize(inst: BgInstance) {
   const w = Math.max(1, Math.round(rect.width || cachedVw));
   const h = Math.max(1, Math.round(rect.height || cachedVh));
   const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+  // Avoid mid-scroll canvas reallocation jitter when mobile browser chrome shrinks height slightly
+  if (inst.w === w && inst.dpr === dpr && inst.h >= h && inst.h - h < 140) {
+    return;
+  }
   const bw = Math.round(w * dpr);
   const bh = Math.round(h * dpr);
   if (canvas.width !== bw || canvas.height !== bh || inst.dpr !== dpr) {
@@ -541,6 +557,9 @@ function onPointerMove(e: PointerEvent) {
 }
 
 function onWakeScroll() {
+  if (!reducedMotion && Math.abs(scrollState.velocity) < 0.001) {
+    scrollState.y = window.scrollY || 0;
+  }
   wakeTicker();
 }
 
@@ -659,7 +678,7 @@ export function BgField({
         {pinned ? (
           <canvas ref={canvasRef} className="block size-full" />
         ) : (
-          <div className="sticky top-0 h-[100dvh] w-full">
+          <div className="sticky top-0 h-[100lvh] w-full">
             <canvas ref={canvasRef} className="block size-full" />
           </div>
         )}

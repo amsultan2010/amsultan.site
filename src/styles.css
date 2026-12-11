@@ -219,6 +219,7 @@
   inset: 0;
   width: 100vw;
   height: 100vh;
+  height: 100lvh;
   z-index: 0;
   pointer-events: none;
 }
@@ -247,21 +248,7 @@ html.is-scrolling .lg-glass[style*="--lg-filter"]:not(.lg-tab-lens) {
   backdrop-filter: blur(var(--lg-blur, 1.25px)) saturate(var(--lg-saturate, 1.85)) !important;
 }
 
-/* Mobile anti-cardocalypse: flatten secondary glass cards into open hairline-divided editorial entries */
-@media (max-width: 1023px) {
-  .record-flat-mobile.lg-glass {
-    background: transparent !important;
-    box-shadow: none !important;
-    border-radius: 0 !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-  }
-  .record-flat-mobile.lg-glass::before,
-  .record-flat-mobile.lg-glass::after {
-    display: none !important;
-  }
-}
-
+/* Mobile anti-cardocalypse: flatten secondary leadership glass cards into open hairline-divided entries */
 @media (max-width: 767px) {
   .lead-flat-mobile.lg-glass {
     background: transparent !important;
@@ -384,6 +371,7 @@ a.bio-inline:focus-visible {
 
 .hscroll-track {
   display: flex;
+  align-items: stretch;
   gap: clamp(1.5rem, 2.8vw, 2.6rem);
   padding-inline: clamp(1.25rem, 5vw, 5rem);
   width: max-content;
@@ -392,6 +380,7 @@ a.bio-inline:focus-visible {
 
 .work-stage-card {
   width: min(72vw, 58rem);
+  height: 100%;
   min-height: min(68vh, 38rem);
   flex: none;
   border-radius: var(--radius-xl);
@@ -424,6 +413,7 @@ a.bio-inline:focus-visible {
   }
   .work-stage-card {
     width: min(80vw, 22rem);
+    height: 100%;
     min-height: 24.5rem;
     scroll-snap-align: start;
   }
