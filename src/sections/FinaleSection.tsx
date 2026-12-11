@@ -129,7 +129,7 @@ export function FinaleSection({
       id="contact"
       data-chapter="contact"
       data-theme="dark"
-      className="relative obsidian-chapter rounded-t-[26px] overflow-hidden pb-24 sm:pb-28"
+      className="relative obsidian-chapter rounded-t-[26px] overflow-x-clip pb-24 sm:pb-28"
     >
       {/* Multi-layer GPU parallax white waves & geometric shapes */}
       <BgField theme="dark" local />

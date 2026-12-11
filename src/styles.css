@@ -213,22 +213,13 @@
   top: max(0.75rem, env(safe-area-inset-top));
 }
 
-/* Ambient viewport-fixed geometric wave backdrop (multi-layer GPU parallax) */
+/* Ambient viewport-fixed geometric wave backdrop (single idle-sleeping canvas) */
 .bg-field {
   position: fixed;
   inset: 0;
   width: 100vw;
   height: 100vh;
   z-index: 0;
-  pointer-events: none;
-  transform: translate3d(0, 0, 0);
-}
-
-.bg-parallax-layer {
-  position: absolute;
-  background-repeat: repeat;
-  will-change: transform;
-  transform: translate3d(0, 0, 0);
   pointer-events: none;
 }
 
@@ -248,6 +239,12 @@
 .lg-glass[data-within] {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
+}
+
+/* Preemptive Glisse scroll fast path: only Tier-1 SVG refraction drops to GPU blur during active scroll */
+html.is-scrolling .lg-glass[style*="--lg-filter"]:not(.lg-tab-lens) {
+  -webkit-backdrop-filter: blur(var(--lg-blur, 1.25px)) saturate(var(--lg-saturate, 1.85)) !important;
+  backdrop-filter: blur(var(--lg-blur, 1.25px)) saturate(var(--lg-saturate, 1.85)) !important;
 }
 
 /* Mobile anti-cardocalypse: flatten secondary glass cards into open hairline-divided editorial entries */
@@ -589,6 +586,11 @@ a.bio-inline:focus-visible {
 
 .slide-chevron {
   animation: chevron-wave 1.8s var(--ease-in-out) infinite;
+}
+
+.slide-paused .slide-shimmer-text,
+.slide-paused .slide-chevron {
+  animation-play-state: paused;
 }
 
 /* Reduced motion overrides */

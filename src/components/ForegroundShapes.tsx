@@ -16,13 +16,12 @@ interface FgShapeDef {
   spinPerScroll: number;
 }
 
-const CYCLE_H = 2600;
+const CYCLE_H = 2800;
 
 const FG_SHAPES: readonly FgShapeDef[] = [
-  { id: "fg-ring-1", kind: "ring", side: "right", edgePx: 26, yWorld: 240, speed: 1.32, size: 68, baseRotate: -12, spinPerScroll: 0.045 },
-  { id: "fg-tri-1", kind: "triangle", side: "left", edgePx: 22, yWorld: 880, speed: 1.42, size: 62, baseRotate: 16, spinPerScroll: -0.06 },
-  { id: "fg-sq-1", kind: "square", side: "right", edgePx: 30, yWorld: 1560, speed: 1.28, size: 54, baseRotate: 22, spinPerScroll: 0.055 },
-  { id: "fg-pill-1", kind: "pill", side: "left", edgePx: 18, yWorld: 2200, speed: 1.38, size: 84, baseRotate: -26, spinPerScroll: -0.04 },
+  { id: "fg-ring-1", kind: "ring", side: "right", edgePx: 26, yWorld: 320, speed: 1.32, size: 68, baseRotate: -12, spinPerScroll: 0.045 },
+  { id: "fg-tri-1", kind: "triangle", side: "left", edgePx: 22, yWorld: 1240, speed: 1.42, size: 62, baseRotate: 16, spinPerScroll: -0.06 },
+  { id: "fg-pill-1", kind: "pill", side: "right", edgePx: 18, yWorld: 2180, speed: 1.38, size: 84, baseRotate: -26, spinPerScroll: -0.04 },
 ] as const;
 
 function renderShapeSvg(shape: FgShapeDef) {
@@ -105,11 +104,17 @@ function renderShapeSvg(shape: FgShapeDef) {
   );
 }
 
+let wakeFgTicker: (() => void) | null = null;
+
+export function wakeForegroundShapes() {
+  wakeFgTicker?.();
+}
+
 /**
  * Foreground depth plane (1.28x–1.42x scroll speed) placed strictly in wide desktop
  * outer gutters (xl+). Shapes glide faster than page content, rotate with scroll,
  * and physically deflect with spring physics when the cursor approaches.
- * Auto-inverts ink/fill over Obsidian dark chapters via `mix-blend` or theme state.
+ * Auto-sleeps its GSAP ticker when scroll and springs settle (0% idle CPU/GPU).
  */
 export function ForegroundShapes() {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -127,8 +132,9 @@ export function ForegroundShapes() {
     let vh = window.innerHeight;
     let pointerX = -9999;
     let pointerY = -9999;
-    let lastScrollY = scrollState.y;
+    let lastScrollY = Number.NaN;
     let smoothVel = 0;
+    let tickerOn = false;
 
     // Per-shape spring state for magnetic cursor repulsion
     const state = FG_SHAPES.map(() => ({
@@ -141,30 +147,57 @@ export function ForegroundShapes() {
       shown: false,
     }));
 
+    const wake = () => {
+      if (tickerOn) return;
+      tickerOn = true;
+      gsap.ticker.add(tick);
+    };
+
+    const sleep = () => {
+      if (!tickerOn) return;
+      tickerOn = false;
+      gsap.ticker.remove(tick);
+    };
+
+    wakeFgTicker = wake;
+
     const onResize = () => {
       vw = window.innerWidth;
       vh = window.innerHeight;
+      lastScrollY = Number.NaN;
+      wake();
     };
     const onMove = (e: PointerEvent) => {
       pointerX = e.clientX;
       pointerY = e.clientY;
+      wake();
     };
     const onLeave = () => {
       pointerX = -9999;
       pointerY = -9999;
+      wake();
     };
 
     window.addEventListener("resize", onResize, { passive: true });
+    window.addEventListener("scroll", wake, { passive: true });
+    window.addEventListener("wheel", wake, { passive: true });
     window.addEventListener("pointermove", onMove, { passive: true });
     document.addEventListener("pointerleave", onLeave);
 
     const tick = (_time: number, deltaTime: number) => {
-      if (document.hidden) return;
+      if (document.hidden) {
+        sleep();
+        return;
+      }
       const dt = Math.min(0.033, deltaTime / 1000);
       const scrollY = scrollState.y;
-      const scrollDelta = scrollY - lastScrollY;
+      const scrollDelta = Number.isNaN(lastScrollY) ? 0 : scrollY - lastScrollY;
+      const scrollChanged = scrollY !== lastScrollY;
       lastScrollY = scrollY;
       smoothVel += (clampVel(scrollDelta * 0.25) - smoothVel) * Math.min(1, dt * 9);
+      if (Math.abs(smoothVel) < 0.01) smoothVel = 0;
+
+      let anyActive = scrollChanged || Math.abs(smoothVel) > 0.01 || Math.abs(scrollState.velocity) > 0.001;
 
       for (let i = 0; i < FG_SHAPES.length; i++) {
         const el = itemRefs.current[i];
@@ -184,6 +217,7 @@ export function ForegroundShapes() {
         if (!st.shown) {
           st.shown = true;
           el.style.visibility = "visible";
+          anyActive = true;
         }
 
         const baseX = spec.side === "left" ? spec.edgePx + spec.size * 0.5 : vw - spec.edgePx - spec.size * 0.5;
@@ -212,19 +246,45 @@ export function ForegroundShapes() {
         st.ry += st.vy * dt;
         st.rotBoost += st.vRot * dt;
 
+        const springMoving =
+          Math.abs(targetRx - st.rx) > 0.08 ||
+          Math.abs(targetRy - st.ry) > 0.08 ||
+          Math.abs(st.vx) > 0.25 ||
+          Math.abs(st.vy) > 0.25 ||
+          Math.abs(targetRot - st.rotBoost) > 0.08 ||
+          Math.abs(st.vRot) > 0.25;
+
+        if (springMoving) {
+          anyActive = true;
+        } else {
+          st.rx = targetRx;
+          st.ry = targetRy;
+          st.vx = 0;
+          st.vy = 0;
+          st.rotBoost = targetRot;
+          st.vRot = 0;
+        }
+
         const rot = spec.baseRotate + scrollY * spec.spinPerScroll + st.rotBoost + smoothVel * 0.9;
         const tx = st.rx;
         const ty = baseY + st.ry;
 
         el.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg)`;
       }
+
+      if (!anyActive) {
+        sleep();
+      }
     };
 
-    gsap.ticker.add(tick);
+    wake();
 
     return () => {
-      gsap.ticker.remove(tick);
+      wakeFgTicker = null;
+      sleep();
       window.removeEventListener("resize", onResize);
+      window.removeEventListener("scroll", wake);
+      window.removeEventListener("wheel", wake);
       window.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerleave", onLeave);
     };
