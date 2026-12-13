@@ -28,21 +28,16 @@ export function RecordSection() {
       mm.add(
         {
           ok: "(prefers-reduced-motion: no-preference)",
-          desktop: "(min-width: 1024px)",
         },
         (context) => {
-          const { ok, desktop } = context.conditions ?? {};
+          const { ok } = context.conditions ?? {};
           if (!ok) return;
 
           const heading = root.querySelector<HTMLElement>("[data-record-heading]");
           const rule = root.querySelector<HTMLElement>("[data-record-rule]");
-          const satScoreBlock = root.querySelector<HTMLElement>("[data-sat-num-wrap]");
           const satGauge = root.querySelector<SVGLineElement>("[data-sat-gauge]");
           const apScores = root.querySelectorAll<HTMLElement>("[data-ap-score]");
           const honourRows = root.querySelectorAll<HTMLElement>("[data-honour-row]");
-          const bentoGrid = root.querySelector<HTMLElement>("[data-record-bento]");
-          const bentoLeft = root.querySelectorAll<HTMLElement>("[data-bento-plane='near']");
-          const bentoRight = root.querySelectorAll<HTMLElement>("[data-bento-plane='far']");
           let split: SplitText | null = null;
 
           if (heading) {
@@ -137,63 +132,6 @@ export function RecordSection() {
               { scaleX: SAT_RECORD.math / SAT_RECORD.maxSection, duration: 1.15, ease: "editorial" },
               0.08,
             );
-          }
-
-          // Subtle glass-engraved parallax on the oversized SAT 1590 display numeral
-          if (satScoreBlock && desktop) {
-            gsap.fromTo(
-              satScoreBlock,
-              { y: 16 },
-              {
-                y: -16,
-                ease: "none",
-                force3D: "auto",
-                scrollTrigger: {
-                  trigger: "#sat-score",
-                  start: "top bottom",
-                  end: "bottom top",
-                  scrub: true,
-                },
-              },
-            );
-          }
-
-          // Multi-plane bento depth parallax on desktop
-          if (desktop && bentoGrid) {
-            if (bentoLeft.length) {
-              gsap.fromTo(
-                bentoLeft,
-                { y: 14 },
-                {
-                  y: -14,
-                  ease: "none",
-                  force3D: "auto",
-                  scrollTrigger: {
-                    trigger: bentoGrid,
-                    start: "top bottom",
-                    end: "bottom top",
-                    scrub: true,
-                  },
-                },
-              );
-            }
-            if (bentoRight.length) {
-              gsap.fromTo(
-                bentoRight,
-                { y: 36 },
-                {
-                  y: -22,
-                  ease: "none",
-                  force3D: "auto",
-                  scrollTrigger: {
-                    trigger: bentoGrid,
-                    start: "top bottom",
-                    end: "bottom top",
-                    scrub: true,
-                  },
-                },
-              );
-            }
           }
 
           // AP exam score counters + crisp scale pop (never from scale 0)

@@ -75,6 +75,7 @@ export function FloatingGlassDock({
     <nav
       ref={navRef}
       aria-label="page chapters"
+      data-glisse-refraction="off"
       className="glass-dock-wrap"
     >
       <TabBar

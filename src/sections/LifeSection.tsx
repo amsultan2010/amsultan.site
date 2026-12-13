@@ -71,20 +71,15 @@ export function LifeSection() {
       mm.add(
         {
           ok: "(prefers-reduced-motion: no-preference)",
-          desktop: "(min-width: 1024px)",
         },
         (context) => {
-          const { ok, desktop } = context.conditions ?? {};
+          const { ok } = context.conditions ?? {};
           if (!ok) return;
 
           const heading = root.querySelector<HTMLElement>("[data-life-heading]");
           const rule = root.querySelector<HTMLElement>("[data-life-rule]");
           const subHeadings = root.querySelectorAll<HTMLElement>("[data-life-sub]");
           const placeYears = root.querySelectorAll<HTMLElement>("[data-place-years]");
-          const parallaxFrames = root.querySelectorAll<HTMLElement>("[data-life-parallax]");
-          const placesCol = root.querySelector<HTMLElement>("[data-life-places-col]");
-          const visitsCol = root.querySelector<HTMLElement>("[data-life-visits-col]");
-          const band1 = root.querySelector<HTMLElement>("[data-life-band1]");
           const gameCards = root.querySelectorAll<HTMLElement>("[data-game-card]");
           const arcadeCards = root.querySelectorAll<HTMLElement>("[data-arcade-card]");
           const splits: SplitText[] = [];
@@ -131,61 +126,6 @@ export function LifeSection() {
               scrollTrigger: { trigger: el, start: "top 90%", once: true },
             });
           });
-
-          // Scrubbed window parallax inside every city & game photo frame
-          parallaxFrames.forEach((frame) => {
-            const card = frame.closest("li") ?? frame;
-            gsap.fromTo(
-              frame,
-              { yPercent: -7.5, scale: 1.18 },
-              {
-                yPercent: 7.5,
-                scale: 1.18,
-                ease: "none",
-                force3D: "auto",
-                scrollTrigger: {
-                  trigger: card,
-                  start: "top bottom",
-                  end: "bottom top",
-                  scrub: true,
-                },
-              },
-            );
-          });
-
-          // Opposing desktop depth planes between Places (8-col) and Visits (4-col)
-          if (desktop && band1 && placesCol && visitsCol) {
-            gsap.fromTo(
-              placesCol,
-              { y: 12 },
-              {
-                y: -12,
-                ease: "none",
-                force3D: "auto",
-                scrollTrigger: {
-                  trigger: band1,
-                  start: "top bottom",
-                  end: "bottom top",
-                  scrub: true,
-                },
-              },
-            );
-            gsap.fromTo(
-              visitsCol,
-              { y: 36 },
-              {
-                y: -22,
-                ease: "none",
-                force3D: "auto",
-                scrollTrigger: {
-                  trigger: band1,
-                  start: "top bottom",
-                  end: "bottom top",
-                  scrub: true,
-                },
-              },
-            );
-          }
 
           // Pure-GPU entrance on Games I Play bento (zero clip-path mask re-rasterization over Glass)
           if (gameCards.length) {

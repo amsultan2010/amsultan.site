@@ -1,33 +1,14 @@
 import { useEffect, useRef } from "react";
 import { gsap, scrollState } from "@/lib/motion";
 
-const SHAPE_W = 1440;
-const SHAPE_H = 960;
-const WAVE_W = 720;
-const WAVE_H = 390;
+const WAVE_TILE_W = 720;
+const WAVE_TILE_H = 390;
+const SHAPE_TILE_W = 1440;
+const SHAPE_TILE_H = 960;
 
 type Theme = "light" | "dark";
 type DepthTier = "far" | "mid" | "near";
 type ShapeKind = "ring" | "square" | "rect" | "triangle" | "line" | "pill" | "dot" | "cross";
-
-interface LayerSpec {
-  tier: DepthTier;
-  /** Viewport-relative scroll speed (0 = fixed to screen, 1 = moves with document) */
-  speed: number;
-  /** Horizontal pointer shift amplitude in px */
-  pointerX: number;
-  /** Vertical pointer shift amplitude in px */
-  pointerY: number;
-}
-
-const DEPTH_LAYERS: readonly LayerSpec[] = [
-  { tier: "far", speed: 0.12, pointerX: 8, pointerY: 5 },
-  { tier: "mid", speed: 0.44, pointerX: 20, pointerY: 12 },
-  { tier: "near", speed: 0.78, pointerX: 36, pointerY: 20 },
-] as const;
-
-const WAVE_SPEED_Y = 0.12;
-const WAVE_SPEED_X = 0.24;
 
 interface ShapeNode {
   kind: ShapeKind;
@@ -61,7 +42,6 @@ function buildDepthShapes(isDark: boolean, tier: DepthTier): ShapeNode[] {
   const types: readonly ShapeKind[] = ["ring", "square", "rect", "triangle", "line", "pill", "dot", "cross"];
   const fill = isDark ? "#0a0a0c" : "#efece4";
 
-  // Distinct scale, shadow depth, opacity, and density per parallax plane (18 shapes/tile)
   const config =
     tier === "far"
       ? { cols: 4, rows: 2, scale: 0.72, off: 2.2, strokeW: 1.4, alphaMin: 0.22, alphaMax: 0.34, gutterBias: 0.18 }
@@ -81,8 +61,8 @@ function buildDepthShapes(isDark: boolean, tier: DepthTier): ShapeNode[] {
     if (rand() < config.gutterBias) {
       xNorm = rand() < 0.5 ? 0.03 + rand() * 0.16 : 0.81 + rand() * 0.16;
     }
-    const x = xNorm * SHAPE_W;
-    const y = ((row + 0.16 + rand() * 0.68) / config.rows) * SHAPE_H;
+    const x = xNorm * SHAPE_TILE_W;
+    const y = ((row + 0.16 + rand() * 0.68) / config.rows) * SHAPE_TILE_H;
     const rad = (((rand() - 0.5) * 58) * Math.PI) / 180;
     const darkStroke = tier === "near" ? rand() > 0.22 : rand() > 0.42;
     const stroke = isDark
@@ -137,19 +117,6 @@ function buildDepthShapes(isDark: boolean, tier: DepthTier): ShapeNode[] {
   return nodes;
 }
 
-const SHAPE_DATA: Record<Theme, Record<DepthTier, ShapeNode[]>> = {
-  light: {
-    far: buildDepthShapes(false, "far"),
-    mid: buildDepthShapes(false, "mid"),
-    near: buildDepthShapes(false, "near"),
-  },
-  dark: {
-    far: buildDepthShapes(true, "far"),
-    mid: buildDepthShapes(true, "mid"),
-    near: buildDepthShapes(true, "near"),
-  },
-};
-
 const WAVE_STROKES: Record<Theme, readonly { color: string; width: number }[]> = {
   light: [
     { color: "rgba(15,15,14,0.18)", width: 1.35 },
@@ -177,22 +144,13 @@ function drawRoundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, w:
   }
 }
 
-function drawShape(
-  ctx: CanvasRenderingContext2D,
-  n: ShapeNode,
-  tx: number,
-  ty: number,
-  scale: number,
-) {
+function drawShape(ctx: CanvasRenderingContext2D, n: ShapeNode, tx: number, ty: number) {
   ctx.save();
   ctx.globalAlpha = n.alpha;
   ctx.translate(tx, ty);
   ctx.rotate(n.rad);
 
-  const size = n.size * scale;
-  const off = n.off * scale;
-  const sw = Math.max(1.1, n.sw * scale);
-  const { kind, stroke, fill, shadowStroke } = n;
+  const { size, off, sw, kind, stroke, fill, shadowStroke } = n;
 
   if (kind === "ring" || kind === "dot") {
     const r = size * 0.5;
@@ -306,181 +264,123 @@ function drawShape(
   ctx.restore();
 }
 
-function drawWaves(
-  ctx: CanvasRenderingContext2D,
-  theme: Theme,
-  w: number,
-  h: number,
-  offsetX: number,
-  offsetY: number,
-) {
-  const strokes = WAVE_STROKES[theme];
-  const spacing = 130;
-  const amp = 28;
-  const steps = 24;
-  const stepX = WAVE_W / steps;
-
-  ctx.save();
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-
-  for (let i = 0; i < strokes.length; i++) {
-    const st = strokes[i];
-    ctx.strokeStyle = st.color;
-    ctx.lineWidth = st.width;
-    const yBase = i * spacing + 65;
-    const xOff = i * 64;
-
-    for (let tileY = offsetY; tileY < h + WAVE_H; tileY += WAVE_H) {
-      const rowY = tileY + yBase;
-      if (rowY + amp < -4 || rowY - amp > h + 4) continue;
-
-      ctx.beginPath();
-      let started = false;
-      for (let tileX = offsetX; tileX < w + WAVE_W; tileX += WAVE_W) {
-        for (let s = 0; s <= steps; s++) {
-          const lx = s * stepX;
-          const px = tileX + lx;
-          if (px < -stepX || px > w + stepX) continue;
-          const theta = ((lx + xOff) / WAVE_W) * Math.PI * 2;
-          const py = rowY + Math.sin(theta) * amp;
-          if (!started) {
-            ctx.moveTo(px, py);
-            started = true;
-          } else {
-            ctx.lineTo(px, py);
-          }
-        }
-      }
-      ctx.stroke();
-    }
-  }
-
-  ctx.restore();
+interface ThemeTiles {
+  waveUrl: string;
+  shapesUrl: string;
 }
 
-function paintCanvas(
-  inst: BgInstance,
-  scrollY: number,
-  pointerX: number,
-  pointerY: number,
-) {
-  const canvas = inst.canvas;
-  if (!canvas || !inst.visible || inst.w === 0 || inst.h === 0) return;
+const tileCache = new Map<Theme, ThemeTiles>();
 
-  const ctx = inst.ctx;
-  if (!ctx) return;
+function getThemeTiles(theme: Theme): ThemeTiles {
+  const existing = tileCache.get(theme);
+  if (existing) return existing;
 
-  const w = inst.w;
-  const h = inst.h;
+  // 1. Pre-render seamless sine-wave tile once
+  const waveCanvas = document.createElement("canvas");
+  waveCanvas.width = WAVE_TILE_W;
+  waveCanvas.height = WAVE_TILE_H;
+  const wCtx = waveCanvas.getContext("2d");
+  if (wCtx) {
+    const strokes = WAVE_STROKES[theme];
+    const spacing = 130;
+    const amp = 28;
+    const steps = 36;
+    const stepX = WAVE_TILE_W / steps;
+    wCtx.lineCap = "round";
+    wCtx.lineJoin = "round";
+    for (let i = 0; i < strokes.length; i++) {
+      const st = strokes[i];
+      wCtx.strokeStyle = st.color;
+      wCtx.lineWidth = st.width;
+      const yBase = i * spacing + 65;
+      const xOff = i * 64;
+      wCtx.beginPath();
+      for (let s = 0; s <= steps; s++) {
+        const lx = s * stepX;
+        const theta = ((lx + xOff) / WAVE_TILE_W) * Math.PI * 2;
+        const py = yBase + Math.sin(theta) * amp;
+        if (s === 0) wCtx.moveTo(lx, py);
+        else wCtx.lineTo(lx, py);
+      }
+      wCtx.stroke();
+    }
+  }
 
-  ctx.setTransform(inst.dpr, 0, 0, inst.dpr, 0, 0);
-  ctx.clearRect(0, 0, w, h);
-
-  // 1. Scroll-driven parallel sine waves (zero idle drift -> zero backdrop-filter cache invalidation)
-  const wx = wrapWaveX(scrollY * WAVE_SPEED_X + pointerX * 6);
-  const wy = wrapWaveY(-scrollY * WAVE_SPEED_Y);
-  drawWaves(ctx, inst.theme, w, h, wx, wy);
-
-  // 2. Three geometric parallax depth planes (proportionally scaled on mobile so all tiers stay crisp and visible)
-  const shapeScale = w < 640 ? 0.56 : w < 1024 ? 0.78 : 1;
-  const tileW = w < 768 ? Math.max(w, 420) : SHAPE_W;
-  const xScale = tileW / SHAPE_W;
-  const themeShapes = SHAPE_DATA[inst.theme];
-  for (let l = 0; l < DEPTH_LAYERS.length; l++) {
-    const spec = DEPTH_LAYERS[l];
-    const nodes = themeShapes[spec.tier];
-    const baseY = wrapShapeY(-scrollY * spec.speed) + pointerY * spec.pointerY;
-    const baseX = pointerX * spec.pointerX;
-
-    for (let tileY = baseY; tileY < h + SHAPE_H; tileY += SHAPE_H) {
-      if (tileY + SHAPE_H < -120 || tileY > h + 120) continue;
-      for (let tileX = -tileW; tileX < w + tileW; tileX += tileW) {
-        const originX = tileX + baseX;
-        if (originX + tileW < -120 || originX > w + 120) continue;
-        for (let i = 0; i < nodes.length; i++) {
-          const n = nodes[i];
-          const px = originX + n.x * xScale;
-          const py = tileY + n.y;
-          if (px < -140 || px > w + 140 || py < -140 || py > h + 140) continue;
-          drawShape(ctx, n, px, py, shapeScale);
+  // 2. Pre-render seamless geometric shapes tile once (far + mid + near combined)
+  const shapeCanvas = document.createElement("canvas");
+  shapeCanvas.width = SHAPE_TILE_W;
+  shapeCanvas.height = SHAPE_TILE_H;
+  const sCtx = shapeCanvas.getContext("2d");
+  if (sCtx) {
+    const isDark = theme === "dark";
+    const allNodes = [
+      ...buildDepthShapes(isDark, "far"),
+      ...buildDepthShapes(isDark, "mid"),
+      ...buildDepthShapes(isDark, "near"),
+    ];
+    for (const n of allNodes) {
+      // Wrap shapes near tile edges so tiling is 100% seamless
+      for (const ox of [-SHAPE_TILE_W, 0, SHAPE_TILE_W]) {
+        for (const oy of [-SHAPE_TILE_H, 0, SHAPE_TILE_H]) {
+          const px = n.x + ox;
+          const py = n.y + oy;
+          if (px < -120 || px > SHAPE_TILE_W + 120 || py < -120 || py > SHAPE_TILE_H + 120) continue;
+          drawShape(sCtx, n, px, py);
         }
       }
     }
   }
+
+  const tiles: ThemeTiles = {
+    waveUrl: waveCanvas.toDataURL("image/png"),
+    shapesUrl: shapeCanvas.toDataURL("image/png"),
+  };
+  // Immediately release temporary canvas backing stores
+  waveCanvas.width = 0;
+  waveCanvas.height = 0;
+  shapeCanvas.width = 0;
+  shapeCanvas.height = 0;
+
+  tileCache.set(theme, tiles);
+  return tiles;
 }
 
 // ---------------------------------------------------------------------------
-// Single shared idle-sleeping coordinator across all mounted BgField instances.
-// Draws ONLY when scrollY or pointer parallax actually changes — 0ms CPU/GPU
-// at rest, and frees offscreen local canvas backing stores immediately.
+// Single shared GPU-composited coordinator across all mounted BgField instances.
+// Zero per-frame canvas redraws, zero CPU->GPU texture uploads: only updates
+// two GPU `translate3d` transforms on visible instances when scrollY changes.
 // ---------------------------------------------------------------------------
 interface BgInstance {
-  theme: Theme;
-  local: boolean;
   visible: boolean;
-  dirty: boolean;
-  w: number;
-  h: number;
-  dpr: number;
-  canvas: HTMLCanvasElement | null;
-  ctx: CanvasRenderingContext2D | null;
+  waveEl: HTMLDivElement | null;
+  shapesEl: HTMLDivElement | null;
 }
 
 const activeInstances = new Set<BgInstance>();
 let tickerAttached = false;
 let listenersBound = false;
-let finePointerBound = false;
 let reducedMotion = false;
+let lastScrollY = Number.NaN;
 
-let lastPaintedScrollY = Number.NaN;
-let pointerNormX = 0;
-let pointerNormY = 0;
-let targetPointerX = 0;
-let targetPointerY = 0;
-let cachedVw = typeof window !== "undefined" ? Math.max(1, window.innerWidth) : 1440;
-let cachedVh = typeof window !== "undefined" ? Math.max(1, window.innerHeight) : 900;
+const wrapWaveX = gsap.utils.wrap(-WAVE_TILE_W, 0);
+const wrapWaveY = gsap.utils.wrap(-WAVE_TILE_H, 0);
+const wrapShapeY = gsap.utils.wrap(-SHAPE_TILE_H, 0);
 
-const wrapShapeY = gsap.utils.wrap(-SHAPE_H, 0);
-const wrapWaveX = gsap.utils.wrap(-WAVE_W, 0);
-const wrapWaveY = gsap.utils.wrap(-WAVE_H, 0);
-
-function syncCanvasSize(inst: BgInstance) {
-  const canvas = inst.canvas;
-  if (!canvas) return;
-  if (!inst.visible) {
-    // Release GPU backing store when offscreen
-    if (canvas.width !== 0 || canvas.height !== 0) {
-      canvas.width = 0;
-      canvas.height = 0;
-    }
-    inst.w = 0;
-    inst.h = 0;
-    return;
+function applyTransforms(inst: BgInstance, scrollY: number) {
+  if (!inst.visible) return;
+  if (inst.waveEl) {
+    const wx = wrapWaveX(scrollY * 0.22);
+    const wy = wrapWaveY(-scrollY * 0.12);
+    inst.waveEl.style.transform = `translate3d(${wx.toFixed(1)}px, ${wy.toFixed(1)}px, 0)`;
   }
-  const rect = canvas.getBoundingClientRect();
-  const w = Math.max(1, Math.round(rect.width || cachedVw));
-  const h = Math.max(1, Math.round(rect.height || cachedVh));
-  const dpr = 1;
-  // Avoid mid-scroll canvas reallocation jitter when mobile browser chrome shrinks height slightly
-  if (inst.w === w && inst.dpr === dpr && inst.h >= h && inst.h - h < 140) {
-    return;
-  }
-  const bw = Math.round(w * dpr);
-  const bh = Math.round(h * dpr);
-  if (canvas.width !== bw || canvas.height !== bh || inst.dpr !== dpr) {
-    canvas.width = bw;
-    canvas.height = bh;
-    inst.w = w;
-    inst.h = h;
-    inst.dpr = dpr;
-    inst.ctx = canvas.getContext("2d", { alpha: true });
-    inst.dirty = true;
+  if (inst.shapesEl) {
+    const sy = wrapShapeY(-scrollY * 0.36);
+    inst.shapesEl.style.transform = `translate3d(0, ${sy.toFixed(1)}px, 0)`;
   }
 }
 
 function wakeTicker() {
-  if (tickerAttached || activeInstances.size === 0) return;
+  if (tickerAttached || activeInstances.size === 0 || reducedMotion) return;
   tickerAttached = true;
   gsap.ticker.add(tickBgFields);
 }
@@ -491,93 +391,34 @@ function sleepTicker() {
   gsap.ticker.remove(tickBgFields);
 }
 
-function tickBgFields(_time: number, deltaTime: number) {
+function tickBgFields() {
   if (document.hidden || activeInstances.size === 0) {
     sleepTicker();
     return;
   }
-
-  const dt = Math.min(0.05, deltaTime / 1000);
-  const scrollY = reducedMotion ? 0 : scrollState.y;
-
-  let pointerMoving = false;
-  if (!reducedMotion) {
-    const dx = targetPointerX - pointerNormX;
-    const dy = targetPointerY - pointerNormY;
-    if (Math.abs(dx) > 0.001 || Math.abs(dy) > 0.001) {
-      const pLerp = Math.min(1, dt * 5.5);
-      pointerNormX += dx * pLerp;
-      pointerNormY += dy * pLerp;
-      pointerMoving = true;
-    } else {
-      pointerNormX = targetPointerX;
-      pointerNormY = targetPointerY;
-    }
-  }
-
-  const scrollChanged = scrollY !== lastPaintedScrollY;
-  let anyDirty = false;
-  for (const inst of activeInstances) {
-    if (inst.visible && inst.dirty) {
-      anyDirty = true;
-      break;
-    }
-  }
-
-  if (scrollChanged || pointerMoving || anyDirty) {
-    lastPaintedScrollY = scrollY;
+  const scrollY = scrollState.y;
+  if (scrollY !== lastScrollY) {
+    lastScrollY = scrollY;
     for (const inst of activeInstances) {
-      if (!inst.visible) continue;
-      if (scrollChanged || pointerMoving || inst.dirty) {
-        inst.dirty = false;
-        paintCanvas(inst, scrollY, pointerNormX, pointerNormY);
-      }
+      applyTransforms(inst, scrollY);
     }
-  }
-
-  // Auto-sleep once pointer lerp settles and scroll stops changing
-  if (!pointerMoving && !scrollChanged && Math.abs(scrollState.velocity) < 0.001) {
+  } else {
     sleepTicker();
   }
 }
 
-function onViewportResize() {
-  cachedVw = Math.max(1, window.innerWidth);
-  cachedVh = Math.max(1, window.innerHeight);
-  for (const inst of activeInstances) {
-    syncCanvasSize(inst);
-  }
-  wakeTicker();
-}
-
-function onPointerMove(e: PointerEvent) {
-  targetPointerX = (e.clientX / cachedVw - 0.5) * 2;
-  targetPointerY = (e.clientY / cachedVh - 0.5) * 2;
-  wakeTicker();
-}
-
 function onWakeScroll() {
-  if (!reducedMotion && Math.abs(scrollState.velocity) < 0.001) {
+  if (!reducedMotion) {
     scrollState.y = window.scrollY || 0;
+    wakeTicker();
   }
-  wakeTicker();
 }
 
 function bindGlobalListeners() {
   if (listenersBound) return;
   listenersBound = true;
   reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  cachedVw = Math.max(1, window.innerWidth);
-  cachedVh = Math.max(1, window.innerHeight);
-  window.addEventListener("resize", onViewportResize, { passive: true });
   window.addEventListener("scroll", onWakeScroll, { passive: true });
-  window.addEventListener("wheel", onWakeScroll, { passive: true });
-  window.addEventListener("touchmove", onWakeScroll, { passive: true });
-
-  if (!reducedMotion && !finePointerBound && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-    finePointerBound = true;
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
-  }
 }
 
 function unbindGlobalListenersIfIdle() {
@@ -585,14 +426,7 @@ function unbindGlobalListenersIfIdle() {
   sleepTicker();
   if (!listenersBound) return;
   listenersBound = false;
-  window.removeEventListener("resize", onViewportResize);
   window.removeEventListener("scroll", onWakeScroll);
-  window.removeEventListener("wheel", onWakeScroll);
-  window.removeEventListener("touchmove", onWakeScroll);
-  if (finePointerBound) {
-    finePointerBound = false;
-    window.removeEventListener("pointermove", onPointerMove);
-  }
 }
 
 export function wakeBgFields() {
@@ -600,10 +434,10 @@ export function wakeBgFields() {
 }
 
 /**
- * Single-canvas GPU-friendly parallax backdrop:
- * - Scroll-driven parallel sine waves + 3 geometric parallax depth planes
- * - Zero oversized will-change layers, zero PNG blob keepalives, zero idle GPU work
- * - Offscreen local sections immediately release their canvas backing store (0 MB VRAM)
+ * Pure GPU-composited parallax backdrop:
+ * - Pre-renders seamless wave & geometric shape tiles once per theme
+ * - Moves layers via `translate3d` on the compositor (0ms canvas draw, 0 MB/s upload)
+ * - Hides offscreen local layers immediately so only visible sections occupy GPU layers
  */
 export function BgField({
   theme = "light",
@@ -618,27 +452,40 @@ export function BgField({
   className?: string;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const waveRef = useRef<HTMLDivElement>(null);
+  const shapesRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const tiles = getThemeTiles(theme);
+    const waveEl = waveRef.current;
+    const shapesEl = shapesRef.current;
+
+    if (waveEl) {
+      waveEl.style.backgroundImage = `url(${tiles.waveUrl})`;
+      waveEl.style.backgroundSize = `${WAVE_TILE_W}px ${WAVE_TILE_H}px`;
+    }
+    if (shapesEl) {
+      shapesEl.style.backgroundImage = `url(${tiles.shapesUrl})`;
+      shapesEl.style.backgroundSize = `${SHAPE_TILE_W}px ${SHAPE_TILE_H}px`;
+    }
+
     const inst: BgInstance = {
-      theme,
-      local,
       visible: !local,
-      dirty: true,
-      w: 0,
-      h: 0,
-      dpr: 1,
-      canvas: canvasRef.current,
-      ctx: null,
+      waveEl,
+      shapesEl,
+    };
+
+    const setDisplay = (vis: boolean) => {
+      const disp = vis ? "block" : "none";
+      if (waveEl) waveEl.style.display = disp;
+      if (shapesEl) shapesEl.style.display = disp;
     };
 
     activeInstances.add(inst);
     bindGlobalListeners();
-
+    setDisplay(inst.visible);
     if (inst.visible) {
-      syncCanvasSize(inst);
-      wakeTicker();
+      applyTransforms(inst, reducedMotion ? 0 : scrollState.y);
     }
 
     let obs: IntersectionObserver | null = null;
@@ -648,25 +495,48 @@ export function BgField({
           const nextVisible = entries[0]?.isIntersecting ?? false;
           if (nextVisible !== inst.visible) {
             inst.visible = nextVisible;
-            syncCanvasSize(inst);
-            if (nextVisible) wakeTicker();
+            setDisplay(nextVisible);
+            if (nextVisible) {
+              applyTransforms(inst, reducedMotion ? 0 : scrollState.y);
+            }
           }
         },
-        { rootMargin: "140px 0px" },
+        { rootMargin: "200px 0px" },
       );
       obs.observe(hostRef.current);
     }
 
     return () => {
       obs?.disconnect();
-      if (inst.canvas) {
-        inst.canvas.width = 0;
-        inst.canvas.height = 0;
-      }
       activeInstances.delete(inst);
       unbindGlobalListenersIfIdle();
     };
   }, [theme, local, pinned]);
+
+  const tileLayers = (
+    <div className="relative size-full overflow-clip">
+      <div
+        ref={waveRef}
+        className="absolute bg-repeat will-change-transform"
+        style={{
+          top: 0,
+          left: 0,
+          width: `calc(100% + ${WAVE_TILE_W}px)`,
+          height: `calc(100% + ${WAVE_TILE_H}px)`,
+        }}
+      />
+      <div
+        ref={shapesRef}
+        className="absolute bg-repeat will-change-transform"
+        style={{
+          top: 0,
+          left: 0,
+          width: "100%",
+          height: `calc(100% + ${SHAPE_TILE_H}px)`,
+        }}
+      />
+    </div>
+  );
 
   if (local) {
     return (
@@ -676,11 +546,9 @@ export function BgField({
         className={`pointer-events-none absolute inset-0 overflow-clip z-0 rounded-[inherit] ${className}`}
       >
         {pinned ? (
-          <canvas ref={canvasRef} width={0} height={0} className="block size-full" />
+          tileLayers
         ) : (
-          <div className="sticky top-0 h-[100lvh] w-full">
-            <canvas ref={canvasRef} width={0} height={0} className="block size-full" />
-          </div>
+          <div className="sticky top-0 h-[100lvh] w-full">{tileLayers}</div>
         )}
       </div>
     );
@@ -694,7 +562,7 @@ export function BgField({
       className={`bg-field overflow-clip ${className}`}
       style={{ contain: "strict" }}
     >
-      <canvas ref={canvasRef} width={0} height={0} className="block size-full" />
+      {tileLayers}
     </div>
   );
 }
