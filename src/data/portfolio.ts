@@ -43,7 +43,9 @@ export interface ArcadeGame {
   title: string;
   href: string;
   poster: string;
-  video: string;
+  width: number;
+  height: number;
+  alt: string;
 }
 
 export const HERO_DATA = {
@@ -348,14 +350,70 @@ export const GAMES_PLAYED: PlayGame[] = [
 ];
 
 export const ARCADE_GAMES: ArcadeGame[] = [
-  { title: "parselands", href: "https://parselands.grok.me", poster: "/images/games/parselands.webp", video: "/videos/parselands.mp4" },
-  { title: "flipside", href: "https://flipside-game.grok.me", poster: "/images/games/flipside.webp", video: "/videos/flipside.mp4" },
-  { title: "saudi surfers", href: "https://saudisurfers.grok.me", poster: "/images/games/saudi-surfers.webp", video: "/videos/saudisurfers.mp4" },
-  { title: "tesla tricks", href: "https://teslatricks.grok.me", poster: "/images/games/tesla-tricks.webp", video: "/videos/tesla.mp4" },
-  { title: "five nights at altman's", href: "https://fnaa.grok.me", poster: "/images/games/five-nights-at-altmans.webp", video: "/videos/fnaa.mp4" },
-  { title: "f1 but it's minecraft", href: "https://f1butitsminecraft.vercel.app", poster: "/images/games/f1-but-its-minecraft.webp", video: "/videos/f1butitsminecraft.mp4" },
-  { title: "flappy jay", href: "https://flappyjay.grok.me", poster: "/images/games/flappy-j.webp", video: "/videos/flappyjay.mp4" },
-  { title: "off course", href: "https://off-course.grok.me", poster: "/images/games/off-course.webp", video: "/videos/offcourse.mp4" },
+  {
+    title: "parselands",
+    href: "https://parselands.grok.me",
+    poster: "/images/games/parselands.webp",
+    width: 960,
+    height: 562,
+    alt: "parselands pixel-art endless runner title screen by abdullah sultan",
+  },
+  {
+    title: "flipside",
+    href: "https://flipside-game.grok.me",
+    poster: "/images/games/flipside.webp",
+    width: 960,
+    height: 562,
+    alt: "flipside mobius strip puzzle game title screen by abdullah sultan",
+  },
+  {
+    title: "saudi surfers",
+    href: "https://saudisurfers.grok.me",
+    poster: "/images/games/saudi-surfers.webp",
+    width: 960,
+    height: 562,
+    alt: "saudi surfers endless runner set on riyadh railway tracks by abdullah sultan",
+  },
+  {
+    title: "tesla tricks",
+    href: "https://teslatricks.grok.me",
+    poster: "/images/games/tesla-tricks.webp",
+    width: 960,
+    height: 562,
+    alt: "tesla tricks 3d stunt driving game title screen by abdullah sultan",
+  },
+  {
+    title: "five nights at altman's",
+    href: "https://fnaa.grok.me",
+    poster: "/images/games/five-nights-at-altmans.webp",
+    width: 960,
+    height: 562,
+    alt: "five nights at altman's parody survival horror title screen by abdullah sultan",
+  },
+  {
+    title: "f1 but it's minecraft",
+    href: "https://f1butitsminecraft.vercel.app",
+    poster: "/images/games/f1-but-its-minecraft.webp",
+    width: 960,
+    height: 489,
+    alt: "f1 but it's minecraft racing game with a formula 1 car in a voxel world",
+  },
+  {
+    title: "flappy jay",
+    href: "https://flappyjay.grok.me",
+    poster: "/images/games/flappy-j.webp",
+    width: 960,
+    height: 562,
+    alt: "flappy j arcade game title screen by abdullah sultan",
+  },
+  {
+    title: "off course",
+    href: "https://off-course.grok.me",
+    poster: "/images/games/off-course.webp",
+    width: 960,
+    height: 562,
+    alt: "off course two-player low-poly rally racing game by abdullah sultan",
+  },
 ];
 
 export const SOCIAL_LINKS = [

@@ -210,6 +210,7 @@ export function HeroSection({
               <div className="flex flex-col gap-1.5 min-w-0">
                 <h1
                   id="name"
+                  aria-label={`${HERO_DATA.firstName} ${HERO_DATA.lastName}`}
                   className="flex flex-nowrap items-baseline gap-x-[0.16em] sm:gap-x-[0.22em] whitespace-nowrap text-[clamp(2.45rem,11vw,6.8rem)] leading-[0.94] text-[#0f0f0e]"
                 >
                   <span data-hero-first-wrap className="inline-block">
@@ -219,7 +220,7 @@ export function HeroSection({
                     >
                       {HERO_DATA.firstName}
                     </span>
-                  </span>
+                  </span>{" "}
                   <span
                     data-hero-last-wrap
                     className="font-serif-display font-light tracking-[-0.02em] relative inline-block pb-[0.1em]"
