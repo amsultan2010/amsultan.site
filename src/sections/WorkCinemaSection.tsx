@@ -161,53 +161,6 @@ export function WorkCinemaSection() {
           },
         });
 
-        // Layered depth inside each horizontal stage card synced 1:1 with containerAnimation
-        cards.forEach((card) => {
-          const media = card.querySelector<HTMLElement>("[data-hmedia]");
-          const glassCluster = card.querySelector<HTMLElement>("[data-hglass]");
-
-          // 1. Background artwork camera pan inside frame (scale 1.18 ensures zero edge gap)
-          if (media) {
-            gsap.fromTo(
-              media,
-              { xPercent: -7.5, scale: 1.18 },
-              {
-                xPercent: 7.5,
-                scale: 1.18,
-                ease: "none",
-                force3D: "auto",
-                scrollTrigger: {
-                  trigger: card,
-                  containerAnimation: tween,
-                  start: "left right",
-                  end: "right left",
-                  scrub: true,
-                },
-              },
-            );
-          }
-
-          // 2. Floating Liquid Glass info cluster glides ahead of background for true 3D separation
-          if (glassCluster) {
-            gsap.fromTo(
-              glassCluster,
-              { x: 34 },
-              {
-                x: -34,
-                ease: "none",
-                force3D: "auto",
-                scrollTrigger: {
-                  trigger: card,
-                  containerAnimation: tween,
-                  start: "left right",
-                  end: "right left",
-                  scrub: true,
-                },
-              },
-            );
-          }
-        });
-
         // Animate first card numbers on vertical entry, subsequent cards as they glide into view
         if (cards[0]) {
           animateKineticNumbers(cards[0], { trigger: stageWrap, start: "top 75%", duration: 0.95 });
