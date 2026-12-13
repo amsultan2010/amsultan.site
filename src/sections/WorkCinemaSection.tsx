@@ -1,10 +1,9 @@
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { CrystalGlass } from "@/components/CrystalGlass";
 import { BgField } from "@/components/BgField";
 import { ArrowUpRightIcon } from "@/components/Icons";
 import { KineticCopy } from "@/components/KineticNumber";
 import { WORK_ITEMS, type WorkItem } from "@/data/portfolio";
-import { animateKineticNumbers } from "@/lib/kinetic";
 import { gsap, SplitText, useGSAP } from "@/lib/motion";
 
 const THEME_STYLES: Record<
@@ -45,28 +44,6 @@ export function WorkCinemaSection() {
   const fillRef = useRef<HTMLSpanElement>(null);
   const activeNameRef = useRef<HTMLSpanElement>(null);
   const activeIdxRef = useRef<HTMLSpanElement>(null);
-
-  useEffect(() => {
-    const vp = viewportRef.current;
-    const track = trackRef.current;
-    if (!vp || !track || typeof IntersectionObserver === "undefined") return;
-    const cards = [...track.querySelectorAll<HTMLElement>("[data-hcard]")];
-    const obs = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const el = entry.target as HTMLElement;
-          if (entry.isIntersecting) delete el.dataset.hoffscreen;
-          else el.dataset.hoffscreen = "true";
-        }
-      },
-      { root: vp, rootMargin: "0px 80px" },
-    );
-    for (const c of cards) obs.observe(c);
-    return () => {
-      obs.disconnect();
-      for (const c of cards) delete c.dataset.hoffscreen;
-    };
-  }, []);
 
   useGSAP(
     () => {
@@ -109,8 +86,6 @@ export function WorkCinemaSection() {
         const track = trackRef.current;
         if (!stageWrap || !track) return;
 
-        const cards = [...track.querySelectorAll<HTMLElement>("[data-hcard]")];
-
         const getDistance = () => Math.max(0, track.scrollWidth - window.innerWidth);
         const syncStageHeight = () => {
           const dist = getDistance();
@@ -123,7 +98,7 @@ export function WorkCinemaSection() {
         const tween = gsap.to(track, {
           x: () => -getDistance(),
           ease: "none",
-          force3D: "auto",
+          force3D: true,
           scrollTrigger: {
             trigger: stageWrap,
             start: "top top",
@@ -138,52 +113,23 @@ export function WorkCinemaSection() {
 
               const idx = Math.min(WORK_ITEMS.length - 1, Math.round(self.progress * (WORK_ITEMS.length - 1)));
               if (idx !== lastIdx) {
-                const dir = idx > lastIdx ? 1 : -1;
                 lastIdx = idx;
                 if (activeNameRef.current) {
                   activeNameRef.current.textContent = WORK_ITEMS[idx]?.name ?? "";
-                  gsap.fromTo(
-                    activeNameRef.current,
-                    { yPercent: dir * 70, opacity: 0 },
-                    { yPercent: 0, opacity: 1, duration: 0.3, ease: "editorial", overwrite: "auto" },
-                  );
                 }
                 if (activeIdxRef.current) {
                   activeIdxRef.current.textContent = String(idx + 1);
-                  gsap.fromTo(
-                    activeIdxRef.current,
-                    { yPercent: dir * 70, opacity: 0 },
-                    { yPercent: 0, opacity: 1, duration: 0.3, ease: "editorial", overwrite: "auto" },
-                  );
                 }
               }
             },
           },
         });
 
-        // Animate first card numbers on vertical entry, subsequent cards as they glide into view
-        if (cards[0]) {
-          animateKineticNumbers(cards[0], { trigger: stageWrap, start: "top 75%", duration: 0.95 });
-        }
-        cards.slice(1).forEach((card) => {
-          animateKineticNumbers(card, {
-            trigger: card,
-            start: "left 80%",
-            containerAnimation: tween,
-            duration: 0.95,
-          });
-        });
-
         return () => {
           tween.kill();
           stageWrap.style.height = "";
           gsap.set(track, { clearProps: "transform" });
-          gsap.set(cards, { clearProps: "transform" });
         };
-      });
-
-      mm.add("(max-width: 960px) and (prefers-reduced-motion: no-preference)", () => {
-        animateKineticNumbers(root, { duration: 0.95, start: "top 90%" });
       });
     },
     { scope: sectionRef },
@@ -199,7 +145,7 @@ export function WorkCinemaSection() {
       className="relative obsidian-chapter rounded-t-[26px] overflow-x-clip"
     >
       <div ref={stageWrapRef} className="relative z-10">
-        <div className="relative lg:sticky lg:top-0 lg:h-[100dvh] rounded-t-[26px] overflow-hidden flex flex-col justify-start pt-7 pb-9 sm:pt-9 lg:pt-8 lg:pb-6 gap-4 sm:gap-5 lg:gap-6">
+        <div className="relative lg:sticky lg:top-0 lg:h-[100dvh] rounded-t-[26px] overflow-clip flex flex-col justify-start pt-7 pb-9 sm:pt-9 lg:pt-8 lg:pb-6 gap-4 sm:gap-5 lg:gap-6">
           {/* Scoped strictly to the 100dvh sticky viewport (~80% less GPU VRAM than spanning the 4000px track) */}
           <BgField theme="dark" local pinned />
 
@@ -254,12 +200,12 @@ export function WorkCinemaSection() {
                     <article
                       id={item.id}
                       data-hcard-shell
-                      className={`group work-stage-card relative flex flex-col justify-end border ${s.border} bg-[#0d0d10] shadow-[0_18px_42px_rgba(0,0,0,0.42)]`}
+                      className={`group work-stage-card relative flex flex-col justify-end border ${s.border} bg-[#0d0d10]`}
                     >
-                      {/* Full-bleed edge-to-edge preview artwork panning smoothly inside the frame */}
+                      {/* Full-bleed edge-to-edge preview artwork */}
                       <img
                         data-hmedia
-                        loading="lazy"
+                        loading="eager"
                         decoding="async"
                         src={item.image}
                         width={1024}
