@@ -211,6 +211,7 @@ export function LeadershipSection() {
       id="leadership"
       data-chapter="leadership"
       data-theme="light"
+      data-glisse-refraction="off"
       aria-labelledby="leadership-heading"
       className="relative starlight-chapter py-9 sm:py-20 overflow-x-clip"
     >

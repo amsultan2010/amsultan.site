@@ -144,6 +144,7 @@ export function LiquidCursor() {
     <div
       ref={wrapRef}
       aria-hidden="true"
+      data-glisse-refraction="off"
       className="pointer-events-none fixed top-0 left-0 z-[70]"
       style={{ willChange: "transform" }}
     >

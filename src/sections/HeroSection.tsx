@@ -183,6 +183,7 @@ export function HeroSection({
       id="top"
       data-chapter="top"
       data-theme="light"
+      data-glisse-refraction="off"
       className="relative flex flex-col justify-between pt-[max(1.25rem,env(safe-area-inset-top))] sm:pt-[max(1.75rem,env(safe-area-inset-top))] pb-2 sm:pb-4 overflow-x-clip"
     >
       <div className="site-container flex flex-col gap-3.5 sm:gap-5 pt-1 sm:pt-4">
