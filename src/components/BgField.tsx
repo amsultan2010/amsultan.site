@@ -501,7 +501,7 @@ export function BgField({
             }
           }
         },
-        { rootMargin: "200px 0px" },
+        { rootMargin: "900px 0px" },
       );
       obs.observe(hostRef.current);
     }
