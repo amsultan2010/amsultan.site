@@ -42,72 +42,9 @@ export function HomeApp() {
   useEffect(() => {
     inject({ mode: import.meta.env.DEV ? "development" : "production" });
 
-    // Hibernate GPU compositor surfaces & Chromium tile caches for chapters far
-    // outside the viewport using content-box-locked content-visibility: hidden.
-    // Subtract padding + border so the outer height changes by 0px, and use
-    // asymmetric wake (320px) / sleep (520px) margins so boundaries never oscillate.
-    let wakeObs: IntersectionObserver | null = null;
-    let sleepObs: IntersectionObserver | null = null;
-    const chapters = [...document.querySelectorAll<HTMLElement>("main [data-chapter]")];
-    const wakeChapter = (el: HTMLElement) => {
-      if (el.dataset.offscreen) {
-        delete el.dataset.offscreen;
-        el.style.containIntrinsicBlockSize = "";
-      }
-    };
-    const sleepChapter = (el: HTMLElement) => {
-      if (el.dataset.offscreen === "true") return;
-      const rect = el.getBoundingClientRect();
-      if (rect.height <= 0) return;
-      const cs = window.getComputedStyle(el);
-      const padBorderY =
-        (parseFloat(cs.paddingTop) || 0) +
-        (parseFloat(cs.paddingBottom) || 0) +
-        (parseFloat(cs.borderTopWidth) || 0) +
-        (parseFloat(cs.borderBottomWidth) || 0);
-      const contentH = Math.max(0, rect.height - padBorderY);
-      el.style.containIntrinsicBlockSize = `${contentH}px`;
-      el.dataset.offscreen = "true";
-    };
-    const onResizeWake = () => {
-      for (const ch of chapters) wakeChapter(ch);
-    };
-
-    if (typeof IntersectionObserver !== "undefined" && chapters.length) {
-      wakeObs = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (entry.isIntersecting) {
-              wakeChapter(entry.target as HTMLElement);
-            }
-          }
-        },
-        { rootMargin: "320px 0px" },
-      );
-      sleepObs = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (!entry.isIntersecting) {
-              sleepChapter(entry.target as HTMLElement);
-            }
-          }
-        },
-        { rootMargin: "520px 0px" },
-      );
-      for (const ch of chapters) {
-        wakeObs.observe(ch);
-        sleepObs.observe(ch);
-      }
-      window.addEventListener("resize", onResizeWake, { passive: true });
-    }
-
-    // Progressively decode images right before they enter the viewport
+    // Progressively decode images ahead of the viewport so sections never hitch on entry
     const stopPrewarm = startMediaPrewarm();
     return () => {
-      wakeObs?.disconnect();
-      sleepObs?.disconnect();
-      window.removeEventListener("resize", onResizeWake);
-      for (const ch of chapters) wakeChapter(ch);
       stopPrewarm();
     };
   }, []);
@@ -315,10 +252,6 @@ export function HomeApp() {
   const scrollToChapter = useCallback((id: ChapterId) => {
     const el = document.getElementById(id);
     if (!el) return;
-    if (el.dataset.offscreen) {
-      delete el.dataset.offscreen;
-      el.style.containIntrinsicBlockSize = "";
-    }
     dockSetterRef.current?.(id);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) {
