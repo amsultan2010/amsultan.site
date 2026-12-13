@@ -242,49 +242,31 @@
   backdrop-filter: none !important;
 }
 
-/* Hibernate offscreen chapters (>240px from viewport) so Chromium immediately frees
-   dead GPU IOSurfaces, Skia tile caches, backdrop-filter buffers, and glass rim layers.
-   Exact block height is locked via inline contain-intrinsic-block-size before hiding. */
-[data-chapter][data-offscreen="true"] {
-  content-visibility: hidden;
-}
-
-[data-chapter][data-offscreen="true"] .lg-glass,
-[data-chapter][data-offscreen="true"] .crystal-glass,
-[data-hcard][data-hoffscreen="true"] .crystal-glass {
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-  box-shadow: none !important;
-}
-
-[data-chapter][data-offscreen="true"] .lg-glass::before,
-[data-chapter][data-offscreen="true"] .lg-glass::after {
-  display: none !important;
-}
-
-[data-chapter][data-offscreen="true"] .hscroll-track,
-[data-chapter][data-offscreen="true"] * {
-  will-change: auto !important;
-}
-
-/* Zero-observer pure-CSS frosted Liquid Glass for static cards & pills */
+/* Zero-overhead translucent frosted glass surface for cards & pills:
+   pure GPU fill + specular rim without per-frame backdrop-filter GPU readbacks. */
 .crystal-glass {
   position: relative;
-  background: var(--cg-bg, rgb(14 14 18 / 0.2));
-  -webkit-backdrop-filter: blur(var(--cg-blur, 1.5px)) saturate(var(--cg-saturate, 1.85));
-  backdrop-filter: blur(var(--cg-blur, 1.5px)) saturate(var(--cg-saturate, 1.85));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--cg-bg, rgb(14 14 18 / 0.56)) 88%, rgb(255 255 255 / 0.14)),
+    color-mix(in srgb, var(--cg-bg, rgb(14 14 18 / 0.68)) 96%, rgb(0 0 0 / 0.18))
+  );
   border: 1px solid var(--cg-edge, rgb(255 255 255 / 0.22));
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    inset 0 1px 0 rgb(255 255 255 / 0.30),
     inset 0 -1px 0 rgb(255 255 255 / 0.06),
-    0 8px 24px rgb(0 0 0 / 0.14);
+    0 8px 24px rgb(0 0 0 / 0.16);
 }
 
 .crystal-glass[data-tone="light"] {
-  background: var(--cg-bg, rgb(255 255 255 / 0.18));
-  border-color: var(--cg-edge, rgb(255 255 255 / 0.48));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--cg-bg, rgb(255 255 255 / 0.76)) 92%, rgb(255 255 255 / 0.2)),
+    color-mix(in srgb, var(--cg-bg, rgb(255 255 255 / 0.66)) 96%, rgb(239 236 228 / 0.25))
+  );
+  border-color: var(--cg-edge, rgb(255 255 255 / 0.56));
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.62),
+    inset 0 1px 0 rgb(255 255 255 / 0.72),
     inset 0 -1px 0 rgb(15 15 14 / 0.06),
     0 8px 24px rgb(15 15 14 / 0.06);
 }
@@ -429,6 +411,7 @@ a.bio-inline:focus-visible {
   gap: clamp(1.5rem, 2.8vw, 2.6rem);
   padding-inline: clamp(1.25rem, 5vw, 5rem);
   width: max-content;
+  will-change: transform;
 }
 
 .work-stage-card {
