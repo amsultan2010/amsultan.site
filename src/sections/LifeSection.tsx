@@ -2,14 +2,13 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { CrystalGlass } from "@/components/CrystalGlass";
 import { ArrowUpRightIcon } from "@/components/Icons";
 import { ARCADE_GAMES, GAMES_PLAYED, PLACES, VISITS } from "@/data/portfolio";
-import { Draggable, Flip, gsap, ScrollTrigger, SplitText, useGSAP } from "@/lib/motion";
+import { Flip, gsap, ScrollTrigger, SplitText, useGSAP } from "@/lib/motion";
 
 const SPREAD_TILTS = [-1.1, 0.9, 0.85, -1.0] as const;
 
 export function LifeSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const placesHostRef = useRef<HTMLDivElement>(null);
-  const arcadeReelRef = useRef<HTMLDivElement>(null);
   const flipStateRef = useRef<Flip.FlipState | null>(null);
 
   const [focusedPlace, setFocusedPlace] = useState<string | null>(null);
@@ -73,10 +72,9 @@ export function LifeSection() {
         {
           ok: "(prefers-reduced-motion: no-preference)",
           desktop: "(min-width: 1024px)",
-          fine: "(hover: hover) and (pointer: fine)",
         },
         (context) => {
-          const { ok, desktop, fine } = context.conditions ?? {};
+          const { ok, desktop } = context.conditions ?? {};
           if (!ok) return;
 
           const heading = root.querySelector<HTMLElement>("[data-life-heading]");
@@ -88,8 +86,8 @@ export function LifeSection() {
           const visitsCol = root.querySelector<HTMLElement>("[data-life-visits-col]");
           const band1 = root.querySelector<HTMLElement>("[data-life-band1]");
           const gameCards = root.querySelectorAll<HTMLElement>("[data-game-card]");
+          const arcadeCards = root.querySelectorAll<HTMLElement>("[data-arcade-card]");
           const splits: SplitText[] = [];
-          const draggables: Draggable[] = [];
 
           if (heading) {
             const s = SplitText.create(heading, { type: "words", mask: "words" });
@@ -222,214 +220,32 @@ export function LifeSection() {
             });
           });
 
-          // Physics-backed GSAP Draggable + Inertia throw on the Arcade Reel (desktop pointer)
-          const reel = arcadeReelRef.current;
-          let onReelScroll: (() => void) | null = null;
-          let skewSettleTimer = 0;
-
-          if (reel && fine) {
-            const arcadeCards = [...reel.querySelectorAll<HTMLElement>("[data-arcade-card]")];
-            const skewTo = gsap.quickTo(arcadeCards, "skewX", { duration: 0.34, ease: "power3.out" });
-            const clampSkew = gsap.utils.clamp(-2.8, 2.8);
-            let lastLeft = reel.scrollLeft;
-
-            onReelScroll = () => {
-              const dx = reel.scrollLeft - lastLeft;
-              lastLeft = reel.scrollLeft;
-              skewTo(clampSkew(dx * -0.09));
-              window.clearTimeout(skewSettleTimer);
-              skewSettleTimer = window.setTimeout(() => skewTo(0), 90);
-            };
-            reel.addEventListener("scroll", onReelScroll, { passive: true });
-
-            const created = Draggable.create(reel, {
-              type: "scrollLeft",
-              inertia: true,
-              edgeResistance: 0.74,
-              dragClickables: false,
-              allowNativeTouchScrolling: true,
-              cursor: "grab",
-              activeCursor: "grabbing",
-              onDragStart: () => {
-                reel.style.scrollSnapType = "none";
+          // Pure-GPU staggered entrance on Arcade Games 2-row grid
+          if (arcadeCards.length) {
+            gsap.fromTo(
+              arcadeCards,
+              { y: 18, scale: 0.975, opacity: 0.25 },
+              {
+                y: 0,
+                scale: 1,
+                opacity: 1,
+                duration: 0.58,
+                stagger: { amount: 0.24, from: "start" },
+                ease: "editorial",
+                clearProps: "transform",
+                scrollTrigger: { trigger: arcadeCards[0], start: "top 90%", once: true },
               },
-              onThrowComplete: () => {
-                skewTo(0);
-              },
-              onDragEnd: function () {
-                if (!this.tween) skewTo(0);
-              },
-            });
-            draggables.push(...created);
+            );
           }
 
           return () => {
             splits.forEach((s) => s.revert());
-            draggables.forEach((d) => d.kill());
-            if (reel && onReelScroll) {
-              reel.removeEventListener("scroll", onReelScroll);
-              reel.style.scrollSnapType = "";
-            }
-            window.clearTimeout(skewSettleTimer);
           };
         },
       );
     },
     { scope: sectionRef },
   );
-
-  useEffect(() => {
-    const root = sectionRef.current;
-    const reel = arcadeReelRef.current;
-    if (!root || !reel) return;
-    const videos = [...root.querySelectorAll<HTMLVideoElement>("[data-arcade-loop]")];
-    if (!videos.length) return;
-
-    const unloadVideo = (video: HTMLVideoElement) => {
-      video.style.opacity = "0";
-      if (!video.paused) video.pause();
-      if (video.getAttribute("src")) {
-        video.removeAttribute("src");
-        video.load();
-      }
-    };
-
-    const onVideoPlaying = (e: Event) => {
-      const video = e.currentTarget as HTMLVideoElement;
-      const reveal = () => {
-        if (!video.paused && video.readyState >= 2) {
-          video.style.opacity = "1";
-        }
-      };
-      if (typeof video.requestVideoFrameCallback === "function") {
-        video.requestVideoFrameCallback(reveal);
-      } else {
-        window.requestAnimationFrame(reveal);
-      }
-    };
-
-    videos.forEach((v) => v.addEventListener("playing", onVideoPlaying));
-
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      videos.forEach(unloadVideo);
-      return;
-    }
-
-    let reelInViewport = false;
-    let isScrollingFast = false;
-    let scrollSettleTimer = 0;
-    const playTimers: number[] = [];
-    const visibleInReel = new Set<HTMLVideoElement>();
-
-    const clearPlayTimers = () => {
-      while (playTimers.length) window.clearTimeout(playTimers.pop());
-    };
-
-    const syncVideos = () => {
-      clearPlayTimers();
-      if (!reelInViewport) {
-        videos.forEach(unloadVideo);
-        return;
-      }
-      let playing = 0;
-      for (const video of videos) {
-        const shouldPlay = !isScrollingFast && visibleInReel.has(video) && playing < 2;
-        if (shouldPlay) {
-          const delay = playing * 140;
-          playing++;
-          if (video.paused) {
-            const id = window.setTimeout(() => {
-              if (!reelInViewport || isScrollingFast || !visibleInReel.has(video)) return;
-              if (!video.getAttribute("src") && video.dataset.src) {
-                video.setAttribute("src", video.dataset.src);
-              }
-              const p = video.play();
-              if (p && typeof p.catch === "function") p.catch(() => {});
-            }, delay);
-            playTimers.push(id);
-          }
-        } else if (!visibleInReel.has(video)) {
-          unloadVideo(video);
-        } else if (!video.paused) {
-          video.pause();
-        }
-      }
-    };
-
-    const viewportObs = new IntersectionObserver(
-      (entries) => {
-        reelInViewport = entries[0]?.isIntersecting ?? false;
-        syncVideos();
-      },
-      { rootMargin: "40px 0px", threshold: 0.05 },
-    );
-    viewportObs.observe(reel);
-
-    const horizontalObs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          const video = entry.target as HTMLVideoElement;
-          if (entry.isIntersecting) visibleInReel.add(video);
-          else visibleInReel.delete(video);
-        });
-        syncVideos();
-      },
-      { root: reel, rootMargin: "0px 40px", threshold: 0.35 },
-    );
-    videos.forEach((v) => horizontalObs.observe(v));
-
-    const onScroll = () => {
-      if (!reelInViewport) return;
-      if (!isScrollingFast) {
-        isScrollingFast = true;
-        clearPlayTimers();
-        videos.forEach((v) => {
-          if (!v.paused) v.pause();
-        });
-      }
-      window.clearTimeout(scrollSettleTimer);
-      scrollSettleTimer = window.setTimeout(() => {
-        isScrollingFast = false;
-        syncVideos();
-      }, 280);
-    };
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-
-    return () => {
-      clearPlayTimers();
-      viewportObs.disconnect();
-      horizontalObs.disconnect();
-      window.removeEventListener("scroll", onScroll);
-      window.clearTimeout(scrollSettleTimer);
-      videos.forEach((v) => {
-        v.removeEventListener("playing", onVideoPlaying);
-        unloadVideo(v);
-      });
-    };
-  }, []);
-
-  const scrollArcade = (dir: -1 | 1) => {
-    const reel = arcadeReelRef.current;
-    if (!reel) return;
-    const step = Math.max(320, Math.round(reel.clientWidth * 0.72));
-    const maxScroll = Math.max(0, reel.scrollWidth - reel.clientWidth);
-    const target = gsap.utils.clamp(0, maxScroll, reel.scrollLeft + dir * step);
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (reduced) {
-      reel.scrollLeft = target;
-      return;
-    }
-
-    reel.style.scrollSnapType = "none";
-    gsap.to(reel, {
-      scrollTo: { x: target },
-      duration: 0.65,
-      ease: "editorial",
-      overwrite: "auto",
-    });
-  };
 
   // When a place is spotlight-focused, place it first so Flip glides it into the panoramic hero slot
   const orderedPlaces = focusedPlace
@@ -665,121 +481,81 @@ export function LifeSection() {
             </ul>
           </div>
 
-          {/* Band 3: Random Games I Made — Draggable + Inertia horizontal arcade reel */}
+          {/* Band 3: Random Games I Made — Static thumbnail cards, 2 rows of 4 on desktop */}
           <div className="flex flex-col gap-3.5 sm:gap-4">
             <div className="flex items-center justify-between gap-3">
               <h3 data-life-sub className="font-sans-display font-semibold text-[1.24rem] sm:text-[1.55rem] tracking-[-0.025em] text-[#0f0f0e]">
                 random games i made
               </h3>
-
-              <div className="flex items-center gap-2">
-                <span className="lg:hidden font-sans-display text-[0.9rem] font-medium text-[#0f0f0e]/58">
-                  swipe →
-                </span>
-                <div className="hidden lg:flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => scrollArcade(-1)}
-                    aria-label="scroll arcade games left"
-                    className="size-10 inline-flex items-center justify-center rounded-full border border-[#0f0f0e]/20 bg-white/55 text-[#0f0f0e] hover:bg-white transition-[background-color,transform] duration-150 cursor-pointer active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f0f0e]"
-                  >
-                    <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="M15 18l-6-6 6-6" />
-                    </svg>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => scrollArcade(1)}
-                    aria-label="scroll arcade games right"
-                    className="size-10 inline-flex items-center justify-center rounded-full border border-[#0f0f0e]/20 bg-white/55 text-[#0f0f0e] hover:bg-white transition-[background-color,transform] duration-150 cursor-pointer active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f0f0e]"
-                  >
-                    <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="M9 18l6-6-6-6" />
-                    </svg>
-                  </button>
-                </div>
-              </div>
+              <span className="sm:hidden font-sans-display text-[0.9rem] font-medium text-[#0f0f0e]/58">
+                swipe →
+              </span>
             </div>
 
-            <div
-              ref={arcadeReelRef}
-              className="-mx-4 px-4 scroll-px-4 sm:-mx-[2.5vw] sm:px-[2.5vw] sm:scroll-px-[2.5vw] lg:mx-0 lg:px-0 lg:scroll-px-0 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-1 select-none"
-            >
-              <ul className="flex flex-nowrap gap-3.5 sm:gap-5 w-max">
-                {ARCADE_GAMES.map((game) => (
-                  <li
-                    key={game.title}
-                    data-arcade-card
-                    className="glass-card-isolate group relative snap-start shrink-0 w-[78vw] sm:w-[22rem] lg:w-[24.5rem] rounded-[22px] sm:rounded-[26px] overflow-hidden border border-[#0f0f0e]/18 bg-[#121215] shadow-[0_10px_24px_rgba(15,15,14,0.1)]"
-                  >
-                    <div className="relative aspect-[16/10] overflow-hidden bg-[#0a0a0c]">
-                      <img
-                        loading="lazy"
-                        decoding="async"
-                        src={game.poster}
-                        alt=""
-                        aria-hidden="true"
-                        className="absolute inset-0 size-full object-cover photo-zoom"
-                      />
-                      <video
-                        muted
-                        loop
-                        playsInline
-                        preload="none"
-                        data-src={game.video}
-                        aria-hidden="true"
-                        data-arcade-loop
-                        style={{ opacity: 0 }}
-                        className="absolute inset-0 size-full object-cover photo-zoom transition-opacity duration-200"
-                      />
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/52 via-black/18 to-transparent"
-                      />
-                      <div
-                        data-theme="dark"
-                        className="absolute inset-x-3 bottom-3 sm:inset-x-3.5 sm:bottom-3.5 flex items-center justify-between gap-2.5"
+            <ul className="-mx-4 px-4 scroll-px-4 flex flex-nowrap overflow-x-auto snap-x snap-mandatory gap-3.5 no-scrollbar pb-1 sm:mx-0 sm:px-0 sm:pb-0 sm:overflow-visible sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-4">
+              {ARCADE_GAMES.map((game) => (
+                <li
+                  key={game.title}
+                  data-arcade-card
+                  className="glass-card-isolate group relative snap-start shrink-0 w-[78vw] sm:w-auto rounded-[20px] sm:rounded-[22px] overflow-hidden border border-[#0f0f0e]/18 bg-[#121215] shadow-[0_10px_24px_rgba(15,15,14,0.1)]"
+                >
+                  <div className="relative aspect-[16/10] overflow-hidden bg-[#0a0a0c]">
+                    <img
+                      loading="lazy"
+                      decoding="async"
+                      src={game.poster}
+                      width={game.width}
+                      height={game.height}
+                      alt={game.alt}
+                      className="absolute inset-0 size-full object-cover photo-zoom"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/62 via-black/22 to-transparent"
+                    />
+                    <div
+                      data-theme="dark"
+                      className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2"
+                    >
+                      <a
+                        href={game.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-sans-display font-semibold text-[0.96rem] sm:text-[1.02rem] leading-tight text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.75)] truncate hover:underline underline-offset-4 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                       >
-                        <a
-                          href={game.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-sans-display font-semibold text-[1.02rem] sm:text-[1.12rem] leading-tight text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.7)] truncate hover:underline underline-offset-4 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                        {game.title}
+                      </a>
+                      <a
+                        href={game.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`play ${game.title}`}
+                        className="group/play inline-flex shrink-0 rounded-full outline-none transition-transform duration-150 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0c]"
+                      >
+                        <CrystalGlass
+                          interactive
+                          style={
+                            {
+                              borderRadius: 999,
+                              padding: "6px 12px",
+                              "--cg-bg": "rgb(12 12 16 / 0.36)",
+                              "--cg-bg-active": "rgb(12 12 16 / 0.52)",
+                              "--cg-blur": "1.5px",
+                            } as React.CSSProperties
+                          }
+                          className="inline-flex items-center gap-1 font-sans-display font-semibold text-[0.84rem] text-white [text-shadow:0_1px_6px_rgba(0,0,0,0.65)]"
                         >
-                          {game.title}
-                        </a>
-                        <a
-                          href={game.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label={`play ${game.title}`}
-                          className="group/play inline-flex shrink-0 rounded-full outline-none transition-transform duration-150 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0c]"
-                        >
-                          <CrystalGlass
-                            interactive
-                            style={
-                              {
-                                borderRadius: 999,
-                                padding: "7px 14px",
-                                "--cg-bg": "rgb(12 12 16 / 0.30)",
-                                "--cg-bg-active": "rgb(12 12 16 / 0.44)",
-                                "--cg-blur": "1.5px",
-                              } as React.CSSProperties
-                            }
-                            className="inline-flex items-center gap-1.5 font-sans-display font-semibold text-[0.9rem] text-white [text-shadow:0_1px_6px_rgba(0,0,0,0.6)]"
-                          >
-                            <span>play</span>
-                            <span className="size-3.5 inline-flex items-center justify-center transition-transform duration-150 group-hover/play:translate-x-0.5 group-hover/play:-translate-y-0.5">
-                              <ArrowUpRightIcon />
-                            </span>
-                          </CrystalGlass>
-                        </a>
-                      </div>
+                          <span>play</span>
+                          <span className="size-3.5 inline-flex items-center justify-center transition-transform duration-150 group-hover/play:translate-x-0.5 group-hover/play:-translate-y-0.5">
+                            <ArrowUpRightIcon />
+                          </span>
+                        </CrystalGlass>
+                      </a>
                     </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </div>
