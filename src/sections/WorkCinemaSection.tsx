@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { CrystalGlass } from "@/components/CrystalGlass";
 import { BgField } from "@/components/BgField";
 import { ArrowUpRightIcon } from "@/components/Icons";
@@ -45,28 +45,6 @@ export function WorkCinemaSection() {
   const fillRef = useRef<HTMLSpanElement>(null);
   const activeNameRef = useRef<HTMLSpanElement>(null);
   const activeIdxRef = useRef<HTMLSpanElement>(null);
-
-  useEffect(() => {
-    const vp = viewportRef.current;
-    const track = trackRef.current;
-    if (!vp || !track || typeof IntersectionObserver === "undefined") return;
-    const cards = [...track.querySelectorAll<HTMLElement>("[data-hcard]")];
-    const obs = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const el = entry.target as HTMLElement;
-          if (entry.isIntersecting) delete el.dataset.hoffscreen;
-          else el.dataset.hoffscreen = "true";
-        }
-      },
-      { root: vp, rootMargin: "0px 80px" },
-    );
-    for (const c of cards) obs.observe(c);
-    return () => {
-      obs.disconnect();
-      for (const c of cards) delete c.dataset.hoffscreen;
-    };
-  }, []);
 
   useGSAP(
     () => {

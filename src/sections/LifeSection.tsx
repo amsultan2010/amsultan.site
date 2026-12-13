@@ -79,7 +79,6 @@ export function LifeSection() {
           const heading = root.querySelector<HTMLElement>("[data-life-heading]");
           const rule = root.querySelector<HTMLElement>("[data-life-rule]");
           const subHeadings = root.querySelectorAll<HTMLElement>("[data-life-sub]");
-          const placeYears = root.querySelectorAll<HTMLElement>("[data-place-years]");
           const gameCards = root.querySelectorAll<HTMLElement>("[data-game-card]");
           const arcadeCards = root.querySelectorAll<HTMLElement>("[data-arcade-card]");
           const splits: SplitText[] = [];
@@ -144,21 +143,6 @@ export function LifeSection() {
               },
             );
           }
-
-          placeYears.forEach((el, idx) => {
-            const finalText = el.dataset.placeYears || el.textContent || "";
-            gsap.to(el, {
-              duration: 0.55,
-              delay: idx * 0.06,
-              scrambleText: {
-                text: finalText,
-                chars: "0123456789",
-                speed: 0.65,
-                revealDelay: 0.04,
-              },
-              scrollTrigger: { trigger: el, start: "top 90%", once: true },
-            });
-          });
 
           // Pure-GPU staggered entrance on Arcade Games 2-row grid
           if (arcadeCards.length) {
