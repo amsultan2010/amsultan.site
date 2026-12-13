@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { inject } from "@vercel/analytics";
-import Lenis from "lenis";
 import { BgField, wakeBgFields } from "@/components/BgField";
 import { CalBookingModal } from "@/components/CalBookingModal";
 import { FloatingGlassDock, type ChapterId } from "@/components/FloatingGlassDock";
@@ -18,8 +17,6 @@ import { FinaleSection } from "@/sections/FinaleSection";
 
 export function HomeApp() {
   const mainRef = useRef<HTMLElement>(null);
-  const lenisRef = useRef<Lenis | null>(null);
-  const wakeLenisRef = useRef<(() => void) | null>(null);
   const dockSetterRef = useRef<((id: ChapterId) => void) | null>(null);
   const dockThemeSetterRef = useRef<((dark: boolean) => void) | null>(null);
   const [calOpen, setCalOpen] = useState(false);
@@ -27,13 +24,7 @@ export function HomeApp() {
   const openCalModal = useCallback(() => setCalOpen(true), []);
 
   useEffect(() => {
-    if (calOpen) {
-      lenisRef.current?.stop();
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-      lenisRef.current?.start();
-    }
+    document.body.style.overflow = calOpen ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
@@ -51,41 +42,17 @@ export function HomeApp() {
 
   useEffect(() => {
     ScrollTrigger.config({ ignoreMobileResize: true });
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
-
-    let smooth: Lenis | null = null;
-    let tick: ((time: number) => void) | null = null;
-    let lenisTickerOn = false;
-    let idleFrames = 0;
-
-    const wakeLenis = () => {
-      if (!smooth || !tick) return;
-      idleFrames = 0;
-      if (!lenisTickerOn) {
-        lenisTickerOn = true;
-        gsap.ticker.add(tick, false, true);
-      }
-    };
-
-    const sleepLenis = () => {
-      if (!lenisTickerOn || !tick) return;
-      lenisTickerOn = false;
-      gsap.ticker.remove(tick);
-    };
 
     let lastY = window.scrollY || 0;
     let velocityResetTimer = 0;
 
     const onNativeScroll = () => {
-      if (smooth?.isScrolling) return;
       const y = window.scrollY || 0;
       scrollState.velocity = y - lastY;
       scrollState.y = y;
       lastY = y;
       wakeBgFields();
       wakeForegroundShapes();
-      if (smooth) wakeLenis();
       window.clearTimeout(velocityResetTimer);
       velocityResetTimer = window.setTimeout(() => {
         scrollState.velocity = 0;
@@ -93,51 +60,6 @@ export function HomeApp() {
     };
 
     window.addEventListener("scroll", onNativeScroll, { passive: true });
-
-    if (!reduced && !isCoarsePointer) {
-      // ~25% slower desktop scroll pace with snappy 0.16 lerp; auto-sleeps when idle
-      smooth = new Lenis({
-        lerp: 0.16,
-        wheelMultiplier: 0.75,
-        smoothWheel: true,
-        syncTouch: false,
-      });
-      lenisRef.current = smooth;
-      wakeLenisRef.current = wakeLenis;
-
-      smooth.on("scroll", (e: { scroll: number; velocity: number }) => {
-        scrollState.y = e.scroll;
-        scrollState.velocity = e.velocity;
-        wakeBgFields();
-        wakeForegroundShapes();
-        ScrollTrigger.update();
-      });
-
-      tick = (time: number) => {
-        if (!smooth || document.hidden) {
-          sleepLenis();
-          return;
-        }
-        smooth.raf(time * 1000);
-        const settled =
-          !smooth.isScrolling &&
-          Math.abs(smooth.velocity) < 0.001 &&
-          Math.abs(smooth.targetScroll - smooth.animatedScroll) < 0.05;
-        if (settled) {
-          idleFrames++;
-          if (idleFrames > 10) {
-            scrollState.velocity = 0;
-            sleepLenis();
-          }
-        } else {
-          idleFrames = 0;
-        }
-      };
-
-      window.addEventListener("wheel", wakeLenis, { passive: true });
-      window.addEventListener("keydown", wakeLenis, { passive: true });
-      window.addEventListener("resize", wakeLenis, { passive: true });
-    }
 
     // Track active chapter without re-rendering HomeApp or any of its 7 sections
     const chapterIds: ChapterId[] = ["top", "about", "work", "leadership", "record", "life", "contact"];
@@ -229,15 +151,8 @@ export function HomeApp() {
       window.clearTimeout(velocityResetTimer);
       window.removeEventListener("load", scheduleRefresh);
       window.removeEventListener("scroll", onNativeScroll);
-      window.removeEventListener("wheel", wakeLenis);
-      window.removeEventListener("keydown", wakeLenis);
-      window.removeEventListener("resize", wakeLenis);
       triggers.forEach((t) => t.kill());
       themeTriggers.forEach((t) => t.kill());
-      sleepLenis();
-      smooth?.destroy();
-      lenisRef.current = null;
-      wakeLenisRef.current = null;
     };
   }, []);
 
@@ -257,12 +172,6 @@ export function HomeApp() {
     if (reduced) {
       if (id === "top") window.scrollTo(0, 0);
       else el.scrollIntoView({ behavior: "auto", block: "start" });
-    } else if (lenisRef.current) {
-      wakeLenisRef.current?.();
-      lenisRef.current.scrollTo(id === "top" ? 0 : el, {
-        offset: id === "top" || id === "work" ? 0 : -12,
-        duration: 0.9,
-      });
     } else {
       gsap.to(window, {
         scrollTo: id === "top" ? 0 : { y: el, offsetY: id === "work" ? 0 : 12 },
