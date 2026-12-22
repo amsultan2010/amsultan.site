@@ -302,7 +302,7 @@ export function InteractiveDesk3D() {
         ref={stageRef}
         onPointerMove={onStageMove}
         onPointerLeave={onStageLeave}
-        className="desk-stage relative w-full h-[22rem] sm:h-[26rem] lg:h-[29rem] rounded-[26px] overflow-hidden"
+        className="desk-stage relative w-full h-[24rem] sm:h-[28rem] lg:h-[31rem] overflow-hidden"
       >
         <div
           ref={planeRef}

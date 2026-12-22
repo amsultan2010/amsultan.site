@@ -433,15 +433,16 @@ a.bio-inline:focus-visible {
   display: none;
 }
 
-/* Interactive 3D Object Desk Stage */
+/* Open Interactive 3D Object Desk Stage (un-boxed architectural dot field) */
 .desk-stage {
   position: relative;
   perspective: 1200px;
   transform-style: preserve-3d;
-  background: var(--starlight-card);
-  border: 1px solid rgba(15, 15, 14, 0.14);
+  background: transparent;
+  border-top: 1px solid rgba(15, 15, 14, 0.16);
+  border-bottom: 1px solid rgba(15, 15, 14, 0.16);
   background-image:
-    radial-gradient(circle at 1px 1px, rgba(15, 15, 14, 0.12) 1px, transparent 0);
+    radial-gradient(circle at 1px 1px, rgba(15, 15, 14, 0.16) 1px, transparent 0);
   background-size: 28px 28px;
 }
 

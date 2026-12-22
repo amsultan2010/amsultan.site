@@ -269,15 +269,15 @@ export const HONOURS = [
 ];
 
 export const DESK_OBJECTS: DeskObject[] = [
-  { id: "macbook", label: "macbook", image: "/images/objects/macbook.png", xPct: 14, yPct: 26, zDepth: 48, rotate: -9, scale: 1.15 },
-  { id: "astonmartin", label: "aston martin f1", image: "/images/objects/astonmartin.png", xPct: 48, yPct: 24, zDepth: 76, rotate: 5, scale: 1.28 },
-  { id: "steamdeck", label: "steam deck", image: "/images/objects/steamdeck.png", xPct: 83, yPct: 28, zDepth: 56, rotate: 11, scale: 1.12 },
-  { id: "claude", label: "claude", image: "/images/objects/claude.png", xPct: 30, yPct: 50, zDepth: 92, rotate: -6, scale: 0.86 },
-  { id: "cursor", label: "cursor", image: "/images/objects/cursor.png", xPct: 67, yPct: 48, zDepth: 88, rotate: 8, scale: 0.86 },
-  { id: "garchomp", label: "garchomp", image: "/images/objects/garchomp.png", xPct: 16, yPct: 74, zDepth: 64, rotate: -7, scale: 1.08 },
-  { id: "incineroar", label: "incineroar", image: "/images/objects/incineroar.png", xPct: 42, yPct: 75, zDepth: 52, rotate: 7, scale: 1.04 },
-  { id: "tennis", label: "tennis", image: "/images/objects/tennis.webp", xPct: 65, yPct: 77, zDepth: 70, rotate: -14, scale: 0.94 },
-  { id: "shoes", label: "sneakers", image: "/images/objects/shoes.png", xPct: 86, yPct: 73, zDepth: 62, rotate: 9, scale: 1.1 },
+  { id: "macbook", label: "macbook", image: "/images/objects/macbook.png", xPct: 14, yPct: 24, zDepth: 48, rotate: -9, scale: 1.12 },
+  { id: "astonmartin", label: "aston martin f1", image: "/images/objects/astonmartin.png", xPct: 48, yPct: 22, zDepth: 76, rotate: 5, scale: 1.24 },
+  { id: "steamdeck", label: "steam deck", image: "/images/objects/steamdeck.png", xPct: 83, yPct: 24, zDepth: 56, rotate: 11, scale: 1.1 },
+  { id: "claude", label: "claude", image: "/images/objects/claude.png", xPct: 29, yPct: 47, zDepth: 92, rotate: -6, scale: 0.84 },
+  { id: "cursor", label: "cursor", image: "/images/objects/cursor.png", xPct: 68, yPct: 45, zDepth: 88, rotate: 8, scale: 0.84 },
+  { id: "garchomp", label: "garchomp", image: "/images/objects/garchomp.png", xPct: 16, yPct: 68, zDepth: 64, rotate: -7, scale: 1.04 },
+  { id: "incineroar", label: "incineroar", image: "/images/objects/incineroar.png", xPct: 42, yPct: 70, zDepth: 52, rotate: 7, scale: 1.0 },
+  { id: "tennis", label: "tennis", image: "/images/objects/tennis.webp", xPct: 65, yPct: 70, zDepth: 70, rotate: -14, scale: 0.9 },
+  { id: "shoes", label: "sneakers", image: "/images/objects/shoes.png", xPct: 85, yPct: 67, zDepth: 62, rotate: 9, scale: 1.04 },
 ];
 
 export const PLACES: PlaceItem[] = [
