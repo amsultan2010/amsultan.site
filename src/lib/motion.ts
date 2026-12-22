@@ -53,6 +53,7 @@ ensureGsap();
 export const scrollState = {
   y: typeof window !== "undefined" ? window.scrollY || 0 : 0,
   velocity: 0,
+  isScrolling: false,
 };
 
 export {

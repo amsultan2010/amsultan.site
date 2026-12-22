@@ -1,26 +1,30 @@
 import Lenis from "lenis";
 import { paintBgFieldsSync } from "@/components/BgField";
-import { scrollState, ScrollTrigger } from "@/lib/motion";
+import { gsap, scrollState } from "@/lib/motion";
 
 let activeLenis: Lenis | null = null;
 let wakeLenisLoop: (() => void) | null = null;
 
 /**
- * Auto-sleeping, phase-locked Lenis smooth scroll:
- * - Slightly slowed, weighted 120Hz butter inertia (`lerp: 0.075`, `wheelMultiplier: 0.78`)
- * - Updates BgField sprites + GSAP ScrollTrigger synchronously in the EXACT same frame as page scroll
- *   to eliminate 1-frame parallax phase-lag / ghosting
- * - Sleeps the rAF loop completely once scrolling settles -> 0% idle CPU / battery drain
+ * Single-frame, auto-sleeping Lenis smooth scroll driven by prioritized gsap.ticker:
+ * - Zero `document.documentElement` class mutations (never triggers Glisse's global <html> MutationObserver!)
+ * - Single unified rAF frame: Lenis -> BgField sprites -> GSAP ScrollTrigger (0 duplicate rAF loops, 0 ghosting)
+ * - Slightly slowed, weighted 120Hz butter feel (`lerp: 0.08`, `wheelMultiplier: 0.78`)
+ * - Removes itself from gsap.ticker once settled -> 0% idle CPU / battery drain
  */
 export function initSmoothScroll(): () => void {
   if (typeof window === "undefined") return () => {};
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const coarseOnly = window.matchMedia("(pointer: coarse)").matches && !window.matchMedia("(pointer: fine)").matches;
+  const coarseOnly =
+    window.matchMedia("(pointer: coarse)").matches &&
+    !window.matchMedia("(pointer: fine)").matches;
   if (reduced || coarseOnly) return () => {};
 
+  gsap.ticker.lagSmoothing(0);
+
   const lenis = new Lenis({
-    lerp: 0.078,
-    wheelMultiplier: 0.76,
+    lerp: 0.14,
+    wheelMultiplier: 0.82,
     smoothWheel: true,
     syncTouch: false,
     autoRaf: false,
@@ -28,30 +32,18 @@ export function initSmoothScroll(): () => void {
 
   activeLenis = lenis;
 
-  let rafId = 0;
+  let attached = false;
   let idleFrames = 0;
-  let scrollingClassTimer = 0;
-
-  const markScrolling = () => {
-    document.documentElement.classList.add("is-scrolling");
-    window.clearTimeout(scrollingClassTimer);
-    scrollingClassTimer = window.setTimeout(() => {
-      document.documentElement.classList.remove("is-scrolling");
-    }, 160);
-  };
 
   lenis.on("scroll", ({ scroll, velocity }: { scroll: number; velocity: number }) => {
     scrollState.y = scroll;
     scrollState.velocity = velocity;
+    scrollState.isScrolling = Math.abs(velocity) > 0.08;
     paintBgFieldsSync(scroll);
-    ScrollTrigger.update();
-    if (Math.abs(velocity) > 0.08) {
-      markScrolling();
-    }
   });
 
-  const tick = (now: number) => {
-    lenis.raf(now);
+  const tick = (time: number) => {
+    lenis.raf(time * 1000);
     const delta = Math.abs(lenis.targetScroll - lenis.animatedScroll);
     const vel = Math.abs(lenis.velocity);
     if (delta < 0.08 && vel < 0.02) {
@@ -60,19 +52,19 @@ export function initSmoothScroll(): () => void {
       idleFrames = 0;
     }
 
-    if (idleFrames >= 12) {
-      rafId = 0;
+    if (idleFrames >= 8) {
+      attached = false;
       scrollState.velocity = 0;
-      document.documentElement.classList.remove("is-scrolling");
-      return;
+      scrollState.isScrolling = false;
+      gsap.ticker.remove(tick);
     }
-    rafId = requestAnimationFrame(tick);
   };
 
   const wake = () => {
     idleFrames = 0;
-    if (!rafId) {
-      rafId = requestAnimationFrame(tick);
+    if (!attached) {
+      attached = true;
+      gsap.ticker.add(tick, false, true);
     }
   };
   wakeLenisLoop = wake;
@@ -91,22 +83,18 @@ export function initSmoothScroll(): () => void {
       wake();
     }
   };
-  const onNativeScroll = () => wake();
 
   window.addEventListener("wheel", onWheel, { passive: true });
   window.addEventListener("keydown", onKey, { passive: true });
-  window.addEventListener("scroll", onNativeScroll, { passive: true });
 
-  // Sync initial position once
   paintBgFieldsSync(window.scrollY || 0);
 
   return () => {
-    if (rafId) cancelAnimationFrame(rafId);
-    window.clearTimeout(scrollingClassTimer);
-    document.documentElement.classList.remove("is-scrolling");
+    if (attached) gsap.ticker.remove(tick);
+    scrollState.isScrolling = false;
+    scrollState.velocity = 0;
     window.removeEventListener("wheel", onWheel);
     window.removeEventListener("keydown", onKey);
-    window.removeEventListener("scroll", onNativeScroll);
     lenis.destroy();
     if (activeLenis === lenis) {
       activeLenis = null;

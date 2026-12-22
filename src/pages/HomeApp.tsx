@@ -46,6 +46,16 @@ export function HomeApp() {
     ScrollTrigger.config({ ignoreMobileResize: true });
 
     const chapterIds: ChapterId[] = ["top", "about", "work", "leadership", "record", "life", "contact"];
+    let dockDebounceTimer = 0;
+    let pendingChapter: ChapterId = "top";
+    const scheduleDockChapter = (id: ChapterId) => {
+      pendingChapter = id;
+      window.clearTimeout(dockDebounceTimer);
+      // Debounce dock React/Glisse lens update so rapid scrolling never triggers mid-scroll TabBar re-renders!
+      dockDebounceTimer = window.setTimeout(() => {
+        dockSetterRef.current?.(pendingChapter);
+      }, 110);
+    };
     const triggers = chapterIds
       .map((id) => {
         const el = document.getElementById(id);
@@ -54,8 +64,8 @@ export function HomeApp() {
           trigger: el,
           start: "top 48%",
           end: "bottom 48%",
-          onEnter: () => dockSetterRef.current?.(id),
-          onEnterBack: () => dockSetterRef.current?.(id),
+          onEnter: () => scheduleDockChapter(id),
+          onEnterBack: () => scheduleDockChapter(id),
         });
       })
       .filter((t): t is ScrollTrigger => t !== null);
@@ -122,6 +132,7 @@ export function HomeApp() {
 
     return () => {
       window.clearTimeout(refreshTimer);
+      window.clearTimeout(dockDebounceTimer);
       window.removeEventListener("load", scheduleRefresh);
       triggers.forEach((t) => t.kill());
       themeTriggers.forEach((t) => t.kill());
