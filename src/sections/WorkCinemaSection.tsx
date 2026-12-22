@@ -1,6 +1,4 @@
-import { useRef } from "react";
-import { CrystalGlass } from "@/components/CrystalGlass";
-import { BgField } from "@/components/BgField";
+import { useCallback, useEffect, useRef } from "react";
 import { ArrowUpRightIcon } from "@/components/Icons";
 import { KineticCopy } from "@/components/KineticNumber";
 import { WORK_ITEMS, type WorkItem } from "@/data/portfolio";
@@ -11,39 +9,88 @@ const THEME_STYLES: Record<
   {
     border: string;
     accentDot: string;
-    scrim: string;
   }
 > = {
   cycls: {
     border: "border-white/18",
     accentDot: "bg-[#efece4]",
-    scrim: "from-black/30 via-black/8 to-transparent",
   },
   fschoolai: {
-    border: "border-[#38bdf8]/35",
+    border: "border-[#38bdf8]/40",
     accentDot: "bg-[#38bdf8]",
-    scrim: "from-black/44 via-black/14 to-transparent",
   },
   crosscode: {
     border: "border-white/24",
     accentDot: "bg-white",
-    scrim: "from-black/32 via-black/8 to-transparent",
   },
   downforce: {
-    border: "border-[#c6de41]/40",
+    border: "border-[#c6de41]/45",
     accentDot: "bg-[#c6de41]",
-    scrim: "from-black/40 via-black/12 to-transparent",
   },
 };
 
 export function WorkCinemaSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const stageWrapRef = useRef<HTMLDivElement>(null);
-  const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const fillRef = useRef<HTMLSpanElement>(null);
   const activeNameRef = useRef<HTMLSpanElement>(null);
   const activeIdxRef = useRef<HTMLSpanElement>(null);
+  const watermarkRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<(HTMLElement | null)[]>([]);
+  const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
+  const activeIndexRef = useRef(0);
+  const inViewRef = useRef(false);
+
+  const syncVideos = useCallback(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isDesktop = window.matchMedia("(min-width: 961px)").matches;
+    videoRefs.current.forEach((vid, idx) => {
+      if (!vid) return;
+      const shouldPlay = !reduced && inViewRef.current && (!isDesktop || idx === activeIndexRef.current);
+      if (shouldPlay) {
+        if (vid.paused) {
+          vid.play().catch(() => {});
+        }
+      } else if (!vid.paused) {
+        vid.pause();
+      }
+    });
+  }, []);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        inViewRef.current = entries[0]?.isIntersecting ?? false;
+        syncVideos();
+      },
+      { rootMargin: "200px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [syncVideos]);
+
+  const jumpToCard = useCallback((idx: number) => {
+    const stageWrap = stageWrapRef.current;
+    if (!stageWrap) return;
+    const isDesktop = window.matchMedia("(min-width: 961px)").matches;
+    if (!isDesktop) {
+      cardRefs.current[idx]?.scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
+      return;
+    }
+    const rect = stageWrap.getBoundingClientRect();
+    const startY = window.scrollY + rect.top;
+    const scrollSpan = Math.max(1, stageWrap.offsetHeight - window.innerHeight);
+    const ratio = WORK_ITEMS.length > 1 ? idx / (WORK_ITEMS.length - 1) : 0;
+    gsap.to(window, {
+      scrollTo: { y: startY + ratio * scrollSpan },
+      duration: 0.72,
+      ease: "editorial",
+      overwrite: "auto",
+    });
+  }, []);
 
   useGSAP(
     () => {
@@ -58,9 +105,10 @@ export function WorkCinemaSection() {
         if (heading) {
           split = SplitText.create(heading, { type: "words", mask: "words" });
           gsap.from(split.words, {
-            yPercent: 108,
+            yPercent: 112,
+            rotateX: -65,
             opacity: 0,
-            duration: 0.66,
+            duration: 0.72,
             stagger: 0.055,
             ease: "editorial",
             scrollTrigger: { trigger: heading, start: "top 88%", once: true },
@@ -86,34 +134,69 @@ export function WorkCinemaSection() {
         const track = trackRef.current;
         if (!stageWrap || !track) return;
 
-        const getDistance = () => Math.max(0, track.scrollWidth - window.innerWidth);
-        const syncStageHeight = () => {
-          const dist = getDistance();
-          stageWrap.style.height = `${window.innerHeight + Math.max(1400, Math.round(dist * 1.48))}px`;
+        let totalDist = 0;
+        let cardCenters: number[] = [];
+
+        const measure = () => {
+          totalDist = Math.max(0, track.scrollWidth - window.innerWidth);
+          stageWrap.style.height = `${window.innerHeight + Math.max(1500, Math.round(totalDist * 1.42))}px`;
+          cardCenters = cardRefs.current.map((card) => {
+            if (!card) return 0;
+            return card.offsetLeft + card.offsetWidth * 0.5;
+          });
         };
 
-        syncStageHeight();
+        const apply3DArc = (progress: number) => {
+          const translateX = -progress * totalDist;
+          const vw = window.innerWidth;
+          const viewCenter = vw * 0.5;
+
+          for (let i = 0; i < cardRefs.current.length; i++) {
+            const card = cardRefs.current[i];
+            if (!card) continue;
+            const screenCenter = cardCenters[i] + translateX;
+            const norm = Math.max(-1.4, Math.min(1.4, (screenCenter - viewCenter) / Math.max(1, vw * 0.62)));
+            const rotY = -norm * 16;
+            const depthZ = -Math.abs(norm) * 95;
+            const scale = 1 - Math.abs(norm) * 0.075;
+            card.style.transform = `translate3d(0, 0, ${depthZ.toFixed(1)}px) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
+          }
+
+          if (watermarkRef.current) {
+            watermarkRef.current.style.transform = `translate3d(${(-progress * 180).toFixed(1)}px, 0, 0)`;
+          }
+        };
+
+        measure();
+        apply3DArc(0);
         let lastIdx = 0;
 
         const tween = gsap.to(track, {
-          x: () => -getDistance(),
+          x: () => -totalDist,
           ease: "none",
-          force3D: true,
+          force3D: "auto",
           scrollTrigger: {
             trigger: stageWrap,
             start: "top top",
             end: "bottom bottom",
             scrub: true,
             invalidateOnRefresh: true,
-            onRefreshInit: syncStageHeight,
+            onRefreshInit: measure,
             onUpdate: (self) => {
+              apply3DArc(self.progress);
+
               if (fillRef.current) {
                 fillRef.current.style.transform = `scaleX(${Math.max(0.06, self.progress).toFixed(4)})`;
               }
 
-              const idx = Math.min(WORK_ITEMS.length - 1, Math.round(self.progress * (WORK_ITEMS.length - 1)));
+              const idx = Math.min(
+                WORK_ITEMS.length - 1,
+                Math.round(self.progress * (WORK_ITEMS.length - 1)),
+              );
               if (idx !== lastIdx) {
                 lastIdx = idx;
+                activeIndexRef.current = idx;
+                syncVideos();
                 if (activeNameRef.current) {
                   activeNameRef.current.textContent = WORK_ITEMS[idx]?.name ?? "";
                 }
@@ -129,6 +212,9 @@ export function WorkCinemaSection() {
           tween.kill();
           stageWrap.style.height = "";
           gsap.set(track, { clearProps: "transform" });
+          cardRefs.current.forEach((c) => {
+            if (c) c.style.transform = "";
+          });
         };
       });
     },
@@ -145,9 +231,15 @@ export function WorkCinemaSection() {
       className="relative obsidian-chapter rounded-t-[26px] overflow-x-clip"
     >
       <div ref={stageWrapRef} className="relative z-10">
-        <div className="relative lg:sticky lg:top-0 lg:h-[100dvh] rounded-t-[26px] overflow-clip flex flex-col justify-start pt-7 pb-9 sm:pt-9 lg:pt-8 lg:pb-6 gap-4 sm:gap-5 lg:gap-6">
-          {/* Scoped strictly to the 100dvh sticky viewport (~80% less GPU VRAM than spanning the 4000px track) */}
-          <BgField theme="dark" local pinned />
+        <div className="relative lg:sticky lg:top-0 lg:h-[100dvh] rounded-t-[26px] overflow-clip flex flex-col justify-start pt-8 pb-10 sm:pt-10 lg:pt-8 lg:pb-6 gap-4 sm:gap-5 lg:gap-6">
+          {/* Kinetic oversized background watermark gliding in parallax */}
+          <div
+            ref={watermarkRef}
+            aria-hidden="true"
+            className="pointer-events-none hidden lg:block absolute -bottom-10 left-8 z-0 select-none whitespace-nowrap font-sans-display font-semibold text-[clamp(8rem,18vw,16rem)] leading-none tracking-[-0.06em] text-[#efece4]/[0.04]"
+          >
+            shipped work and projects
+          </div>
 
           <div className="site-container flex flex-col gap-3 sm:gap-4">
             <div className="flex flex-wrap items-end justify-between gap-3 sm:gap-4">
@@ -155,101 +247,99 @@ export function WorkCinemaSection() {
                 work and projects
               </h2>
 
-              <span className="lg:hidden font-sans-display text-[0.9rem] font-medium text-[#efece4]/65">
+              <span className="lg:hidden font-sans-display type-sm font-medium text-[#b8b4aa]">
                 swipe →
               </span>
 
-              <div className="hidden lg:flex items-center gap-4" aria-hidden="true">
-                <span className="inline-flex items-baseline gap-1 font-sans-display text-[0.95rem] font-medium text-[#efece4]/60 tabular-nums-strict overflow-hidden">
-                  <span ref={activeIdxRef} className="inline-block text-[#efece4] font-semibold">
-                    1
+              <div className="hidden lg:flex items-center gap-4">
+                <div className="flex items-center gap-1.5" role="group" aria-label="jump to project">
+                  {WORK_ITEMS.map((item, idx) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => jumpToCard(idx)}
+                      className="press-tactile cursor-pointer rounded-full px-3 py-1 font-sans-display type-sm font-medium text-[#efece4] bg-[#1c1c23] border border-white/14 hover:bg-white hover:text-[#0a0a0c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                    >
+                      {item.id === "downforce" ? "downforce" : item.name}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-3" aria-hidden="true">
+                  <span className="inline-flex items-baseline gap-1 font-sans-display type-sm font-medium text-[#b8b4aa] tabular-nums-strict">
+                    <span ref={activeIdxRef} className="inline-block text-[#efece4] font-semibold">
+                      1
+                    </span>
+                    <span>/ {WORK_ITEMS.length}</span>
                   </span>
-                  <span>/ {WORK_ITEMS.length}</span>
-                </span>
-                <span className="overflow-hidden inline-block">
                   <span
                     ref={activeNameRef}
-                    className="inline-block font-sans-display text-[1rem] font-medium text-[#efece4]/86 tabular-nums-strict"
+                    className="inline-block font-sans-display type-sm font-medium text-[#efece4] min-w-[7rem]"
                   >
                     {WORK_ITEMS[0]?.name}
                   </span>
-                </span>
-                <span className="w-36 h-[3px] rounded-full bg-white/15 overflow-hidden block">
-                  <span
-                    ref={fillRef}
-                    className="block size-full bg-[#efece4] origin-left"
-                    style={{ transform: "scaleX(0.08)" }}
-                  />
-                </span>
+                  <span className="w-28 h-[3px] rounded-full bg-white/16 overflow-hidden block">
+                    <span
+                      ref={fillRef}
+                      className="block size-full bg-[#efece4] origin-left"
+                      style={{ transform: "scaleX(0.08)" }}
+                    />
+                  </span>
+                </div>
               </div>
             </div>
 
             <span data-work-rule className="section-rule bg-white/18" aria-hidden="true" />
           </div>
 
-          <div ref={viewportRef} className="relative z-10 hscroll-viewport" data-glisse-refraction="off">
+          <div className="relative z-10 hscroll-viewport" data-glisse-refraction="off">
             <div ref={trackRef} className="hscroll-track">
-              {WORK_ITEMS.map((item) => {
+              {WORK_ITEMS.map((item, idx) => {
                 const s = THEME_STYLES[item.theme];
                 return (
-                  <div
-                    key={item.id}
-                    data-hcard
-                    className="shrink-0 flex"
-                  >
+                  <div key={item.id} className="shrink-0 flex plane-3d">
                     <article
                       id={item.id}
-                      data-hcard-shell
-                      className={`group work-stage-card relative flex flex-col justify-end border ${s.border} bg-[#0d0d10]`}
+                      ref={(el) => {
+                        cardRefs.current[idx] = el;
+                      }}
+                      className={`group work-stage-card relative flex flex-col justify-between border ${s.border} bg-[#131318] shadow-[0_32px_80px_rgba(0,0,0,0.55)]`}
                     >
-                      {/* Full-bleed edge-to-edge preview artwork */}
-                      <img
-                        data-hmedia
-                        loading="eager"
-                        decoding="async"
-                        src={item.image}
-                        width={1024}
-                        height={512}
-                        alt={item.imageAlt}
-                        className="absolute inset-0 size-full object-cover object-top"
-                      />
-                      <div
-                        aria-hidden="true"
-                        className={`pointer-events-none absolute inset-0 bg-gradient-to-t ${s.scrim}`}
-                      />
+                      {/* Upper live .mp4 video demo with instant poster fallback */}
+                      <div className="relative flex-1 min-h-[12rem] sm:min-h-[16rem] overflow-hidden bg-[#0a0a0c]">
+                        <video
+                          ref={(el) => {
+                            videoRefs.current[idx] = el;
+                          }}
+                          src={item.video}
+                          poster={item.image}
+                          muted
+                          loop
+                          playsInline
+                          preload="none"
+                          aria-label={item.imageAlt}
+                          className="absolute inset-0 size-full object-cover object-top"
+                        />
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#131318] via-[#131318]/40 to-transparent"
+                        />
+                      </div>
 
-                      {/* Spacer keeps the upper artwork open and unobstructed */}
-                      <div aria-hidden="true" className="min-h-[9.5rem] sm:min-h-[14.5rem]" />
-
-                      {/* Crystal-clear Glisse Liquid Glass floating cluster with foreground parallax */}
-                      <div
-                        data-hglass
-                        data-theme="dark"
-                        className="relative mx-2.5 sm:mx-5 mb-2.5 sm:mb-5 z-10 flex flex-col gap-2.5 sm:gap-3"
-                      >
-                        <div className="flex items-center justify-between gap-2.5 sm:gap-3">
-                          <CrystalGlass
-                            style={
-                              {
-                                borderRadius: 20,
-                                padding: "10px 16px 10px 12px",
-                                "--cg-bg": "rgb(14 14 18 / 0.22)",
-                                "--cg-blur": "1.5px",
-                                "--cg-saturate": 1.9,
-                              } as React.CSSProperties
-                            }
-                            className="flex items-center gap-2.5 sm:gap-3.5 min-w-0 max-w-full"
-                          >
+                      {/* Flush solid Obsidian editorial dock (zero nested card borders, 16:1 contrast) */}
+                      <div className="relative z-10 bg-[#131318] border-t border-white/14 px-5 py-4 sm:px-7 sm:py-5 flex flex-col gap-3">
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="flex items-center gap-3.5 min-w-0">
                             <img
                               loading="lazy"
                               src={item.icon}
                               alt=""
-                              width={56}
-                              height={56}
-                              className="size-9 sm:size-12 rounded-[10px] sm:rounded-[12px] object-cover border border-white/25 shrink-0"
+                              width={48}
+                              height={48}
+                              className="size-11 sm:size-12 rounded-[12px] object-cover border border-white/20 shrink-0"
                             />
                             <div className="min-w-0">
-                              <h3 className="font-sans-display font-semibold text-[1.18rem] sm:text-[1.68rem] leading-[1.1] tracking-[-0.03em] text-white [text-shadow:0_1px_10px_rgba(0,0,0,0.55)] truncate">
+                              <h3 className="font-sans-display font-semibold type-sub tracking-[-0.025em] text-[#efece4] truncate">
                                 <a
                                   href={item.href}
                                   target="_blank"
@@ -260,68 +350,42 @@ export function WorkCinemaSection() {
                                   {item.name}
                                 </a>
                               </h3>
-                              <p className="font-serif-body text-[0.86rem] sm:text-[1.02rem] text-[#efece4]/92 [text-shadow:0_1px_8px_rgba(0,0,0,0.6)] truncate">
+                              <p className="font-serif-body type-sm text-[#b8b4aa] truncate">
                                 {item.role}
                               </p>
                             </div>
-                          </CrystalGlass>
+                          </div>
 
                           <a
                             href={item.href}
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={`visit ${item.name}`}
-                            className="group/btn shrink-0 rounded-full outline-none transition-transform duration-150 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0d0d10]"
+                            className="group/btn press-tactile shrink-0 inline-flex items-center gap-2 rounded-full bg-[#efece4] text-[#0a0a0c] hover:bg-white px-5 py-2.5 font-sans-display font-semibold type-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#131318]"
                           >
-                            <CrystalGlass
-                              interactive
-                              style={
-                                {
-                                  borderRadius: 999,
-                                  padding: "11px 20px",
-                                  "--cg-bg": "rgb(14 14 18 / 0.26)",
-                                  "--cg-bg-active": "rgb(14 14 18 / 0.40)",
-                                  "--cg-blur": "1.5px",
-                                  "--cg-saturate": 1.9,
-                                } as React.CSSProperties
-                              }
-                              className="inline-flex items-center gap-2 font-sans-display font-semibold text-[1rem] sm:text-[1.06rem] text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.55)]"
-                            >
-                              <span>visit</span>
-                              <span className="size-4 inline-flex items-center justify-center transition-transform duration-150 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5">
-                                <ArrowUpRightIcon />
-                              </span>
-                            </CrystalGlass>
+                            <span>visit</span>
+                            <span className="size-4 inline-flex items-center justify-center transition-transform duration-150 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5">
+                              <ArrowUpRightIcon />
+                            </span>
                           </a>
                         </div>
 
-                        <div className="w-full sm:max-w-[46rem]">
-                          <CrystalGlass
-                            style={
-                              {
-                                borderRadius: 20,
-                                padding: "clamp(0.85rem, 1.6vw, 1.1rem) clamp(1.05rem, 2vw, 1.4rem)",
-                                "--cg-bg": "rgb(14 14 18 / 0.22)",
-                                "--cg-blur": "2px",
-                                "--cg-saturate": 1.85,
-                              } as React.CSSProperties
-                            }
-                          >
-                            <ul className="flex flex-col gap-1.5 sm:gap-2 font-serif-body text-[0.96rem] sm:text-[1.08rem] leading-[1.4] sm:leading-[1.44] text-white [text-shadow:0_1px_10px_rgba(0,0,0,0.65)]">
-                              {item.points.map((pt, idx) => (
-                                <li key={idx} className="flex items-baseline gap-2.5">
-                                  <span
-                                    className={`size-1.5 rounded-full shrink-0 translate-y-[-2px] ${s.accentDot}`}
-                                    aria-hidden="true"
-                                  />
-                                  <span>
-                                    <KineticCopy text={pt} numberClassName="font-sans-display font-semibold text-white" />
-                                  </span>
-                                </li>
-                              ))}
-                            </ul>
-                          </CrystalGlass>
-                        </div>
+                        <ul className="flex flex-col gap-1.5 font-serif-body type-body text-[#efece4]">
+                          {item.points.map((pt, ptIdx) => (
+                            <li key={ptIdx} className="flex items-baseline gap-2.5">
+                              <span
+                                className={`size-1.5 rounded-full shrink-0 translate-y-[-2px] ${s.accentDot}`}
+                                aria-hidden="true"
+                              />
+                              <span>
+                                <KineticCopy
+                                  text={pt}
+                                  numberClassName="font-sans-display font-semibold text-white"
+                                />
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
                       </div>
                     </article>
                   </div>
