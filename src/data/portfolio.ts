@@ -4,6 +4,7 @@ export interface WorkItem {
   href: string;
   role: string;
   image: string;
+  video: string;
   imageAlt: string;
   icon: string;
   theme: "cycls" | "fschoolai" | "crosscode" | "downforce";
@@ -43,9 +44,21 @@ export interface ArcadeGame {
   title: string;
   href: string;
   poster: string;
+  video: string;
   width: number;
   height: number;
   alt: string;
+}
+
+export interface DeskObject {
+  id: string;
+  label: string;
+  image: string;
+  xPct: number;
+  yPct: number;
+  zDepth: number;
+  rotate: number;
+  scale: number;
 }
 
 export const HERO_DATA = {
@@ -90,6 +103,7 @@ export const WORK_ITEMS: WorkItem[] = [
     href: "https://cycls.com",
     role: "ai engineering intern, fall/winter 2026",
     image: "/images/projects/cycls-card.jpg",
+    video: "/videos/cycls.mp4",
     imageAlt: "cycls website preview",
     icon: "/images/projects/cycls-icon.png",
     theme: "cycls",
@@ -105,6 +119,7 @@ export const WORK_ITEMS: WorkItem[] = [
     href: "https://fschoolai.com",
     role: "software and product intern, summer 2026",
     image: "/images/projects/fschoolai-card.jpg",
+    video: "/videos/fschoolai.mp4",
     imageAlt: "fschoolai website preview",
     icon: "/images/projects/fschoolai-icon.png",
     theme: "fschoolai",
@@ -121,6 +136,7 @@ export const WORK_ITEMS: WorkItem[] = [
     href: "https://getcrosscode.dev",
     role: "creator, aug 2026",
     image: "/images/projects/crosscode-card.png",
+    video: "/videos/crosscode.mp4",
     imageAlt: "crosscode website preview",
     icon: "/images/projects/crosscode-icon.png",
     theme: "crosscode",
@@ -136,6 +152,7 @@ export const WORK_ITEMS: WorkItem[] = [
     href: "https://www.downforceblog.com",
     role: "writer, since 2025",
     image: "/images/projects/downforce-card.jpg",
+    video: "/videos/downforce.mp4",
     imageAlt: "the downforce blog website preview",
     icon: "/images/projects/downforce-icon.png",
     theme: "downforce",
@@ -153,7 +170,7 @@ export const Z_COMBINATOR = {
   name: "z combinator",
   href: "https://www.zcombinator.club",
   displayUrl: "zcombinator.club",
-  meta: "founder · since 2026 · ais-r, riyadh",
+  meta: "founder, since 2026, ais-r riyadh",
   image: "/images/projects/zcombinator-card.jpg",
   imageAlt: "z combinator presentation at ais-r",
   icon: "/images/projects/zcombinator-icon.png",
@@ -217,7 +234,7 @@ export const SAT_RECORD = {
 
 export const PYTORCH_RECORD = {
   title: "self-studying pytorch",
-  sub: "deep learning & ml/rl · 2026",
+  sub: "deep learning & ml/rl, 2026",
   desc: "self-studying pytorch from first principles: tensors, autograd, neural architectures, training loops, and hands-on ml/rl experiments.",
   logo: "/images/logosicons/pytorch.png",
   logoAlt: "pytorch logo",
@@ -234,21 +251,33 @@ export const HONOURS = [
   {
     id: "maths",
     title: "maths three grades ahead",
-    note: "highest track · ais-r",
+    note: "highest track, ais-r",
     desc: "placed in the highest mathematics course offered at school, three grade levels above standard track.",
   },
   {
     id: "inquisitive-learner",
     title: "inquisitive learner award",
-    note: "1 of 5 in high school · 2026",
+    note: "1 of 5 in high school, 2026",
     desc: "awarded to one of five students across the entire high school for independent inquiry and curiosity.",
   },
   {
     id: "science-award",
     title: "grade 10 science achievement award",
-    note: "1 of 3 in grade · 2026",
+    note: "1 of 3 in grade, 2026",
     desc: "recognized for academic distinction in science as one of three recipients in the grade.",
   },
+];
+
+export const DESK_OBJECTS: DeskObject[] = [
+  { id: "macbook", label: "macbook", image: "/images/objects/macbook.png", xPct: 14, yPct: 26, zDepth: 48, rotate: -9, scale: 1.15 },
+  { id: "astonmartin", label: "aston martin f1", image: "/images/objects/astonmartin.png", xPct: 48, yPct: 24, zDepth: 76, rotate: 5, scale: 1.28 },
+  { id: "steamdeck", label: "steam deck", image: "/images/objects/steamdeck.png", xPct: 83, yPct: 28, zDepth: 56, rotate: 11, scale: 1.12 },
+  { id: "claude", label: "claude", image: "/images/objects/claude.png", xPct: 30, yPct: 50, zDepth: 92, rotate: -6, scale: 0.86 },
+  { id: "cursor", label: "cursor", image: "/images/objects/cursor.png", xPct: 67, yPct: 48, zDepth: 88, rotate: 8, scale: 0.86 },
+  { id: "garchomp", label: "garchomp", image: "/images/objects/garchomp.png", xPct: 16, yPct: 74, zDepth: 64, rotate: -7, scale: 1.08 },
+  { id: "incineroar", label: "incineroar", image: "/images/objects/incineroar.png", xPct: 42, yPct: 75, zDepth: 52, rotate: 7, scale: 1.04 },
+  { id: "tennis", label: "tennis", image: "/images/objects/tennis.webp", xPct: 65, yPct: 77, zDepth: 70, rotate: -14, scale: 0.94 },
+  { id: "shoes", label: "sneakers", image: "/images/objects/shoes.png", xPct: 86, yPct: 73, zDepth: 62, rotate: 9, scale: 1.1 },
 ];
 
 export const PLACES: PlaceItem[] = [
@@ -354,6 +383,7 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     title: "parselands",
     href: "https://parselands.grok.me",
     poster: "/images/games/parselands.webp",
+    video: "/videos/parselands.mp4",
     width: 960,
     height: 562,
     alt: "parselands pixel-art endless runner title screen by abdullah sultan",
@@ -362,6 +392,7 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     title: "flipside",
     href: "https://flipside-game.grok.me",
     poster: "/images/games/flipside.webp",
+    video: "/videos/flipside.mp4",
     width: 960,
     height: 562,
     alt: "flipside mobius strip puzzle game title screen by abdullah sultan",
@@ -370,6 +401,7 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     title: "saudi surfers",
     href: "https://saudisurfers.grok.me",
     poster: "/images/games/saudi-surfers.webp",
+    video: "/videos/saudisurfers.mp4",
     width: 960,
     height: 562,
     alt: "saudi surfers endless runner set on riyadh railway tracks by abdullah sultan",
@@ -378,6 +410,7 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     title: "tesla tricks",
     href: "https://teslatricks.grok.me",
     poster: "/images/games/tesla-tricks.webp",
+    video: "/videos/tesla.mp4",
     width: 960,
     height: 562,
     alt: "tesla tricks 3d stunt driving game title screen by abdullah sultan",
@@ -386,6 +419,7 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     title: "five nights at altman's",
     href: "https://fnaa.grok.me",
     poster: "/images/games/five-nights-at-altmans.webp",
+    video: "/videos/fnaa.mp4",
     width: 960,
     height: 562,
     alt: "five nights at altman's parody survival horror title screen by abdullah sultan",
@@ -394,6 +428,7 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     title: "f1 but it's minecraft",
     href: "https://f1butitsminecraft.vercel.app",
     poster: "/images/games/f1-but-its-minecraft.webp",
+    video: "/videos/f1butitsminecraft.mp4",
     width: 960,
     height: 489,
     alt: "f1 but it's minecraft racing game with a formula 1 car in a voxel world",
@@ -402,6 +437,7 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     title: "flappy jay",
     href: "https://flappyjay.grok.me",
     poster: "/images/games/flappy-j.webp",
+    video: "/videos/flappyjay.mp4",
     width: 960,
     height: 562,
     alt: "flappy j arcade game title screen by abdullah sultan",
@@ -410,6 +446,7 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     title: "off course",
     href: "https://off-course.grok.me",
     poster: "/images/games/off-course.webp",
+    video: "/videos/offcourse.mp4",
     width: 960,
     height: 562,
     alt: "off course two-player low-poly rally racing game by abdullah sultan",
