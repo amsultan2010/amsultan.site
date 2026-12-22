@@ -189,7 +189,7 @@
 
 .site-container {
   position: relative;
-  z-index: 2;
+  z-index: 10;
   width: var(--container);
   margin-inline: auto;
 }
@@ -214,14 +214,14 @@
   top: max(0.75rem, env(safe-area-inset-top));
 }
 
-/* Persistent 3D WebGL spatial canvas */
+/* Persistent 3D WebGL spatial canvas: floats above section backgrounds (0) and behind all content (10) */
 .scene-3d-canvas {
   position: fixed;
   inset: 0;
   width: 100vw;
   height: 100vh;
   height: 100lvh;
-  z-index: 0;
+  z-index: 5;
   pointer-events: none;
 }
 
@@ -274,13 +274,11 @@
 .obsidian-chapter {
   background-color: var(--obsidian);
   color: var(--paper);
-  isolation: isolate;
 }
 
 .starlight-chapter {
-  background-color: transparent;
+  background-color: var(--starlight);
   color: var(--ink);
-  isolation: isolate;
 }
 
 /* Section headings & rules */
