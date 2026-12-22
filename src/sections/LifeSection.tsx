@@ -289,7 +289,9 @@ export function LifeSection() {
                     />
                     <div
                       data-theme="dark"
-                      className="absolute inset-x-5 bottom-5 sm:inset-x-7 sm:bottom-6 flex flex-wrap items-baseline justify-between gap-3"
+                      className={`absolute inset-x-5 bottom-5 sm:inset-x-7 sm:bottom-6 flex flex-wrap items-baseline justify-between gap-3 transition-opacity duration-300 ${
+                        isCenter ? "opacity-100" : "opacity-0"
+                      }`}
                     >
                       <span className="font-sans-display font-semibold text-[clamp(1.75rem,2.8vw,2.45rem)] leading-[1.06] tracking-[-0.03em] text-white">
                         {place.name}
@@ -350,7 +352,7 @@ export function LifeSection() {
                     />
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/84 via-black/32 to-transparent"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black/92 via-black/56 to-transparent"
                     />
                     <div
                       data-theme="dark"
@@ -419,11 +421,11 @@ export function LifeSection() {
                     />
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/84 via-black/32 to-transparent"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black/92 via-black/56 to-transparent"
                     />
                     <div
                       data-theme="dark"
-                      className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-3"
+                      className="absolute inset-x-5 bottom-6 sm:bottom-8 flex items-end justify-between gap-3"
                     >
                       <span
                         className={`font-sans-display font-semibold tracking-[-0.03em] text-white leading-none transition-opacity duration-200 ${

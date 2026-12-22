@@ -213,15 +213,15 @@ export function FinaleSection({
           className="block w-full h-px bg-white/14 origin-center absolute top-0 inset-x-0"
         />
         <div className="site-container flex flex-col items-center gap-7">
-          <nav aria-label="elsewhere" className="max-w-full">
-            <div className="rounded-full bg-[#131318] border border-white/16 px-2.5 py-1.5 flex flex-wrap items-center justify-center gap-1 sm:gap-1.5">
+          <nav aria-label="elsewhere" className="w-full sm:w-auto max-w-[22rem] sm:max-w-full">
+            <div className="rounded-[22px] sm:rounded-full bg-[#131318] border border-white/16 p-2 sm:px-2.5 sm:py-1.5 grid grid-cols-2 sm:flex sm:flex-nowrap items-center justify-center gap-1.5">
               {SOCIAL_LINKS.map((item) => (
                 <a
                   key={item.label}
                   href={item.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="press-tactile inline-flex items-center gap-2 rounded-full px-3 sm:px-4 py-2 font-sans-display font-medium type-sm whitespace-nowrap text-[#efece4] hover:text-white hover:bg-[#1c1c23] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  className="press-tactile inline-flex items-center justify-center gap-2 rounded-full px-3 sm:px-4 py-2 font-sans-display font-medium type-sm whitespace-nowrap text-[#efece4] hover:text-white hover:bg-[#1c1c23] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
                   <img
                     loading="lazy"
@@ -237,7 +237,7 @@ export function FinaleSection({
             </div>
           </nav>
 
-          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-sans-display type-sm text-[#b8b4aa]">
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-sans-display type-sm text-[#d4d0c7]">
             <span>© 2026 abdullah sultan</span>
             <span aria-hidden="true">/</span>
             <RiyadhClock />

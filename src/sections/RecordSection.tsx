@@ -90,13 +90,13 @@ export function RecordSection() {
             );
           }
 
-          // Synchronized SAT 1590 rolling counters + DrawSVG 99.4% gauge + GPU scaleX bars
-          const counters = { total: 1100, rw: 520, math: 520 };
+          // Synchronized SAT 1590 rolling counters (strictly in multiples of 10) + DrawSVG 99.4% gauge + GPU scaleX bars
+          const counters = { total: 1200, rw: 600, math: 600 };
           let lastTotal = -1;
           let lastRw = -1;
           let lastMath = -1;
           const satTl = gsap.timeline({
-            scrollTrigger: { trigger: "#sat-score", start: "top 84%", once: true },
+            scrollTrigger: { trigger: "#sat-score", start: "top 86%", once: true },
           });
 
           satTl.to(
@@ -105,12 +105,12 @@ export function RecordSection() {
               total: SAT_RECORD.total,
               rw: SAT_RECORD.readingWriting,
               math: SAT_RECORD.math,
-              duration: 1.25,
+              duration: 0.78,
               ease: "editorial",
               onUpdate: () => {
-                const t = Math.round(counters.total);
-                const r = Math.round(counters.rw);
-                const m = Math.round(counters.math);
+                const t = Math.round(counters.total / 10) * 10;
+                const r = Math.round(counters.rw / 10) * 10;
+                const m = Math.round(counters.math / 10) * 10;
                 if (t !== lastTotal && satNumRef.current) {
                   lastTotal = t;
                   satNumRef.current.textContent = String(t);
@@ -123,6 +123,11 @@ export function RecordSection() {
                   lastMath = m;
                   mathNumRef.current.textContent = String(m);
                 }
+              },
+              onComplete: () => {
+                if (satNumRef.current) satNumRef.current.textContent = String(SAT_RECORD.total);
+                if (rwNumRef.current) rwNumRef.current.textContent = String(SAT_RECORD.readingWriting);
+                if (mathNumRef.current) mathNumRef.current.textContent = String(SAT_RECORD.math);
               },
             },
             0,
@@ -274,7 +279,7 @@ export function RecordSection() {
                 <h3 className="font-sans-display font-semibold type-sub tracking-[-0.025em] text-white">
                   sat score
                 </h3>
-                <span className="font-serif-body type-sm text-[#b8b4aa]">
+                <span className="font-serif-body type-sm text-[#d4d0c7]">
                   {SAT_RECORD.percentile}
                 </span>
               </div>
@@ -307,7 +312,7 @@ export function RecordSection() {
                   >
                     {SAT_RECORD.total}
                   </span>
-                  <span className="font-serif-display font-light tabular-nums-strict text-[clamp(1.75rem,3vw,2.5rem)] text-[#b8b4aa]">
+                  <span className="font-serif-display font-light tabular-nums-strict text-[clamp(1.75rem,3vw,2.5rem)] text-[#d4d0c7]">
                     / {SAT_RECORD.maxTotal}
                   </span>
                 </div>
@@ -357,7 +362,7 @@ export function RecordSection() {
                   >
                     {SAT_RECORD.readingWriting}
                   </span>
-                  <span className="font-serif-body type-sm text-[#b8b4aa]">/ 800</span>
+                  <span className="font-serif-body type-sm text-[#d4d0c7]">/ 800</span>
                 </div>
               </div>
               <div
@@ -389,7 +394,7 @@ export function RecordSection() {
                   >
                     {SAT_RECORD.math}
                   </span>
-                  <span className="font-serif-body type-sm text-[#b8b4aa]">/ 800</span>
+                  <span className="font-serif-body type-sm text-[#d4d0c7]">/ 800</span>
                 </div>
               </div>
               <div
@@ -433,7 +438,7 @@ export function RecordSection() {
               <h3 className="font-sans-display font-semibold text-[clamp(1.75rem,2.4vw,2.15rem)] leading-[1.1] tracking-[-0.03em] text-white">
                 {PYTORCH_RECORD.title}
               </h3>
-              <span className="font-serif-body type-sm text-[#b8b4aa]">
+              <span className="font-serif-body type-sm text-[#d4d0c7]">
                 {PYTORCH_RECORD.sub}
               </span>
               <p className="font-serif-body type-body text-[#efece4] text-pretty pt-1 max-w-[48ch]">
@@ -463,7 +468,7 @@ export function RecordSection() {
               <h3 className="font-sans-display font-semibold text-[clamp(1.75rem,2.4vw,2.15rem)] leading-[1.1] tracking-[-0.03em] text-white">
                 full ib diploma
               </h3>
-              <span className="font-serif-body type-sm text-[#b8b4aa]">
+              <span className="font-serif-body type-sm text-[#d4d0c7]">
                 ais-r, class of &apos;28
               </span>
               <p className="font-serif-body type-body text-[#efece4] text-pretty pt-1">
@@ -489,7 +494,7 @@ export function RecordSection() {
                 four ap exams
               </h3>
             </div>
-            <span className="font-serif-body type-sm text-[#b8b4aa]">
+            <span className="font-serif-body type-sm text-[#d4d0c7]">
               self-studied, tap any disc to flip
             </span>
           </div>
@@ -522,8 +527,14 @@ export function RecordSection() {
                       >
                         {exam.score}
                       </span>
-                      <span className="font-serif-body type-sm text-[#efece4] leading-snug max-w-[14ch]">
-                        {shortName}
+                      <span className="font-serif-body type-sm text-[#efece4] leading-snug max-w-[16ch] text-balance">
+                        {shortName === "computer science a" ? (
+                          <>
+                            computer <span className="whitespace-nowrap">science a</span>
+                          </>
+                        ) : (
+                          shortName
+                        )}
                       </span>
                     </div>
 
@@ -559,7 +570,7 @@ export function RecordSection() {
                 <h3 className="font-sans-display font-semibold text-[clamp(1.75rem,2.3vw,2.05rem)] leading-[1.12] tracking-[-0.03em] text-white">
                   {h.title}
                 </h3>
-                <span className="font-sans-display type-sm text-[#b8b4aa] tabular-nums-strict">
+                <span className="font-sans-display type-sm text-[#d4d0c7] tabular-nums-strict">
                   {h.note}
                 </span>
               </div>

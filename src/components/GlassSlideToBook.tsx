@@ -300,11 +300,18 @@ export function GlassSlideToBook({
         <span
           ref={labelRef}
           aria-live="polite"
-          className={`pointer-events-none absolute inset-0 flex items-center justify-center pl-[5.25rem] pr-12 sm:pl-20 sm:pr-16 font-sans-display font-medium type-sm sm:type-body tracking-[-0.015em] whitespace-nowrap ${
+          className={`pointer-events-none absolute inset-0 flex items-center justify-center pl-[5.25rem] pr-14 sm:pl-20 sm:pr-16 font-sans-display font-medium type-sm sm:type-body tracking-[-0.015em] whitespace-nowrap ${
             confirmed ? "text-white" : "slide-shimmer-text"
           }`}
         >
-          {confirmed ? confirmedLabel : label}
+          {confirmed ? (
+            confirmedLabel
+          ) : (
+            <>
+              <span className="sm:hidden">slide to book</span>
+              <span className="hidden sm:inline">{label}</span>
+            </>
+          )}
         </span>
 
         <span

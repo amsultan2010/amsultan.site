@@ -1,33 +1,14 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { SegmentedControl } from "glisse";
 import { ArrowUpRightIcon } from "@/components/Icons";
 import { KineticCopy } from "@/components/KineticNumber";
-import { WORK_ITEMS, type WorkItem } from "@/data/portfolio";
+import { WORK_ITEMS } from "@/data/portfolio";
 import { gsap, SplitText, useGSAP } from "@/lib/motion";
 
-const THEME_STYLES: Record<
-  WorkItem["theme"],
-  {
-    border: string;
-    accentDot: string;
-  }
-> = {
-  cycls: {
-    border: "border-white/18",
-    accentDot: "bg-[#efece4]",
-  },
-  fschoolai: {
-    border: "border-[#38bdf8]/40",
-    accentDot: "bg-[#38bdf8]",
-  },
-  crosscode: {
-    border: "border-white/24",
-    accentDot: "bg-white",
-  },
-  downforce: {
-    border: "border-[#c6de41]/45",
-    accentDot: "bg-[#c6de41]",
-  },
-};
+const WORK_SEGMENT_ITEMS = WORK_ITEMS.map((item, idx) => ({
+  value: String(idx),
+  label: item.id === "downforce" ? "downforce" : item.name,
+}));
 
 export function WorkCinemaSection() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -41,6 +22,7 @@ export function WorkCinemaSection() {
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
   const activeIndexRef = useRef(0);
   const inViewRef = useRef(false);
+  const [activeIdxState, setActiveIdxState] = useState("0");
 
   const syncVideos = useCallback(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -196,6 +178,7 @@ export function WorkCinemaSection() {
               if (idx !== lastIdx) {
                 lastIdx = idx;
                 activeIndexRef.current = idx;
+                setActiveIdxState(String(idx));
                 syncVideos();
                 if (activeNameRef.current) {
                   activeNameRef.current.textContent = WORK_ITEMS[idx]?.name ?? "";
@@ -252,17 +235,13 @@ export function WorkCinemaSection() {
               </span>
 
               <div className="hidden lg:flex items-center gap-4">
-                <div className="flex items-center gap-1.5" role="group" aria-label="jump to project">
-                  {WORK_ITEMS.map((item, idx) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => jumpToCard(idx)}
-                      className="press-tactile cursor-pointer rounded-full px-3 py-1 font-sans-display type-sm font-medium text-[#efece4] bg-[#1c1c23] border border-white/14 hover:bg-white hover:text-[#0a0a0c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                    >
-                      {item.id === "downforce" ? "downforce" : item.name}
-                    </button>
-                  ))}
+                <div data-glisse-refraction="off">
+                  <SegmentedControl
+                    aria-label="jump to project"
+                    items={WORK_SEGMENT_ITEMS}
+                    value={activeIdxState}
+                    onValueChange={(val) => jumpToCard(Number(val))}
+                  />
                 </div>
 
                 <div className="flex items-center gap-3" aria-hidden="true">
@@ -294,17 +273,15 @@ export function WorkCinemaSection() {
 
           <div className="relative z-10 hscroll-viewport" data-glisse-refraction="off">
             <div ref={trackRef} className="hscroll-track">
-              {WORK_ITEMS.map((item, idx) => {
-                const s = THEME_STYLES[item.theme];
-                return (
-                  <div key={item.id} className="shrink-0 flex plane-3d">
-                    <article
-                      id={item.id}
-                      ref={(el) => {
-                        cardRefs.current[idx] = el;
-                      }}
-                      className={`group work-stage-card relative flex flex-col justify-between border ${s.border} bg-[#131318] shadow-[0_32px_80px_rgba(0,0,0,0.55)]`}
-                    >
+              {WORK_ITEMS.map((item, idx) => (
+                <div key={item.id} className="shrink-0 flex plane-3d">
+                  <article
+                    id={item.id}
+                    ref={(el) => {
+                      cardRefs.current[idx] = el;
+                    }}
+                    className="group work-stage-card relative flex flex-col justify-between border border-white/20 bg-[#131318] shadow-[0_32px_80px_rgba(0,0,0,0.55)]"
+                  >
                       {/* Upper live .mp4 video demo with instant poster fallback */}
                       <div className="relative flex-1 min-h-[12rem] sm:min-h-[16rem] overflow-hidden bg-[#0a0a0c]">
                         <video
@@ -374,7 +351,7 @@ export function WorkCinemaSection() {
                           {item.points.map((pt, ptIdx) => (
                             <li key={ptIdx} className="flex items-baseline gap-2.5">
                               <span
-                                className={`size-1.5 rounded-full shrink-0 translate-y-[-2px] ${s.accentDot}`}
+                                className="size-1.5 rounded-full shrink-0 translate-y-[-2px] bg-[#efece4]"
                                 aria-hidden="true"
                               />
                               <span>
@@ -389,8 +366,7 @@ export function WorkCinemaSection() {
                       </div>
                     </article>
                   </div>
-                );
-              })}
+              ))}
             </div>
           </div>
         </div>

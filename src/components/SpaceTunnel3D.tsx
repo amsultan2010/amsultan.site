@@ -34,37 +34,37 @@ const THEME_PALETTES: Record<
   }
 > = {
   light: {
-    face: 0xf4f0e6,
-    edge: 0x0f0f0e,
-    shadow: 0x161614,
-    wave: 0x1a1a18,
+    face: 0xe6e0d4,
+    edge: 0x3b3a36,
+    shadow: 0x2c2b28,
+    wave: 0x2c2b28,
     key: 0xffffff,
-    rim: 0x444340,
+    rim: 0x6b6860,
     waveOpacity: 0.14,
-    edgeOpacity: 0.56,
-    faceOpacity: 0.82,
+    edgeOpacity: 0.44,
+    faceOpacity: 0.88,
   },
   dark: {
-    face: 0x16161c,
-    edge: 0xefece4,
-    shadow: 0xefece4,
-    wave: 0xefece4,
+    face: 0x1b1b22,
+    edge: 0x8e8a82,
+    shadow: 0x2a2a34,
+    wave: 0xb8b4aa,
     key: 0xffffff,
-    rim: 0x908c84,
+    rim: 0x76726a,
     waveOpacity: 0.16,
-    edgeOpacity: 0.48,
-    faceOpacity: 0.78,
+    edgeOpacity: 0.44,
+    faceOpacity: 0.88,
   },
   violet: {
-    face: 0xf0ebff,
+    face: 0xe6ddff,
     edge: 0x5e0fea,
-    shadow: 0x3b079e,
+    shadow: 0x4509b0,
     wave: 0x5e0fea,
     key: 0xffffff,
     rim: 0x5e0fea,
-    waveOpacity: 0.22,
-    edgeOpacity: 0.64,
-    faceOpacity: 0.84,
+    waveOpacity: 0.2,
+    edgeOpacity: 0.56,
+    faceOpacity: 0.88,
   },
 };
 
@@ -329,15 +329,15 @@ export function SpaceTunnel3D({ initialTheme = "light" }: { initialTheme?: Scene
         wire.scale.setScalar(1.01);
         holder.add(wire);
 
-        // Tiered Z-depth: far, mid, near — framed cleanly in outer spatial margins so foreground typography stays unobstructed
+        // Tiered Z-depth placed strictly in outer viewport gutters (never crossing central reading corridor)
         const tier = i % 3; // 0 far, 1 mid, 2 near
         const side = i % 2 === 0 ? -1 : 1;
-        const baseZ = tier === 0 ? -15 - rand() * 6 : tier === 1 ? -7 - rand() * 4 : -1 - rand() * 2;
-        const gutterMin = tier === 2 ? 8.2 : tier === 1 ? 8.6 : 6.4;
-        const gutterSpread = tier === 2 ? 2.4 : 4.2;
+        const baseZ = tier === 0 ? -12 - rand() * 5 : tier === 1 ? -5 - rand() * 3 : -1 - rand() * 1.5;
+        const gutterMin = tier === 2 ? 7.8 : tier === 1 ? 9.4 : 11.4;
+        const gutterSpread = tier === 2 ? 2.2 : 3.4;
         const baseX = side * (gutterMin + rand() * gutterSpread);
-        const baseY = -CYCLE_Y / 2 + (i / SHAPE_COUNT) * CYCLE_Y + (rand() - 0.5) * 2.0;
-        const scale = tier === 0 ? 0.52 + rand() * 0.24 : tier === 1 ? 0.68 + rand() * 0.28 : 0.74 + rand() * 0.26;
+        const baseY = -CYCLE_Y / 2 + (i / SHAPE_COUNT) * CYCLE_Y + (rand() - 0.5) * 1.8;
+        const scale = tier === 0 ? 0.58 + rand() * 0.22 : tier === 1 ? 0.68 + rand() * 0.24 : 0.72 + rand() * 0.24;
         const scrollSpeed = tier === 0 ? 0.0042 : tier === 1 ? 0.0085 : 0.0135;
 
         holder.position.set(baseX, baseY, baseZ);

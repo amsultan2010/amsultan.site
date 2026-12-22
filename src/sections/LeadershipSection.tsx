@@ -199,7 +199,7 @@ export function LeadershipSection() {
                     width={1024}
                     height={512}
                     alt={Z_COMBINATOR.imageAlt}
-                    className="absolute inset-0 size-full object-cover"
+                    className="absolute inset-0 size-full object-cover object-[86%_24%]"
                   />
                 </div>
               </Tilt3DCard>

@@ -85,32 +85,33 @@ export function HomeApp() {
       })
       .filter((t): t is ScrollTrigger => t !== null);
 
-    // Track exact dark/light surface directly beneath the bottom floating dock (~94% viewport)
-    const darkIds: ChapterId[] = ["work", "record", "contact"];
-    const activeDark = new Set<ChapterId>();
+    // Track dark/saturated surfaces beneath the bottom floating dock (~94% viewport)
+    // including Work, Record, Contact, AND the electric violet Z Combinator takeover band
+    const darkSelectors = ["#work", "#z-combinator", "#record", "#contact"];
+    const activeDark = new Set<string>();
     const syncDockTheme = () => dockThemeSetterRef.current?.(activeDark.size > 0);
-    const themeTriggers = darkIds
-      .map((id) => {
-        const el = document.getElementById(id);
+    const themeTriggers = darkSelectors
+      .map((sel) => {
+        const el = document.querySelector(sel);
         if (!el) return null;
         return ScrollTrigger.create({
           trigger: el,
           start: "top 94%",
           end: "bottom 94%",
           onEnter: () => {
-            activeDark.add(id);
+            activeDark.add(sel);
             syncDockTheme();
           },
           onEnterBack: () => {
-            activeDark.add(id);
+            activeDark.add(sel);
             syncDockTheme();
           },
           onLeave: () => {
-            activeDark.delete(id);
+            activeDark.delete(sel);
             syncDockTheme();
           },
           onLeaveBack: () => {
-            activeDark.delete(id);
+            activeDark.delete(sel);
             syncDockTheme();
           },
         });

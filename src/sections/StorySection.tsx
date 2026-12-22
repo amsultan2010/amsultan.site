@@ -92,7 +92,7 @@ export function StorySection() {
 
             readTl.fromTo(
               tokens,
-              { opacity: 0.58, rotateX: desktop ? 38 : 16, y: desktop ? 14 : 6 },
+              { opacity: 0.72, rotateX: desktop ? 32 : 12, y: desktop ? 12 : 5 },
               {
                 opacity: 1,
                 rotateX: 0,
@@ -161,10 +161,10 @@ export function StorySection() {
           // 3. Proof items 3D hinge entrance
           if (proofItems.length) {
             gsap.from(proofItems, {
-              y: 26,
-              rotateX: 18,
-              opacity: 0.25,
-              duration: 0.66,
+              y: 22,
+              rotateX: 14,
+              opacity: 0.72,
+              duration: 0.62,
               stagger: 0.1,
               ease: "editorial",
               scrollTrigger: { trigger: proofItems[0], start: "top 90%", once: true },
@@ -243,7 +243,7 @@ export function StorySection() {
           {/* Full-width 3D kinetic editorial manifesto (>= 28px display scale) */}
           <p
             data-manifesto
-            className="plane-3d font-serif-display font-light text-[clamp(1.75rem,3vw,2.85rem)] leading-[1.34] tracking-[-0.02em] text-[#0f0f0e] text-pretty max-w-[82rem]"
+            className="plane-3d font-serif-display font-light text-[clamp(1.75rem,3vw,2.85rem)] leading-[1.4] tracking-[-0.008em] [word-spacing:0.04em] text-[#0f0f0e] text-pretty max-w-[82rem]"
           >
             {MANIFESTO_SEGMENTS.map((seg, i) => {
               if (seg.kind === "strong") {
