@@ -19,21 +19,21 @@
   --line-dark: rgba(239, 236, 228, 0.16);
   --accent: #5e0fea;
 
-  /* Glisse Liquid Glass tokens (Tier-1 optical bending on <= 5 focal pieces) */
+  /* Glisse Liquid Glass tokens — crisp optical bending & liquid chromatic dispersion */
   --lg-fill: #0f0f0e;
-  --lg-glass: rgb(255 255 255 / 0.18);
-  --lg-glass-active: rgb(255 255 255 / 0.30);
-  --lg-glass-clear: rgb(255 255 255 / 0.14);
-  --lg-glass-clear-active: rgb(255 255 255 / 0.25);
-  --lg-field-glass: rgb(255 255 255 / 0.17);
-  --lg-field-glass-active: rgb(255 255 255 / 0.30);
-  --lg-blur: 1.25px;
-  --lg-saturate: 1.85;
-  --lg-glass-bend: 2.2;
-  --lg-glass-dispersion: 0.6;
+  --lg-glass: rgb(255 255 255 / 0.16);
+  --lg-glass-active: rgb(255 255 255 / 0.28);
+  --lg-glass-clear: rgb(255 255 255 / 0.12);
+  --lg-glass-clear-active: rgb(255 255 255 / 0.24);
+  --lg-field-glass: rgb(255 255 255 / 0.15);
+  --lg-field-glass-active: rgb(255 255 255 / 0.28);
+  --lg-blur: 0.8px;
+  --lg-saturate: 1.95;
+  --lg-glass-bend: 2.6;
+  --lg-glass-dispersion: 0.78;
   --lg-corner-shape: round;
   --lg-rim-shine: 1;
-  --lg-edge: rgb(255 255 255 / 0.45);
+  --lg-edge: rgb(255 255 255 / 0.52);
 
   /* Strict 2-family typography */
   --sans: "Google Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
@@ -478,10 +478,10 @@ a.bio-inline:focus-visible {
   --lg-tab-well: transparent;
   --lg-field-outline: rgba(15, 15, 14, 0.12);
   --lg-field-shade: rgba(0, 0, 0, 0.08);
-  --lg-blur: 1.25px;
-  --lg-saturate: 1.85;
-  --lg-glass-bend: 2.0;
-  --lg-glass-dispersion: 0.45;
+  --lg-blur: 0.75px;
+  --lg-saturate: 1.95;
+  --lg-glass-bend: 2.55;
+  --lg-glass-dispersion: 0.75;
   --lg-rim-shine: 1;
 }
 
@@ -542,6 +542,30 @@ a.bio-inline:focus-visible {
 .lg-segmented .lg-tab {
   position: relative;
   z-index: 3;
+  font-family: var(--sans) !important;
+  font-size: 15px !important;
+}
+
+/* Interactive 3D widescreen game blades */
+.game-blade {
+  transition:
+    flex-grow 420ms var(--ease-out),
+    transform 420ms var(--ease-out),
+    filter 320ms var(--ease-out);
+}
+
+/* 3D flippable AP medallion coins */
+.ap-coin-inner {
+  transform-style: preserve-3d;
+  transition: transform 520ms var(--ease-out);
+}
+
+.ap-coin-face {
+  backface-visibility: hidden;
+}
+
+.ap-coin-back {
+  transform: rotateY(180deg);
 }
 
 /* Smooth hover zoom for photo frames on fine pointer */

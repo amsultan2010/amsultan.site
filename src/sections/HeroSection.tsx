@@ -337,12 +337,12 @@ export function HeroSection({
                         {
                           borderRadius: 999,
                           padding: "clamp(0.75rem, 1.4vw, 1rem) clamp(1.4rem, 2.8vw, 2.2rem)",
-                          "--lg-glass-clear": "rgb(14 14 18 / 0.28)",
-                          "--lg-glass-clear-active": "rgb(14 14 18 / 0.42)",
-                          "--lg-blur": "1.25px",
-                          "--lg-saturate": 1.9,
-                          "--lg-glass-bend": 2.2,
-                          "--lg-glass-dispersion": 0.55,
+                          "--lg-glass-clear": "rgb(14 14 18 / 0.22)",
+                          "--lg-glass-clear-active": "rgb(14 14 18 / 0.36)",
+                          "--lg-blur": "0.65px",
+                          "--lg-saturate": 1.95,
+                          "--lg-glass-bend": 2.6,
+                          "--lg-glass-dispersion": 0.78,
                           "--lg-rim-shine": 1,
                         } as React.CSSProperties
                       }

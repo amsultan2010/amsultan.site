@@ -300,7 +300,7 @@ export function GlassSlideToBook({
         <span
           ref={labelRef}
           aria-live="polite"
-          className={`pointer-events-none absolute inset-0 flex items-center justify-center pl-16 pr-14 font-sans-display font-medium type-body tracking-[-0.015em] ${
+          className={`pointer-events-none absolute inset-0 flex items-center justify-center pl-[5.25rem] pr-12 sm:pl-20 sm:pr-16 font-sans-display font-medium type-sm sm:type-body tracking-[-0.015em] whitespace-nowrap ${
             confirmed ? "text-white" : "slide-shimmer-text"
           }`}
         >
@@ -310,7 +310,7 @@ export function GlassSlideToBook({
         <span
           ref={chevronsRef}
           aria-hidden="true"
-          className="pointer-events-none absolute right-7 flex items-center text-white/75"
+          className="pointer-events-none absolute right-4 sm:right-7 flex items-center text-white/75"
         >
           <svg
             className="size-4 slide-chevron"
@@ -376,11 +376,11 @@ export function GlassSlideToBook({
                 width: THUMB,
                 height: THUMB,
                 borderRadius: "50%",
-                "--lg-glass": "rgb(255 255 255 / 0.16)",
-                "--lg-glass-clear": "rgb(255 255 255 / 0.16)",
-                "--lg-blur": "0.4px",
+                "--lg-glass": "rgb(255 255 255 / 0.15)",
+                "--lg-glass-clear": "rgb(255 255 255 / 0.15)",
+                "--lg-blur": "0.35px",
                 "--lg-glass-depth": 1,
-                "--lg-glass-zoom": 1.38,
+                "--lg-glass-zoom": 1.4,
                 "--lg-glass-bend": 2.8,
                 "--lg-glass-dispersion": 0.85,
                 "--lg-corner-shape": "round",

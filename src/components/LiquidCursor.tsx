@@ -152,15 +152,15 @@ export function LiquidCursor() {
         data-glisse-refraction="on"
         style={
           {
-            width: 60,
-            height: 60,
+            width: 66,
+            height: 66,
             borderRadius: "50%",
             "--lg-glass": "rgb(255 255 255 / 0.13)",
             "--lg-glass-clear": "rgb(255 255 255 / 0.13)",
-            "--lg-blur": "0.4px",
-            "--lg-saturate": 1.9,
+            "--lg-blur": "0.35px",
+            "--lg-saturate": 1.95,
             "--lg-glass-depth": 1,
-            "--lg-glass-zoom": 1.32,
+            "--lg-glass-zoom": 1.38,
             "--lg-glass-bend": 2.8,
             "--lg-glass-dispersion": 0.85,
             "--lg-corner-shape": "round",
