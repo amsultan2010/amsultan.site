@@ -1,21 +1,16 @@
 import { useRef, useState } from "react";
-import { Glass, SegmentedControl } from "glisse";
+import { Glass } from "glisse";
 import { ArrowUpRightIcon } from "@/components/Icons";
 import { KineticCopy } from "@/components/KineticNumber";
 import { Tilt3DCard } from "@/components/Tilt3DCard";
 import { OTHER_LEADERSHIP, Z_COMBINATOR } from "@/data/portfolio";
 import { animateKineticNumbers } from "@/lib/kinetic";
-import { gsap, SplitText, useGSAP } from "@/lib/motion";
-
-const TRACK_LABELS = [
-  { value: "0", label: "ai tools" },
-  { value: "1", label: "ventures" },
-  { value: "2", label: "startups" },
-];
+import { gsap, ScrollTrigger, SplitText, useGSAP } from "@/lib/motion";
 
 export function LeadershipSection() {
   const sectionRef = useRef<HTMLElement>(null);
-  const [activeTrack, setActiveTrack] = useState("0");
+  const tracksPinRef = useRef<HTMLDivElement>(null);
+  const [activeTrack, setActiveTrack] = useState(0);
 
   useGSAP(
     () => {
@@ -26,7 +21,7 @@ export function LeadershipSection() {
       mm.add(
         {
           ok: "(prefers-reduced-motion: no-preference)",
-          desktop: "(min-width: 768px)",
+          desktop: "(min-width: 961px)",
         },
         (context) => {
           const { ok, desktop } = context.conditions ?? {};
@@ -37,7 +32,6 @@ export function LeadershipSection() {
           const zcBand = root.querySelector<HTMLElement>("[data-zc-band]");
           const zcGridBg = root.querySelector<HTMLElement>("[data-zc-grid-bg]");
           const zcPhoto = root.querySelector<HTMLElement>("[data-zc-photo]");
-          const zcLens = root.querySelector<HTMLElement>("[data-zc-lens]");
           const ledgerRows = root.querySelectorAll<HTMLElement>("[data-lead-row]");
           const splits: SplitText[] = [];
 
@@ -72,15 +66,13 @@ export function LeadershipSection() {
             );
           }
 
-          // Multi-plane 3D parallax across the full-bleed electric purple Z Combinator blueprint
           if (zcBand) {
             if (zcGridBg) {
               gsap.fromTo(
                 zcGridBg,
-                { y: -48, rotateX: desktop ? 10 : 0 },
+                { y: -40 },
                 {
-                  y: 48,
-                  rotateX: desktop ? -6 : 0,
+                  y: 40,
                   ease: "none",
                   force3D: "auto",
                   scrollTrigger: {
@@ -93,33 +85,13 @@ export function LeadershipSection() {
               );
             }
 
-            if (zcPhoto) {
+            if (zcPhoto && desktop) {
               gsap.fromTo(
                 zcPhoto,
-                { y: desktop ? 44 : 14, rotateY: desktop ? 14 : 0, rotateX: desktop ? 6 : 0 },
+                { y: 36, rotateY: 12 },
                 {
-                  y: desktop ? -36 : -10,
-                  rotateY: desktop ? -6 : 0,
-                  rotateX: desktop ? -4 : 0,
-                  ease: "none",
-                  force3D: "auto",
-                  scrollTrigger: {
-                    trigger: zcBand,
-                    start: "top bottom",
-                    end: "bottom top",
-                    scrub: true,
-                  },
-                },
-              );
-            }
-
-            if (zcLens && desktop) {
-              gsap.fromTo(
-                zcLens,
-                { y: 36, rotateY: -6 },
-                {
-                  y: -26,
-                  rotateY: 4,
+                  y: -28,
+                  rotateY: -5,
                   ease: "none",
                   force3D: "auto",
                   scrollTrigger: {
@@ -133,12 +105,29 @@ export function LeadershipSection() {
             }
           }
 
+          // Scroll-driven automatic 3D focus progression across the 3 Z Combinator tracks (zero clicking needed)
+          if (desktop && tracksPinRef.current) {
+            let lastIdx = 0;
+            ScrollTrigger.create({
+              trigger: tracksPinRef.current,
+              start: "top top",
+              end: "bottom bottom",
+              onUpdate: (self) => {
+                const count = Z_COMBINATOR.tracks.length;
+                const nextIdx = Math.min(count - 1, Math.floor(self.progress * count));
+                if (nextIdx !== lastIdx) {
+                  lastIdx = nextIdx;
+                  setActiveTrack(nextIdx);
+                }
+              },
+            });
+          }
+
           if (ledgerRows.length) {
             gsap.from(ledgerRows, {
-              y: 28,
-              rotateX: desktop ? 16 : 6,
-              opacity: 0.25,
-              duration: 0.68,
+              y: 24,
+              opacity: 0.72,
+              duration: 0.62,
               stagger: 0.12,
               ease: "editorial",
               clearProps: "transform",
@@ -146,7 +135,7 @@ export function LeadershipSection() {
             });
           }
 
-          animateKineticNumbers(root, { duration: 1.0, stagger: 0.08 });
+          animateKineticNumbers(root, { duration: 0.9, stagger: 0.08 });
 
           return () => splits.forEach((s) => s.revert());
         },
@@ -155,8 +144,6 @@ export function LeadershipSection() {
     { scope: sectionRef },
   );
 
-  const activeIdx = Number(activeTrack) || 0;
-
   return (
     <section
       ref={sectionRef}
@@ -164,7 +151,7 @@ export function LeadershipSection() {
       data-chapter="leadership"
       data-theme="light"
       aria-labelledby="leadership-heading"
-      className="relative starlight-chapter py-12 sm:py-22 overflow-x-clip"
+      className="relative starlight-chapter py-12 sm:py-22"
     >
       <div className="site-container flex flex-col gap-4 mb-8 sm:mb-12">
         <h2 id="leadership-heading" data-lead-heading className="section-heading text-[#0f0f0e]">
@@ -173,7 +160,7 @@ export function LeadershipSection() {
         <span data-lead-rule className="section-rule bg-[#0f0f0e]/18" aria-hidden="true" />
       </div>
 
-      {/* Full-bleed Electric Violet 3D Architectural Blueprint Takeover (NOT a boxed card) */}
+      {/* Full-bleed Electric Violet 3D Architectural Blueprint Takeover */}
       <div
         id={Z_COMBINATOR.id}
         data-zc-band
@@ -186,161 +173,152 @@ export function LeadershipSection() {
           className="zc-grid-surface pointer-events-none absolute -inset-y-24 inset-x-0 z-0"
         />
 
-        <div className="site-container stage-3d flex flex-col gap-8 sm:gap-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            {/* Floating 3D-angled Presentation Stage Photo */}
-            <div data-zc-photo className="plane-3d lg:col-span-5">
-              <Tilt3DCard options={{ maxTilt: 10, maxShift: 8, hoverScale: 1.03 }}>
-                <div className="relative aspect-[16/10] lg:aspect-[4/3.4] rounded-[22px] overflow-hidden bg-[#220858] shadow-[0_32px_70px_rgba(12,4,36,0.52)]">
-                  <img
-                    loading="lazy"
-                    decoding="async"
-                    src={Z_COMBINATOR.image}
-                    width={1024}
-                    height={512}
-                    alt={Z_COMBINATOR.imageAlt}
-                    className="absolute inset-0 size-full object-cover object-[86%_24%]"
-                  />
-                </div>
-              </Tilt3DCard>
-            </div>
-
-            {/* Monumental Z Combinator Masthead + Real Tier-1 Ultra-Bendy Glisse Liquid Glass Lens */}
-            <div className="plane-3d lg:col-span-7 flex flex-col gap-6 sm:gap-8">
-              <div className="flex items-center gap-4 min-w-0">
+        <div className="site-container stage-3d grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <div data-zc-photo className="plane-3d lg:col-span-5">
+            <Tilt3DCard options={{ maxTilt: 9, maxShift: 7, hoverScale: 1.03 }}>
+              <div className="relative aspect-[16/10] lg:aspect-[4/3.4] rounded-[22px] overflow-hidden bg-[#220858] shadow-[0_32px_70px_rgba(12,4,36,0.52)]">
                 <img
                   loading="lazy"
-                  src={Z_COMBINATOR.icon}
-                  alt=""
-                  width={68}
-                  height={68}
-                  className="size-14 sm:size-16 rounded-[16px] bg-[#5e0fea] object-cover shrink-0 shadow-[0_12px_30px_rgba(0,0,0,0.34)]"
+                  decoding="async"
+                  src={Z_COMBINATOR.image}
+                  width={1024}
+                  height={512}
+                  alt={Z_COMBINATOR.imageAlt}
+                  className="absolute inset-0 size-full object-cover object-[86%_24%]"
                 />
-                <div className="min-w-0">
-                  <h3 className="font-sans-display font-semibold text-[clamp(1.95rem,4.4vw,3.4rem)] leading-[0.98] tracking-[-0.038em] text-white">
-                    <a
-                      href={Z_COMBINATOR.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      translate="no"
-                      className="group inline-flex items-center gap-2 underline underline-offset-4 decoration-white/75 hover:decoration-white rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                    >
-                      <span>{Z_COMBINATOR.name}</span>
-                      <ArrowUpRightIcon className="size-7 sm:size-8 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                    </a>
-                  </h3>
-                  <p className="font-serif-body type-body text-white/92 mt-1">
-                    {Z_COMBINATOR.meta}
-                  </p>
-                </div>
               </div>
-
-              <div data-zc-lens className="plane-3d">
-                <Glass
-                  variant="clear"
-                  data-glisse-refraction="on"
-                  style={
-                    {
-                      borderRadius: 24,
-                      padding: "clamp(1.5rem, 2.8vw, 2.4rem)",
-                      "--lg-glass-clear": "rgb(255 255 255 / 0.10)",
-                      "--lg-blur": "0.45px",
-                      "--lg-glass-bend": 2.7,
-                      "--lg-glass-dispersion": 0.82,
-                      "--lg-saturate": 1.95,
-                      "--lg-rim-shine": 1,
-                    } as React.CSSProperties
-                  }
-                >
-                  <p className="font-serif-display font-light text-[clamp(1.75rem,2.6vw,2.35rem)] leading-[1.28] text-white text-pretty">
-                    {Z_COMBINATOR.lede}
-                  </p>
-                </Glass>
-              </div>
-            </div>
+            </Tilt3DCard>
           </div>
 
-          {/* Open Kinetic Proof Ribbon across the full width (no card boxes) */}
-          <dl className="grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-8 pt-6 sm:pt-8 border-t border-white/25">
-            {Z_COMBINATOR.facts.map((fact) => (
-              <div key={fact.strong} className="flex flex-col gap-0.5">
-                <dt className="font-sans-display font-semibold text-[clamp(1.75rem,2.6vw,2.2rem)] leading-tight tracking-[-0.03em] text-white">
-                  <KineticCopy text={fact.strong} />
-                </dt>
-                <dd className="font-serif-body type-body text-white/90">
-                  {fact.rest}
-                </dd>
+          <div className="plane-3d lg:col-span-7 flex flex-col gap-6 sm:gap-8">
+            <div className="flex items-center gap-4 min-w-0">
+              <img
+                loading="lazy"
+                src={Z_COMBINATOR.icon}
+                alt=""
+                width={68}
+                height={68}
+                className="size-14 sm:size-16 rounded-[16px] bg-[#5e0fea] object-cover shrink-0 shadow-[0_12px_30px_rgba(0,0,0,0.34)]"
+              />
+              <div className="min-w-0">
+                <h3 className="font-sans-display font-semibold text-[clamp(1.95rem,4.4vw,3.4rem)] leading-[0.98] tracking-[-0.038em] text-white">
+                  <a
+                    href={Z_COMBINATOR.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    translate="no"
+                    className="group inline-flex items-center gap-2 underline underline-offset-4 decoration-white/75 hover:decoration-white rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  >
+                    <span>{Z_COMBINATOR.name}</span>
+                    <ArrowUpRightIcon className="size-7 sm:size-8 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </a>
+                </h3>
+                <p className="font-serif-body type-body text-white/92 mt-1">
+                  {Z_COMBINATOR.meta}
+                </p>
               </div>
-            ))}
-          </dl>
+            </div>
+
+            {/* Tier-1 Glisse Liquid Glass lens refracting the purple grid */}
+            <Glass
+              variant="clear"
+              data-glisse-refraction="on"
+              style={
+                {
+                  borderRadius: 24,
+                  padding: "clamp(1.5rem, 2.8vw, 2.4rem)",
+                  "--lg-glass-clear": "rgb(255 255 255 / 0.10)",
+                  "--lg-blur": "0.45px",
+                  "--lg-glass-bend": 2.7,
+                  "--lg-glass-dispersion": 0.82,
+                  "--lg-saturate": 1.95,
+                  "--lg-rim-shine": 1,
+                } as React.CSSProperties
+              }
+            >
+              <p className="font-serif-display font-light text-[clamp(1.75rem,2.6vw,2.35rem)] leading-[1.28] text-white text-pretty">
+                {Z_COMBINATOR.lede}
+              </p>
+            </Glass>
+          </div>
         </div>
       </div>
 
-      {/* Interactive 3D Fanned Track Stage on open Starlight space with Glisse SegmentedControl */}
-      <div className="site-container stage-3d pt-10 sm:pt-14 flex flex-col gap-6 sm:gap-8">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <p className="font-sans-display font-semibold type-sub tracking-[-0.025em] text-[#0f0f0e]">
-            {Z_COMBINATOR.tracksIntro}
-          </p>
-          <div data-glisse-refraction="off">
-            <SegmentedControl
-              aria-label="z combinator student tracks"
-              items={TRACK_LABELS}
-              value={activeTrack}
-              onValueChange={setActiveTrack}
-            />
-          </div>
-        </div>
-
-        <div className="plane-3d grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-7">
-          {Z_COMBINATOR.tracks.map((track, idx) => {
-            const isActive = idx === activeIdx;
-            const offset = idx - activeIdx;
-            const transformStyle = isActive
-              ? "translate3d(0, -6px, 34px) rotateY(0deg) scale(1.02)"
-              : `translate3d(0, 4px, -24px) rotateY(${offset > 0 ? -11 : 11}deg) scale(0.96)`;
-
-            return (
-              <button
-                key={track.num}
-                type="button"
-                onClick={() => setActiveTrack(String(idx))}
-                aria-pressed={isActive}
-                style={{
-                  transform: transformStyle,
-                  transition: "transform 420ms var(--ease-out), border-color 240ms var(--ease-out), opacity 240ms var(--ease-out)",
-                }}
-                className={`plane-3d text-left cursor-pointer py-6 px-5 sm:px-6 border-t outline-none focus-visible:ring-2 focus-visible:ring-[#0f0f0e] ${
-                  isActive
-                    ? "border-[#5e0fea] bg-[#f7f5ef] rounded-[20px] shadow-[0_24px_50px_rgba(94,15,234,0.12)] opacity-100"
-                    : "border-[#0f0f0e]/20 bg-transparent opacity-80 hover:opacity-100"
-                }`}
-              >
-                <div className="flex items-start gap-4">
+      {/* Scroll-Driven 3D Auto-Focus Track Theater (focus glides 1 -> 2 -> 3 automatically on scroll!) */}
+      <div ref={tracksPinRef} className="relative lg:h-[185vh]">
+        <div className="lg:sticky lg:top-0 lg:h-[100dvh] flex items-center py-10 sm:py-14">
+          <div className="site-container stage-3d flex flex-col gap-6 sm:gap-9">
+            <div className="flex flex-wrap items-baseline justify-between gap-4">
+              <p className="font-sans-display font-semibold type-sub tracking-[-0.025em] text-[#0f0f0e]">
+                {Z_COMBINATOR.tracksIntro}
+              </p>
+              <div className="hidden lg:flex items-center gap-2" aria-hidden="true">
+                {Z_COMBINATOR.tracks.map((t, idx) => (
                   <span
-                    aria-hidden="true"
-                    className={`font-serif-display font-light text-[clamp(2.5rem,4.2vw,3.8rem)] leading-[0.84] tabular-nums-strict shrink-0 ${
-                      isActive ? "text-[#5e0fea]" : "text-[#0f0f0e]/45"
+                    key={t.num}
+                    className={`h-1.5 rounded-full transition-[width,background-color] duration-300 ${
+                      idx === activeTrack ? "w-9 bg-[#5e0fea]" : "w-3 bg-[#0f0f0e]/20"
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <div className="plane-3d grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-7">
+              {Z_COMBINATOR.tracks.map((track, idx) => {
+                const isActive = idx === activeTrack;
+                const offset = idx - activeTrack;
+                const transformStyle = isActive
+                  ? "translate3d(0, -8px, 40px) rotateY(0deg) scale(1.03)"
+                  : `translate3d(0, 6px, -28px) rotateY(${offset > 0 ? -12 : 12}deg) scale(0.95)`;
+
+                return (
+                  <button
+                    key={track.num}
+                    type="button"
+                    onMouseEnter={() => setActiveTrack(idx)}
+                    onClick={() => setActiveTrack(idx)}
+                    aria-pressed={isActive}
+                    style={{
+                      transform: transformStyle,
+                      transition:
+                        "transform 420ms var(--ease-out), border-color 240ms var(--ease-out), opacity 240ms var(--ease-out), box-shadow 300ms var(--ease-out)",
+                    }}
+                    className={`plane-3d text-left cursor-pointer py-6 px-5 sm:px-7 border-t outline-none focus-visible:ring-2 focus-visible:ring-[#0f0f0e] ${
+                      isActive
+                        ? "border-[#5e0fea] bg-[#f7f5ef] rounded-[22px] shadow-[0_28px_60px_rgba(94,15,234,0.14)] opacity-100"
+                        : "border-[#0f0f0e]/20 bg-transparent opacity-78 hover:opacity-100"
                     }`}
                   >
-                    {track.num}
-                  </span>
-                  <div className="flex flex-col gap-2 min-w-0">
-                    <h4 className="font-sans-display font-semibold type-sub tracking-[-0.02em] text-[#0f0f0e]">
-                      {track.title}
-                    </h4>
-                    <p className="font-serif-body type-body text-[#4a4843]">
-                      {track.body}
-                    </p>
-                  </div>
-                </div>
-              </button>
-            );
-          })}
+                    <div className="flex items-start gap-4">
+                      <span
+                        aria-hidden="true"
+                        className={`font-serif-display font-light text-[clamp(2.6rem,4.4vw,4rem)] leading-[0.84] tabular-nums-strict shrink-0 ${
+                          isActive ? "text-[#5e0fea]" : "text-[#0f0f0e]/45"
+                        }`}
+                      >
+                        {track.num}
+                      </span>
+                      <div className="flex flex-col gap-2 min-w-0">
+                        <h4 className="font-sans-display font-semibold type-sub tracking-[-0.02em] text-[#0f0f0e]">
+                          {track.title}
+                        </h4>
+                        <p className="font-serif-body type-body text-[#4a4843]">
+                          {track.body}
+                        </p>
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
+      </div>
 
-        {/* Secondary Leadership: Open Full-Width Architectural Editorial Ledger (ZERO cards) */}
-        <div className="pt-8 sm:pt-12 flex flex-col divide-y divide-[#0f0f0e]/18 border-t border-b border-[#0f0f0e]/18">
+      {/* Secondary Leadership: Open Full-Width Architectural Editorial Ledger */}
+      <div className="site-container">
+        <div className="flex flex-col divide-y divide-[#0f0f0e]/18 border-t border-b border-[#0f0f0e]/18">
           {OTHER_LEADERSHIP.map((item) => (
             <article
               key={item.id}

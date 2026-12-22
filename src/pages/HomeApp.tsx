@@ -71,7 +71,7 @@ export function HomeApp() {
         if (!el) return null;
         return ScrollTrigger.create({
           trigger: el,
-          start: "top 48%",
+          start: id === "contact" ? "top 68%" : "top 52%",
           end: "bottom 48%",
           onEnter: () => {
             dockSetterRef.current?.(id);
