@@ -35,7 +35,11 @@ function renderWordTokens(text: string, strong: boolean) {
       <span
         key={idx}
         data-manifesto-token
-        className={strong ? "font-sans-display font-semibold tracking-[-0.032em] inline" : "inline"}
+        className={
+          strong
+            ? "font-sans-display font-semibold tracking-[-0.032em] inline-block"
+            : "inline-block"
+        }
       >
         {chunk}
       </span>
@@ -75,24 +79,27 @@ export function StorySection() {
           const proofItems = root.querySelectorAll<HTMLElement>("[data-story-proof]");
           const focal = root.querySelector<HTMLElement>("[data-story-focal]");
 
-          // 1. Scrubbed reading spotlight + DrawSVG ink trace under "machine learning."
+          // 1. Scrubbed 3D kinetic typography theater: every word pitches forward into focus
           if (manifesto && tokens.length) {
             const readTl = gsap.timeline({
               scrollTrigger: {
                 trigger: manifesto,
-                start: "top 86%",
-                end: "bottom 50%",
+                start: "top 88%",
+                end: "bottom 48%",
                 scrub: true,
               },
             });
 
             readTl.fromTo(
               tokens,
-              { opacity: 0.2 },
+              { opacity: 0.22, rotateX: desktop ? 38 : 16, y: desktop ? 14 : 6 },
               {
                 opacity: 1,
-                stagger: 0.045,
+                rotateX: 0,
+                y: 0,
+                stagger: 0.04,
                 ease: "none",
+                force3D: "auto",
               },
               0,
             );
@@ -109,14 +116,14 @@ export function StorySection() {
             if (chips.length) {
               readTl.fromTo(
                 chips,
-                { y: 10, scale: 0.96 },
-                { y: 0, scale: 1, stagger: 0.14, duration: 0.35, ease: "editorial" },
-                0.18,
+                { y: 12, scale: 0.94, rotateZ: -2 },
+                { y: 0, scale: 1, rotateZ: 0, stagger: 0.14, duration: 0.35, ease: "editorial" },
+                0.16,
               );
             }
           }
 
-          // 2. Scrubbed architectural rules (horizontal + desktop vertical)
+          // 2. Scrubbed architectural rules
           if (hRule) {
             gsap.fromTo(
               hRule,
@@ -151,13 +158,14 @@ export function StorySection() {
             );
           }
 
-          // 3. Proof items staggered kinetic lift (keeps items legible on fast scroll)
+          // 3. Proof items 3D hinge entrance
           if (proofItems.length) {
             gsap.from(proofItems, {
-              y: 22,
+              y: 26,
+              rotateX: 18,
               opacity: 0.25,
-              duration: 0.62,
-              stagger: 0.09,
+              duration: 0.66,
+              stagger: 0.1,
               ease: "editorial",
               scrollTrigger: { trigger: proofItems[0], start: "top 90%", once: true },
             });
@@ -166,11 +174,12 @@ export function StorySection() {
           if (focal) {
             gsap.fromTo(
               focal,
-              { y: 20, opacity: 0 },
+              { y: 26, rotateX: 20, opacity: 0 },
               {
                 y: 0,
+                rotateX: 0,
                 opacity: 1,
-                duration: 0.72,
+                duration: 0.74,
                 ease: "editorial",
                 clearProps: "transform",
                 scrollTrigger: { trigger: focal, start: "top 88%", once: true },
@@ -178,13 +187,14 @@ export function StorySection() {
             );
           }
 
-          // 4. Opposing magazine-spread parallax across the two editorial columns on desktop
+          // 4. Opposing 3D depth-plane parallax across the two editorial columns
           if (desktop && ledger && proofCol && focalCol) {
             gsap.fromTo(
               proofCol,
-              { y: 20 },
+              { y: 26, rotateY: 4 },
               {
-                y: -14,
+                y: -20,
+                rotateY: -2,
                 ease: "none",
                 force3D: "auto",
                 scrollTrigger: {
@@ -197,9 +207,10 @@ export function StorySection() {
             );
             gsap.fromTo(
               focalCol,
-              { y: 50 },
+              { y: 60, rotateY: -5 },
               {
-                y: -28,
+                y: -34,
+                rotateY: 3,
                 ease: "none",
                 force3D: "auto",
                 scrollTrigger: {
@@ -227,12 +238,12 @@ export function StorySection() {
       data-theme="light"
       className="relative starlight-chapter overflow-x-clip"
     >
-      <div className="relative pt-4 pb-10 sm:pt-10 sm:pb-20">
-        <div className="site-container flex flex-col gap-6 sm:gap-11">
-          {/* Full-width kinetic editorial manifesto */}
+      <div className="relative pt-6 pb-12 sm:pt-14 sm:pb-24">
+        <div className="site-container stage-3d flex flex-col gap-8 sm:gap-12">
+          {/* Full-width 3D kinetic editorial manifesto (>= 28px display scale) */}
           <p
             data-manifesto
-            className="font-serif-display font-light text-[clamp(1.38rem,2.75vw,2.55rem)] leading-[1.38] sm:leading-[1.34] tracking-[-0.018em] text-[#0f0f0e] text-pretty max-w-[82rem]"
+            className="plane-3d font-serif-display font-light text-[clamp(1.75rem,3vw,2.85rem)] leading-[1.34] tracking-[-0.02em] text-[#0f0f0e] text-pretty max-w-[82rem]"
           >
             {MANIFESTO_SEGMENTS.map((seg, i) => {
               if (seg.kind === "strong") {
@@ -280,7 +291,7 @@ export function StorySection() {
                       {seg.text}
                     </a>
                     {seg.punct && (
-                      <span data-manifesto-token className="inline">
+                      <span data-manifesto-token className="inline-block">
                         {seg.punct}
                       </span>
                     )}
@@ -295,7 +306,7 @@ export function StorySection() {
                       {seg.text}
                     </span>
                     {seg.punct && (
-                      <span data-manifesto-token className="inline">
+                      <span data-manifesto-token className="inline-block">
                         {seg.punct}
                       </span>
                     )}
@@ -306,10 +317,10 @@ export function StorySection() {
             })}
           </p>
 
-          {/* Open asymmetric editorial ledger: zero cards, opposing parallax depth, kinetic inline stats */}
+          {/* Open 3D architectural editorial ledger */}
           <div
             data-story-ledger
-            className="relative pt-7 sm:pt-9 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-0 items-stretch"
+            className="plane-3d relative pt-8 sm:pt-10 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-0 items-stretch"
           >
             <span
               data-story-rule
@@ -324,7 +335,7 @@ export function StorySection() {
                 <li
                   key={idx}
                   data-story-proof
-                  className="py-5 first:pt-0 last:pb-0 flex items-start gap-4 font-serif-body font-light text-[1.18rem] sm:text-[1.38rem] lg:text-[1.46rem] leading-[1.42] text-[#0f0f0e] text-pretty"
+                  className="py-5 first:pt-0 last:pb-0 flex items-start gap-4 font-serif-body type-sub leading-[1.4] text-[#0f0f0e] text-pretty"
                 >
                   <span
                     aria-hidden="true"
@@ -349,7 +360,7 @@ export function StorySection() {
                 />
                 <p
                   data-story-focal
-                  className="font-sans-display font-semibold text-[clamp(1.42rem,2.35vw,2.15rem)] leading-[1.24] tracking-[-0.032em] text-[#0f0f0e] text-center text-balance max-w-[24ch] mx-auto"
+                  className="font-sans-display font-semibold text-[clamp(1.75rem,2.4vw,2.25rem)] leading-[1.22] tracking-[-0.032em] text-[#0f0f0e] text-center text-balance max-w-[24ch] mx-auto"
                 >
                   {focalPoint.text}
                 </p>

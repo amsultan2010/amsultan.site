@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Glass } from "glisse";
 import { ArrowDownIcon, PinIcon } from "@/components/Icons";
+import { Tilt3DCard } from "@/components/Tilt3DCard";
 import { HERO_DATA } from "@/data/portfolio";
 import { gsap, SplitText, useGSAP } from "@/lib/motion";
 import { attachSpringTilt } from "@/lib/springs";
@@ -16,12 +17,12 @@ export function HeroSection({
   useEffect(() => {
     if (!portraitTiltRef.current) return;
     return attachSpringTilt(portraitTiltRef.current, {
-      maxTilt: 9,
-      maxShift: 7,
-      hoverScale: 1.06,
-      pressScale: 0.92,
+      maxTilt: 14,
+      maxShift: 9,
+      hoverScale: 1.08,
+      pressScale: 0.93,
       omega: 24,
-      zeta: 0.6,
+      zeta: 0.58,
     });
   }, []);
 
@@ -52,35 +53,42 @@ export function HeroSection({
 
           const sigPath = root.querySelector<SVGPathElement>("[data-sig-path]");
 
-          // 1. Choreographed entrance timeline with custom editorial easing + DrawSVG signature
+          // 1. 3D Kinetic Character Flip-In + DrawSVG Signature + ScrambleText
           const tl = gsap.timeline({ defaults: { ease: "editorial" } });
-          tl.from("[data-hero-portrait]", { scale: 0.9, rotateZ: -4, opacity: 0, duration: 0.56 })
-            .from(
-              chars,
-              {
-                yPercent: 114,
-                rotateZ: 2.6,
-                opacity: 0,
-                duration: 0.72,
-                stagger: 0.022,
-              },
-              "-=0.4",
-            );
+          tl.from("[data-hero-portrait]", {
+            scale: 0.9,
+            rotateY: -28,
+            rotateZ: -6,
+            opacity: 0,
+            duration: 0.62,
+          }).from(
+            chars,
+            {
+              yPercent: 118,
+              rotateX: -72,
+              rotateZ: 4,
+              opacity: 0,
+              transformOrigin: "50% 100% -20px",
+              duration: 0.78,
+              stagger: 0.022,
+            },
+            "-=0.44",
+          );
 
           if (sigPath) {
             tl.fromTo(
               sigPath,
               { drawSVG: "0% 0%" },
-              { drawSVG: "0% 100%", duration: 0.82, ease: "inkDraw" },
+              { drawSVG: "0% 100%", duration: 0.84, ease: "inkDraw" },
               "-=0.46",
             );
           }
 
-          tl.from("[data-hero-meta]", { y: 12, opacity: 0, duration: 0.46 }, "-=0.52")
+          tl.from("[data-hero-meta]", { y: 14, rotateX: -24, opacity: 0, duration: 0.48 }, "-=0.52")
             .to(
               "[data-hero-tagline]",
               {
-                duration: 0.72,
+                duration: 0.74,
                 scrambleText: {
                   text: HERO_DATA.tagline,
                   chars: "mlai01x",
@@ -88,21 +96,22 @@ export function HeroSection({
                   revealDelay: 0.08,
                 },
               },
-              "-=0.4",
+              "-=0.42",
             )
             .from(
               "[data-hero-stage]",
               {
-                y: 20,
-                scale: 0.975,
+                y: 34,
+                rotateX: 12,
+                scale: 0.94,
                 opacity: 0,
-                duration: 0.68,
+                duration: 0.78,
               },
-              "-=0.58",
+              "-=0.6",
             )
-            .from("[data-hero-cta]", { y: 14, scale: 0.94, opacity: 0, duration: 0.46 }, "-=0.38");
+            .from("[data-hero-cta]", { y: 16, scale: 0.94, opacity: 0, duration: 0.48 }, "-=0.42");
 
-          // 2. Hero-to-Story scrubbed portal takeover: display name parts like curtains while stage expands
+          // 2. Scrubbed 3D Camera-Tunnel Portal Exit: typography parts in 3D while stage pitches & dollies forward
           const scrollTl = gsap.timeline({
             defaults: { ease: "none" },
             scrollTrigger: {
@@ -117,9 +126,10 @@ export function HeroSection({
             .to(
               "[data-hero-portrait-scroll]",
               {
-                y: desktop ? -68 : -24,
-                rotateZ: desktop ? -12 : -5,
-                opacity: 0.25,
+                y: desktop ? -90 : -32,
+                rotateY: desktop ? -32 : -14,
+                rotateZ: desktop ? -16 : -6,
+                opacity: 0.16,
                 force3D: "auto",
               },
               0,
@@ -127,9 +137,11 @@ export function HeroSection({
             .to(
               "[data-hero-first-wrap]",
               {
-                x: desktop ? -84 : -22,
-                y: desktop ? -26 : -10,
-                opacity: 0.16,
+                x: desktop ? -130 : -28,
+                y: desktop ? -38 : -12,
+                rotateY: desktop ? 24 : 8,
+                rotateX: desktop ? -14 : -4,
+                opacity: 0.12,
                 force3D: "auto",
               },
               0,
@@ -137,33 +149,36 @@ export function HeroSection({
             .to(
               "[data-hero-last-wrap]",
               {
-                x: desktop ? 94 : 24,
-                y: desktop ? -16 : -6,
-                opacity: 0.16,
+                x: desktop ? 140 : 28,
+                y: desktop ? -24 : -8,
+                rotateY: desktop ? -24 : -8,
+                rotateX: desktop ? -14 : -4,
+                opacity: 0.12,
                 force3D: "auto",
               },
               0,
             )
             .fromTo(
               "[data-hero-stage-shell]",
-              { scale: desktop ? 0.985 : 1, y: 0 },
+              { rotateX: desktop ? 7 : 3, scale: desktop ? 0.97 : 1, y: 0 },
               {
-                scale: desktop ? 1.045 : 1.015,
-                y: desktop ? 36 : 16,
+                rotateX: desktop ? -8 : -3,
+                scale: desktop ? 1.055 : 1.02,
+                y: desktop ? 44 : 18,
                 force3D: "auto",
               },
               0,
             )
             .fromTo(
               "[data-hero-stage-img]",
-              { scale: 1.0, yPercent: 0 },
-              { scale: desktop ? 1.19 : 1.12, yPercent: desktop ? 11 : 7, force3D: "auto" },
+              { scale: 1.02, yPercent: 0 },
+              { scale: desktop ? 1.24 : 1.14, yPercent: desktop ? 12 : 7, force3D: "auto" },
               0,
             )
             .to(
               "[data-hero-cta-scroll]",
               {
-                y: desktop ? -34 : -18,
+                y: desktop ? -42 : -20,
                 opacity: 0,
                 force3D: "auto",
               },
@@ -184,17 +199,17 @@ export function HeroSection({
       data-chapter="top"
       data-theme="light"
       data-glisse-refraction="off"
-      className="relative flex flex-col justify-between pt-[max(1.25rem,env(safe-area-inset-top))] sm:pt-[max(1.75rem,env(safe-area-inset-top))] pb-2 sm:pb-4 overflow-x-clip"
+      className="relative starlight-chapter flex flex-col justify-between pt-[max(1.25rem,env(safe-area-inset-top))] sm:pt-[max(1.75rem,env(safe-area-inset-top))] pb-4 sm:pb-8 overflow-x-clip"
     >
-      <div className="site-container flex flex-col gap-3.5 sm:gap-5 pt-1 sm:pt-4">
-        <header className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-3 sm:gap-6">
-          <div className="flex flex-col gap-1.5 sm:gap-0 min-w-0">
-            <div className="flex items-center gap-2.5 sm:gap-6 min-w-0">
+      <div className="site-container stage-3d flex flex-col gap-4 sm:gap-6 pt-1 sm:pt-4">
+        <header className="plane-3d flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-3 sm:gap-6">
+          <div className="flex flex-col gap-2 sm:gap-1 min-w-0">
+            <div className="flex items-center gap-3 sm:gap-6 min-w-0">
               <span data-hero-portrait-scroll className="inline-flex shrink-0">
                 <span ref={portraitTiltRef} className="inline-flex shrink-0">
                   <span
                     data-hero-portrait
-                    className="relative inline-flex size-11 sm:size-24 md:size-28 shrink-0 overflow-hidden rounded-[24%] border-2 border-[#0f0f0e] bg-[#e4dfd3] shadow-[0.18rem_0.18rem_0_#0f0f0e] sm:shadow-[0.28rem_0.28rem_0_#0f0f0e]"
+                    className="relative inline-flex size-12 sm:size-24 md:size-28 shrink-0 overflow-hidden rounded-[24%] border border-[#0f0f0e] bg-[#e5e0d4] shadow-[0.22rem_0.22rem_0_#0f0f0e] sm:shadow-[0.34rem_0.34rem_0_#0f0f0e]"
                   >
                     <img
                       src={HERO_DATA.portrait.src}
@@ -208,11 +223,11 @@ export function HeroSection({
                 </span>
               </span>
 
-              <div className="flex flex-col gap-1.5 min-w-0">
+              <div className="plane-3d flex flex-col gap-1.5 min-w-0">
                 <h1
                   id="name"
                   aria-label={`${HERO_DATA.firstName} ${HERO_DATA.lastName}`}
-                  className="flex flex-nowrap items-baseline gap-x-[0.16em] sm:gap-x-[0.22em] whitespace-nowrap text-[clamp(2.45rem,11vw,6.8rem)] leading-[0.94] text-[#0f0f0e]"
+                  className="plane-3d flex flex-nowrap items-baseline gap-x-[0.16em] sm:gap-x-[0.22em] whitespace-nowrap text-[clamp(2.35rem,10.2vw,7.2rem)] leading-[0.94] text-[#0f0f0e]"
                 >
                   <span data-hero-first-wrap className="inline-block">
                     <span
@@ -229,7 +244,6 @@ export function HeroSection({
                     <span data-hero-split className="inline-block">
                       {HERO_DATA.lastName}
                     </span>
-                    {/* Hand-drawn calligraphic signature stroke animated via GSAP DrawSVGPlugin */}
                     <svg
                       aria-hidden="true"
                       viewBox="0 0 260 18"
@@ -249,98 +263,101 @@ export function HeroSection({
                   </span>
                 </h1>
 
-                {/* Desktop meta stays right under the name beside portrait */}
+                {/* Desktop meta */}
                 <p
                   data-hero-meta
-                  className="hidden sm:flex flex-wrap items-center gap-x-2.5 gap-y-1 font-sans-display text-[1.18rem] md:text-[1.26rem] font-medium text-[#444340]"
+                  className="hidden sm:flex flex-wrap items-center gap-x-3 gap-y-1 font-sans-display type-body font-medium text-[#4a4843]"
                 >
                   <span className="inline-flex items-center gap-1.5 text-[#0f0f0e]">
                     <PinIcon className="size-4.5 shrink-0" />
                     {HERO_DATA.location}
                   </span>
-                  <span aria-hidden="true" className="opacity-45">
-                    ·
+                  <span aria-hidden="true" className="text-[#4a4843]">
+                    /
                   </span>
                   <span data-hero-tagline>{HERO_DATA.tagline}</span>
                 </p>
               </div>
             </div>
 
-            {/* Mobile meta spans full width on one crisp line */}
+            {/* Mobile meta */}
             <p
               data-hero-meta
-              className="flex sm:hidden items-center justify-center gap-1.5 whitespace-nowrap font-sans-display text-[clamp(0.86rem,3.6vw,1rem)] font-medium text-[#444340]"
+              className="flex sm:hidden items-center justify-center gap-2 whitespace-nowrap font-sans-display type-sm font-medium text-[#4a4843]"
             >
               <span className="inline-flex items-center gap-1 text-[#0f0f0e] shrink-0">
                 <PinIcon className="size-4 shrink-0" />
                 {HERO_DATA.location}
               </span>
-              <span aria-hidden="true" className="opacity-45">
-                ·
+              <span aria-hidden="true" className="text-[#4a4843]">
+                /
               </span>
               <span data-hero-tagline className="truncate">{HERO_DATA.tagline}</span>
             </p>
           </div>
         </header>
 
-        {/* Full-bleed stage photo with camera-dolly scroll depth & Liquid Glass CTA */}
-        <div data-hero-stage-shell className="w-full">
-          <figure
-            data-hero-stage
-            className="glass-card-isolate relative w-full aspect-[16/10] sm:aspect-[16/8.6] sm:max-h-[60vh] rounded-[26px] overflow-hidden border border-[#0f0f0e]/20 bg-[#121215] shadow-[0_24px_70px_rgba(15,15,14,0.16)]"
-          >
-            <img
-              data-hero-stage-img
-              src={HERO_DATA.stage.src}
-              alt={HERO_DATA.stage.alt}
-              width={HERO_DATA.stage.width}
-              height={HERO_DATA.stage.height}
-              fetchPriority="high"
-              className="absolute inset-0 size-full object-cover object-[58%_28%] sm:object-[center_26%]"
-            />
-
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-36 sm:h-40 bg-gradient-to-t from-black/44 via-black/14 to-transparent"
-            />
-
-            <div
-              data-hero-cta-scroll
-              className="absolute inset-x-0 bottom-4 sm:bottom-6 z-10 flex justify-center px-4"
+        {/* Full-bleed 3D-tilting Stage Portal with live Tier-1 Glisse Liquid Glass CTA */}
+        <div data-hero-stage-shell className="plane-3d w-full">
+          <Tilt3DCard options={{ maxTilt: 4.5, maxShift: 5, hoverScale: 1.008, pressScale: 0.995 }}>
+            <figure
+              data-hero-stage
+              className="glass-card-isolate relative w-full aspect-[16/10] sm:aspect-[16/8.4] sm:max-h-[62vh] rounded-[26px] overflow-hidden border border-[#0f0f0e]/22 bg-[#121215] shadow-[0_32px_80px_rgba(15,15,14,0.22)]"
             >
-              <div data-hero-cta data-theme="dark">
-                <button
-                  type="button"
-                  onClick={onScrollToStory}
-                  className="group cursor-pointer outline-none rounded-full transition-transform duration-150 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#121215]"
-                >
-                  <Glass
-                    variant="clear"
-                    interactive
-                    style={
-                      {
-                        borderRadius: 999,
-                        padding: "clamp(0.75rem, 1.4vw, 1rem) clamp(1.4rem, 2.8vw, 2.2rem)",
-                        "--lg-glass-clear": "rgb(14 14 18 / 0.24)",
-                        "--lg-glass-clear-active": "rgb(14 14 18 / 0.38)",
-                        "--lg-blur": "1.25px",
-                        "--lg-saturate": 1.9,
-                        "--lg-glass-bend": 2.2,
-                        "--lg-glass-dispersion": 0.55,
-                        "--lg-rim-shine": 1,
-                      } as React.CSSProperties
-                    }
-                    className="inline-flex items-center gap-2.5 sm:gap-3 font-sans-display font-semibold text-[1.06rem] sm:text-[1.28rem] tracking-[-0.015em] text-white [text-shadow:0_1px_10px_rgba(0,0,0,0.6)]"
+              <img
+                data-hero-stage-img
+                src={HERO_DATA.stage.src}
+                alt={HERO_DATA.stage.alt}
+                width={HERO_DATA.stage.width}
+                height={HERO_DATA.stage.height}
+                fetchPriority="high"
+                className="absolute inset-0 size-full object-cover object-[58%_28%] sm:object-[center_26%]"
+              />
+
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-36 sm:h-40 bg-gradient-to-t from-black/44 via-black/14 to-transparent"
+              />
+
+              <div
+                data-hero-cta-scroll
+                className="absolute inset-x-0 bottom-4 sm:bottom-6 z-10 flex justify-center px-4"
+              >
+                <div data-hero-cta data-theme="dark">
+                  <button
+                    type="button"
+                    onClick={onScrollToStory}
+                    className="group press-tactile cursor-pointer outline-none rounded-full focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#121215]"
                   >
-                    <span>learn more about me</span>
-                    <span className="inline-flex items-center justify-center transition-transform duration-200 group-hover:translate-y-0.5">
-                      <ArrowDownIcon className="size-5 sm:size-6" />
-                    </span>
-                  </Glass>
-                </button>
+                    <Glass
+                      variant="clear"
+                      interactive
+                      data-glisse-refraction="on"
+                      style={
+                        {
+                          borderRadius: 999,
+                          padding: "clamp(0.75rem, 1.4vw, 1rem) clamp(1.4rem, 2.8vw, 2.2rem)",
+                          "--lg-glass-clear": "rgb(14 14 18 / 0.28)",
+                          "--lg-glass-clear-active": "rgb(14 14 18 / 0.42)",
+                          "--lg-blur": "1.25px",
+                          "--lg-saturate": 1.9,
+                          "--lg-glass-bend": 2.2,
+                          "--lg-glass-dispersion": 0.55,
+                          "--lg-rim-shine": 1,
+                        } as React.CSSProperties
+                      }
+                      className="inline-flex items-center gap-2.5 sm:gap-3 font-sans-display font-semibold type-body tracking-[-0.015em] text-white [text-shadow:0_1px_10px_rgba(0,0,0,0.65)]"
+                    >
+                      <span>learn more about me</span>
+                      <span className="inline-flex items-center justify-center transition-transform duration-200 group-hover:translate-y-0.5">
+                        <ArrowDownIcon className="size-5 sm:size-6" />
+                      </span>
+                    </Glass>
+                  </button>
+                </div>
               </div>
-            </div>
-          </figure>
+            </figure>
+          </Tilt3DCard>
         </div>
       </div>
     </section>
