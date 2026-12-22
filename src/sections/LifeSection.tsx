@@ -251,7 +251,7 @@ export function LifeSection() {
                 const translateZ = isCenter ? 40 : -110 - abs * 65;
                 const rotateY = Math.max(-36, Math.min(36, -offset * 26));
                 const scale = isCenter ? 1 : Math.max(0.76, 0.88 - abs * 0.06);
-                const opacity = abs > 2 ? 0 : isCenter ? 1 : abs === 1 ? 0.82 : 0.45;
+                const opacity = abs > 2 ? 0 : isCenter ? 1 : abs === 1 ? 0.92 : 0.78;
                 const zIndex = 20 - abs * 4;
 
                 return (

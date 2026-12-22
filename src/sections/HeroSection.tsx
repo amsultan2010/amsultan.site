@@ -84,32 +84,28 @@ export function HeroSection({
             );
           }
 
-          tl.from("[data-hero-meta]", { y: 14, rotateX: -24, opacity: 0, duration: 0.48 }, "-=0.52")
+          tl.from("[data-hero-stage]", {
+            y: 22,
+            rotateX: 8,
+            scale: 0.97,
+            opacity: 0.85,
+            duration: 0.68,
+          }, 0.08)
+            .from("[data-hero-meta]", { y: 12, rotateX: -20, opacity: 0, duration: 0.44 }, 0.22)
             .to(
               "[data-hero-tagline]",
               {
-                duration: 0.74,
+                duration: 0.62,
                 scrambleText: {
                   text: HERO_DATA.tagline,
                   chars: "mlai01x",
-                  speed: 0.45,
-                  revealDelay: 0.08,
+                  speed: 0.55,
+                  revealDelay: 0.05,
                 },
               },
-              "-=0.42",
+              0.24,
             )
-            .from(
-              "[data-hero-stage]",
-              {
-                y: 34,
-                rotateX: 12,
-                scale: 0.94,
-                opacity: 0,
-                duration: 0.78,
-              },
-              "-=0.6",
-            )
-            .from("[data-hero-cta]", { y: 16, scale: 0.94, opacity: 0, duration: 0.48 }, "-=0.42");
+            .from("[data-hero-cta]", { y: 12, scale: 0.94, opacity: 0, duration: 0.42 }, 0.32);
 
           // 2. Scrubbed 3D Camera-Tunnel Portal Exit: typography parts in 3D while stage pitches & dollies forward
           const scrollTl = gsap.timeline({

@@ -39,10 +39,10 @@ const THEME_PALETTES: Record<
     shadow: 0x161614,
     wave: 0x1a1a18,
     key: 0xffffff,
-    rim: 0x5e0fea,
-    waveOpacity: 0.16,
-    edgeOpacity: 0.72,
-    faceOpacity: 0.96,
+    rim: 0x444340,
+    waveOpacity: 0.14,
+    edgeOpacity: 0.56,
+    faceOpacity: 0.82,
   },
   dark: {
     face: 0x16161c,
@@ -50,10 +50,10 @@ const THEME_PALETTES: Record<
     shadow: 0xefece4,
     wave: 0xefece4,
     key: 0xffffff,
-    rim: 0x7c3aed,
-    waveOpacity: 0.18,
-    edgeOpacity: 0.68,
-    faceOpacity: 0.94,
+    rim: 0x908c84,
+    waveOpacity: 0.16,
+    edgeOpacity: 0.48,
+    faceOpacity: 0.78,
   },
   violet: {
     face: 0xf0ebff,
@@ -62,9 +62,9 @@ const THEME_PALETTES: Record<
     wave: 0x5e0fea,
     key: 0xffffff,
     rim: 0x5e0fea,
-    waveOpacity: 0.24,
-    edgeOpacity: 0.78,
-    faceOpacity: 0.96,
+    waveOpacity: 0.22,
+    edgeOpacity: 0.64,
+    faceOpacity: 0.84,
   },
 };
 
@@ -329,15 +329,15 @@ export function SpaceTunnel3D({ initialTheme = "light" }: { initialTheme?: Scene
         wire.scale.setScalar(1.01);
         holder.add(wire);
 
-        // Tiered Z-depth: far, mid, near — biased to left/right architectural gutters so text stays clear
+        // Tiered Z-depth: far, mid, near — framed cleanly in outer spatial margins so foreground typography stays unobstructed
         const tier = i % 3; // 0 far, 1 mid, 2 near
         const side = i % 2 === 0 ? -1 : 1;
-        const baseZ = tier === 0 ? -11 - rand() * 5 : tier === 1 ? -4 - rand() * 4 : 1 + rand() * 2.5;
-        const gutterMin = tier === 2 ? 6.6 : tier === 1 ? 5.6 : 3.2;
-        const gutterSpread = tier === 2 ? 3.2 : 5.2;
+        const baseZ = tier === 0 ? -15 - rand() * 6 : tier === 1 ? -7 - rand() * 4 : -1 - rand() * 2;
+        const gutterMin = tier === 2 ? 8.2 : tier === 1 ? 8.6 : 6.4;
+        const gutterSpread = tier === 2 ? 2.4 : 4.2;
         const baseX = side * (gutterMin + rand() * gutterSpread);
-        const baseY = -CYCLE_Y / 2 + (i / SHAPE_COUNT) * CYCLE_Y + (rand() - 0.5) * 2.2;
-        const scale = tier === 0 ? 0.56 + rand() * 0.28 : tier === 1 ? 0.78 + rand() * 0.34 : 0.92 + rand() * 0.34;
+        const baseY = -CYCLE_Y / 2 + (i / SHAPE_COUNT) * CYCLE_Y + (rand() - 0.5) * 2.0;
+        const scale = tier === 0 ? 0.52 + rand() * 0.24 : tier === 1 ? 0.68 + rand() * 0.28 : 0.74 + rand() * 0.26;
         const scrollSpeed = tier === 0 ? 0.0042 : tier === 1 ? 0.0085 : 0.0135;
 
         holder.position.set(baseX, baseY, baseZ);
