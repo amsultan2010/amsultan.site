@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { inject } from "@vercel/analytics";
-import { BgField, wakeBgFields } from "@/components/BgField";
 import { CalBookingModal } from "@/components/CalBookingModal";
 import { FloatingGlassDock, type ChapterId } from "@/components/FloatingGlassDock";
-import { ForegroundShapes, wakeForegroundShapes } from "@/components/ForegroundShapes";
 import { LiquidCursor } from "@/components/LiquidCursor";
-import { gsap, scrollState, ScrollTrigger, useGSAP } from "@/lib/motion";
+import { setScene3DTheme, SpaceTunnel3D, wakeScene3D, type SceneTheme } from "@/components/SpaceTunnel3D";
+import { gsap, scrollState, ScrollTrigger } from "@/lib/motion";
 import { startMediaPrewarm } from "@/lib/prewarm";
 import { HeroSection } from "@/sections/HeroSection";
 import { StorySection } from "@/sections/StorySection";
@@ -14,6 +13,12 @@ import { LeadershipSection } from "@/sections/LeadershipSection";
 import { RecordSection } from "@/sections/RecordSection";
 import { LifeSection } from "@/sections/LifeSection";
 import { FinaleSection } from "@/sections/FinaleSection";
+
+function chapterToSceneTheme(id: ChapterId): SceneTheme {
+  if (id === "work" || id === "record" || id === "contact") return "dark";
+  if (id === "leadership") return "violet";
+  return "light";
+}
 
 export function HomeApp() {
   const mainRef = useRef<HTMLElement>(null);
@@ -32,8 +37,6 @@ export function HomeApp() {
 
   useEffect(() => {
     inject({ mode: import.meta.env.DEV ? "development" : "production" });
-
-    // Progressively decode images ahead of the viewport so sections never hitch on entry
     const stopPrewarm = startMediaPrewarm();
     return () => {
       stopPrewarm();
@@ -51,8 +54,7 @@ export function HomeApp() {
       scrollState.velocity = y - lastY;
       scrollState.y = y;
       lastY = y;
-      wakeBgFields();
-      wakeForegroundShapes();
+      wakeScene3D();
       window.clearTimeout(velocityResetTimer);
       velocityResetTimer = window.setTimeout(() => {
         scrollState.velocity = 0;
@@ -61,7 +63,7 @@ export function HomeApp() {
 
     window.addEventListener("scroll", onNativeScroll, { passive: true });
 
-    // Track active chapter without re-rendering HomeApp or any of its 7 sections
+    // Track active chapter for bottom dock + 3D WebGL space tunnel lighting morph
     const chapterIds: ChapterId[] = ["top", "about", "work", "leadership", "record", "life", "contact"];
     const triggers = chapterIds
       .map((id) => {
@@ -71,8 +73,14 @@ export function HomeApp() {
           trigger: el,
           start: "top 48%",
           end: "bottom 48%",
-          onEnter: () => dockSetterRef.current?.(id),
-          onEnterBack: () => dockSetterRef.current?.(id),
+          onEnter: () => {
+            dockSetterRef.current?.(id);
+            setScene3DTheme(chapterToSceneTheme(id));
+          },
+          onEnterBack: () => {
+            dockSetterRef.current?.(id);
+            setScene3DTheme(chapterToSceneTheme(id));
+          },
         });
       })
       .filter((t): t is ScrollTrigger => t !== null);
@@ -112,7 +120,6 @@ export function HomeApp() {
     let refreshTimer = 0;
     const scheduleRefresh = () => {
       window.clearTimeout(refreshTimer);
-      // Never run a synchronous ScrollTrigger.refresh() mid-scroll — wait until wheel inertia settles
       if (Math.abs(scrollState.velocity) > 0.08) {
         refreshTimer = window.setTimeout(scheduleRefresh, 160);
         return;
@@ -156,18 +163,11 @@ export function HomeApp() {
     };
   }, []);
 
-  useGSAP(
-    () => {
-      // Avoid scaling/transforming entire Obsidian sections containing backdrop-filter Glass;
-      // inner section timelines handle all chapter motion cleanly without compositing spikes.
-    },
-    { scope: mainRef },
-  );
-
   const scrollToChapter = useCallback((id: ChapterId) => {
     const el = document.getElementById(id);
     if (!el) return;
     dockSetterRef.current?.(id);
+    setScene3DTheme(chapterToSceneTheme(id));
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) {
       if (id === "top") window.scrollTo(0, 0);
@@ -189,11 +189,11 @@ export function HomeApp() {
         skip to content
       </a>
 
-      <BgField />
-      <ForegroundShapes />
+      {/* Persistent Three.js 3D architectural tunnel at z-5 (between section backgrounds and z-10 content) */}
+      <SpaceTunnel3D initialTheme="light" />
       <LiquidCursor />
 
-      <main ref={mainRef} id="content" className="relative z-10">
+      <main ref={mainRef} id="content" className="relative">
         <HeroSection onScrollToStory={() => scrollToChapter("about")} />
         <StorySection />
         <WorkCinemaSection />

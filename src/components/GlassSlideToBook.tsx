@@ -6,12 +6,10 @@ const PAD = 8;
 const TRACK_H = THUMB + PAD * 2; // 84px precision capsule
 
 /**
- * Apple-grade Liquid Glass Slide-to-Book control:
- * - Real damped spring physics loop (velocity stretch/squash like a liquid droplet)
- * - Rubber-band boundary damping at both track ends
- * - Flick-to-confirm momentum (Emil Kowalski velocity threshold)
- * - Magnetic finish zone + glowing liquid trail + Apple shimmer text + cascading chevrons
- * - Gentle idle hint nudge until interacted with
+ * Spring-Physics Liquid Glass Slide-to-Book control:
+ * - Solid machined Obsidian capsule track (zero stacked glass)
+ * - Pure Tier-1 Glisse Liquid Glass magnifying droplet thumb with damped harmonic physics
+ * - Flick-to-confirm momentum (Emil Kowalski velocity threshold) + rubber-band boundary damping
  */
 export function GlassSlideToBook({
   label = "slide to book a coffee chat",
@@ -25,14 +23,12 @@ export function GlassSlideToBook({
   const trackRef = useRef<HTMLDivElement>(null);
   const thumbRef = useRef<HTMLDivElement>(null);
   const trailRef = useRef<HTMLDivElement>(null);
-  const sheenRef = useRef<HTMLDivElement>(null);
   const labelRef = useRef<HTMLSpanElement>(null);
   const chevronsRef = useRef<HTMLSpanElement>(null);
   const goalRingRef = useRef<HTMLSpanElement>(null);
 
   const [confirmed, setConfirmed] = useState(false);
 
-  // Spring physics state (mutated directly in rAF — zero React re-renders during drag)
   const sim = useRef({
     x: 0,
     v: 0,
@@ -56,7 +52,6 @@ export function GlassSlideToBook({
     const s = sim.current;
     const progress = s.maxTravel > 0 ? Math.max(0, Math.min(1, s.x / s.maxTravel)) : 0;
 
-    // Velocity-driven liquid droplet stretch along drag axis
     const speed = Math.min(1.6, Math.abs(s.v) / 1400);
     const sx = s.scale * (1 + speed * 0.22);
     const sy = s.scale * (1 - speed * 0.11);
@@ -74,12 +69,8 @@ export function GlassSlideToBook({
       trailRef.current.style.opacity = s.confirmed
         ? "1"
         : progress > 0.005 || s.dragging
-          ? `${Math.min(1, 0.14 + progress * 0.86).toFixed(3)}`
+          ? `${Math.min(1, 0.16 + progress * 0.84).toFixed(3)}`
           : "0";
-    }
-    if (sheenRef.current) {
-      sheenRef.current.style.transform = `translate3d(${(PAD + s.x + THUMB * 0.5).toFixed(1)}px, 0, 0)`;
-      sheenRef.current.style.opacity = s.dragging || progress > 0.04 ? `${Math.min(1, 0.35 + progress * 0.65).toFixed(3)}` : "0";
     }
     if (labelRef.current) {
       labelRef.current.style.opacity = s.confirmed ? "1" : `${Math.max(0, 1 - progress * 1.35).toFixed(3)}`;
@@ -89,7 +80,7 @@ export function GlassSlideToBook({
     }
     if (goalRingRef.current) {
       const glow = Math.max(0, (progress - 0.55) / 0.45);
-      goalRingRef.current.style.opacity = s.confirmed ? "0" : `${(0.16 + glow * 0.72).toFixed(3)}`;
+      goalRingRef.current.style.opacity = s.confirmed ? "0" : `${(0.18 + glow * 0.72).toFixed(3)}`;
       goalRingRef.current.style.transform = `scale(${(0.92 + glow * 0.12).toFixed(3)})`;
     }
   }, []);
@@ -103,7 +94,6 @@ export function GlassSlideToBook({
       const dt = Math.min(0.032, Math.max(0.001, (now - s.lastTime) / 1000));
       s.lastTime = now;
 
-      // Sub-step damped harmonic springs (dt <= 0.008s) so high-stiffness drag stays unconditionally stable at any frame rate
       const omega = s.dragging ? 44 : s.confirmed ? 24 : 18;
       const zeta = s.dragging ? 0.92 : s.confirmed ? 0.86 : 0.74;
       const sOmega = 26;
@@ -157,7 +147,6 @@ export function GlassSlideToBook({
     measure();
     window.addEventListener("resize", measure, { passive: true });
 
-    // Gentle idle hint nudge every 4.6s ONLY when the slider is actually in the viewport
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let inView = false;
     let io: IntersectionObserver | null = null;
@@ -239,7 +228,6 @@ export function GlassSlideToBook({
 
     const raw = s.startThumbX + (e.clientX - s.startX);
 
-    // Soft rubber-band resistance at left and right track boundaries
     let next: number;
     if (raw < 0) {
       next = raw * 0.22;
@@ -263,7 +251,6 @@ export function GlassSlideToBook({
     s.dragging = false;
     s.pointerId = -1;
 
-    // Flick velocity (px/ms over last ~90ms)
     const first = s.trail[0];
     const last = s.trail[s.trail.length - 1];
     const dt = last && first ? Math.max(1, last.t - first.t) : 100;
@@ -291,29 +278,11 @@ export function GlassSlideToBook({
   };
 
   return (
-    <div ref={trackRef} data-glisse-refraction="off" className="slide-paused relative w-full max-w-[35rem] select-none touch-none">
-      <Glass
-        variant="clear"
-        style={
-          {
-            borderRadius: 999,
-            height: TRACK_H,
-            padding: PAD,
-            "--lg-glass": "rgb(255 255 255 / 0.08)",
-            "--lg-glass-clear": "rgb(255 255 255 / 0.08)",
-            "--lg-blur": "1.25px",
-            "--lg-saturate": 1.85,
-            "--lg-glass-bend": 2.35,
-            "--lg-glass-dispersion": 0.65,
-            "--lg-corner-shape": "round",
-            "--lg-rim-shine": 1,
-            boxShadow:
-              "inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(255, 255, 255, 0.08), 0 22px 54px rgba(0, 0, 0, 0.45)",
-          } as React.CSSProperties
-        }
-        className="relative flex items-center overflow-hidden"
+    <div ref={trackRef} className="slide-paused relative w-full max-w-[35rem] select-none touch-none">
+      <div
+        style={{ height: TRACK_H, padding: PAD }}
+        className="relative flex items-center overflow-hidden rounded-full bg-[#131318] border border-white/18 shadow-[inset_0_2px_10px_rgba(0,0,0,0.6),0_22px_54px_rgba(0,0,0,0.45)]"
       >
-        {/* Luminous monochrome liquid trail pulled behind the lens */}
         <div
           ref={trailRef}
           aria-hidden="true"
@@ -321,34 +290,23 @@ export function GlassSlideToBook({
           style={{ width: 0, opacity: 0 }}
         />
 
-        {/* Soft specular light glow tracking under the lens */}
-        <div
-          ref={sheenRef}
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-0 -translate-x-1/2 -translate-y-1/2 w-28 h-20 rounded-full bg-white/25 blur-xl"
-          style={{ opacity: 0, willChange: "transform, opacity" }}
-        />
-
-        {/* Subtle destination target ring at the right end */}
         <span
           ref={goalRingRef}
           aria-hidden="true"
-          className="pointer-events-none absolute right-[10px] size-[64px] rounded-full border border-dashed border-white/40 transition-colors"
-          style={{ opacity: 0.16, transform: "scale(0.92)" }}
+          className="pointer-events-none absolute right-[10px] size-[64px] rounded-full border border-dashed border-white/40"
+          style={{ opacity: 0.18, transform: "scale(0.92)" }}
         />
 
-        {/* Apple-style shimmer text */}
         <span
           ref={labelRef}
           aria-live="polite"
-          className={`pointer-events-none absolute inset-0 flex items-center justify-center pl-16 pr-14 font-sans-display font-medium text-[1.06rem] sm:text-[1.16rem] tracking-[-0.015em] ${
+          className={`pointer-events-none absolute inset-0 flex items-center justify-center pl-16 pr-14 font-sans-display font-medium type-body tracking-[-0.015em] ${
             confirmed ? "text-white" : "slide-shimmer-text"
           }`}
         >
           {confirmed ? confirmedLabel : label}
         </span>
 
-        {/* Cascading animated chevrons */}
         <span
           ref={chevronsRef}
           aria-hidden="true"
@@ -392,7 +350,7 @@ export function GlassSlideToBook({
           </svg>
         </span>
 
-        {/* Draggable 68px Circular Glisse Liquid Glass Magnifying Droplet Thumb */}
+        {/* Draggable 68px Circular Tier-1 Glisse Liquid Glass Magnifying Droplet Thumb */}
         <div
           ref={thumbRef}
           role="slider"
@@ -418,17 +376,17 @@ export function GlassSlideToBook({
                 width: THUMB,
                 height: THUMB,
                 borderRadius: "50%",
-                "--lg-glass": "rgb(255 255 255 / 0.15)",
-                "--lg-glass-clear": "rgb(255 255 255 / 0.15)",
+                "--lg-glass": "rgb(255 255 255 / 0.16)",
+                "--lg-glass-clear": "rgb(255 255 255 / 0.16)",
                 "--lg-blur": "0.4px",
                 "--lg-glass-depth": 1,
-                "--lg-glass-zoom": 1.4,
+                "--lg-glass-zoom": 1.38,
                 "--lg-glass-bend": 2.8,
                 "--lg-glass-dispersion": 0.85,
                 "--lg-corner-shape": "round",
                 "--lg-rim-shine": 1,
                 boxShadow:
-                  "inset 0 1.5px 1px rgba(255, 255, 255, 0.55), 0 8px 24px rgba(0, 0, 0, 0.38)",
+                  "inset 0 1.5px 1px rgba(255, 255, 255, 0.55), 0 8px 24px rgba(0, 0, 0, 0.42)",
               } as React.CSSProperties
             }
             className="flex items-center justify-center text-white"
@@ -462,7 +420,7 @@ export function GlassSlideToBook({
             )}
           </Glass>
         </div>
-      </Glass>
+      </div>
     </div>
   );
 }

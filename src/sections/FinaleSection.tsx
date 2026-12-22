@@ -1,6 +1,4 @@
 import { useRef } from "react";
-import { CrystalGlass } from "@/components/CrystalGlass";
-import { BgField } from "@/components/BgField";
 import { GlassSlideToBook } from "@/components/GlassSlideToBook";
 import {
   ArrowUpRightIcon,
@@ -24,99 +22,109 @@ export function FinaleSection({
       if (!root) return;
       const mm = gsap.matchMedia();
 
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const title = root.querySelector<HTMLElement>("[data-finale-title]");
-        const titleWrap = root.querySelector<HTMLElement>("[data-finale-title-wrap]");
-        const inkPath = root.querySelector<SVGPathElement>("[data-finale-ink]");
-        const sub = root.querySelector<HTMLElement>("[data-finale-sub]");
-        const actionsWrap = root.querySelector<HTMLElement>("[data-finale-actions]");
-        const footerRule = root.querySelector<HTMLElement>("[data-finale-rule]");
-        const splits: SplitText[] = [];
+      mm.add(
+        {
+          ok: "(prefers-reduced-motion: no-preference)",
+          desktop: "(min-width: 768px)",
+        },
+        (context) => {
+          const { ok, desktop } = context.conditions ?? {};
+          if (!ok) return;
 
-        if (title) {
-          const s = SplitText.create(title, { type: "chars", mask: "chars" });
-          splits.push(s);
-          gsap.from(s.chars, {
-            yPercent: 114,
-            rotateZ: 3.2,
-            opacity: 0,
-            duration: 0.72,
-            stagger: 0.022,
-            ease: "editorial",
-            scrollTrigger: { trigger: title, start: "top 86%", once: true },
-          });
-        }
+          const title = root.querySelector<HTMLElement>("[data-finale-title]");
+          const titleWrap = root.querySelector<HTMLElement>("[data-finale-title-wrap]");
+          const inkPath = root.querySelector<SVGPathElement>("[data-finale-ink]");
+          const sub = root.querySelector<HTMLElement>("[data-finale-sub]");
+          const actionsWrap = root.querySelector<HTMLElement>("[data-finale-actions]");
+          const footerRule = root.querySelector<HTMLElement>("[data-finale-rule]");
+          const splits: SplitText[] = [];
 
-        // Scrubbed sculptural curtain ascent: display title, DrawSVG signature, and action stage
-        const ascentTl = gsap.timeline({
-          defaults: { ease: "none" },
-          scrollTrigger: {
-            trigger: root,
-            start: "top 92%",
-            end: "top 28%",
-            scrub: true,
-          },
-        });
+          if (title) {
+            const s = SplitText.create(title, { type: "chars", mask: "chars" });
+            splits.push(s);
+            gsap.from(s.chars, {
+              yPercent: 118,
+              rotateX: -72,
+              rotateZ: 3.5,
+              opacity: 0,
+              duration: 0.78,
+              stagger: 0.022,
+              ease: "editorial",
+              scrollTrigger: { trigger: title, start: "top 88%", once: true },
+            });
+          }
 
-        if (titleWrap) {
-          ascentTl.fromTo(
-            titleWrap,
-            { scale: 0.87, y: 52 },
-            { scale: 1, y: 0, force3D: "auto" },
-            0,
-          );
-        }
-
-        if (inkPath) {
-          ascentTl.fromTo(
-            inkPath,
-            { drawSVG: "0% 0%" },
-            { drawSVG: "0% 100%" },
-            0.14,
-          );
-        }
-
-        if (actionsWrap) {
-          ascentTl.fromTo(
-            actionsWrap,
-            { y: 38 },
-            { y: 0, force3D: "auto" },
-            0.05,
-          );
-        }
-
-        if (sub) {
-          const s = SplitText.create(sub, { type: "lines", mask: "lines" });
-          splits.push(s);
-          gsap.from(s.lines, {
-            yPercent: 108,
-            opacity: 0,
-            duration: 0.6,
-            stagger: 0.06,
-            ease: "editorial",
-            scrollTrigger: { trigger: sub, start: "top 88%", once: true },
-          });
-        }
-
-        if (footerRule) {
-          gsap.fromTo(
-            footerRule,
-            { scaleX: 0 },
-            {
-              scaleX: 1,
-              ease: "none",
-              scrollTrigger: {
-                trigger: footerRule,
-                start: "top 98%",
-                end: "top 74%",
-                scrub: true,
-              },
+          // Scrubbed 3D sculptural curtain ascent
+          const ascentTl = gsap.timeline({
+            defaults: { ease: "none" },
+            scrollTrigger: {
+              trigger: root,
+              start: "top 92%",
+              end: "top 26%",
+              scrub: true,
             },
-          );
-        }
+          });
 
-        return () => splits.forEach((s) => s.revert());
-      });
+          if (titleWrap) {
+            ascentTl.fromTo(
+              titleWrap,
+              { scale: 0.86, rotateX: desktop ? 24 : 10, y: 60 },
+              { scale: 1, rotateX: 0, y: 0, force3D: "auto" },
+              0,
+            );
+          }
+
+          if (inkPath) {
+            ascentTl.fromTo(
+              inkPath,
+              { drawSVG: "0% 0%" },
+              { drawSVG: "0% 100%" },
+              0.14,
+            );
+          }
+
+          if (actionsWrap) {
+            ascentTl.fromTo(
+              actionsWrap,
+              { y: 42, rotateX: desktop ? 14 : 6 },
+              { y: 0, rotateX: 0, force3D: "auto" },
+              0.05,
+            );
+          }
+
+          if (sub) {
+            const s = SplitText.create(sub, { type: "lines", mask: "lines" });
+            splits.push(s);
+            gsap.from(s.lines, {
+              yPercent: 108,
+              opacity: 0,
+              duration: 0.6,
+              stagger: 0.06,
+              ease: "editorial",
+              scrollTrigger: { trigger: sub, start: "top 88%", once: true },
+            });
+          }
+
+          if (footerRule) {
+            gsap.fromTo(
+              footerRule,
+              { scaleX: 0 },
+              {
+                scaleX: 1,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: footerRule,
+                  start: "top 98%",
+                  end: "top 74%",
+                  scrub: true,
+                },
+              },
+            );
+          }
+
+          return () => splits.forEach((s) => s.revert());
+        },
+      );
     },
     { scope: sectionRef },
   );
@@ -127,27 +135,23 @@ export function FinaleSection({
       id="contact"
       data-chapter="contact"
       data-theme="dark"
-      className="relative obsidian-chapter rounded-t-[26px] overflow-x-clip pb-24 sm:pb-28"
+      className="relative obsidian-chapter rounded-t-[26px] overflow-x-clip pb-26 sm:pb-30"
     >
-      {/* Multi-layer GPU parallax white waves & geometric shapes */}
-      <BgField theme="dark" local />
-
-      <section aria-labelledby="contact-title" className="relative z-10 pt-8 sm:pt-14 pb-10 sm:pb-16">
-        <div className="site-container flex flex-col items-center text-center gap-5 sm:gap-9">
-          <div data-finale-title-wrap className="relative inline-flex flex-col items-center">
+      <section aria-labelledby="contact-title" className="relative z-10 pt-10 sm:pt-16 pb-10 sm:pb-16">
+        <div className="site-container stage-3d flex flex-col items-center text-center gap-6 sm:gap-9">
+          <div data-finale-title-wrap className="plane-3d relative inline-flex flex-col items-center">
             <h2
               id="contact-title"
               data-finale-title
-              className="font-sans-display font-semibold text-[clamp(3.3rem,10.5vw,8.8rem)] leading-[0.94] tracking-[-0.048em] text-[#efece4]"
+              className="font-sans-display font-semibold text-[clamp(2.2rem,9.2vw,8.2rem)] leading-[0.94] tracking-[-0.048em] text-[#efece4]"
             >
               coffee chat?
             </h2>
-            {/* Scrubbed DrawSVG calligraphic ink underline */}
             <svg
               aria-hidden="true"
               viewBox="0 0 340 20"
               preserveAspectRatio="none"
-              className="pointer-events-none mt-2 sm:mt-3 w-[68%] max-w-[26rem] h-[10px] sm:h-[14px] overflow-visible text-[#efece4]/72"
+              className="pointer-events-none mt-2.5 sm:mt-3 w-[68%] max-w-[26rem] h-[10px] sm:h-[14px] overflow-visible text-[#efece4]/78"
             >
               <path
                 data-finale-ink
@@ -163,20 +167,20 @@ export function FinaleSection({
 
           <p
             data-finale-sub
-            className="font-serif-body font-light text-[clamp(1.12rem,1.9vw,1.48rem)] text-[#efece4]/86 md:whitespace-nowrap"
+            className="font-serif-body type-sub text-[#efece4] max-w-[44ch]"
           >
             chat about tech, ask about me, or let me intern with you
           </p>
 
-          {/* Apple-Grade Spring-Physics Liquid Glass Slide-to-Book */}
-          <div data-finale-actions className="w-full flex flex-col items-center gap-6 pt-2">
+          {/* Spring-Physics Liquid Glass Slide-to-Book */}
+          <div data-finale-actions className="plane-3d w-full flex flex-col items-center gap-6 pt-2">
             <GlassSlideToBook confirmedLabel="opening booking…" onConfirm={onOpenCal} />
 
             {/* Crisp Monochrome Secondary Actions: Resume + /links Page */}
             <div data-glisse-refraction="off" className="flex flex-wrap items-center justify-center gap-3.5 pt-1">
               <a
                 href="/resume"
-                className="group inline-flex items-center gap-2.5 rounded-full bg-[#efece4] text-[#0a0a0c] px-7 py-3.5 font-sans-display font-semibold text-[1.08rem] transition-transform duration-150 active:scale-[0.97] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0c]"
+                className="group press-tactile inline-flex items-center gap-2.5 rounded-full bg-[#efece4] text-[#0a0a0c] hover:bg-white px-7 py-3.5 font-sans-display font-semibold type-body focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0c]"
               >
                 <span className="size-4.5 inline-flex items-center justify-center">
                   <ResumeDocIcon />
@@ -189,34 +193,19 @@ export function FinaleSection({
 
               <a
                 href="/links"
-                className="group outline-none rounded-full focus-visible:ring-2 focus-visible:ring-[#efece4] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0c]"
+                className="group press-tactile inline-flex items-center gap-2.5 rounded-full bg-[#131318] hover:bg-[#1c1c23] border border-white/18 px-7 py-3.5 font-sans-display font-medium type-body text-[#efece4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#efece4] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0c]"
               >
-                <CrystalGlass
-                  interactive
-                  style={
-                    {
-                      borderRadius: 999,
-                      padding: "13px 26px",
-                      "--cg-bg": "rgb(255 255 255 / 0.09)",
-                      "--cg-bg-active": "rgb(255 255 255 / 0.16)",
-                      "--cg-blur": "1.5px",
-                      "--cg-saturate": 1.85,
-                    } as React.CSSProperties
-                  }
-                  className="inline-flex items-center gap-2.5 font-sans-display font-medium text-[1.08rem] text-[#efece4]"
-                >
-                  <span className="size-4.5 inline-flex items-center justify-center">
-                    <LinkChainIcon />
-                  </span>
-                  <span>all links</span>
-                </CrystalGlass>
+                <span className="size-4.5 inline-flex items-center justify-center">
+                  <LinkChainIcon />
+                </span>
+                <span>all links</span>
               </a>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Colophon with Real Brand Logos (LinkedIn, GitHub, X, Instagram) in Liquid Glass */}
+      {/* Colophon with Brand Icons and Live Riyadh Clock */}
       <footer className="relative z-10 pt-10">
         <span
           data-finale-rule
@@ -224,26 +213,15 @@ export function FinaleSection({
           className="block w-full h-px bg-white/14 origin-center absolute top-0 inset-x-0"
         />
         <div className="site-container flex flex-col items-center gap-7">
-          <nav aria-label="elsewhere" data-glisse-refraction="off" className="max-w-full">
-            <CrystalGlass
-              style={
-                {
-                  borderRadius: 999,
-                  padding: "6px 10px",
-                  "--cg-bg": "rgb(255 255 255 / 0.085)",
-                  "--cg-blur": "1.5px",
-                  "--cg-saturate": 1.85,
-                } as React.CSSProperties
-              }
-              className="flex flex-nowrap items-center justify-center gap-0.5 sm:gap-1.5"
-            >
+          <nav aria-label="elsewhere" className="max-w-full">
+            <div className="rounded-full bg-[#131318] border border-white/16 px-2.5 py-1.5 flex flex-wrap items-center justify-center gap-1 sm:gap-1.5">
               {SOCIAL_LINKS.map((item) => (
                 <a
                   key={item.label}
                   href={item.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full px-2 sm:px-4 py-2 font-sans-display font-medium text-[0.86rem] sm:text-[1.05rem] whitespace-nowrap text-[#efece4]/92 hover:text-white hover:bg-white/12 active:scale-[0.97] transition-[background-color,color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  className="press-tactile inline-flex items-center gap-2 rounded-full px-3 sm:px-4 py-2 font-sans-display font-medium type-sm whitespace-nowrap text-[#efece4] hover:text-white hover:bg-[#1c1c23] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
                   <img
                     loading="lazy"
@@ -251,17 +229,17 @@ export function FinaleSection({
                     alt=""
                     width={20}
                     height={20}
-                    className="size-4 sm:size-5 rounded-[4px] object-cover shrink-0"
+                    className="size-4.5 sm:size-5 rounded-[4px] object-cover shrink-0"
                   />
                   <span>{item.label}</span>
                 </a>
               ))}
-            </CrystalGlass>
+            </div>
           </nav>
 
-          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-sans-display text-[1rem] sm:text-[1.06rem] text-[#efece4]/74">
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-sans-display type-sm text-[#b8b4aa]">
             <span>© 2026 abdullah sultan</span>
-            <span aria-hidden="true">·</span>
+            <span aria-hidden="true">/</span>
             <RiyadhClock />
           </div>
         </div>
