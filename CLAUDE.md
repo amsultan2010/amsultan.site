@@ -2,34 +2,37 @@
 
 # amsultan.site
 
-Abdullah Sultan's portfolio, live at https://abdullahsultan.tech. Hand-written HTML, CSS
-and a little vanilla JavaScript: no framework, no TypeScript, no tests, no linter. Vite 8.1
-builds it and Vercel hosts it. Node 24 (`.nvmrc`). The repo is public, MIT licensed.
+Abdullah Sultan's portfolio, live at https://abdullahsultan.tech. Vite 8 + React 19 + TypeScript + Tailwind CSS v4 + GSAP 3.13 + Glisse Liquid Glass + Lenis, hosted on Vercel. Node 24 (`.nvmrc`). The repo is public, MIT licensed.
 
 ## Commands
 
-- `npm run dev` starts Vite. `.claude/launch.json` already runs it as `vite-dev` on port 4321.
+- `npm run dev` starts Vite (port 4321).
 - `npm run build` writes `dist/`, `npm run preview` serves it. `npm run check` is the same build.
 
 ## Code map
 
-- `index.html` the homepage: wordmark, intro, tabs for internships, projects, lead, record and extra, the contact ask, and the footer. The lists are in the HTML. `src/site.js` switches the visible tab.
-- Life (places, food, games, small games, the watchlist) is a section of `index.html` at `#life`. `/life` redirects to `/#life`.
-- `links.html` the link card page at `/links`.
-- `resume.html` the Google Doc embed and the PDF link. Vercel rewrites `/resume` to it.
-- `404.html` the styled missing page. It loads the same stylesheet.
-- `src/styles.css` tokens in `:root`, then the column, the intro, the tabs, the lists, life, the resume frame, and the footer.
-- `src/fonts.css` Geist Serif and Host Grotesk, self-hosted.
-- `src/site.js` the tab keyboard behaviour and the signature cycle. It also loads `@vercel/analytics`.
-- `vite.config.js` the four HTML entries, the `/work` and `/life` redirects, the `/resume` and `/links` rewrites, and the generated sitemap.
-- `public/` images, icons, fonts, `robots.txt`, and `llms.txt`. `sitemap.xml` is generated at build, not stored here.
+- `src/pages/HomeApp.tsx`, `LinksApp.tsx`, `ResumeApp.tsx`, `NotFoundApp.tsx` — entry apps mounted by `index.html`, `links.html`, `resume.html`, `404.html`.
+- `src/sections/` — `HeroSection`, `StorySection`, `WorkCinemaSection`, `LeadershipSection`, `RecordSection`, `LifeSection`, `FinaleSection`.
+- `src/components/` — `BgField` (single-canvas 3-speed 3D outline parallax), `FloatingGlassDock`, `LiquidCursor`, `InteractiveDesk3D`, `GlassSlideToBook`, `Tilt3DCard`, `CalBookingModal`, `RiyadhClock`.
+- `src/lib/` — `motion.ts` (GSAP plugins + `scrollState`), `smoothScroll.ts` (auto-sleeping Lenis synced to `gsap.ticker`), `springs.ts` (sub-stepped spring integrator), `kinetic.ts`, `prewarm.ts`.
+- `src/data/portfolio.ts` — single source of truth for copy, work, leadership, SAT/AP/honours, places, desk objects, and games.
+- `src/styles.css` & `src/fonts.css` — Starlight (`#efece4`) / Obsidian (`#0a0a0c`) / Z Combinator Violet (`#5e0fea`) tokens, strict 2-family typography (`Google Sans` + `Anthropic Serif`), strict 3-size body scale (`15px`, `18px`, `22px`).
+- `vite.config.ts` & `vercel.json` — multi-page entries, `/work` and `/life` redirects, `/resume` and `/links` rewrites, generated `sitemap.xml`.
 
 ## Conventions
 
 - All page text is lowercase, brand names included. `body` sets `text-transform: lowercase`; `button` sets it too. Meta tags, JSON-LD and `llms.txt` keep case.
-- Tokens live in `:root` in `src/styles.css`. Two families only: Geist Serif and Host Grotesk.
+- Tokens live in `:root` in `src/styles.css`. Two families only: `Google Sans` and `Anthropic Serif`.
 - A link to another page is a real `<a href>`. `/work` redirects to `/`.
 - Run `/site-finish` (`.cursor/skills/site-finish`) before shipping.
+
+## Scroll performance & VRAM invariants (NEVER regress)
+
+- **Single-canvas `BgField`**: Pre-render `128×128` 3D outline sprite canvases once and blit onto **one** 2D `<canvas>` (`dpr <= 1.25`, `desynchronized: true`, `width = height = 0` offscreen) over stationary SVG waves. Never stack full-viewport+ `will-change` tiled divs or animate 10+ DOM background nodes on scroll.
+- **Zero `<html>` mutations during scroll**: Never toggle classes or `data-theme` on `document.documentElement` during scroll (Glisse's global `MutationObserver` invalidates all glass surfaces). Use `scrollState.isScrolling`.
+- **Glisse refraction budget**: Keep live SVG `feDisplacementMap` (`data-glisse-refraction="on"`) strictly to compact isolated jewels (`<= 2–3` total: Hero CTA, Slide-to-Book droplet) — never on fixed overlays (`FloatingGlassDock`, `LiquidCursor`), wide banners (`> 20,000 px²`), or inside 3D-rotated scrubbed containers. Debounce fixed dock chapter changes (`~110ms`) during fast scroll and hide `LiquidCursor` while scrolling.
+- **Zero blanket `preserve-3d` & isolated scroll state**: Never put `transform-style: preserve-3d` on full sections or wide horizontal tracks. Isolate scroll-driven `useState` in `React.memo` leaf bands, never transition `box-shadow`/`width`/`flex-grow` on scroll, and unload offscreen `<video>` decoders (`removeAttribute("src"); load()`).
+- **Auto-sleeping Lenis + sub-stepped springs**: Drive Lenis (`autoRaf: false`, `lerp: 0.14`, `wheelMultiplier: 0.82`) from prioritized `gsap.ticker` with `gsap.ticker.lagSmoothing(0)`, removing itself after ~8 idle frames (`0%` idle battery). Keep `stepSpring` sub-stepped (`h <= 4ms`) with critically damped (`zeta = 1.0`) cursor springs.
 
 ## Deploy
 
