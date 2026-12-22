@@ -7,14 +7,12 @@ type DepthTier = "far" | "mid" | "near";
 type ShapeKind = "ring" | "square" | "rect" | "triangle" | "line" | "pill" | "dot" | "cross";
 
 interface SpriteSlot {
-  id: string;
   kind: ShapeKind;
   tier: DepthTier;
-  xPct: number;
-  yBasePct: number;
-  width: number;
-  height: number;
-  deg: number;
+  xNorm: number;
+  yBaseNorm: number;
+  size: number;
+  rad: number;
   speed: number;
   alpha: number;
   primary: boolean;
@@ -47,15 +45,17 @@ function drawRoundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, w:
   }
 }
 
-const spriteUrlCache = new Map<string, string>();
+const spriteCanvasCache = new Map<string, HTMLCanvasElement>();
 
 /**
- * Renders each tiny 128x128 3D double-rim outline sprite ONCE per (theme, kind, primary).
- * Total decoded RAM for ALL shapes across both light & dark themes: < 1.8 MB (vs 330+ MB giant layers).
+ * Pre-renders each tiny 128x128 crisp 3D double-rim outline shape ONCE onto a small
+ * offscreen canvas (~64 KB each). Drawn via GPU-accelerated 2D drawImage onto ONE single
+ * canvas per visible BgField -> ZERO DOM mutations, ZERO UpdateLayoutTree, ZERO Layerize,
+ * ZERO RasterTask on scroll, and ~5 MB VRAM (vs 330 MB tiled layers)!
  */
-function getShapeSpriteUrl(theme: Theme, kind: ShapeKind, primary: boolean): string {
+function getShapeSprite(theme: Theme, kind: ShapeKind, primary: boolean): HTMLCanvasElement {
   const key = `${theme}:${kind}:${primary ? 1 : 0}`;
-  const cached = spriteUrlCache.get(key);
+  const cached = spriteCanvasCache.get(key);
   if (cached) return cached;
 
   const isDark = theme === "dark";
@@ -206,11 +206,8 @@ function getShapeSpriteUrl(theme: Theme, kind: ShapeKind, primary: boolean): str
     }
   }
 
-  const url = c.toDataURL("image/png");
-  c.width = 0;
-  c.height = 0;
-  spriteUrlCache.set(key, url);
-  return url;
+  spriteCanvasCache.set(key, c);
+  return c;
 }
 
 function buildSpriteSlots(theme: Theme): SpriteSlot[] {
@@ -218,7 +215,6 @@ function buildSpriteSlots(theme: Theme): SpriteSlot[] {
   const rand = mulberry32(isDark ? 20261208 : 20261129);
   const kinds: readonly ShapeKind[] = ["ring", "pill", "triangle", "square", "cross", "rect", "line", "dot"];
 
-  // 13 evenly scattered shapes across 3 parallax speed tiers (far 0.22x, mid 0.48x, near 0.84x)
   const specs: { tier: DepthTier; count: number; speed: number; minSz: number; maxSz: number; aMin: number; aMax: number }[] = [
     { tier: "far", count: 5, speed: 0.22, minSz: 44, maxSz: 64, aMin: isDark ? 0.36 : 0.24, aMax: isDark ? 0.5 : 0.36 },
     { tier: "mid", count: 5, speed: 0.48, minSz: 68, maxSz: 94, aMin: isDark ? 0.54 : 0.42, aMax: isDark ? 0.72 : 0.58 },
@@ -230,18 +226,13 @@ function buildSpriteSlots(theme: Theme): SpriteSlot[] {
 
   for (const s of specs) {
     for (let i = 0; i < s.count; i++) {
-      const xPct = ((i + 0.16 + rand() * 0.68) / s.count) * 100;
-      const yBasePct = ((i * 0.618 + rand() * 0.32) % 1) * 100;
-      const sz = Math.round(s.minSz + rand() * (s.maxSz - s.minSz));
       slots.push({
-        id: `${s.tier}-${i}`,
         kind: kinds[(seq * 3 + (isDark ? 2 : 0)) % kinds.length],
         tier: s.tier,
-        xPct,
-        yBasePct,
-        width: sz,
-        height: sz,
-        deg: Math.round((rand() - 0.5) * 56),
+        xNorm: (i + 0.16 + rand() * 0.68) / s.count,
+        yBaseNorm: (i * 0.618 + rand() * 0.32) % 1,
+        size: Math.round(s.minSz + rand() * (s.maxSz - s.minSz)),
+        rad: (((rand() - 0.5) * 56) * Math.PI) / 180,
         speed: s.speed,
         alpha: Number((s.aMin + rand() * (s.aMax - s.aMin)).toFixed(2)),
         primary: s.tier === "near" ? true : rand() > 0.38,
@@ -252,60 +243,91 @@ function buildSpriteSlots(theme: Theme): SpriteSlot[] {
   return slots;
 }
 
-// ---------------------------------------------------------------------------
-// Single shared ultra-lightweight rAF scroll coordinator across the whole app.
-// Moves ONLY the 13 tiny 64-122px sprites of currently visible BgFields.
-// Zero full-viewport GPU textures, zero idle wakeups, zero layout reads on scroll!
-// ---------------------------------------------------------------------------
 interface BgInstance {
+  theme: Theme;
   visible: boolean;
+  canvas: HTMLCanvasElement;
+  ctx: CanvasRenderingContext2D | null;
   slots: SpriteSlot[];
-  els: (HTMLImageElement | null)[];
-  waveEl: SVGSVGElement | null;
+  sprites: HTMLCanvasElement[];
+  w: number;
+  h: number;
+  dpr: number;
 }
 
 const activeInstances = new Set<BgInstance>();
 let rafId = 0;
 let listenersBound = false;
 let reducedMotion = false;
-let cachedVh = typeof window !== "undefined" ? window.innerHeight || 900 : 900;
 let lastY = Number.NaN;
 
 function wrapRange(val: number, min: number, span: number) {
   return ((((val - min) % span) + span) % span) + min;
 }
 
-function paintInstance(inst: BgInstance, scrollY: number) {
-  if (!inst.visible) return;
-  const pad = 140;
-  const span = cachedVh + pad * 2;
-
-  for (let i = 0; i < inst.slots.length; i++) {
-    const el = inst.els[i];
-    if (!el) continue;
-    const s = inst.slots[i];
-    const baseY = (s.yBasePct / 100) * cachedVh;
-    // Snap to half-CSS-px (exact physical Retina pixel) to prevent subpixel smearing/ghosting
-    const y = Math.round(wrapRange(baseY - scrollY * s.speed, -pad, span) * 2) / 2;
-    el.style.transform = `translate3d(-50%, ${y}px, 0) rotate(${s.deg}deg)`;
+function sizeCanvas(inst: BgInstance) {
+  if (!inst.visible) {
+    // Release GPU backing texture completely while offscreen -> 0 MB VRAM!
+    if (inst.canvas.width !== 0 || inst.canvas.height !== 0) {
+      inst.canvas.width = 0;
+      inst.canvas.height = 0;
+      inst.w = 0;
+      inst.h = 0;
+    }
+    return;
   }
 
-  if (inst.waveEl) {
-    const wy = Math.round(wrapRange(-scrollY * 0.14, -220, 440) * 2) / 2;
-    inst.waveEl.style.transform = `translate3d(0, ${wy}px, 0)`;
+  const cw = window.innerWidth || 1440;
+  const ch = window.innerHeight || 900;
+  // Cap DPR at 1.25 for background graphics: indistinguishable sharpness, 2.5x lower GPU fill-rate & VRAM!
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+  const pw = Math.round(cw * dpr);
+  const ph = Math.round(ch * dpr);
+  if (inst.canvas.width !== pw || inst.canvas.height !== ph) {
+    inst.canvas.width = pw;
+    inst.canvas.height = ph;
+    inst.w = cw;
+    inst.h = ch;
+    inst.dpr = dpr;
+  }
+}
+
+function drawInstance(inst: BgInstance, scrollY: number) {
+  if (!inst.visible || !inst.ctx || inst.w === 0 || inst.h === 0) return;
+  const ctx = inst.ctx;
+  const { w, h, dpr, slots, sprites } = inst;
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const pad = 130;
+  const span = h + pad * 2;
+
+  for (let i = 0; i < slots.length; i++) {
+    const s = slots[i];
+    const x = s.xNorm * w;
+    const y = wrapRange(s.yBaseNorm * h - scrollY * s.speed, -pad, span);
+    const half = s.size * 0.5;
+
+    ctx.save();
+    ctx.globalAlpha = s.alpha;
+    ctx.translate(x, y);
+    ctx.rotate(s.rad);
+    ctx.drawImage(sprites[i], -half, -half, s.size, s.size);
+    ctx.restore();
   }
 }
 
 /**
- * Called synchronously inside Lenis's scroll tick so background parallax layers
- * stay 100% phase-locked to the exact same 120Hz frame as page scroll (zero 1-frame ghosting!).
+ * Called synchronously inside Lenis's frame so all visible BgField canvases stay
+ * 100% phase-locked with page scroll — ZERO DOM mutations, ZERO Layerize, ZERO RasterTasks!
  */
 export function paintBgFieldsSync(scrollY: number) {
   if (reducedMotion || document.hidden || activeInstances.size === 0) return;
   if (scrollY === lastY) return;
   lastY = scrollY;
   for (const inst of activeInstances) {
-    paintInstance(inst, scrollY);
+    drawInstance(inst, scrollY);
   }
 }
 
@@ -319,22 +341,22 @@ function flushFrame() {
 }
 
 function onWindowScroll() {
-  // When Lenis smooth scroll is active, it already calls paintBgFieldsSync()
-  // synchronously on the exact same frame — never schedule a delayed fallback frame!
   if (reducedMotion || rafId || hasActiveSmoothScroll()) return;
   rafId = requestAnimationFrame(flushFrame);
 }
 
 function onWindowResize() {
-  cachedVh = window.innerHeight || 900;
   lastY = Number.NaN;
-  if (!rafId) rafId = requestAnimationFrame(flushFrame);
+  const y = window.scrollY || 0;
+  for (const inst of activeInstances) {
+    sizeCanvas(inst);
+    drawInstance(inst, reducedMotion ? 0 : y);
+  }
 }
 
 function bindListeners() {
   if (listenersBound) return;
   listenersBound = true;
-  cachedVh = window.innerHeight || 900;
   reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   window.addEventListener("scroll", onWindowScroll, { passive: true });
   window.addEventListener("resize", onWindowResize, { passive: true });
@@ -352,12 +374,6 @@ function unbindListenersIfIdle() {
   window.removeEventListener("resize", onWindowResize);
 }
 
-export function wakeBgFields() {
-  if (!reducedMotion && !rafId) {
-    rafId = requestAnimationFrame(flushFrame);
-  }
-}
-
 export function BgField({
   theme = "light",
   local = false,
@@ -370,40 +386,31 @@ export function BgField({
   className?: string;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
-  const stageRef = useRef<HTMLDivElement>(null);
-  const waveRef = useRef<SVGSVGElement>(null);
-  const imgRefs = useRef<(HTMLImageElement | null)[]>([]);
-
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const slots = useMemo(() => buildSpriteSlots(theme), [theme]);
 
   useEffect(() => {
-    // Hydrate tiny cached 128x128 sprite URLs on client mount
-    for (let i = 0; i < slots.length; i++) {
-      const img = imgRefs.current[i];
-      if (!img) continue;
-      const s = slots[i];
-      img.src = getShapeSpriteUrl(theme, s.kind, s.primary);
-    }
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const sprites = slots.map((s) => getShapeSprite(theme, s.kind, s.primary));
 
     const inst: BgInstance = {
+      theme,
       visible: !local,
+      canvas,
+      ctx: canvas.getContext("2d", { alpha: true, desynchronized: true }),
       slots,
-      els: imgRefs.current,
-      waveEl: waveRef.current,
-    };
-
-    const setVisibility = (vis: boolean) => {
-      if (stageRef.current) {
-        // Use visibility (never display:none) so entering dark chapters causes 0 layout recalcs!
-        stageRef.current.style.visibility = vis ? "visible" : "hidden";
-      }
+      sprites,
+      w: 0,
+      h: 0,
+      dpr: 1,
     };
 
     activeInstances.add(inst);
     bindListeners();
-    setVisibility(inst.visible);
+    sizeCanvas(inst);
     if (inst.visible) {
-      paintInstance(inst, reducedMotion ? 0 : window.scrollY || 0);
+      drawInstance(inst, reducedMotion ? 0 : window.scrollY || 0);
     }
 
     let obs: IntersectionObserver | null = null;
@@ -413,19 +420,21 @@ export function BgField({
           const nextVis = entries[0]?.isIntersecting ?? false;
           if (nextVis !== inst.visible) {
             inst.visible = nextVis;
-            setVisibility(nextVis);
+            sizeCanvas(inst);
             if (nextVis) {
-              paintInstance(inst, reducedMotion ? 0 : window.scrollY || 0);
+              drawInstance(inst, reducedMotion ? 0 : window.scrollY || 0);
             }
           }
         },
-        { rootMargin: "160px 0px" },
+        { rootMargin: "120px 0px" },
       );
       obs.observe(hostRef.current);
     }
 
     return () => {
       obs?.disconnect();
+      inst.visible = false;
+      sizeCanvas(inst);
       activeInstances.delete(inst);
       unbindListenersIfIdle();
     };
@@ -435,48 +444,25 @@ export function BgField({
   const waveStroke2 = theme === "dark" ? "rgba(239,236,228,0.13)" : "rgba(68,67,64,0.09)";
 
   const stage = (
-    <div ref={stageRef} className="relative size-full overflow-clip" style={{ contain: "strict" }}>
-      {/* Crisp vector wave ribbons (zero giant raster VRAM texture) */}
+    <div className="relative size-full overflow-clip" style={{ contain: "strict" }}>
       <svg
-        ref={waveRef}
         aria-hidden="true"
-        viewBox="0 0 1440 1320"
+        viewBox="0 0 1440 900"
         preserveAspectRatio="none"
-        className="pointer-events-none absolute -top-[220px] left-0 w-full h-[calc(100%+440px)]"
+        className="pointer-events-none absolute inset-0 size-full"
       >
         <g fill="none" strokeLinecap="round">
-          <path d="M0,120 Q360,60 720,120 T1440,120" stroke={waveStroke1} strokeWidth="1.25" vectorEffect="non-scaling-stroke" />
-          <path d="M0,340 Q360,400 720,340 T1440,340" stroke={waveStroke2} strokeWidth="1.1" vectorEffect="non-scaling-stroke" />
-          <path d="M0,560 Q360,500 720,560 T1440,560" stroke={waveStroke1} strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
-          <path d="M0,780 Q360,840 720,780 T1440,780" stroke={waveStroke2} strokeWidth="1.1" vectorEffect="non-scaling-stroke" />
-          <path d="M0,1000 Q360,940 720,1000 T1440,1000" stroke={waveStroke1} strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
-          <path d="M0,1220 Q360,1280 720,1220 T1440,1220" stroke={waveStroke2} strokeWidth="1.05" vectorEffect="non-scaling-stroke" />
+          <path d="M0,140 Q360,84 720,140 T1440,140" stroke={waveStroke1} strokeWidth="1.25" />
+          <path d="M0,370 Q360,426 720,370 T1440,370" stroke={waveStroke2} strokeWidth="1.1" />
+          <path d="M0,600 Q360,544 720,600 T1440,600" stroke={waveStroke1} strokeWidth="1.2" />
+          <path d="M0,820 Q360,876 720,820 T1440,820" stroke={waveStroke2} strokeWidth="1.1" />
         </g>
       </svg>
-
-      {/* 13 tiny 128px 3D outline sprites across 3 depth parallax speeds (< 2.2 MB total Retina VRAM!) */}
-      {slots.map((s, idx) => (
-        <img
-          key={s.id}
-          ref={(el) => {
-            imgRefs.current[idx] = el;
-          }}
-          alt=""
-          aria-hidden="true"
-          width={s.width}
-          height={s.height}
-          decoding="async"
-          style={{
-            left: `${s.xPct.toFixed(1)}%`,
-            top: 0,
-            width: s.width,
-            height: s.height,
-            opacity: s.alpha,
-            transform: `translate3d(-50%, ${Math.round((s.yBasePct / 100) * 900)}px, 0) rotate(${s.deg}deg)`,
-          }}
-          className="bg-field-sprite pointer-events-none absolute select-none"
-        />
-      ))}
+      <canvas
+        ref={canvasRef}
+        aria-hidden="true"
+        className="bg-field-canvas pointer-events-none absolute inset-0 size-full block"
+      />
     </div>
   );
 

@@ -246,18 +246,16 @@ export function LeadershipSection() {
                 </div>
               </div>
 
-              {/* Tier-1 Live Glisse Liquid Glass lens bending the static high-contrast purple grid */}
+              {/* Glisse Liquid Glass lens over the purple grid (refraction off avoids 1440x300 Metal SVG scroll stall) */}
               <Glass
                 variant="clear"
-                data-glisse-refraction="on"
+                data-glisse-refraction="off"
                 style={
                   {
                     borderRadius: 20,
                     padding: "clamp(1.3rem, 2.4vw, 2rem)",
-                    "--lg-glass-clear": "rgb(255 255 255 / 0.10)",
-                    "--lg-blur": "0.5px",
-                    "--lg-glass-bend": 2.6,
-                    "--lg-glass-dispersion": 0.78,
+                    "--lg-glass-clear": "rgb(255 255 255 / 0.12)",
+                    "--lg-blur": "1.2px",
                     "--lg-saturate": 1.9,
                     "--lg-rim-shine": 1,
                   } as React.CSSProperties

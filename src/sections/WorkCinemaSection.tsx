@@ -19,7 +19,6 @@ export function WorkCinemaSection() {
   const activeIndexRef = useRef(0);
   const inViewRef = useRef(false);
   const scrollingRef = useRef(false);
-  const scrollSettleTimer = useRef(0);
   const segBtnsRef = useRef<(HTMLButtonElement | null)[]>([]);
 
   const syncSegHighlight = useCallback((idx: number) => {
@@ -88,6 +87,12 @@ export function WorkCinemaSection() {
     const io = new IntersectionObserver(
       (entries) => {
         inViewRef.current = entries[0]?.isIntersecting ?? false;
+        // Promote cards & track onto GPU layers ONLY while #work is in view (0 MB VRAM offscreen, 0 RasterTasks on scrub!)
+        const wc = inViewRef.current ? "transform" : "auto";
+        if (trackRef.current) trackRef.current.style.willChange = wc;
+        cardRefs.current.forEach((c) => {
+          if (c) c.style.willChange = wc;
+        });
         syncVideos();
       },
       { rootMargin: "120px 0px" },
@@ -208,11 +213,6 @@ export function WorkCinemaSection() {
                 scrollingRef.current = true;
                 syncVideos();
               }
-              window.clearTimeout(scrollSettleTimer.current);
-              scrollSettleTimer.current = window.setTimeout(() => {
-                scrollingRef.current = false;
-                syncVideos();
-              }, 240);
 
               apply3DArc(self.progress);
 
@@ -228,7 +228,6 @@ export function WorkCinemaSection() {
                 lastIdx = idx;
                 activeIndexRef.current = idx;
                 syncSegHighlight(idx);
-                syncVideos();
                 if (activeNameRef.current) {
                   activeNameRef.current.textContent = WORK_ITEMS[idx]?.name ?? "";
                 }
@@ -236,6 +235,10 @@ export function WorkCinemaSection() {
                   activeIdxRef.current.textContent = String(idx + 1);
                 }
               }
+            },
+            onScrubComplete: () => {
+              scrollingRef.current = false;
+              syncVideos();
             },
           },
         });
