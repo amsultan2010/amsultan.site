@@ -4,7 +4,7 @@ import { Button, Glass, Toolbar, ToolbarTitle } from "glisse";
 import { ArrowLeftIcon, LinkChainIcon, ResumeDocIcon } from "@/components/Icons";
 import { LiquidCursor } from "@/components/LiquidCursor";
 import { RiyadhClock } from "@/components/RiyadhClock";
-import { SpaceTunnel3D } from "@/components/SpaceTunnel3D";
+import { BgField } from "@/components/BgField";
 
 export function NotFoundApp() {
   useEffect(() => {
@@ -16,7 +16,7 @@ export function NotFoundApp() {
       <a className="skip-link" href="#content">
         skip to content
       </a>
-      <SpaceTunnel3D initialTheme="light" />
+      <BgField theme="light" />
       <LiquidCursor />
 
       <main

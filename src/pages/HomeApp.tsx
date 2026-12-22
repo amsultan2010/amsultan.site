@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { inject } from "@vercel/analytics";
+import { BgField, wakeBgFields } from "@/components/BgField";
 import { CalBookingModal } from "@/components/CalBookingModal";
 import { FloatingGlassDock, type ChapterId } from "@/components/FloatingGlassDock";
 import { LiquidCursor } from "@/components/LiquidCursor";
-import { setScene3DTheme, SpaceTunnel3D, wakeScene3D, type SceneTheme } from "@/components/SpaceTunnel3D";
 import { gsap, scrollState, ScrollTrigger } from "@/lib/motion";
 import { startMediaPrewarm } from "@/lib/prewarm";
 import { HeroSection } from "@/sections/HeroSection";
@@ -13,12 +13,6 @@ import { LeadershipSection } from "@/sections/LeadershipSection";
 import { RecordSection } from "@/sections/RecordSection";
 import { LifeSection } from "@/sections/LifeSection";
 import { FinaleSection } from "@/sections/FinaleSection";
-
-function chapterToSceneTheme(id: ChapterId): SceneTheme {
-  if (id === "work" || id === "record" || id === "contact") return "dark";
-  if (id === "leadership") return "violet";
-  return "light";
-}
 
 export function HomeApp() {
   const mainRef = useRef<HTMLElement>(null);
@@ -54,7 +48,7 @@ export function HomeApp() {
       scrollState.velocity = y - lastY;
       scrollState.y = y;
       lastY = y;
-      wakeScene3D();
+      wakeBgFields();
       window.clearTimeout(velocityResetTimer);
       velocityResetTimer = window.setTimeout(() => {
         scrollState.velocity = 0;
@@ -63,7 +57,6 @@ export function HomeApp() {
 
     window.addEventListener("scroll", onNativeScroll, { passive: true });
 
-    // Track active chapter for bottom dock + 3D WebGL space tunnel lighting morph
     const chapterIds: ChapterId[] = ["top", "about", "work", "leadership", "record", "life", "contact"];
     const triggers = chapterIds
       .map((id) => {
@@ -71,23 +64,16 @@ export function HomeApp() {
         if (!el) return null;
         return ScrollTrigger.create({
           trigger: el,
-          start: id === "contact" ? "top 68%" : "top 52%",
+          start: "top 48%",
           end: "bottom 48%",
-          onEnter: () => {
-            dockSetterRef.current?.(id);
-            setScene3DTheme(chapterToSceneTheme(id));
-          },
-          onEnterBack: () => {
-            dockSetterRef.current?.(id);
-            setScene3DTheme(chapterToSceneTheme(id));
-          },
+          onEnter: () => dockSetterRef.current?.(id),
+          onEnterBack: () => dockSetterRef.current?.(id),
         });
       })
       .filter((t): t is ScrollTrigger => t !== null);
 
     // Track dark/saturated surfaces beneath the bottom floating dock (~94% viewport)
-    // including Work, Record, Contact, AND the electric violet Z Combinator takeover band
-    const darkSelectors = ["#work", "#z-combinator", "#record", "#contact"];
+    const darkSelectors = ["#work", "#record", "#contact"];
     const activeDark = new Set<string>();
     const syncDockTheme = () => dockThemeSetterRef.current?.(activeDark.size > 0);
     const themeTriggers = darkSelectors
@@ -168,7 +154,6 @@ export function HomeApp() {
     const el = document.getElementById(id);
     if (!el) return;
     dockSetterRef.current?.(id);
-    setScene3DTheme(chapterToSceneTheme(id));
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) {
       if (id === "top") window.scrollTo(0, 0);
@@ -190,11 +175,11 @@ export function HomeApp() {
         skip to content
       </a>
 
-      {/* Persistent Three.js 3D architectural tunnel at z-5 (between section backgrounds and z-10 content) */}
-      <SpaceTunnel3D initialTheme="light" />
+      {/* Global multi-speed 3-layer GPU parallax floating shapes strictly behind all content at z-0 */}
+      <BgField theme="light" />
       <LiquidCursor />
 
-      <main ref={mainRef} id="content" className="relative">
+      <main ref={mainRef} id="content" className="relative z-10">
         <HeroSection onScrollToStory={() => scrollToChapter("about")} />
         <StorySection />
         <WorkCinemaSection />

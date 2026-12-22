@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef } from "react";
+import { BgField } from "@/components/BgField";
 import { ArrowUpRightIcon } from "@/components/Icons";
 import { KineticCopy } from "@/components/KineticNumber";
 import { WORK_ITEMS } from "@/data/portfolio";
@@ -16,6 +17,8 @@ export function WorkCinemaSection() {
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
   const activeIndexRef = useRef(0);
   const inViewRef = useRef(false);
+  const scrollingRef = useRef(false);
+  const scrollSettleTimer = useRef(0);
   const segBtnsRef = useRef<(HTMLButtonElement | null)[]>([]);
 
   const syncSegHighlight = useCallback((idx: number) => {
@@ -34,7 +37,12 @@ export function WorkCinemaSection() {
     const isDesktop = window.matchMedia("(min-width: 961px)").matches;
     videoRefs.current.forEach((vid, idx) => {
       if (!vid) return;
-      const shouldPlay = !reduced && inViewRef.current && (!isDesktop || idx === activeIndexRef.current);
+      // Pause video decoding during active horizontal scrub for 120fps butter; resume 240ms after settle
+      const shouldPlay =
+        !reduced &&
+        !scrollingRef.current &&
+        inViewRef.current &&
+        (!isDesktop || idx === activeIndexRef.current);
       if (shouldPlay) {
         if (vid.paused) {
           vid.play().catch(() => {});
@@ -170,6 +178,16 @@ export function WorkCinemaSection() {
             invalidateOnRefresh: true,
             onRefreshInit: measure,
             onUpdate: (self) => {
+              if (!scrollingRef.current) {
+                scrollingRef.current = true;
+                syncVideos();
+              }
+              window.clearTimeout(scrollSettleTimer.current);
+              scrollSettleTimer.current = window.setTimeout(() => {
+                scrollingRef.current = false;
+                syncVideos();
+              }, 240);
+
               apply3DArc(self.progress);
 
               if (fillRef.current) {
@@ -220,6 +238,8 @@ export function WorkCinemaSection() {
     >
       <div ref={stageWrapRef} className="relative z-10">
         <div className="relative lg:sticky lg:top-0 lg:h-[100dvh] rounded-t-[26px] overflow-clip flex flex-col justify-start pt-8 pb-10 sm:pt-10 lg:pt-8 lg:pb-6 gap-4 sm:gap-5 lg:gap-6">
+          <BgField theme="dark" local pinned />
+
           {/* Kinetic oversized background watermark gliding in parallax */}
           <div
             ref={watermarkRef}

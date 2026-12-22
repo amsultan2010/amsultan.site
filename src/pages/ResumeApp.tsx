@@ -4,7 +4,7 @@ import { Glass } from "glisse";
 import { ArrowLeftIcon, DownloadIcon, LinkChainIcon } from "@/components/Icons";
 import { LiquidCursor } from "@/components/LiquidCursor";
 import { RiyadhClock } from "@/components/RiyadhClock";
-import { SpaceTunnel3D } from "@/components/SpaceTunnel3D";
+import { BgField } from "@/components/BgField";
 import { SOCIAL_LINKS } from "@/data/portfolio";
 
 const RESUME_PDF_URL =
@@ -34,7 +34,7 @@ export function ResumeApp() {
       <a className="skip-link" href="#content">
         skip to content
       </a>
-      <SpaceTunnel3D initialTheme="light" />
+      <BgField theme="light" />
       <LiquidCursor />
 
       <main id="content" data-theme="light" className="relative starlight-chapter min-h-[100dvh] py-8 sm:py-12">

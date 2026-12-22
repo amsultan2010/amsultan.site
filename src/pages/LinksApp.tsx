@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { inject } from "@vercel/analytics";
 import { ArrowUpRightIcon, CalendarIcon } from "@/components/Icons";
 import { LiquidCursor } from "@/components/LiquidCursor";
-import { SpaceTunnel3D } from "@/components/SpaceTunnel3D";
+import { BgField } from "@/components/BgField";
 import { Tilt3DCard } from "@/components/Tilt3DCard";
 import { HERO_DATA, PUBLIC_LINKS } from "@/data/portfolio";
 import { gsap, useGSAP } from "@/lib/motion";
@@ -54,7 +54,7 @@ export function LinksApp() {
       <a className="skip-link" href="#content">
         skip to content
       </a>
-      <SpaceTunnel3D initialTheme="light" />
+      <BgField theme="light" />
       <LiquidCursor />
 
       <main
