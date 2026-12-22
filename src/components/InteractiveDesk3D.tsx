@@ -347,7 +347,7 @@ export function InteractiveDesk3D() {
         ref={stageRef}
         onPointerMove={onStageMove}
         onPointerLeave={onStageLeave}
-        className="desk-stage relative w-full h-[27rem] sm:h-[32rem] lg:h-[35rem] overflow-hidden"
+        className="desk-stage relative w-full h-[23rem] sm:h-[27rem] lg:h-[29rem] overflow-hidden"
       >
         <div className="plane-3d relative size-full">
           {DESK_OBJECTS.map((obj, idx) => {
@@ -379,21 +379,19 @@ export function InteractiveDesk3D() {
                 style={{
                   left: `${obj.xPct}%`,
                   top: `${obj.yPct}%`,
-                  marginLeft: "-3.6rem",
-                  marginTop: "-3.6rem",
                   zIndex: isHovered ? 30 : 10,
                 }}
-                className="desk-object-btn group absolute size-[7.2rem] sm:size-[8.4rem] lg:size-[9.2rem] flex flex-col items-center justify-center rounded-2xl bg-transparent border-0 p-1.5 outline-none focus-visible:ring-2 focus-visible:ring-[#0f0f0e]"
+                className="desk-object-btn group absolute size-[4.9rem] -ml-[2.45rem] -mt-[2.45rem] sm:size-[7.4rem] sm:-ml-[3.7rem] sm:-mt-[3.7rem] lg:size-[7.8rem] lg:-ml-[3.9rem] lg:-mt-[3.9rem] flex flex-col items-center justify-center rounded-2xl bg-transparent border-0 p-1.5 outline-none focus-visible:ring-2 focus-visible:ring-[#0f0f0e]"
               >
                 <img
                   src={obj.image}
                   alt={obj.label}
-                  width={160}
-                  height={160}
+                  width={140}
+                  height={140}
                   draggable={false}
                   loading="lazy"
                   decoding="async"
-                  className="pointer-events-none max-w-full max-h-[82%] object-contain drop-shadow-[0_18px_22px_rgba(15,15,14,0.26)]"
+                  className="pointer-events-none w-[78%] h-[78%] object-contain drop-shadow-[0_14px_18px_rgba(15,15,14,0.24)]"
                 />
                 <span
                   aria-hidden="true"

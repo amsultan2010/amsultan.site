@@ -269,18 +269,18 @@ export const HONOURS = [
 ];
 
 export const DESK_OBJECTS: DeskObject[] = [
-  { id: "macbook", label: "macbook", image: "/images/objects/macbook.png", xPct: 14, yPct: 21, zDepth: 48, rotate: -7, scale: 1.06 },
-  { id: "gemini", label: "gemini", image: "/images/objects/gemini.png", xPct: 39, yPct: 21, zDepth: 72, rotate: -3, scale: 1.18 },
-  { id: "antigravity", label: "antigravity", image: "/images/objects/antigravity.png", xPct: 64, yPct: 21, zDepth: 84, rotate: 6, scale: 0.9 },
-  { id: "mausbot", label: "mausbot", image: "/images/objects/mausbot.png", xPct: 86, yPct: 22, zDepth: 76, rotate: -5, scale: 0.96 },
-  { id: "astonmartin", label: "aston martin f1", image: "/images/objects/astonmartin.png", xPct: 16, yPct: 50, zDepth: 66, rotate: 4, scale: 1.14 },
-  { id: "steamdeck", label: "steam deck", image: "/images/objects/steamdeck.png", xPct: 40, yPct: 50, zDepth: 58, rotate: -6, scale: 1.06 },
-  { id: "ipad", label: "ipad", image: "/images/objects/ipad.png", xPct: 64, yPct: 50, zDepth: 62, rotate: 7, scale: 1.0 },
-  { id: "saudi", label: "saudi arabia", image: "/images/objects/saudi.png", xPct: 86, yPct: 50, zDepth: 54, rotate: -8, scale: 0.92 },
-  { id: "garchomp", label: "garchomp", image: "/images/objects/garchomp.png", xPct: 15, yPct: 78, zDepth: 64, rotate: -6, scale: 1.02 },
-  { id: "incineroar", label: "incineroar", image: "/images/objects/incineroar.png", xPct: 39, yPct: 78, zDepth: 56, rotate: 6, scale: 1.0 },
-  { id: "tennis", label: "tennis", image: "/images/objects/tennis.webp", xPct: 63, yPct: 78, zDepth: 70, rotate: -12, scale: 0.88 },
-  { id: "shoes", label: "sneakers", image: "/images/objects/shoes.png", xPct: 86, yPct: 78, zDepth: 62, rotate: 8, scale: 1.04 },
+  { id: "macbook", label: "macbook", image: "/images/objects/macbook.png", xPct: 11, yPct: 24, zDepth: 48, rotate: -10, scale: 1.08 },
+  { id: "gemini", label: "gemini", image: "/images/objects/gemini.png", xPct: 33, yPct: 16, zDepth: 72, rotate: -4, scale: 1.12 },
+  { id: "ipad", label: "ipad", image: "/images/objects/ipad.png", xPct: 54, yPct: 28, zDepth: 62, rotate: 9, scale: 0.96 },
+  { id: "antigravity", label: "antigravity", image: "/images/objects/antigravity.png", xPct: 70, yPct: 17, zDepth: 84, rotate: 7, scale: 0.88 },
+  { id: "mausbot", label: "mausbot", image: "/images/objects/mausbot.png", xPct: 88, yPct: 33, zDepth: 76, rotate: -8, scale: 0.92 },
+  { id: "astonmartin", label: "aston martin f1", image: "/images/objects/astonmartin.png", xPct: 21, yPct: 52, zDepth: 66, rotate: 5, scale: 1.08 },
+  { id: "steamdeck", label: "steam deck", image: "/images/objects/steamdeck.png", xPct: 43, yPct: 56, zDepth: 58, rotate: -7, scale: 1.06 },
+  { id: "saudi", label: "saudi arabia", image: "/images/objects/saudi.png", xPct: 68, yPct: 50, zDepth: 54, rotate: -6, scale: 0.92 },
+  { id: "garchomp", label: "garchomp", image: "/images/objects/garchomp.png", xPct: 12, yPct: 80, zDepth: 64, rotate: -6, scale: 0.96 },
+  { id: "incineroar", label: "incineroar", image: "/images/objects/incineroar.png", xPct: 33, yPct: 83, zDepth: 56, rotate: 7, scale: 0.94 },
+  { id: "tennis", label: "tennis", image: "/images/objects/tennis.webp", xPct: 57, yPct: 80, zDepth: 70, rotate: -14, scale: 0.84 },
+  { id: "shoes", label: "sneakers", image: "/images/objects/shoes.png", xPct: 82, yPct: 76, zDepth: 62, rotate: 10, scale: 1.04 },
 ];
 
 export const PLACES: PlaceItem[] = [

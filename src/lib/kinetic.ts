@@ -40,8 +40,9 @@ export function animateKineticNumbers(
   nodes.forEach((el, idx) => {
     const to = Number(el.dataset.kto);
     if (!Number.isFinite(to)) return;
-    const from = Number(el.dataset.kfrom ?? "0");
     const decimals = Number(el.dataset.kdec ?? "0");
+    const rawFrom = Number(el.dataset.kfrom ?? "0");
+    const from = rawFrom === 0 && to >= 10 && decimals === 0 ? Math.max(1, Math.round(to * 0.25)) : rawFrom;
     const comma = el.dataset.kcomma === "1";
     const prefix = el.dataset.kprefix ?? "";
     const suffix = el.dataset.ksuffix ?? "";
@@ -49,7 +50,7 @@ export function animateKineticNumbers(
 
     const st: ScrollTrigger.Vars = {
       trigger: opts?.trigger ?? el,
-      start: opts?.start ?? "top 88%",
+      start: opts?.start ?? "top 95%",
       once: true,
       ...(opts?.containerAnimation ? { containerAnimation: opts.containerAnimation } : {}),
     };
@@ -65,8 +66,8 @@ export function animateKineticNumbers(
 
     gsap.to(proxy, {
       val: to,
-      duration: opts?.duration ?? 1.05,
-      delay: (opts?.stagger ?? 0.06) * idx,
+      duration: opts?.duration ?? 0.72,
+      delay: (opts?.stagger ?? 0.04) * idx,
       ease: "power3.out",
       scrollTrigger: st,
       onStart: () => write(from),
