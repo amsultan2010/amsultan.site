@@ -22,45 +22,49 @@ export function wakeScene3D() {
 const THEME_PALETTES: Record<
   SceneTheme,
   {
-    solid: number;
+    face: number;
     edge: number;
-    ring: number;
+    shadow: number;
+    wave: number;
     key: number;
     rim: number;
+    waveOpacity: number;
     edgeOpacity: number;
-    ringOpacity: number;
-    solidOpacity: number;
+    faceOpacity: number;
   }
 > = {
   light: {
-    solid: 0xe2dcd0,
-    edge: 0x161614,
-    ring: 0x161614,
+    face: 0xf4f0e6,
+    edge: 0x0f0f0e,
+    shadow: 0x161614,
+    wave: 0x1a1a18,
     key: 0xffffff,
     rim: 0x5e0fea,
-    edgeOpacity: 0.42,
-    ringOpacity: 0.24,
-    solidOpacity: 0.92,
+    waveOpacity: 0.16,
+    edgeOpacity: 0.72,
+    faceOpacity: 0.96,
   },
   dark: {
-    solid: 0x17171d,
+    face: 0x16161c,
     edge: 0xefece4,
-    ring: 0xefece4,
-    key: 0xefece4,
+    shadow: 0xefece4,
+    wave: 0xefece4,
+    key: 0xffffff,
     rim: 0x7c3aed,
-    edgeOpacity: 0.36,
-    ringOpacity: 0.22,
-    solidOpacity: 0.92,
+    waveOpacity: 0.18,
+    edgeOpacity: 0.68,
+    faceOpacity: 0.94,
   },
   violet: {
-    solid: 0xded5f8,
+    face: 0xf0ebff,
     edge: 0x5e0fea,
-    ring: 0x5e0fea,
+    shadow: 0x3b079e,
+    wave: 0x5e0fea,
     key: 0xffffff,
     rim: 0x5e0fea,
-    edgeOpacity: 0.52,
-    ringOpacity: 0.3,
-    solidOpacity: 0.9,
+    waveOpacity: 0.24,
+    edgeOpacity: 0.78,
+    faceOpacity: 0.96,
   },
 };
 
@@ -76,11 +80,13 @@ function seededRandom(seed: number) {
 }
 
 /**
- * Persistent full-viewport Three.js 3D spatial tunnel & architectural sculpture field:
- * - Sculpted 3D tunnel rings & chamfered geometric monoliths fly past the camera on scroll
- * - Real pointer-driven 3D camera parallax & scroll-velocity FOV tunnel rush
- * - Smoothly morphs lighting & wireframe materials across Starlight, Obsidian, and Violet chapters
- * - Capped at DPR <= 1.5 and auto-sleeps 1.4s after scroll/pointer settle (0% idle GPU/CPU)
+ * True 3D sculpted evolution of the original floating shapes & sine waves:
+ * - Sculpted 3D extruded rings, pills, triangles, rounded squares, crosses, and spheres
+ *   with crisp graphic cel/studio shading and bold architectural edge outlines
+ * - Flowing 3D sinusoidal wave ribbons curving across depth planes
+ * - Multi-layer Z-depth scroll flythrough + 3D pointer magnetic repulsion
+ * - Smoothly morphs Starlight, Obsidian, and Z Combinator Violet themes
+ * - DPR capped at 1.5, async Three.js chunk, auto-sleeps when idle (0% idle GPU)
  */
 export function SpaceTunnel3D({ initialTheme = "light" }: { initialTheme?: SceneTheme }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -109,341 +115,491 @@ export function SpaceTunnel3D({ initialTheme = "light" }: { initialTheme?: Scene
         return;
       }
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    renderer.setPixelRatio(dpr);
-    renderer.setSize(window.innerWidth, window.innerHeight, false);
-    renderer.setClearColor(0x000000, 0);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      renderer.setPixelRatio(dpr);
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+      renderer.setClearColor(0x000000, 0);
 
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(
-      48,
-      window.innerWidth / Math.max(1, window.innerHeight),
-      0.1,
-      140,
-    );
-    camera.position.set(0, 0, 8);
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(
+        44,
+        window.innerWidth / Math.max(1, window.innerHeight),
+        0.1,
+        120,
+      );
+      camera.position.set(0, 0, 14);
 
-    // Sculptural three-point studio lighting
-    const ambient = new THREE.AmbientLight(0xffffff, 0.72);
-    scene.add(ambient);
+      const ambient = new THREE.AmbientLight(0xffffff, 0.85);
+      scene.add(ambient);
 
-    const keyLight = new THREE.DirectionalLight(THEME_PALETTES[initialTheme].key, 1.45);
-    keyLight.position.set(8, 12, 14);
-    scene.add(keyLight);
+      const pal = THEME_PALETTES[initialTheme];
+      const keyLight = new THREE.DirectionalLight(pal.key, 1.35);
+      keyLight.position.set(10, 14, 18);
+      scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(THEME_PALETTES[initialTheme].rim, 1.25);
-    rimLight.position.set(-10, -6, 6);
-    scene.add(rimLight);
+      const rimLight = new THREE.DirectionalLight(pal.rim, 1.1);
+      rimLight.position.set(-12, -8, 10);
+      scene.add(rimLight);
 
-    const pal = THEME_PALETTES[initialTheme];
-    const solidMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(pal.solid),
-      roughness: 0.42,
-      metalness: 0.24,
-      transparent: true,
-      opacity: pal.solidOpacity,
-      flatShading: true,
-    });
-
-    const edgeMat = new THREE.LineBasicMaterial({
-      color: new THREE.Color(pal.edge),
-      transparent: true,
-      opacity: pal.edgeOpacity,
-    });
-
-    const ringMat = new THREE.LineBasicMaterial({
-      color: new THREE.Color(pal.ring),
-      transparent: true,
-      opacity: pal.ringOpacity,
-    });
-
-    const rand = seededRandom(20261222);
-
-    // 1. Sculptural 3D Camera-Tunnel Frames along the Z axis (seamless infinite loop)
-    const TUNNEL_DEPTH = 96;
-    const RING_COUNT = 12;
-    const tunnelGroup = new THREE.Group();
-    scene.add(tunnelGroup);
-
-    interface TunnelRing {
-      mesh: ThreeTypes.LineLoop;
-      baseZ: number;
-      baseRot: number;
-      spin: number;
-    }
-    const rings: TunnelRing[] = [];
-
-    for (let i = 0; i < RING_COUNT; i++) {
-      const sides = i % 3 === 0 ? 4 : i % 3 === 1 ? 6 : 8;
-      const radius = sides === 4 ? 10.6 : 11.4;
-      const pts: ThreeTypes.Vector3[] = [];
-      for (let s = 0; s < sides; s++) {
-        const a = (s / sides) * Math.PI * 2 + Math.PI / sides;
-        pts.push(new THREE.Vector3(Math.cos(a) * radius * 1.25, Math.sin(a) * radius * 0.78, 0));
-      }
-      const geom = new THREE.BufferGeometry().setFromPoints(pts);
-      const loop = new THREE.LineLoop(geom, ringMat);
-      const baseZ = -i * (TUNNEL_DEPTH / RING_COUNT);
-      const baseRot = (i * 0.14) % (Math.PI * 2);
-      loop.position.z = baseZ;
-      loop.rotation.z = baseRot;
-      tunnelGroup.add(loop);
-      rings.push({
-        mesh: loop,
-        baseZ,
-        baseRot,
-        spin: (i % 2 === 0 ? 1 : -1) * (0.04 + rand() * 0.05),
+      const faceMat = new THREE.MeshStandardMaterial({
+        color: new THREE.Color(pal.face),
+        roughness: 0.34,
+        metalness: 0.12,
+        transparent: true,
+        opacity: pal.faceOpacity,
       });
-    }
 
-    // 2. Sculpted 3D Architectural Monoliths & Polyhedra floating in left/right spatial gutters
-    const geometries: ThreeTypes.BufferGeometry[] = [
-      new THREE.IcosahedronGeometry(1.15, 0),
-      new THREE.OctahedronGeometry(1.2, 0),
-      new THREE.TorusGeometry(1.05, 0.24, 10, 24),
-      new THREE.BoxGeometry(1.5, 1.5, 1.5),
-      new THREE.DodecahedronGeometry(1.1, 0),
-      new THREE.TorusKnotGeometry(0.82, 0.2, 48, 8, 2, 3),
-    ];
-
-    const solidsGroup = new THREE.Group();
-    scene.add(solidsGroup);
-
-    interface FloatingSolid {
-      group: ThreeTypes.Group;
-      baseX: number;
-      baseY: number;
-      baseZ: number;
-      rotSpeedX: number;
-      rotSpeedY: number;
-      phase: number;
-      bobAmp: number;
-    }
-    const solids: FloatingSolid[] = [];
-    const SOLID_COUNT = 18;
-
-    for (let i = 0; i < SOLID_COUNT; i++) {
-      const geo = geometries[i % geometries.length];
-      const holder = new THREE.Group();
-
-      const mesh = new THREE.Mesh(geo, solidMat);
-      holder.add(mesh);
-
-      const edges = new THREE.EdgesGeometry(geo, 18);
-      const wire = new THREE.LineSegments(edges, edgeMat);
-      wire.scale.setScalar(1.015);
-      holder.add(wire);
-
-      const side = i % 2 === 0 ? -1 : 1;
-      // Keep center lane clean so typography always reads effortlessly
-      const baseX = side * (6.2 + rand() * 6.8);
-      const baseY = (rand() - 0.5) * 10.5;
-      const baseZ = -4 - (i / SOLID_COUNT) * TUNNEL_DEPTH;
-      const scale = 0.65 + rand() * 0.95;
-
-      holder.position.set(baseX, baseY, baseZ);
-      holder.scale.setScalar(scale);
-      holder.rotation.set(rand() * Math.PI, rand() * Math.PI, rand() * Math.PI);
-      solidsGroup.add(holder);
-
-      solids.push({
-        group: holder,
-        baseX,
-        baseY,
-        baseZ,
-        rotSpeedX: (rand() - 0.5) * 0.7,
-        rotSpeedY: (rand() - 0.5) * 0.85,
-        phase: rand() * Math.PI * 2,
-        bobAmp: 0.25 + rand() * 0.45,
+      const shadowMat = new THREE.MeshBasicMaterial({
+        color: new THREE.Color(pal.shadow),
+        transparent: true,
+        opacity: 0.88,
       });
-    }
 
-    // Target theme state for smooth material interpolation
-    let targetTheme: SceneTheme = initialTheme;
-    const targetSolidColor = new THREE.Color(pal.solid);
-    const targetEdgeColor = new THREE.Color(pal.edge);
-    const targetRingColor = new THREE.Color(pal.ring);
-    const targetKeyColor = new THREE.Color(pal.key);
-    const targetRimColor = new THREE.Color(pal.rim);
+      const edgeMat = new THREE.LineBasicMaterial({
+        color: new THREE.Color(pal.edge),
+        transparent: true,
+        opacity: pal.edgeOpacity,
+      });
 
-    let pointerX = 0;
-    let pointerY = 0;
-    let smoothPx = 0;
-    let smoothPy = 0;
-    let smoothScroll = scrollState.y;
-    let smoothVel = 0;
-    let activeUntil = performance.now() + 1600;
-    let rafId = 0;
-    let lastTime = performance.now();
+      const waveMat = new THREE.LineBasicMaterial({
+        color: new THREE.Color(pal.wave),
+        transparent: true,
+        opacity: pal.waveOpacity,
+      });
 
-    const applyThemeTargets = (theme: SceneTheme) => {
-      targetTheme = theme;
-      const next = THEME_PALETTES[theme];
-      targetSolidColor.setHex(next.solid);
-      targetEdgeColor.setHex(next.edge);
-      targetRingColor.setHex(next.ring);
-      targetKeyColor.setHex(next.key);
-      targetRimColor.setHex(next.rim);
-      wake();
-    };
+      const disposeList: ThreeTypes.BufferGeometry[] = [];
+      const trackGeo = <T extends ThreeTypes.BufferGeometry>(g: T): T => {
+        disposeList.push(g);
+        return g;
+      };
 
-    const renderFrame = (now: number) => {
-      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
-      lastTime = now;
+      // Build authentic 3D beveled geometries matching the original graphic shapes:
+      // 1. Ring (thick beveled torus)
+      const ringGeo = trackGeo(new THREE.TorusGeometry(0.82, 0.24, 14, 32));
 
-      const lerpAlpha = Math.min(1, dt * 6.5);
-      const nextPal = THEME_PALETTES[targetTheme];
+      // 2. Pill / Capsule
+      const pillGeo = trackGeo(new THREE.CapsuleGeometry(0.32, 1.05, 8, 18));
+      pillGeo.rotateZ(Math.PI / 2);
 
-      // Smoothly lerp 3D materials and lighting between Starlight, Obsidian, and Violet chapters
-      solidMat.color.lerp(targetSolidColor, lerpAlpha);
-      edgeMat.color.lerp(targetEdgeColor, lerpAlpha);
-      ringMat.color.lerp(targetRingColor, lerpAlpha);
-      keyLight.color.lerp(targetKeyColor, lerpAlpha);
-      rimLight.color.lerp(targetRimColor, lerpAlpha);
-      edgeMat.opacity += (nextPal.edgeOpacity - edgeMat.opacity) * lerpAlpha;
-      ringMat.opacity += (nextPal.ringOpacity - ringMat.opacity) * lerpAlpha;
-      solidMat.opacity += (nextPal.solidOpacity - solidMat.opacity) * lerpAlpha;
+      // 3. Beveled Rounded Square
+      const sqShape = new THREE.Shape();
+      const s = 0.72;
+      const r = 0.18;
+      sqShape.moveTo(-s + r, -s);
+      sqShape.lineTo(s - r, -s);
+      sqShape.quadraticCurveTo(s, -s, s, -s + r);
+      sqShape.lineTo(s, s - r);
+      sqShape.quadraticCurveTo(s, s, s - r, s);
+      sqShape.lineTo(-s + r, s);
+      sqShape.quadraticCurveTo(-s, s, -s, s - r);
+      sqShape.lineTo(-s, -s + r);
+      sqShape.quadraticCurveTo(-s, -s, -s + r, -s);
+      const squareGeo = trackGeo(
+        new THREE.ExtrudeGeometry(sqShape, {
+          depth: 0.36,
+          bevelEnabled: true,
+          bevelThickness: 0.08,
+          bevelSize: 0.06,
+          bevelSegments: 3,
+        }),
+      );
+      squareGeo.center();
 
-      // Smooth pointer parallax & scroll progress
-      smoothPx += (pointerX - smoothPx) * Math.min(1, dt * 5.2);
-      smoothPy += (pointerY - smoothPy) * Math.min(1, dt * 5.2);
+      // 4. Beveled Triangle
+      const triShape = new THREE.Shape();
+      triShape.moveTo(0, 0.92);
+      triShape.lineTo(0.84, -0.64);
+      triShape.lineTo(-0.84, -0.64);
+      triShape.closePath();
+      const triGeo = trackGeo(
+        new THREE.ExtrudeGeometry(triShape, {
+          depth: 0.34,
+          bevelEnabled: true,
+          bevelThickness: 0.08,
+          bevelSize: 0.06,
+          bevelSegments: 3,
+        }),
+      );
+      triGeo.center();
 
-      const currentScroll = scrollState.y;
-      const scrollDiff = currentScroll - smoothScroll;
-      smoothScroll += scrollDiff * Math.min(1, dt * 9.5);
-      const targetVel = Math.max(-1, Math.min(1, scrollDiff * 0.015));
-      smoothVel += (targetVel - smoothVel) * Math.min(1, dt * 7);
+      // 5. Sculpted 3D Plus Cross
+      const crossShape = new THREE.Shape();
+      const a = 0.26;
+      const b = 0.84;
+      crossShape.moveTo(-a, b);
+      crossShape.lineTo(a, b);
+      crossShape.lineTo(a, a);
+      crossShape.lineTo(b, a);
+      crossShape.lineTo(b, -a);
+      crossShape.lineTo(a, -a);
+      crossShape.lineTo(a, -b);
+      crossShape.lineTo(-a, -b);
+      crossShape.lineTo(-a, -a);
+      crossShape.lineTo(-b, -a);
+      crossShape.lineTo(-b, a);
+      crossShape.lineTo(-a, a);
+      crossShape.closePath();
+      const crossGeo = trackGeo(
+        new THREE.ExtrudeGeometry(crossShape, {
+          depth: 0.34,
+          bevelEnabled: true,
+          bevelThickness: 0.07,
+          bevelSize: 0.05,
+          bevelSegments: 2,
+        }),
+      );
+      crossGeo.center();
 
-      // Camera 3D orbit + scroll-velocity FOV tunnel rush
-      camera.position.x = smoothPx * 1.45;
-      camera.position.y = -smoothPy * 1.05;
-      camera.rotation.z = -smoothPx * 0.055 + smoothVel * 0.045;
-      camera.lookAt(smoothPx * 0.4, -smoothPy * 0.3, -24);
+      // 6. Sculpted Sphere / Dot
+      const dotGeo = trackGeo(new THREE.SphereGeometry(0.56, 20, 16));
 
-      const targetFov = 48 + Math.min(9, Math.abs(smoothVel) * 14);
-      if (Math.abs(camera.fov - targetFov) > 0.02) {
-        camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 8);
-        camera.updateProjectionMatrix();
+      const shapeGeos = [ringGeo, pillGeo, squareGeo, triGeo, crossGeo, dotGeo];
+
+      // Flowing 3D sinusoidal wave ribbons spanning deep Z planes (upgraded from original sine waves)
+      const waveGroup = new THREE.Group();
+      scene.add(waveGroup);
+      interface WaveRibbon {
+        line: ThreeTypes.Line;
+        baseY: number;
+        baseZ: number;
+        speed: number;
+      }
+      const waves: WaveRibbon[] = [];
+      for (let w = 0; w < 6; w++) {
+        const pts: ThreeTypes.Vector3[] = [];
+        const segs = 72;
+        const span = 44;
+        const amp = 0.85 + (w % 3) * 0.35;
+        const freq = 0.22 + (w % 2) * 0.07;
+        for (let i = 0; i <= segs; i++) {
+          const x = -span / 2 + (i / segs) * span;
+          const y = Math.sin(x * freq + w * 1.15) * amp;
+          const z = Math.cos(x * freq * 0.7 + w) * 0.9;
+          pts.push(new THREE.Vector3(x, y, z));
+        }
+        const geo = trackGeo(new THREE.BufferGeometry().setFromPoints(pts));
+        const line = new THREE.Line(geo, waveMat);
+        const baseY = -10 + w * 4.2;
+        const baseZ = -4 - w * 2.4;
+        line.position.set(0, baseY, baseZ);
+        waveGroup.add(line);
+        waves.push({ line, baseY, baseZ, speed: 0.14 + w * 0.03 });
       }
 
-      const travelZ = smoothScroll * 0.024;
-      const tSec = now * 0.0005;
+      // Sculpted 3D floating shapes across far / mid / near depth planes
+      const rand = seededRandom(20261222);
+      const shapesGroup = new THREE.Group();
+      scene.add(shapesGroup);
 
-      // Advance tunnel rings forward toward camera (infinite wrapping)
-      for (let i = 0; i < rings.length; i++) {
-        const r = rings[i];
-        let z = ((r.baseZ + travelZ) % TUNNEL_DEPTH);
-        if (z > 6) z -= TUNNEL_DEPTH;
-        if (z < -TUNNEL_DEPTH + 6) z += TUNNEL_DEPTH;
-        r.mesh.position.z = z;
-        r.mesh.rotation.z = r.baseRot + travelZ * 0.035 * (i % 2 === 0 ? 1 : -1) + tSec * r.spin;
+      interface SculptedShape {
+        group: ThreeTypes.Group;
+        baseX: number;
+        baseY: number;
+        baseZ: number;
+        scrollSpeed: number;
+        spinX: number;
+        spinY: number;
+        spinZ: number;
+        phase: number;
+        rx: number;
+        ry: number;
+        rz: number;
+        vx: number;
+        vy: number;
       }
 
-      // Advance sculpted 3D solids along tunnel depth with real 3D rotation
-      for (let i = 0; i < solids.length; i++) {
-        const s = solids[i];
-        let z = ((s.baseZ + travelZ * 1.25) % TUNNEL_DEPTH);
-        if (z > 6) z -= TUNNEL_DEPTH;
-        if (z < -TUNNEL_DEPTH + 6) z += TUNNEL_DEPTH;
-        s.group.position.z = z;
-        s.group.position.x = s.baseX - smoothPx * (0.5 + (i % 3) * 0.35);
-        s.group.position.y = s.baseY + Math.sin(tSec + s.phase) * s.bobAmp + smoothPy * 0.45;
-        s.group.rotation.x = s.phase + travelZ * 0.065 + tSec * s.rotSpeedX;
-        s.group.rotation.y = s.phase + travelZ * 0.08 + tSec * s.rotSpeedY;
-      }
+      const shapes: SculptedShape[] = [];
+      const CYCLE_Y = 34;
+      const SHAPE_COUNT = 22;
 
-      renderer.render(scene, camera);
-    };
+      for (let i = 0; i < SHAPE_COUNT; i++) {
+        const geo = shapeGeos[i % shapeGeos.length];
+        const holder = new THREE.Group();
 
-    const tick = (now: number) => {
-      if (document.hidden) {
-        rafId = 0;
-        return;
-      }
-      renderFrame(now);
-      const stillSettling =
-        now < activeUntil ||
-        Math.abs(scrollState.y - smoothScroll) > 0.4 ||
-        Math.abs(pointerX - smoothPx) > 0.004 ||
-        Math.abs(pointerY - smoothPy) > 0.004 ||
-        Math.abs(smoothVel) > 0.005;
+        // Graphic offset extrusion shadow behind each shape (homage to original neo-brutalist offset!)
+        const backPlate = new THREE.Mesh(geo, shadowMat);
+        backPlate.position.set(0.11, -0.11, -0.16);
+        holder.add(backPlate);
 
-      if (!reduced && stillSettling) {
-        rafId = requestAnimationFrame(tick);
-      } else {
-        rafId = 0;
-      }
-    };
+        const mainMesh = new THREE.Mesh(geo, faceMat);
+        holder.add(mainMesh);
 
-    const wake = () => {
-      activeUntil = performance.now() + 1400;
-      if (reduced) {
-        renderFrame(performance.now());
-        return;
-      }
-      if (!rafId) {
-        lastTime = performance.now();
-        rafId = requestAnimationFrame(tick);
-      }
-    };
+        const edges = trackGeo(new THREE.EdgesGeometry(geo, 28));
+        const wire = new THREE.LineSegments(edges, edgeMat);
+        wire.scale.setScalar(1.01);
+        holder.add(wire);
 
-    activeController = {
-      setTheme: applyThemeTargets,
-      wake,
-    };
+        // Tiered Z-depth: far, mid, near — biased to left/right architectural gutters so text stays clear
+        const tier = i % 3; // 0 far, 1 mid, 2 near
+        const side = i % 2 === 0 ? -1 : 1;
+        const baseZ = tier === 0 ? -11 - rand() * 5 : tier === 1 ? -4 - rand() * 4 : 1 + rand() * 2.5;
+        const gutterMin = tier === 2 ? 6.6 : tier === 1 ? 5.6 : 3.2;
+        const gutterSpread = tier === 2 ? 3.2 : 5.2;
+        const baseX = side * (gutterMin + rand() * gutterSpread);
+        const baseY = -CYCLE_Y / 2 + (i / SHAPE_COUNT) * CYCLE_Y + (rand() - 0.5) * 2.2;
+        const scale = tier === 0 ? 0.56 + rand() * 0.28 : tier === 1 ? 0.78 + rand() * 0.34 : 0.92 + rand() * 0.34;
+        const scrollSpeed = tier === 0 ? 0.0042 : tier === 1 ? 0.0085 : 0.0135;
 
-    const onResize = () => {
-      const w = window.innerWidth;
-      const h = Math.max(1, window.innerHeight);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-      renderer.setSize(w, h, false);
-      wake();
-    };
+        holder.position.set(baseX, baseY, baseZ);
+        holder.scale.setScalar(scale);
+        holder.rotation.set(rand() * Math.PI, rand() * Math.PI, rand() * Math.PI);
+        shapesGroup.add(holder);
 
-    const onPointerMove = (e: PointerEvent) => {
-      pointerX = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
-      pointerY = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
-      wake();
-    };
-
-    const onScroll = () => {
-      scrollState.y = window.scrollY || 0;
-      wake();
-    };
-
-    window.addEventListener("resize", onResize, { passive: true });
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
-
-    // Initial paint
-    renderFrame(performance.now());
-    if (!reduced) wake();
-
-    cleanupFn = () => {
-      if (activeController?.wake === wake) {
-        activeController = null;
-      }
-      cancelAnimationFrame(rafId);
-      window.removeEventListener("resize", onResize);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("pointermove", onPointerMove);
-
-      geometries.forEach((g) => g.dispose());
-      rings.forEach((r) => r.mesh.geometry.dispose());
-      solids.forEach((s) => {
-        s.group.children.forEach((child) => {
-          if (child instanceof THREE.LineSegments) {
-            child.geometry.dispose();
-          }
+        shapes.push({
+          group: holder,
+          baseX,
+          baseY,
+          baseZ,
+          scrollSpeed,
+          spinX: (rand() - 0.5) * 0.45,
+          spinY: (rand() - 0.5) * 0.55,
+          spinZ: (rand() - 0.5) * 0.35,
+          phase: rand() * Math.PI * 2,
+          rx: 0,
+          ry: 0,
+          rz: 0,
+          vx: 0,
+          vy: 0,
         });
-      });
-      solidMat.dispose();
-      edgeMat.dispose();
-      ringMat.dispose();
-      renderer.dispose();
-    };
+      }
+
+      let targetTheme: SceneTheme = initialTheme;
+      const targetFace = new THREE.Color(pal.face);
+      const targetEdge = new THREE.Color(pal.edge);
+      const targetShadow = new THREE.Color(pal.shadow);
+      const targetWave = new THREE.Color(pal.wave);
+      const targetKey = new THREE.Color(pal.key);
+      const targetRim = new THREE.Color(pal.rim);
+
+      let pointerNdcX = -99;
+      let pointerNdcY = -99;
+      let camTargetX = 0;
+      let camTargetY = 0;
+      let smoothCamX = 0;
+      let smoothCamY = 0;
+      let smoothScroll = scrollState.y;
+      let smoothVel = 0;
+      let activeUntil = performance.now() + 1500;
+      let rafId = 0;
+      let lastTime = performance.now();
+
+      const applyThemeTargets = (theme: SceneTheme) => {
+        targetTheme = theme;
+        const next = THEME_PALETTES[theme];
+        targetFace.setHex(next.face);
+        targetEdge.setHex(next.edge);
+        targetShadow.setHex(next.shadow);
+        targetWave.setHex(next.wave);
+        targetKey.setHex(next.key);
+        targetRim.setHex(next.rim);
+        wake();
+      };
+
+      const wrapRange = (v: number, span: number) => {
+        const half = span / 2;
+        return ((((v + half) % span) + span) % span) - half;
+      };
+
+      const renderFrame = (now: number) => {
+        const dt = Math.min(0.04, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
+
+        const isMobile = window.innerWidth < 640;
+        const opacityMul = isMobile ? 0.45 : 1;
+        const lerpAlpha = Math.min(1, dt * 6.8);
+        const nextPal = THEME_PALETTES[targetTheme];
+
+        faceMat.color.lerp(targetFace, lerpAlpha);
+        edgeMat.color.lerp(targetEdge, lerpAlpha);
+        shadowMat.color.lerp(targetShadow, lerpAlpha);
+        waveMat.color.lerp(targetWave, lerpAlpha);
+        keyLight.color.lerp(targetKey, lerpAlpha);
+        rimLight.color.lerp(targetRim, lerpAlpha);
+        faceMat.opacity += (nextPal.faceOpacity * opacityMul - faceMat.opacity) * lerpAlpha;
+        edgeMat.opacity += (nextPal.edgeOpacity * opacityMul - edgeMat.opacity) * lerpAlpha;
+        shadowMat.opacity += (0.85 * opacityMul - shadowMat.opacity) * lerpAlpha;
+        waveMat.opacity += (nextPal.waveOpacity * opacityMul - waveMat.opacity) * lerpAlpha;
+
+        smoothCamX += (camTargetX - smoothCamX) * Math.min(1, dt * 5.2);
+        smoothCamY += (camTargetY - smoothCamY) * Math.min(1, dt * 5.2);
+
+        const curScroll = scrollState.y;
+        const scrollDiff = curScroll - smoothScroll;
+        smoothScroll += scrollDiff * Math.min(1, dt * 10);
+        const targetVel = Math.max(-1, Math.min(1, scrollDiff * 0.014));
+        smoothVel += (targetVel - smoothVel) * Math.min(1, dt * 7);
+
+        // Volumetric 3D camera parallax & subtle scroll pitch
+        camera.position.x = smoothCamX * 1.3;
+        camera.position.y = -smoothCamY * 0.9;
+        camera.lookAt(smoothCamX * 0.25, -smoothCamY * 0.2, -10);
+
+        const targetFov = 44 + Math.min(6, Math.abs(smoothVel) * 9);
+        if (Math.abs(camera.fov - targetFov) > 0.02) {
+          camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 8);
+          camera.updateProjectionMatrix();
+        }
+
+        // Scroll flowing 3D wave ribbons smoothly in depth
+        for (let w = 0; w < waves.length; w++) {
+          const wb = waves[w];
+          wb.line.position.x = wrapRange(smoothScroll * wb.speed * 0.04, 14);
+          wb.line.position.y = wrapRange(wb.baseY + smoothScroll * wb.speed * 0.012, 24);
+          wb.line.rotation.x = smoothVel * 0.08 + Math.sin(now * 0.0004 + w) * 0.04;
+        }
+
+        // Approximate world pointer plane for magnetic 3D repulsion
+        const worldPtrX = pointerNdcX * 10.5;
+        const worldPtrY = pointerNdcY * 6.5;
+
+        let springBusy = false;
+        for (let i = 0; i < shapes.length; i++) {
+          const sh = shapes[i];
+          const wy = wrapRange(sh.baseY + smoothScroll * sh.scrollSpeed, CYCLE_Y);
+          const wx = sh.baseX;
+
+          // 3D magnetic cursor deflection (physical spring push away from cursor)
+          let targetRx = 0;
+          let targetRy = 0;
+          if (!isMobile && Math.abs(pointerNdcX) <= 1.2) {
+            const dx = wx + sh.rx - worldPtrX;
+            const dy = wy + sh.ry - worldPtrY;
+            const dist = Math.hypot(dx, dy);
+            const radius = 4.2;
+            if (dist < radius && dist > 0.05) {
+              const force = (1 - dist / radius) ** 2;
+              targetRx = (dx / dist) * force * 2.4;
+              targetRy = (dy / dist) * force * 2.4;
+            }
+          }
+
+          const k = 110;
+          const damp = 13;
+          sh.vx += ((targetRx - sh.rx) * k - sh.vx * damp) * dt;
+          sh.vy += ((targetRy - sh.ry) * k - sh.vy * damp) * dt;
+          sh.rx += sh.vx * dt;
+          sh.ry += sh.vy * dt;
+
+          if (
+            Math.abs(targetRx - sh.rx) > 0.01 ||
+            Math.abs(targetRy - sh.ry) > 0.01 ||
+            Math.abs(sh.vx) > 0.02 ||
+            Math.abs(sh.vy) > 0.02
+          ) {
+            springBusy = true;
+          } else {
+            sh.rx = targetRx;
+            sh.ry = targetRy;
+            sh.vx = 0;
+            sh.vy = 0;
+          }
+
+          const scrollRad = smoothScroll * sh.scrollSpeed * 0.42;
+          sh.group.position.set(wx + sh.rx, wy + sh.ry, sh.baseZ + Math.hypot(sh.rx, sh.ry) * 0.55);
+          sh.group.rotation.set(
+            sh.phase + scrollRad * sh.spinX + smoothVel * 0.25 + sh.ry * 0.35,
+            sh.phase + scrollRad * sh.spinY + smoothCamX * 0.28 - sh.rx * 0.35,
+            sh.phase + scrollRad * sh.spinZ,
+          );
+        }
+
+        renderer.render(scene, camera);
+        return springBusy;
+      };
+
+      const tick = (now: number) => {
+        if (document.hidden) {
+          rafId = 0;
+          return;
+        }
+        const springBusy = renderFrame(now);
+        const stillSettling =
+          springBusy ||
+          now < activeUntil ||
+          Math.abs(scrollState.y - smoothScroll) > 0.35 ||
+          Math.abs(camTargetX - smoothCamX) > 0.004 ||
+          Math.abs(camTargetY - smoothCamY) > 0.004 ||
+          Math.abs(smoothVel) > 0.004;
+
+        if (!reduced && stillSettling) {
+          rafId = requestAnimationFrame(tick);
+        } else {
+          rafId = 0;
+        }
+      };
+
+      const wake = () => {
+        activeUntil = performance.now() + 1200;
+        if (reduced) {
+          renderFrame(performance.now());
+          return;
+        }
+        if (!rafId) {
+          lastTime = performance.now();
+          rafId = requestAnimationFrame(tick);
+        }
+      };
+
+      activeController = {
+        setTheme: applyThemeTargets,
+        wake,
+      };
+
+      const onResize = () => {
+        const w = window.innerWidth;
+        const h = Math.max(1, window.innerHeight);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+        renderer.setSize(w, h, false);
+        wake();
+      };
+
+      const onPointerMove = (e: PointerEvent) => {
+        const nx = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
+        const ny = -(e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
+        pointerNdcX = nx;
+        pointerNdcY = ny;
+        camTargetX = nx;
+        camTargetY = -ny;
+        wake();
+      };
+
+      const onPointerLeave = () => {
+        pointerNdcX = -99;
+        pointerNdcY = -99;
+        camTargetX = 0;
+        camTargetY = 0;
+        wake();
+      };
+
+      const onScroll = () => {
+        scrollState.y = window.scrollY || 0;
+        wake();
+      };
+
+      window.addEventListener("resize", onResize, { passive: true });
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("pointermove", onPointerMove, { passive: true });
+      document.addEventListener("pointerleave", onPointerLeave);
+
+      renderFrame(performance.now());
+      if (!reduced) wake();
+
+      cleanupFn = () => {
+        if (activeController?.wake === wake) activeController = null;
+        cancelAnimationFrame(rafId);
+        window.removeEventListener("resize", onResize);
+        window.removeEventListener("scroll", onScroll);
+        window.removeEventListener("pointermove", onPointerMove);
+        document.removeEventListener("pointerleave", onPointerLeave);
+        disposeList.forEach((g) => g.dispose());
+        faceMat.dispose();
+        shadowMat.dispose();
+        edgeMat.dispose();
+        waveMat.dispose();
+        renderer.dispose();
+      };
     });
 
     return () => {
