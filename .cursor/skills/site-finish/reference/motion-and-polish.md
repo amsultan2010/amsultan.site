@@ -6,8 +6,15 @@
 - Entering or responding to input: `ease-out` with a custom curve, e.g. `cubic-bezier(0.23, 1, 0.32, 1)`. Never `ease-in` for UI feedback.
 - Moving something already on screen: `ease-in-out`.
 - Hover and press: 100-200ms. Small UI (dropdowns, tooltips): 150-250ms. Larger panels and modals: 250-400ms. Nothing over 500ms in UI.
-- Transition exact properties (`transform`, `opacity`, `color`), never `transition: all`.
-- Animate only `transform` and `opacity`, not `width`, `height`, `top` or `margin`.
+- Transition exact properties (`transform`, `opacity`, `color`), never `transition: all` and never `box-shadow` on scrolling cards.
+- Animate only `transform` and `opacity`, not `width`, `height`, `top`, `flex-grow`, or `margin`.
+
+## Scroll FPS, VRAM & Battery Floor
+- Never toggle classes/attributes on `<html>` (`document.documentElement`) during scroll — use a plain JS flag (`scrollState.isScrolling`) so global observers (e.g., Glisse) and full-document styles never invalidate mid-scroll.
+- Never stack giant `will-change: transform` full-viewport+ layers or blanket `transform-style: preserve-3d` on sections/tracks. Scope `will-change` strictly to in-view actively scrubbed elements and clear offscreen.
+- Isolate scroll-driven focus `useState` inside `React.memo` leaf sub-components and debounce fixed nav/dock chapter updates (`~100–140ms`) during fast scroll.
+- Unload offscreen `<video>` decoders (`removeAttribute("src"); load()`), gate idle timers/hint loops strictly to `IntersectionObserver` visibility, and auto-sleep smooth-scroll / spring rAF loops when settled (`0%` idle battery drain).
+- Sub-step custom JS spring integrators (`h <= 4ms`) and use critically damped (`zeta = 1.0`) position springs for pointer followers so frame spikes never cause side-to-side oscillation.
 
 ## Entrances and exits
 - Nothing appears from nothing: start from `scale(0.95)` with `opacity: 0`, not `scale(0)`.
