@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Glass } from "glisse";
 import { ArrowDownIcon, PinIcon } from "@/components/Icons";
-import { Tilt3DCard } from "@/components/Tilt3DCard";
 import { HERO_DATA } from "@/data/portfolio";
 import { gsap, SplitText, useGSAP } from "@/lib/motion";
 import { attachSpringTilt } from "@/lib/springs";
@@ -293,13 +292,12 @@ export function HeroSection({
           </div>
         </header>
 
-        {/* Full-bleed 3D-tilting Stage Portal with live Tier-1 Glisse Liquid Glass CTA */}
+        {/* Full-bleed Stage Portal with live Tier-1 Glisse Liquid Glass CTA (no Tilt3DCard wrapping live feDisplacementMap) */}
         <div data-hero-stage-shell className="plane-3d w-full">
-          <Tilt3DCard options={{ maxTilt: 4.5, maxShift: 5, hoverScale: 1.008, pressScale: 0.995 }}>
-            <figure
-              data-hero-stage
-              className="glass-card-isolate relative w-full aspect-[16/10] sm:aspect-[16/8.4] sm:max-h-[62vh] rounded-[26px] overflow-hidden border border-[#0f0f0e]/22 bg-[#121215] shadow-[0_32px_80px_rgba(15,15,14,0.22)]"
-            >
+          <figure
+            data-hero-stage
+            className="glass-card-isolate relative w-full aspect-[16/10] sm:aspect-[16/8.4] sm:max-h-[62vh] rounded-[26px] overflow-hidden border border-[#0f0f0e]/22 bg-[#121215] shadow-[0_32px_80px_rgba(15,15,14,0.22)]"
+          >
               <img
                 data-hero-stage-img
                 src={HERO_DATA.stage.src}
@@ -352,8 +350,7 @@ export function HeroSection({
                   </button>
                 </div>
               </div>
-            </figure>
-          </Tilt3DCard>
+          </figure>
         </div>
       </div>
     </section>

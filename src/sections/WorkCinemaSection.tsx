@@ -1,14 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { SegmentedControl } from "glisse";
+import { useCallback, useEffect, useRef } from "react";
 import { ArrowUpRightIcon } from "@/components/Icons";
 import { KineticCopy } from "@/components/KineticNumber";
 import { WORK_ITEMS } from "@/data/portfolio";
 import { gsap, SplitText, useGSAP } from "@/lib/motion";
-
-const WORK_SEGMENT_ITEMS = WORK_ITEMS.map((item, idx) => ({
-  value: String(idx),
-  label: item.id === "downforce" ? "downforce" : item.name,
-}));
 
 export function WorkCinemaSection() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -22,7 +16,18 @@ export function WorkCinemaSection() {
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
   const activeIndexRef = useRef(0);
   const inViewRef = useRef(false);
-  const [activeIdxState, setActiveIdxState] = useState("0");
+  const segBtnsRef = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const syncSegHighlight = useCallback((idx: number) => {
+    segBtnsRef.current.forEach((btn, i) => {
+      if (!btn) return;
+      const active = i === idx;
+      btn.setAttribute("aria-pressed", String(active));
+      btn.classList.toggle("bg-[#efece4]", active);
+      btn.classList.toggle("text-[#0a0a0c]", active);
+      btn.classList.toggle("text-[#efece4]", !active);
+    });
+  }, []);
 
   const syncVideos = useCallback(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -178,7 +183,7 @@ export function WorkCinemaSection() {
               if (idx !== lastIdx) {
                 lastIdx = idx;
                 activeIndexRef.current = idx;
-                setActiveIdxState(String(idx));
+                syncSegHighlight(idx);
                 syncVideos();
                 if (activeNameRef.current) {
                   activeNameRef.current.textContent = WORK_ITEMS[idx]?.name ?? "";
@@ -235,13 +240,27 @@ export function WorkCinemaSection() {
               </span>
 
               <div className="hidden lg:flex items-center gap-4">
-                <div data-glisse-refraction="off">
-                  <SegmentedControl
-                    aria-label="jump to project"
-                    items={WORK_SEGMENT_ITEMS}
-                    value={activeIdxState}
-                    onValueChange={(val) => jumpToCard(Number(val))}
-                  />
+                <div
+                  role="group"
+                  aria-label="jump to project"
+                  className="inline-flex items-center rounded-full bg-[#131318] border border-white/16 p-1 gap-0.5"
+                >
+                  {WORK_ITEMS.map((item, idx) => (
+                    <button
+                      key={item.id}
+                      ref={(el) => {
+                        segBtnsRef.current[idx] = el;
+                      }}
+                      type="button"
+                      aria-pressed={idx === 0}
+                      onClick={() => jumpToCard(idx)}
+                      className={`press-tactile cursor-pointer rounded-full px-3.5 py-1 font-sans-display type-sm font-medium transition-[background-color,color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                        idx === 0 ? "bg-[#efece4] text-[#0a0a0c]" : "text-[#efece4] hover:bg-white/10"
+                      }`}
+                    >
+                      {item.id === "downforce" ? "downforce" : item.name}
+                    </button>
+                  ))}
                 </div>
 
                 <div className="flex items-center gap-3" aria-hidden="true">

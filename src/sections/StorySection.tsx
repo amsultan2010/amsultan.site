@@ -92,14 +92,11 @@ export function StorySection() {
 
             readTl.fromTo(
               tokens,
-              { opacity: 0.72, rotateX: desktop ? 32 : 12, y: desktop ? 12 : 5 },
+              { opacity: 0.72 },
               {
                 opacity: 1,
-                rotateX: 0,
-                y: 0,
                 stagger: 0.04,
                 ease: "none",
-                force3D: "auto",
               },
               0,
             );

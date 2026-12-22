@@ -214,9 +214,8 @@
   top: max(0.75rem, env(safe-area-inset-top));
 }
 
-/* Persistent 3D WebGL spatial canvas: floats above section backgrounds (0) and behind all content (10),
-   softly masked across the central reading lane so sculpted 3D shapes frame outer margins cleanly without colliding with text */
-.scene-3d-canvas {
+/* Zero-lag GPU-composited 3D extruded outline shapes + flowing wave host */
+.scene-3d-host {
   position: fixed;
   inset: 0;
   width: 100vw;
@@ -224,24 +223,41 @@
   height: 100lvh;
   z-index: 5;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(
-    90deg,
-    #000 0%,
-    #000 10%,
-    rgba(0, 0, 0, 0.1) 20%,
-    rgba(0, 0, 0, 0.1) 80%,
-    #000 90%,
-    #000 100%
-  );
-  mask-image: linear-gradient(
-    90deg,
-    #000 0%,
-    #000 10%,
-    rgba(0, 0, 0, 0.1) 20%,
-    rgba(0, 0, 0, 0.1) 80%,
-    #000 90%,
-    #000 100%
-  );
+  overflow: hidden;
+  --shape-fill: #efece4;
+  --shape-stroke: #161614;
+  --wave-stroke: rgba(15, 15, 14, 0.14);
+}
+
+.scene-3d-host[data-scene-theme="dark"] {
+  --shape-fill: #0a0a0c;
+  --shape-stroke: #efece4;
+  --wave-stroke: rgba(239, 236, 228, 0.22);
+}
+
+.scene-3d-host[data-scene-theme="violet"] {
+  --shape-fill: #efece4;
+  --shape-stroke: #5e0fea;
+  --wave-stroke: rgba(94, 15, 234, 0.2);
+}
+
+.scene-3d-waves {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(100% + 720px);
+  height: 100%;
+  opacity: 0.9;
+  background-repeat: repeat;
+  background-size: 720px 320px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='720' height='320' viewBox='0 0 720 320'%3E%3Cpath d='M0 80 Q180 32 360 80 T720 80' fill='none' stroke='rgba(128,124,116,0.22)' stroke-width='1.35'/%3E%3Cpath d='M0 240 Q180 288 360 240 T720 240' fill='none' stroke='rgba(128,124,116,0.16)' stroke-width='1.15'/%3E%3C/svg%3E");
+}
+
+.scene-3d-shape {
+  position: absolute;
+  top: 0;
+  transform-style: preserve-3d;
+  transition: color 240ms var(--ease-out);
 }
 
 /* 3D Perspective Stage Primitives */
