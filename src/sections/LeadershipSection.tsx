@@ -287,7 +287,7 @@ export function LeadershipSection() {
                     className={`plane-3d text-left cursor-pointer py-6 px-5 sm:px-7 border-t outline-none focus-visible:ring-2 focus-visible:ring-[#0f0f0e] ${
                       isActive
                         ? "border-[#5e0fea] bg-[#f7f5ef] rounded-[22px] shadow-[0_28px_60px_rgba(94,15,234,0.14)] opacity-100"
-                        : "border-[#0f0f0e]/20 bg-transparent opacity-78 hover:opacity-100"
+                        : "border-[#0f0f0e]/20 bg-transparent opacity-90 hover:opacity-100"
                     }`}
                   >
                     <div className="flex items-start gap-4">

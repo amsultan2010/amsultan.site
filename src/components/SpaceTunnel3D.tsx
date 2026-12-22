@@ -275,8 +275,8 @@ export function SpaceTunnel3D({ initialTheme = "light" }: { initialTheme?: Scene
           st.vy = 0;
         }
 
-        const rx3d = spec.rotX0 + smoothScroll * spec.spinX + st.ry * 0.45;
-        const ry3d = spec.rotY0 + smoothScroll * spec.spinY - st.rx * 0.45;
+        const rx3d = Math.sin((spec.rotX0 + smoothScroll * spec.spinX) * 0.025) * 32 + st.ry * 0.35;
+        const ry3d = Math.sin((spec.rotY0 + smoothScroll * spec.spinY) * 0.025) * 34 - st.rx * 0.35;
         const rz3d = spec.rotZ0 + smoothScroll * spec.spinZ;
 
         el.style.transform = `translate3d(${st.rx.toFixed(1)}px, ${(baseY + st.ry).toFixed(1)}px, 0) perspective(700px) rotateX(${rx3d.toFixed(1)}deg) rotateY(${ry3d.toFixed(1)}deg) rotateZ(${rz3d.toFixed(1)}deg)`;
