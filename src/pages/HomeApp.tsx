@@ -4,8 +4,9 @@ import { BgField } from "@/components/BgField";
 import { CalBookingModal } from "@/components/CalBookingModal";
 import { FloatingGlassDock, type ChapterId } from "@/components/FloatingGlassDock";
 import { LiquidCursor } from "@/components/LiquidCursor";
-import { gsap, ScrollTrigger } from "@/lib/motion";
+import { ScrollTrigger } from "@/lib/motion";
 import { startMediaPrewarm } from "@/lib/prewarm";
+import { initSmoothScroll, setSmoothScrollPaused, smoothScrollTo } from "@/lib/smoothScroll";
 import { HeroSection } from "@/sections/HeroSection";
 import { StorySection } from "@/sections/StorySection";
 import { WorkCinemaSection } from "@/sections/WorkCinemaSection";
@@ -24,16 +25,20 @@ export function HomeApp() {
 
   useEffect(() => {
     document.body.style.overflow = calOpen ? "hidden" : "";
+    setSmoothScrollPaused(calOpen);
     return () => {
       document.body.style.overflow = "";
+      setSmoothScrollPaused(false);
     };
   }, [calOpen]);
 
   useEffect(() => {
     inject({ mode: import.meta.env.DEV ? "development" : "production" });
     const stopPrewarm = startMediaPrewarm();
+    const stopSmooth = initSmoothScroll();
     return () => {
       stopPrewarm();
+      stopSmooth();
     };
   }, []);
 
@@ -110,17 +115,7 @@ export function HomeApp() {
       const targetEl = document.getElementById(targetId);
       if (targetEl) {
         window.setTimeout(() => {
-          const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-          if (reduced) {
-            targetEl.scrollIntoView({ behavior: "auto" });
-          } else {
-            gsap.to(window, {
-              scrollTo: { y: targetEl, offsetY: targetId === "work" ? 0 : 12 },
-              duration: 0.85,
-              ease: "editorial",
-              overwrite: "auto",
-            });
-          }
+          smoothScrollTo(targetEl, targetId === "work" ? 0 : -12);
         }, 120);
       }
     }
@@ -137,17 +132,10 @@ export function HomeApp() {
     const el = document.getElementById(id);
     if (!el) return;
     dockSetterRef.current?.(id);
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
-      if (id === "top") window.scrollTo(0, 0);
-      else el.scrollIntoView({ behavior: "auto", block: "start" });
+    if (id === "top") {
+      smoothScrollTo(0, 0);
     } else {
-      gsap.to(window, {
-        scrollTo: id === "top" ? 0 : { y: el, offsetY: id === "work" ? 0 : 12 },
-        duration: 0.85,
-        ease: "editorial",
-        overwrite: "auto",
-      });
+      smoothScrollTo(el, id === "work" ? 0 : -12);
     }
     window.history.replaceState(null, "", id === "top" ? "/" : `#${id}`);
   }, []);

@@ -3,22 +3,19 @@ import { Glass } from "glisse";
 import { canUsePointerPhysics, createSpring, stepSpring } from "@/lib/springs";
 
 /**
- * Floating circular Glisse Liquid Glass lens with damped harmonic spring physics:
- * - Smooth spring tracking + velocity-driven directional droplet stretch/squash
- * - Elastic swell over interactive controls & tactile squeeze on press
- * - Auto-sleeping rAF loop: 0ms CPU/GPU work the instant the cursor rests
+ * Floating circular Glisse Liquid Glass lens:
+ * - Critically damped position springs (zeta = 1.0) -> silky follow with ZERO side-to-side oscillation
+ * - Smooth scale swell over interactive controls & tactile squeeze on press
+ * - Cleanly fades away while scrolling so Chromium skips extra fixed backdrop-filter readbacks
+ * - Auto-sleeping rAF loop: 0% idle CPU/GPU work
  */
 export function LiquidCursor() {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [enabled, setEnabled] = useState(false);
-  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     if (!canUsePointerPhysics()) return;
-    const onFirstPointer = () => {
-      setEnabled(true);
-      setMounted(true);
-    };
+    const onFirstPointer = () => setEnabled(true);
     window.addEventListener("pointermove", onFirstPointer, { passive: true, once: true });
     return () => window.removeEventListener("pointermove", onFirstPointer);
   }, []);
@@ -27,29 +24,33 @@ export function LiquidCursor() {
     if (!enabled || !wrapRef.current) return;
     const el = wrapRef.current;
 
-    const sx = createSpring(-100, 30, 0.8);
-    const sy = createSpring(-100, 30, 0.8);
-    const sc = createSpring(0.8, 28, 0.68);
-    const op = createSpring(0, 22, 0.92);
+    // Critically damped position springs (zeta = 1.0) -> ZERO side-to-side overshoot or tweaking
+    const sx = createSpring(-100, 26, 1.0);
+    const sy = createSpring(-100, 26, 1.0);
+    const sc = createSpring(0.85, 22, 0.85);
+    const op = createSpring(0, 22, 1.0);
 
     let rafId = 0;
     let lastT = 0;
-    let shown = false;
+    let hasPosition = false;
     let isInteractive = false;
     let isPressed = false;
+    let scrollPaused = false;
+    let scrollResumeTimer = 0;
 
+    el.style.visibility = "hidden";
     el.style.opacity = "0";
     el.style.transform = "translate3d(-100px, -100px, 0) translate(-50%, -50%)";
 
     const paint = () => {
-      // Axis-aligned velocity squash/stretch keeps Chromium's GPU backdrop-filter fast path
-      const stretchX = Math.min(0.18, Math.abs(sx.v) / 4800);
-      const stretchY = Math.min(0.18, Math.abs(sy.v) / 4800);
-      const scaleX = sc.x * (1 + stretchX - stretchY * 0.45);
-      const scaleY = sc.x * (1 + stretchY - stretchX * 0.45);
-      el.style.visibility = op.x < 0.005 ? "hidden" : "visible";
-      el.style.opacity = op.x.toFixed(3);
-      el.style.transform = `translate3d(${sx.x.toFixed(2)}px, ${sy.x.toFixed(2)}px, 0) translate(-50%, -50%) scale(${scaleX.toFixed(4)}, ${scaleY.toFixed(4)})`;
+      const hidden = op.x < 0.01;
+      el.style.visibility = hidden ? "hidden" : "visible";
+      el.style.opacity = hidden ? "0" : op.x.toFixed(3);
+      if (!hidden) {
+        const px = Math.round(sx.x * 2) / 2;
+        const py = Math.round(sy.x * 2) / 2;
+        el.style.transform = `translate3d(${px}px, ${py}px, 0) translate(-50%, -50%) scale(${sc.x.toFixed(4)})`;
+      }
     };
 
     const loop = (now: number) => {
@@ -78,84 +79,90 @@ export function LiquidCursor() {
     };
 
     const onMove = (e: PointerEvent) => {
-      if (!shown) {
-        shown = true;
+      if (!hasPosition) {
+        hasPosition = true;
         sx.x = sx.target = e.clientX;
         sy.x = sy.target = e.clientY;
         sx.v = sy.v = 0;
-        op.target = 1;
-        sc.target = 1;
       } else {
         sx.target = e.clientX;
         sy.target = e.clientY;
       }
 
+      if (scrollPaused) return;
+
+      op.target = 1;
       if (!isPressed) {
         const target = e.target as HTMLElement | null;
         const nextInteractive = Boolean(target?.closest("a, button, [role='slider'], [role='tab'], input"));
         if (nextInteractive !== isInteractive) {
           isInteractive = nextInteractive;
-          sc.target = isInteractive ? 1.24 : 1;
+          sc.target = isInteractive ? 1.2 : 1;
+        } else if (sc.target < 0.95) {
+          sc.target = 1;
         }
       }
       wake();
     };
 
     const onDown = () => {
+      if (scrollPaused) return;
       isPressed = true;
-      sc.target = 0.84;
-      sc.v -= 1.8;
+      sc.target = 0.86;
       wake();
     };
 
     const onUp = () => {
       isPressed = false;
-      sc.target = isInteractive ? 1.24 : 1;
-      sc.v += 0.8;
-      wake();
+      if (!scrollPaused) {
+        sc.target = isInteractive ? 1.2 : 1;
+        wake();
+      }
     };
 
     const onLeave = () => {
-      shown = false;
       isInteractive = false;
       isPressed = false;
       op.target = 0;
-      sc.target = 0.8;
+      sc.target = 0.85;
       wake();
     };
 
-    // Hide fixed backdrop-filter droplet while actively scrolling so Chromium never performs
-    // an extra full-viewport Metal backdrop readback during 120Hz scroll frames.
-    const onScrollHide = () => {
-      if (!shown) return;
-      shown = false;
-      if (rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = 0;
+    // Pause cursor while actively scrolling (eliminates fixed backdrop-filter readback & cursor fighting scroll)
+    const onScrollActivity = () => {
+      scrollPaused = true;
+      if (op.x > 0 || op.target > 0) {
+        op.x = op.target = 0;
+        op.v = 0;
+        el.style.visibility = "hidden";
+        el.style.opacity = "0";
       }
-      op.x = op.target = 0;
-      op.v = 0;
-      el.style.visibility = "hidden";
-      el.style.opacity = "0";
+      window.clearTimeout(scrollResumeTimer);
+      scrollResumeTimer = window.setTimeout(() => {
+        scrollPaused = false;
+      }, 180);
     };
 
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerdown", onDown, { passive: true });
     window.addEventListener("pointerup", onUp, { passive: true });
-    window.addEventListener("scroll", onScrollHide, { passive: true });
+    window.addEventListener("wheel", onScrollActivity, { passive: true });
+    window.addEventListener("scroll", onScrollActivity, { passive: true });
     document.addEventListener("pointerleave", onLeave);
 
     return () => {
       cancelAnimationFrame(rafId);
+      window.clearTimeout(scrollResumeTimer);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointerup", onUp);
-      window.removeEventListener("scroll", onScrollHide);
+      window.removeEventListener("wheel", onScrollActivity);
+      window.removeEventListener("scroll", onScrollActivity);
       document.removeEventListener("pointerleave", onLeave);
     };
   }, [enabled]);
 
-  if (!enabled || !mounted) return null;
+  if (!enabled) return null;
 
   return (
     <div
@@ -169,17 +176,17 @@ export function LiquidCursor() {
         variant="clear"
         style={
           {
-            width: 66,
-            height: 66,
+            width: 62,
+            height: 62,
             borderRadius: "50%",
             "--lg-glass": "rgb(255 255 255 / 0.13)",
             "--lg-glass-clear": "rgb(255 255 255 / 0.13)",
             "--lg-blur": "0.35px",
-            "--lg-saturate": 1.95,
+            "--lg-saturate": 1.9,
             "--lg-glass-depth": 1,
-            "--lg-glass-zoom": 1.38,
-            "--lg-glass-bend": 2.8,
-            "--lg-glass-dispersion": 0.85,
+            "--lg-glass-zoom": 1.32,
+            "--lg-glass-bend": 2.4,
+            "--lg-glass-dispersion": 0.72,
             "--lg-corner-shape": "round",
             "--lg-rim-shine": 1,
           } as React.CSSProperties

@@ -4,6 +4,7 @@ import { ArrowUpRightIcon } from "@/components/Icons";
 import { KineticCopy } from "@/components/KineticNumber";
 import { WORK_ITEMS } from "@/data/portfolio";
 import { gsap, SplitText, useGSAP } from "@/lib/motion";
+import { smoothScrollTo } from "@/lib/smoothScroll";
 
 export function WorkCinemaSection() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -110,12 +111,7 @@ export function WorkCinemaSection() {
     const startY = window.scrollY + rect.top;
     const scrollSpan = Math.max(1, stageWrap.offsetHeight - window.innerHeight);
     const ratio = WORK_ITEMS.length > 1 ? idx / (WORK_ITEMS.length - 1) : 0;
-    gsap.to(window, {
-      scrollTo: { y: startY + ratio * scrollSpan },
-      duration: 0.72,
-      ease: "editorial",
-      overwrite: "auto",
-    });
+    smoothScrollTo(startY + ratio * scrollSpan, 0);
   }, []);
 
   useGSAP(

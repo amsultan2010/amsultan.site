@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import { scrollState } from "@/lib/motion";
+import { hasActiveSmoothScroll } from "@/lib/smoothScroll";
 
 type Theme = "light" | "dark";
 type DepthTier = "far" | "mid" | "near";
@@ -284,13 +285,27 @@ function paintInstance(inst: BgInstance, scrollY: number) {
     if (!el) continue;
     const s = inst.slots[i];
     const baseY = (s.yBasePct / 100) * cachedVh;
-    const y = wrapRange(baseY - scrollY * s.speed, -pad, span);
-    el.style.transform = `translate3d(-50%, ${y.toFixed(1)}px, 0) rotate(${s.deg}deg)`;
+    // Snap to half-CSS-px (exact physical Retina pixel) to prevent subpixel smearing/ghosting
+    const y = Math.round(wrapRange(baseY - scrollY * s.speed, -pad, span) * 2) / 2;
+    el.style.transform = `translate3d(-50%, ${y}px, 0) rotate(${s.deg}deg)`;
   }
 
   if (inst.waveEl) {
-    const wy = wrapRange(-scrollY * 0.14, -220, 440);
-    inst.waveEl.style.transform = `translate3d(0, ${wy.toFixed(1)}px, 0)`;
+    const wy = Math.round(wrapRange(-scrollY * 0.14, -220, 440) * 2) / 2;
+    inst.waveEl.style.transform = `translate3d(0, ${wy}px, 0)`;
+  }
+}
+
+/**
+ * Called synchronously inside Lenis's scroll tick so background parallax layers
+ * stay 100% phase-locked to the exact same 120Hz frame as page scroll (zero 1-frame ghosting!).
+ */
+export function paintBgFieldsSync(scrollY: number) {
+  if (reducedMotion || document.hidden || activeInstances.size === 0) return;
+  if (scrollY === lastY) return;
+  lastY = scrollY;
+  for (const inst of activeInstances) {
+    paintInstance(inst, scrollY);
   }
 }
 
@@ -300,16 +315,13 @@ function flushFrame() {
   const y = window.scrollY || 0;
   scrollState.velocity = Number.isNaN(lastY) ? 0 : y - lastY;
   scrollState.y = y;
-  if (y !== lastY) {
-    lastY = y;
-    for (const inst of activeInstances) {
-      paintInstance(inst, y);
-    }
-  }
+  paintBgFieldsSync(y);
 }
 
 function onWindowScroll() {
-  if (reducedMotion || rafId) return;
+  // When Lenis smooth scroll is active, it already calls paintBgFieldsSync()
+  // synchronously on the exact same frame — never schedule a delayed fallback frame!
+  if (reducedMotion || rafId || hasActiveSmoothScroll()) return;
   rafId = requestAnimationFrame(flushFrame);
 }
 

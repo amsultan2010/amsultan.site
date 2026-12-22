@@ -18,12 +18,20 @@ export function createSpring(initial: number, omega = 22, zeta = 0.72): Spring1D
 }
 
 export function stepSpring(s: Spring1D, dt: number): boolean {
-  const dx = s.x - s.target;
-  const a = -s.omega * s.omega * dx - 2 * s.zeta * s.omega * s.v;
-  s.v += a * dt;
-  s.x += s.v * dt;
+  // Subdivide into <= 4ms micro-steps so semi-implicit Euler stays unconditionally stable
+  // even at high omega or transient frame spikes (zero side-to-side oscillation / tweaking).
+  const clampedDt = Math.min(0.05, Math.max(0.0005, dt));
+  const steps = Math.max(1, Math.ceil(clampedDt / 0.004));
+  const h = clampedDt / steps;
 
-  if (Math.abs(s.x - s.target) < 0.008 && Math.abs(s.v) < 0.04) {
+  for (let i = 0; i < steps; i++) {
+    const dx = s.x - s.target;
+    const a = -s.omega * s.omega * dx - 2 * s.zeta * s.omega * s.v;
+    s.v += a * h;
+    s.x += s.v * h;
+  }
+
+  if (Math.abs(s.x - s.target) < 0.02 && Math.abs(s.v) < 0.1) {
     s.x = s.target;
     s.v = 0;
     return false;
