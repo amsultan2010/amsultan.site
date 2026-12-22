@@ -148,34 +148,42 @@ export function GlassSlideToBook({
     window.addEventListener("resize", measure, { passive: true });
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let inView = false;
+    let hintTimer = 0;
+    const stopHint = () => {
+      if (hintTimer) {
+        window.clearInterval(hintTimer);
+        hintTimer = 0;
+      }
+    };
+    const startHint = () => {
+      if (reduced || hintTimer) return;
+      hintTimer = window.setInterval(() => {
+        const s = sim.current;
+        if (s.touched || s.dragging || s.confirmed || document.hidden) return;
+        s.v = 260;
+        s.targetX = 0;
+        ensureLoop();
+      }, 4600);
+    };
+
     let io: IntersectionObserver | null = null;
     if (trackRef.current && typeof IntersectionObserver !== "undefined") {
       io = new IntersectionObserver(
         (entries) => {
-          inView = entries[0]?.isIntersecting ?? false;
-          trackRef.current?.classList.toggle("slide-paused", !inView);
+          const visible = entries[0]?.isIntersecting ?? false;
+          trackRef.current?.classList.toggle("slide-paused", !visible);
+          if (visible) startHint();
+          else stopHint();
         },
         { threshold: 0.05 },
       );
       io.observe(trackRef.current);
     }
 
-    let hintTimer = 0;
-    if (!reduced) {
-      hintTimer = window.setInterval(() => {
-        const s = sim.current;
-        if (!inView || s.touched || s.dragging || s.confirmed || document.hidden) return;
-        s.v = 260;
-        s.targetX = 0;
-        ensureLoop();
-      }, 4600);
-    }
-
     return () => {
       window.removeEventListener("resize", measure);
       io?.disconnect();
-      window.clearInterval(hintTimer);
+      stopHint();
       cancelAnimationFrame(sim.current.rafId);
       sim.current.rafId = 0;
     };

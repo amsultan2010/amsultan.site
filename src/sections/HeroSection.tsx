@@ -106,7 +106,7 @@ export function HeroSection({
             )
             .from("[data-hero-cta]", { y: 12, scale: 0.94, opacity: 0, duration: 0.42 }, 0.32);
 
-          // 2. Scrubbed 3D Camera-Tunnel Portal Exit: typography parts in 3D while stage pitches & dollies forward
+          // 2. Scrubbed 2D GPU-composited exit (zero 3D rotateX on the container holding live Glisse feDisplacementMap!)
           const scrollTl = gsap.timeline({
             defaults: { ease: "none" },
             scrollTrigger: {
@@ -121,10 +121,9 @@ export function HeroSection({
             .to(
               "[data-hero-portrait-scroll]",
               {
-                y: desktop ? -90 : -32,
-                rotateY: desktop ? -32 : -14,
-                rotateZ: desktop ? -16 : -6,
-                opacity: 0.16,
+                y: desktop ? -72 : -26,
+                rotateZ: desktop ? -12 : -5,
+                opacity: 0.2,
                 force3D: "auto",
               },
               0,
@@ -132,11 +131,9 @@ export function HeroSection({
             .to(
               "[data-hero-first-wrap]",
               {
-                x: desktop ? -130 : -28,
-                y: desktop ? -38 : -12,
-                rotateY: desktop ? 24 : 8,
-                rotateX: desktop ? -14 : -4,
-                opacity: 0.12,
+                x: desktop ? -110 : -24,
+                y: desktop ? -32 : -10,
+                opacity: 0.16,
                 force3D: "auto",
               },
               0,
@@ -144,22 +141,9 @@ export function HeroSection({
             .to(
               "[data-hero-last-wrap]",
               {
-                x: desktop ? 140 : 28,
-                y: desktop ? -24 : -8,
-                rotateY: desktop ? -24 : -8,
-                rotateX: desktop ? -14 : -4,
-                opacity: 0.12,
-                force3D: "auto",
-              },
-              0,
-            )
-            .fromTo(
-              "[data-hero-stage-shell]",
-              { rotateX: desktop ? 7 : 3, scale: desktop ? 0.97 : 1, y: 0 },
-              {
-                rotateX: desktop ? -8 : -3,
-                scale: desktop ? 1.055 : 1.02,
-                y: desktop ? 44 : 18,
+                x: desktop ? 116 : 24,
+                y: desktop ? -20 : -6,
+                opacity: 0.16,
                 force3D: "auto",
               },
               0,
@@ -167,13 +151,13 @@ export function HeroSection({
             .fromTo(
               "[data-hero-stage-img]",
               { scale: 1.02, yPercent: 0 },
-              { scale: desktop ? 1.24 : 1.14, yPercent: desktop ? 12 : 7, force3D: "auto" },
+              { scale: desktop ? 1.18 : 1.1, yPercent: desktop ? 9 : 5, force3D: "auto" },
               0,
             )
             .to(
               "[data-hero-cta-scroll]",
               {
-                y: desktop ? -42 : -20,
+                y: desktop ? -32 : -16,
                 opacity: 0,
                 force3D: "auto",
               },
@@ -196,8 +180,8 @@ export function HeroSection({
       data-glisse-refraction="off"
       className="relative starlight-chapter flex flex-col justify-between pt-[max(1.25rem,env(safe-area-inset-top))] sm:pt-[max(1.75rem,env(safe-area-inset-top))] pb-4 sm:pb-8 overflow-x-clip"
     >
-      <div className="site-container stage-3d flex flex-col gap-4 sm:gap-6 pt-1 sm:pt-4">
-        <header className="plane-3d flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-3 sm:gap-6">
+      <div className="site-container flex flex-col gap-4 sm:gap-6 pt-1 sm:pt-4">
+        <header className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-3 sm:gap-6">
           <div className="flex flex-col gap-2 sm:gap-1 min-w-0">
             <div className="flex items-center gap-3 sm:gap-6 min-w-0">
               <span data-hero-portrait-scroll className="inline-flex shrink-0">
@@ -218,11 +202,11 @@ export function HeroSection({
                 </span>
               </span>
 
-              <div className="plane-3d flex flex-col gap-1.5 min-w-0">
+              <div className="flex flex-col gap-1.5 min-w-0">
                 <h1
                   id="name"
                   aria-label={`${HERO_DATA.firstName} ${HERO_DATA.lastName}`}
-                  className="plane-3d flex flex-nowrap items-baseline gap-x-[0.16em] sm:gap-x-[0.22em] whitespace-nowrap text-[clamp(2.35rem,10.2vw,7.2rem)] leading-[0.94] text-[#0f0f0e]"
+                  className="flex flex-nowrap items-baseline gap-x-[0.16em] sm:gap-x-[0.22em] whitespace-nowrap text-[clamp(2.35rem,10.2vw,7.2rem)] leading-[0.94] text-[#0f0f0e]"
                 >
                   <span data-hero-first-wrap className="inline-block">
                     <span
@@ -292,11 +276,11 @@ export function HeroSection({
           </div>
         </header>
 
-        {/* Full-bleed Stage Portal with live Tier-1 Glisse Liquid Glass CTA (no Tilt3DCard wrapping live feDisplacementMap) */}
-        <div data-hero-stage-shell className="plane-3d w-full">
+        {/* Full-bleed Stage Portal with live Tier-1 Glisse Liquid Glass CTA */}
+        <div data-hero-stage-shell className="w-full">
           <figure
             data-hero-stage
-            className="glass-card-isolate relative w-full aspect-[16/10] sm:aspect-[16/8.4] sm:max-h-[62vh] rounded-[26px] overflow-hidden border border-[#0f0f0e]/22 bg-[#121215] shadow-[0_32px_80px_rgba(15,15,14,0.22)]"
+            className="glass-card-isolate relative w-full aspect-[16/10] sm:aspect-[16/8.4] sm:max-h-[62vh] rounded-[26px] overflow-hidden border border-[#0f0f0e]/22 bg-[#121215] shadow-[0_20px_48px_rgba(15,15,14,0.18)]"
           >
               <img
                 data-hero-stage-img

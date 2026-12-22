@@ -124,9 +124,25 @@ export function LiquidCursor() {
       wake();
     };
 
+    // Hide fixed backdrop-filter droplet while actively scrolling so Chromium never performs
+    // an extra full-viewport Metal backdrop readback during 120Hz scroll frames.
+    const onScrollHide = () => {
+      if (!shown) return;
+      shown = false;
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      op.x = op.target = 0;
+      op.v = 0;
+      el.style.visibility = "hidden";
+      el.style.opacity = "0";
+    };
+
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerdown", onDown, { passive: true });
     window.addEventListener("pointerup", onUp, { passive: true });
+    window.addEventListener("scroll", onScrollHide, { passive: true });
     document.addEventListener("pointerleave", onLeave);
 
     return () => {
@@ -134,6 +150,7 @@ export function LiquidCursor() {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("scroll", onScrollHide);
       document.removeEventListener("pointerleave", onLeave);
     };
   }, [enabled]);

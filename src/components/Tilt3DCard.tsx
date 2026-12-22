@@ -31,7 +31,7 @@ export function Tilt3DCard({ children, className = "", options }: Tilt3DCardProp
   }, [options]);
 
   return (
-    <div ref={ref} className={`plane-3d ${className}`}>
+    <div ref={ref} className={className}>
       {children}
     </div>
   );

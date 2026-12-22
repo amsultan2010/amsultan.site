@@ -32,18 +32,35 @@ export function WorkCinemaSection() {
     });
   }, []);
 
+  const reducedMotionRef = useRef(false);
+  const isDesktopRef = useRef(true);
+
   const syncVideos = useCallback(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const isDesktop = window.matchMedia("(min-width: 961px)").matches;
+    const reduced = reducedMotionRef.current;
+    const isDesktop = isDesktopRef.current;
     videoRefs.current.forEach((vid, idx) => {
       if (!vid) return;
-      // Pause video decoding during active horizontal scrub for 120fps butter; resume 240ms after settle
+      const item = WORK_ITEMS[idx];
+      // Unload hardware H.264/HEVC decoder surface completely when section is out of view (saves 100+ MB VRAM/RAM)
+      if (!inViewRef.current) {
+        if (!vid.paused) vid.pause();
+        if (vid.getAttribute("src")) {
+          vid.removeAttribute("src");
+          vid.load();
+        }
+        return;
+      }
+
+      // Pause decoding while actively scrubbing; resume after scroll settles
       const shouldPlay =
         !reduced &&
         !scrollingRef.current &&
-        inViewRef.current &&
         (!isDesktop || idx === activeIndexRef.current);
+
       if (shouldPlay) {
+        if (item?.video && !vid.getAttribute("src")) {
+          vid.src = item.video;
+        }
         if (vid.paused) {
           vid.play().catch(() => {});
         }
@@ -54,17 +71,31 @@ export function WorkCinemaSection() {
   }, []);
 
   useEffect(() => {
+    reducedMotionRef.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const mqDesktop = window.matchMedia("(min-width: 961px)");
+    isDesktopRef.current = mqDesktop.matches;
+    const onMq = () => {
+      isDesktopRef.current = mqDesktop.matches;
+      syncVideos();
+    };
+    mqDesktop.addEventListener("change", onMq);
+
     const el = sectionRef.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      return () => mqDesktop.removeEventListener("change", onMq);
+    }
     const io = new IntersectionObserver(
       (entries) => {
         inViewRef.current = entries[0]?.isIntersecting ?? false;
         syncVideos();
       },
-      { rootMargin: "200px 0px" },
+      { rootMargin: "120px 0px" },
     );
     io.observe(el);
-    return () => io.disconnect();
+    return () => {
+      mqDesktop.removeEventListener("change", onMq);
+      io.disconnect();
+    };
   }, [syncVideos]);
 
   const jumpToCard = useCallback((idx: number) => {
@@ -151,10 +182,9 @@ export function WorkCinemaSection() {
             if (!card) continue;
             const screenCenter = cardCenters[i] + translateX;
             const norm = Math.max(-1.4, Math.min(1.4, (screenCenter - viewCenter) / Math.max(1, vw * 0.62)));
-            const rotY = -norm * 16;
-            const depthZ = -Math.abs(norm) * 95;
-            const scale = 1 - Math.abs(norm) * 0.075;
-            card.style.transform = `translate3d(0, 0, ${depthZ.toFixed(1)}px) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
+            const rotY = -norm * 14;
+            const scale = 1 - Math.abs(norm) * 0.065;
+            card.style.transform = `perspective(1400px) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
           }
 
           if (watermarkRef.current) {
@@ -283,7 +313,7 @@ export function WorkCinemaSection() {
                   ))}
                 </div>
 
-                <div className="flex items-center gap-3" aria-hidden="true">
+                <div className="flex items-center gap-3" style={{ contain: "layout style" }} aria-hidden="true">
                   <span className="inline-flex items-baseline gap-1 font-sans-display type-sm font-medium text-[#b8b4aa] tabular-nums-strict">
                     <span ref={activeIdxRef} className="inline-block text-[#efece4] font-semibold">
                       1
@@ -313,21 +343,20 @@ export function WorkCinemaSection() {
           <div className="relative z-10 hscroll-viewport" data-glisse-refraction="off">
             <div ref={trackRef} className="hscroll-track">
               {WORK_ITEMS.map((item, idx) => (
-                <div key={item.id} className="shrink-0 flex plane-3d">
+                <div key={item.id} className="shrink-0 flex">
                   <article
                     id={item.id}
                     ref={(el) => {
                       cardRefs.current[idx] = el;
                     }}
-                    className="group work-stage-card relative flex flex-col justify-between border border-white/20 bg-[#131318] shadow-[0_32px_80px_rgba(0,0,0,0.55)]"
+                    className="group work-stage-card relative flex flex-col justify-between border border-white/20 bg-[#131318] shadow-[0_14px_30px_rgba(0,0,0,0.44)]"
                   >
-                      {/* Upper live .mp4 video demo with instant poster fallback */}
+                      {/* Upper live .mp4 video demo (src lazily attached only while in view) */}
                       <div className="relative flex-1 min-h-[12rem] sm:min-h-[16rem] overflow-hidden bg-[#0a0a0c]">
                         <video
                           ref={(el) => {
                             videoRefs.current[idx] = el;
                           }}
-                          src={item.video}
                           poster={item.image}
                           muted
                           loop

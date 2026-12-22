@@ -349,7 +349,7 @@ export function InteractiveDesk3D() {
         onPointerLeave={onStageLeave}
         className="desk-stage relative w-full h-[23rem] sm:h-[27rem] lg:h-[29rem] overflow-hidden"
       >
-        <div className="plane-3d relative size-full">
+        <div className="relative size-full">
           {DESK_OBJECTS.map((obj, idx) => {
             const isHovered = hoveredIdx === idx;
             return (
@@ -376,26 +376,30 @@ export function InteractiveDesk3D() {
                     ensureLoop();
                   }
                 }}
-                style={{
-                  left: `${obj.xPct}%`,
-                  top: `${obj.yPct}%`,
-                  zIndex: isHovered ? 30 : 10,
-                }}
-                className="desk-object-btn group absolute size-[4.9rem] -ml-[2.45rem] -mt-[2.45rem] sm:size-[7.4rem] sm:-ml-[3.7rem] sm:-mt-[3.7rem] lg:size-[7.8rem] lg:-ml-[3.9rem] lg:-mt-[3.9rem] flex flex-col items-center justify-center rounded-2xl bg-transparent border-0 p-1.5 outline-none focus-visible:ring-2 focus-visible:ring-[#0f0f0e]"
+                style={
+                  {
+                    left: `${obj.xPct}%`,
+                    top: `${obj.yPct}%`,
+                    "--obj-w": `${obj.w}px`,
+                    "--obj-h": `${obj.h}px`,
+                    zIndex: isHovered ? 30 : 10,
+                  } as React.CSSProperties
+                }
+                className="desk-object-btn group absolute flex flex-col items-center justify-center rounded-2xl bg-transparent border-0 p-1 outline-none focus-visible:ring-2 focus-visible:ring-[#0f0f0e]"
               >
                 <img
                   src={obj.image}
                   alt={obj.label}
-                  width={140}
-                  height={140}
+                  width={obj.w}
+                  height={obj.h}
                   draggable={false}
                   loading="lazy"
                   decoding="async"
-                  className="pointer-events-none w-[78%] h-[78%] object-contain drop-shadow-[0_14px_18px_rgba(15,15,14,0.24)]"
+                  className="pointer-events-none size-full object-contain drop-shadow-[0_10px_14px_rgba(15,15,14,0.22)]"
                 />
                 <span
                   aria-hidden="true"
-                  className={`pointer-events-none absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#0f0f0e] text-[#efece4] px-3 py-0.5 font-sans-display font-medium type-sm shadow-[0_8px_20px_rgba(15,15,14,0.28)] transition-[opacity,transform] duration-150 ${
+                  className={`pointer-events-none absolute -bottom-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#0f0f0e] text-[#efece4] px-3 py-0.5 font-sans-display font-medium type-sm shadow-[0_6px_16px_rgba(15,15,14,0.26)] transition-[opacity,transform] duration-150 ${
                     isHovered ? "opacity-100 scale-100" : "opacity-0 scale-95"
                   }`}
                 >

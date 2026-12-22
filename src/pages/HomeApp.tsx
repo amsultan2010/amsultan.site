@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { inject } from "@vercel/analytics";
-import { BgField, wakeBgFields } from "@/components/BgField";
+import { BgField } from "@/components/BgField";
 import { CalBookingModal } from "@/components/CalBookingModal";
 import { FloatingGlassDock, type ChapterId } from "@/components/FloatingGlassDock";
 import { LiquidCursor } from "@/components/LiquidCursor";
-import { gsap, scrollState, ScrollTrigger } from "@/lib/motion";
+import { gsap, ScrollTrigger } from "@/lib/motion";
 import { startMediaPrewarm } from "@/lib/prewarm";
 import { HeroSection } from "@/sections/HeroSection";
 import { StorySection } from "@/sections/StorySection";
@@ -39,23 +39,6 @@ export function HomeApp() {
 
   useEffect(() => {
     ScrollTrigger.config({ ignoreMobileResize: true });
-
-    let lastY = window.scrollY || 0;
-    let velocityResetTimer = 0;
-
-    const onNativeScroll = () => {
-      const y = window.scrollY || 0;
-      scrollState.velocity = y - lastY;
-      scrollState.y = y;
-      lastY = y;
-      wakeBgFields();
-      window.clearTimeout(velocityResetTimer);
-      velocityResetTimer = window.setTimeout(() => {
-        scrollState.velocity = 0;
-      }, 120);
-    };
-
-    window.addEventListener("scroll", onNativeScroll, { passive: true });
 
     const chapterIds: ChapterId[] = ["top", "about", "work", "leadership", "record", "life", "contact"];
     const triggers = chapterIds
@@ -105,20 +88,22 @@ export function HomeApp() {
       .filter((t): t is ScrollTrigger => t !== null);
 
     let refreshTimer = 0;
+    let refreshedOnce = false;
     const scheduleRefresh = () => {
+      if (refreshedOnce) return;
       window.clearTimeout(refreshTimer);
-      if (Math.abs(scrollState.velocity) > 0.08) {
-        refreshTimer = window.setTimeout(scheduleRefresh, 160);
-        return;
-      }
-      ScrollTrigger.sort();
-      ScrollTrigger.refresh();
+      refreshTimer = window.setTimeout(() => {
+        refreshedOnce = true;
+        ScrollTrigger.sort();
+        ScrollTrigger.refresh();
+      }, 120);
     };
 
     if (document.fonts?.ready) {
       document.fonts.ready.then(scheduleRefresh);
+    } else {
+      window.addEventListener("load", scheduleRefresh, { once: true });
     }
-    window.addEventListener("load", scheduleRefresh, { once: true });
 
     if (window.location.hash) {
       const targetId = window.location.hash.slice(1);
@@ -142,9 +127,7 @@ export function HomeApp() {
 
     return () => {
       window.clearTimeout(refreshTimer);
-      window.clearTimeout(velocityResetTimer);
       window.removeEventListener("load", scheduleRefresh);
-      window.removeEventListener("scroll", onNativeScroll);
       triggers.forEach((t) => t.kill());
       themeTriggers.forEach((t) => t.kill());
     };

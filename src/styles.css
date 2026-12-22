@@ -275,12 +275,14 @@
   background-color: var(--obsidian);
   color: var(--paper);
   isolation: isolate;
+  contain: layout style;
 }
 
 .starlight-chapter {
   background-color: transparent;
   color: var(--ink);
   isolation: isolate;
+  contain: layout style;
 }
 
 /* Section headings & rules */
@@ -369,11 +371,10 @@ a.bio-inline:focus-visible {
   background-size: 32px 32px;
 }
 
-/* Horizontal 3D Work Cinema viewport */
+/* Horizontal 3D Work Cinema viewport (no blanket preserve-3d layer explosion on 4500px track) */
 .hscroll-viewport {
   width: 100%;
   overflow: hidden;
-  perspective: 1600px;
 }
 
 .hscroll-track {
@@ -382,7 +383,6 @@ a.bio-inline:focus-visible {
   gap: clamp(1.5rem, 3vw, 2.75rem);
   padding-inline: clamp(1.25rem, 11vw, 12rem);
   width: max-content;
-  transform-style: preserve-3d;
 }
 
 .work-stage-card {
@@ -397,7 +397,6 @@ a.bio-inline:focus-visible {
   flex-direction: column;
   justify-content: flex-end;
   isolation: isolate;
-  transform-style: preserve-3d;
 }
 
 @media (max-width: 960px) {
@@ -438,8 +437,8 @@ a.bio-inline:focus-visible {
 /* Open Interactive 3D Object Desk Stage (un-boxed architectural dot field) */
 .desk-stage {
   position: relative;
-  perspective: 1200px;
-  transform-style: preserve-3d;
+  perspective: 1100px;
+  --desk-scale: 0.56;
   background: transparent;
   border-top: 1px solid rgba(15, 15, 14, 0.16);
   border-bottom: 1px solid rgba(15, 15, 14, 0.16);
@@ -448,12 +447,26 @@ a.bio-inline:focus-visible {
   background-size: 28px 28px;
 }
 
+@media (min-width: 640px) {
+  .desk-stage {
+    --desk-scale: 0.92;
+  }
+}
+
+@media (min-width: 1024px) {
+  .desk-stage {
+    --desk-scale: 1.05;
+  }
+}
+
 .desk-object-btn {
   touch-action: none;
   user-select: none;
-  transform-style: preserve-3d;
   cursor: grab;
-  transition: filter 180ms var(--ease-out);
+  width: calc(var(--obj-w, 110px) * var(--desk-scale));
+  height: calc(var(--obj-h, 110px) * var(--desk-scale));
+  margin-left: calc(var(--obj-w, 110px) * var(--desk-scale) * -0.5);
+  margin-top: calc(var(--obj-h, 110px) * var(--desk-scale) * -0.5);
 }
 
 .desk-object-btn:active {

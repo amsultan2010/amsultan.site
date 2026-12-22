@@ -54,13 +54,9 @@ export function RecordSection() {
               { scaleX: 0 },
               {
                 scaleX: 1,
-                ease: "none",
-                scrollTrigger: {
-                  trigger: rule,
-                  start: "top 92%",
-                  end: "top 58%",
-                  scrub: true,
-                },
+                duration: 0.75,
+                ease: "editorial",
+                scrollTrigger: { trigger: rule, start: "top 92%", once: true },
               },
             );
           }
@@ -207,7 +203,7 @@ export function RecordSection() {
     >
       <BgField theme="dark" local />
 
-      <div className="site-container stage-3d flex flex-col gap-7 sm:gap-10">
+      <div className="site-container flex flex-col gap-7 sm:gap-10">
         <div className="flex flex-col gap-2.5 sm:gap-3.5">
           <h2 id="record-heading" data-record-heading className="section-heading text-[#efece4]">
             record

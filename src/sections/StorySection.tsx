@@ -68,36 +68,27 @@ export function StorySection() {
           if (!ok) return;
 
           const manifesto = root.querySelector<HTMLElement>("[data-manifesto]");
-          const tokens = root.querySelectorAll<HTMLElement>("[data-manifesto-token]");
           const chips = root.querySelectorAll<HTMLElement>("[data-manifesto-chip]");
           const mlInk = root.querySelector<SVGPathElement>("[data-ml-ink]");
           const hRule = root.querySelector<HTMLElement>("[data-story-rule]");
           const vRule = root.querySelector<HTMLElement>("[data-story-vrule]");
-          const ledger = root.querySelector<HTMLElement>("[data-story-ledger]");
-          const proofCol = root.querySelector<HTMLElement>("[data-story-proof-col]");
-          const focalCol = root.querySelector<HTMLElement>("[data-story-focal-col]");
           const proofItems = root.querySelectorAll<HTMLElement>("[data-story-proof]");
           const focal = root.querySelector<HTMLElement>("[data-story-focal]");
 
-          // 1. Scrubbed 3D kinetic typography theater: every word pitches forward into focus
-          if (manifesto && tokens.length) {
+          // 1. Clean choreographed entrance (zero 35-node per-pixel scroll scrub!)
+          if (manifesto) {
             const readTl = gsap.timeline({
               scrollTrigger: {
                 trigger: manifesto,
                 start: "top 88%",
-                end: "bottom 48%",
-                scrub: true,
+                once: true,
               },
             });
 
             readTl.fromTo(
-              tokens,
-              { opacity: 0.72 },
-              {
-                opacity: 1,
-                stagger: 0.04,
-                ease: "none",
-              },
+              manifesto,
+              { y: 18, opacity: 0.78 },
+              { y: 0, opacity: 1, duration: 0.62, ease: "editorial", clearProps: "transform" },
               0,
             );
 
@@ -105,7 +96,7 @@ export function StorySection() {
               readTl.fromTo(
                 mlInk,
                 { drawSVG: "0% 0%" },
-                { drawSVG: "0% 100%", duration: 0.55, ease: "none" },
+                { drawSVG: "0% 100%", duration: 0.72, ease: "inkDraw" },
                 0.08,
               );
             }
@@ -113,27 +104,22 @@ export function StorySection() {
             if (chips.length) {
               readTl.fromTo(
                 chips,
-                { y: 12, scale: 0.94, rotateZ: -2 },
-                { y: 0, scale: 1, rotateZ: 0, stagger: 0.14, duration: 0.35, ease: "editorial" },
-                0.16,
+                { y: 10, scale: 0.94 },
+                { y: 0, scale: 1, stagger: 0.06, duration: 0.42, ease: "editorial", clearProps: "transform" },
+                0.12,
               );
             }
           }
 
-          // 2. Scrubbed architectural rules
           if (hRule) {
             gsap.fromTo(
               hRule,
               { scaleX: 0 },
               {
                 scaleX: 1,
-                ease: "none",
-                scrollTrigger: {
-                  trigger: hRule,
-                  start: "top 92%",
-                  end: "top 58%",
-                  scrub: true,
-                },
+                duration: 0.75,
+                ease: "editorial",
+                scrollTrigger: { trigger: hRule, start: "top 92%", once: true },
               },
             );
           }
@@ -144,26 +130,21 @@ export function StorySection() {
               { scaleY: 0 },
               {
                 scaleY: 1,
-                ease: "none",
-                scrollTrigger: {
-                  trigger: vRule,
-                  start: "top 88%",
-                  end: "bottom 56%",
-                  scrub: true,
-                },
+                duration: 0.75,
+                ease: "editorial",
+                scrollTrigger: { trigger: vRule, start: "top 90%", once: true },
               },
             );
           }
 
-          // 3. Proof items 3D hinge entrance
           if (proofItems.length) {
             gsap.from(proofItems, {
-              y: 22,
-              rotateX: 14,
+              y: 18,
               opacity: 0.72,
-              duration: 0.62,
-              stagger: 0.1,
+              duration: 0.56,
+              stagger: 0.08,
               ease: "editorial",
+              clearProps: "transform",
               scrollTrigger: { trigger: proofItems[0], start: "top 90%", once: true },
             });
           }
@@ -171,12 +152,11 @@ export function StorySection() {
           if (focal) {
             gsap.fromTo(
               focal,
-              { y: 26, rotateX: 20, opacity: 0 },
+              { y: 20, opacity: 0 },
               {
                 y: 0,
-                rotateX: 0,
                 opacity: 1,
-                duration: 0.74,
+                duration: 0.66,
                 ease: "editorial",
                 clearProps: "transform",
                 scrollTrigger: { trigger: focal, start: "top 88%", once: true },
@@ -184,43 +164,7 @@ export function StorySection() {
             );
           }
 
-          // 4. Opposing 3D depth-plane parallax across the two editorial columns
-          if (desktop && ledger && proofCol && focalCol) {
-            gsap.fromTo(
-              proofCol,
-              { y: 26, rotateY: 4 },
-              {
-                y: -20,
-                rotateY: -2,
-                ease: "none",
-                force3D: "auto",
-                scrollTrigger: {
-                  trigger: ledger,
-                  start: "top bottom",
-                  end: "bottom top",
-                  scrub: true,
-                },
-              },
-            );
-            gsap.fromTo(
-              focalCol,
-              { y: 60, rotateY: -5 },
-              {
-                y: -34,
-                rotateY: 3,
-                ease: "none",
-                force3D: "auto",
-                scrollTrigger: {
-                  trigger: ledger,
-                  start: "top bottom",
-                  end: "bottom top",
-                  scrub: true,
-                },
-              },
-            );
-          }
-
-          animateKineticNumbers(root, { duration: 1.05, stagger: 0.08 });
+          animateKineticNumbers(root, { duration: 0.75, stagger: 0.06 });
         },
       );
     },
@@ -236,11 +180,11 @@ export function StorySection() {
       className="relative starlight-chapter overflow-x-clip"
     >
       <div className="relative pt-6 pb-12 sm:pt-14 sm:pb-24">
-        <div className="site-container stage-3d flex flex-col gap-8 sm:gap-12">
-          {/* Full-width 3D kinetic editorial manifesto (>= 28px display scale) */}
+        <div className="site-container flex flex-col gap-8 sm:gap-12">
+          {/* Full-width kinetic editorial manifesto (>= 28px display scale) */}
           <p
             data-manifesto
-            className="plane-3d font-serif-display font-light text-[clamp(1.75rem,3vw,2.85rem)] leading-[1.4] tracking-[-0.008em] [word-spacing:0.04em] text-[#0f0f0e] text-pretty max-w-[82rem]"
+            className="font-serif-display font-light text-[clamp(1.75rem,3vw,2.85rem)] leading-[1.4] tracking-[-0.008em] [word-spacing:0.04em] text-[#0f0f0e] text-pretty max-w-[82rem]"
           >
             {MANIFESTO_SEGMENTS.map((seg, i) => {
               if (seg.kind === "strong") {
@@ -314,10 +258,10 @@ export function StorySection() {
             })}
           </p>
 
-          {/* Open 3D architectural editorial ledger */}
+          {/* Open editorial ledger */}
           <div
             data-story-ledger
-            className="plane-3d relative pt-8 sm:pt-10 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-0 items-stretch"
+            className="relative pt-8 sm:pt-10 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-0 items-stretch"
           >
             <span
               data-story-rule

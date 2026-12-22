@@ -54,20 +54,19 @@ export function FinaleSection({
           }
 
           const ascentTl = gsap.timeline({
-            defaults: { ease: "none" },
+            defaults: { ease: "editorial" },
             scrollTrigger: {
               trigger: root,
-              start: "top 92%",
-              end: "top 30%",
-              scrub: true,
+              start: "top 86%",
+              once: true,
             },
           });
 
           if (titleWrap) {
             ascentTl.fromTo(
               titleWrap,
-              { scale: 0.88, y: desktop ? 44 : 24 },
-              { scale: 1, y: 0, force3D: "auto" },
+              { scale: 0.92, y: desktop ? 26 : 16 },
+              { scale: 1, y: 0, duration: 0.68, clearProps: "transform" },
               0,
             );
           }
@@ -76,17 +75,17 @@ export function FinaleSection({
             ascentTl.fromTo(
               inkPath,
               { drawSVG: "0% 0%" },
-              { drawSVG: "0% 100%" },
-              0.14,
+              { drawSVG: "0% 100%", duration: 0.78, ease: "inkDraw" },
+              0.12,
             );
           }
 
           if (actionsWrap) {
             ascentTl.fromTo(
               actionsWrap,
-              { y: 28 },
-              { y: 0, force3D: "auto" },
-              0.05,
+              { y: 18, opacity: 0.78 },
+              { y: 0, opacity: 1, duration: 0.56, clearProps: "transform" },
+              0.08,
             );
           }
 
@@ -96,13 +95,9 @@ export function FinaleSection({
               { scaleX: 0 },
               {
                 scaleX: 1,
-                ease: "none",
-                scrollTrigger: {
-                  trigger: footerRule,
-                  start: "top 98%",
-                  end: "top 76%",
-                  scrub: true,
-                },
+                duration: 0.72,
+                ease: "editorial",
+                scrollTrigger: { trigger: footerRule, start: "top 96%", once: true },
               },
             );
           }

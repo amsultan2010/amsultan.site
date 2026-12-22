@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { memo, useRef, useState } from "react";
 import { Glass } from "glisse";
 import { ArrowUpRightIcon } from "@/components/Icons";
 import { KineticCopy } from "@/components/KineticNumber";
@@ -6,10 +6,91 @@ import { OTHER_LEADERSHIP, Z_COMBINATOR } from "@/data/portfolio";
 import { animateKineticNumbers } from "@/lib/kinetic";
 import { gsap, ScrollTrigger, SplitText, useGSAP } from "@/lib/motion";
 
+const ZCombinatorTracks = memo(function ZCombinatorTracks() {
+  const tracksRef = useRef<HTMLDivElement>(null);
+  const [activeTrack, setActiveTrack] = useState(0);
+
+  useGSAP(
+    () => {
+      const el = tracksRef.current;
+      if (!el) return;
+      const mm = gsap.matchMedia();
+      mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
+        let lastIdx = 0;
+        const st = ScrollTrigger.create({
+          trigger: el,
+          start: "top 82%",
+          end: "bottom 26%",
+          onUpdate: (self) => {
+            const count = Z_COMBINATOR.tracks.length;
+            const next = Math.min(count - 1, Math.floor(self.progress * count));
+            if (next !== lastIdx) {
+              lastIdx = next;
+              setActiveTrack(next);
+            }
+          },
+        });
+        return () => st.kill();
+      });
+    },
+    { scope: tracksRef },
+  );
+
+  return (
+    <div
+      ref={tracksRef}
+      className="p-5 sm:p-8 lg:p-9 bg-[#f7f5ef] text-[#0f0f0e] border-t border-[#0f0f0e]/20 flex flex-col gap-4 sm:gap-5"
+    >
+      <p className="font-sans-display font-semibold type-sub tracking-[-0.02em] text-[#0f0f0e]">
+        {Z_COMBINATOR.tracksIntro}
+      </p>
+
+      <div className="stage-3d grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-6">
+        {Z_COMBINATOR.tracks.map((track, idx) => {
+          const isActive = idx === activeTrack;
+          const offset = idx - activeTrack;
+          const tf = isActive
+            ? "translate3d(0, -4px, 0) scale(1.02)"
+            : `translate3d(0, 2px, 0) rotateY(${offset > 0 ? -6 : 6}deg) scale(0.98)`;
+
+          return (
+            <div
+              key={track.num}
+              onMouseEnter={() => setActiveTrack(idx)}
+              style={{
+                transform: tf,
+                transition: "transform 340ms var(--ease-out), background-color 200ms var(--ease-out)",
+              }}
+              className={`rounded-[16px] p-4 sm:p-5 flex items-start gap-3.5 ${
+                isActive ? "bg-white shadow-[0_12px_28px_rgba(94,15,234,0.12)]" : "bg-transparent"
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className={`font-serif-display font-light text-[2rem] sm:text-[2.6rem] leading-[0.86] tabular-nums-strict shrink-0 transition-colors duration-200 ${
+                  isActive ? "text-[#5e0fea]" : "text-[#0f0f0e]/45"
+                }`}
+              >
+                {track.num}
+              </span>
+              <div className="flex flex-col gap-1 min-w-0">
+                <h4 className="font-sans-display font-semibold type-sub tracking-[-0.02em] text-[#0f0f0e]">
+                  {track.title}
+                </h4>
+                <p className="font-serif-body type-body text-[#4a4843]">
+                  {track.body}
+                </p>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+});
+
 export function LeadershipSection() {
   const sectionRef = useRef<HTMLElement>(null);
-  const zcTracksRef = useRef<HTMLDivElement>(null);
-  const [activeTrack, setActiveTrack] = useState(0);
 
   useGSAP(
     () => {
@@ -17,128 +98,75 @@ export function LeadershipSection() {
       if (!root) return;
       const mm = gsap.matchMedia();
 
-      mm.add(
-        {
-          ok: "(prefers-reduced-motion: no-preference)",
-          desktop: "(min-width: 768px)",
-        },
-        (context) => {
-          const { ok, desktop } = context.conditions ?? {};
-          if (!ok) return;
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const heading = root.querySelector<HTMLElement>("[data-lead-heading]");
+        const rule = root.querySelector<HTMLElement>("[data-lead-rule]");
+        const zcImg = root.querySelector<HTMLElement>("[data-zc-img]");
+        const ledgerRows = root.querySelectorAll<HTMLElement>("[data-lead-row]");
+        const splits: SplitText[] = [];
 
-          const heading = root.querySelector<HTMLElement>("[data-lead-heading]");
-          const rule = root.querySelector<HTMLElement>("[data-lead-rule]");
-          const zcCard = root.querySelector<HTMLElement>("[data-zc-card]");
-          const zcGridBg = root.querySelector<HTMLElement>("[data-zc-grid-bg]");
-          const zcImg = root.querySelector<HTMLElement>("[data-zc-img]");
-          const ledgerRows = root.querySelectorAll<HTMLElement>("[data-lead-row]");
-          const splits: SplitText[] = [];
+        if (heading) {
+          const s = SplitText.create(heading, { type: "words", mask: "words" });
+          splits.push(s);
+          gsap.from(s.words, {
+            yPercent: 112,
+            rotateX: -65,
+            opacity: 0,
+            duration: 0.68,
+            stagger: 0.05,
+            ease: "editorial",
+            scrollTrigger: { trigger: heading, start: "top 90%", once: true },
+          });
+        }
 
-          if (heading) {
-            const s = SplitText.create(heading, { type: "words", mask: "words" });
-            splits.push(s);
-            gsap.from(s.words, {
-              yPercent: 112,
-              rotateX: -65,
-              opacity: 0,
-              duration: 0.68,
-              stagger: 0.05,
+        if (rule) {
+          gsap.fromTo(
+            rule,
+            { scaleX: 0 },
+            {
+              scaleX: 1,
+              duration: 0.75,
               ease: "editorial",
-              scrollTrigger: { trigger: heading, start: "top 90%", once: true },
-            });
-          }
+              scrollTrigger: { trigger: rule, start: "top 92%", once: true },
+            },
+          );
+        }
 
-          if (rule) {
-            gsap.fromTo(
-              rule,
-              { scaleX: 0 },
-              {
-                scaleX: 1,
-                ease: "none",
-                scrollTrigger: {
-                  trigger: rule,
-                  start: "top 92%",
-                  end: "top 58%",
-                  scrub: true,
-                },
+        if (zcImg) {
+          gsap.fromTo(
+            zcImg,
+            { scale: 1.1, yPercent: -4 },
+            {
+              scale: 1.02,
+              yPercent: 4,
+              ease: "none",
+              force3D: "auto",
+              scrollTrigger: {
+                trigger: zcImg,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: true,
               },
-            );
-          }
+            },
+          );
+        }
 
-          if (zcCard) {
-            if (zcGridBg) {
-              gsap.fromTo(
-                zcGridBg,
-                { y: -32 },
-                {
-                  y: 32,
-                  ease: "none",
-                  force3D: "auto",
-                  scrollTrigger: {
-                    trigger: zcCard,
-                    start: "top bottom",
-                    end: "bottom top",
-                    scrub: true,
-                  },
-                },
-              );
-            }
+        if (ledgerRows.length) {
+          gsap.from(ledgerRows, {
+            y: 18,
+            opacity: 0.72,
+            duration: 0.54,
+            stagger: 0.09,
+            ease: "editorial",
+            clearProps: "transform",
+            scrollTrigger: { trigger: ledgerRows[0], start: "top 90%", once: true },
+          });
+        }
 
-            if (zcImg) {
-              gsap.fromTo(
-                zcImg,
-                { scale: 1.14, yPercent: -6 },
-                {
-                  scale: 1.04,
-                  yPercent: 6,
-                  ease: "none",
-                  force3D: "auto",
-                  scrollTrigger: {
-                    trigger: zcCard,
-                    start: "top bottom",
-                    end: "bottom top",
-                    scrub: true,
-                  },
-                },
-              );
-            }
-          }
+        animateKineticNumbers(root, { duration: 0.72, stagger: 0.06 });
 
-          // Natural in-flow scroll auto-focus across tracks 1 -> 2 -> 3 (NO pinning, everything stays visible!)
-          if (desktop && zcTracksRef.current) {
-            let lastIdx = 0;
-            ScrollTrigger.create({
-              trigger: zcTracksRef.current,
-              start: "top 82%",
-              end: "bottom 26%",
-              onUpdate: (self) => {
-                const count = Z_COMBINATOR.tracks.length;
-                const next = Math.min(count - 1, Math.floor(self.progress * count));
-                if (next !== lastIdx) {
-                  lastIdx = next;
-                  setActiveTrack(next);
-                }
-              },
-            });
-          }
-
-          if (ledgerRows.length) {
-            gsap.from(ledgerRows, {
-              y: 20,
-              opacity: 0.72,
-              duration: 0.56,
-              stagger: 0.1,
-              ease: "editorial",
-              clearProps: "transform",
-              scrollTrigger: { trigger: ledgerRows[0], start: "top 90%", once: true },
-            });
-          }
-
-          animateKineticNumbers(root, { duration: 0.85, stagger: 0.08 });
-
-          return () => splits.forEach((s) => s.revert());
-        },
-      );
+        return () => splits.forEach((s) => s.revert());
+      });
     },
     { scope: sectionRef },
   );
@@ -153,7 +181,7 @@ export function LeadershipSection() {
       aria-labelledby="leadership-heading"
       className="relative starlight-chapter py-10 sm:py-16 overflow-x-clip"
     >
-      <div className="site-container stage-3d flex flex-col gap-6 sm:gap-9">
+      <div className="site-container flex flex-col gap-6 sm:gap-9">
         <div className="flex flex-col gap-3 sm:gap-4">
           <h2 id="leadership-heading" data-lead-heading className="section-heading text-[#0f0f0e]">
             leadership
@@ -161,7 +189,7 @@ export function LeadershipSection() {
           <span data-lead-rule className="section-rule bg-[#0f0f0e]/18" aria-hidden="true" />
         </div>
 
-        {/* Original Iconic Z Combinator Spread: Vibrant Purple Grid + Photo Top, Scroll-Focused 3 Tracks Bottom */}
+        {/* Iconic Z Combinator Spread: Vibrant Purple Grid + Photo Top, Scroll-Focused 3 Tracks Bottom */}
         <article
           id={Z_COMBINATOR.id}
           data-zc-card
@@ -169,9 +197,8 @@ export function LeadershipSection() {
         >
           <div className="relative overflow-hidden bg-[#5e0fea] grid grid-cols-1 lg:grid-cols-12 items-stretch">
             <div
-              data-zc-grid-bg
               aria-hidden="true"
-              className="zc-grid-surface pointer-events-none absolute -inset-y-12 inset-x-0 z-0"
+              className="zc-grid-surface pointer-events-none absolute inset-0 z-0"
             />
 
             <div className="lg:col-span-5 relative z-10 min-h-[12rem] sm:min-h-[18rem] lg:min-h-[24rem] overflow-hidden border-b lg:border-b-0 lg:border-r border-[#0f0f0e] bg-[#220858]">
@@ -219,7 +246,7 @@ export function LeadershipSection() {
                 </div>
               </div>
 
-              {/* Tier-1 Live Glisse Liquid Glass lens bending the high-contrast purple grid */}
+              {/* Tier-1 Live Glisse Liquid Glass lens bending the static high-contrast purple grid */}
               <Glass
                 variant="clear"
                 data-glisse-refraction="on"
@@ -243,59 +270,7 @@ export function LeadershipSection() {
             </div>
           </div>
 
-          {/* Crisp lower editorial band: scroll naturally steps 3D highlight across 1 -> 2 -> 3 */}
-          <div
-            ref={zcTracksRef}
-            className="p-5 sm:p-8 lg:p-9 bg-[#f7f5ef] text-[#0f0f0e] border-t border-[#0f0f0e]/20 flex flex-col gap-4 sm:gap-5"
-          >
-            <p className="font-sans-display font-semibold type-sub tracking-[-0.02em] text-[#0f0f0e]">
-              {Z_COMBINATOR.tracksIntro}
-            </p>
-
-            <div className="stage-3d grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-6">
-              {Z_COMBINATOR.tracks.map((track, idx) => {
-                const isActive = idx === activeTrack;
-                const offset = idx - activeTrack;
-                const tf = isActive
-                  ? "translate3d(0, -4px, 24px) rotateY(0deg) scale(1.02)"
-                  : `translate3d(0, 2px, -16px) rotateY(${offset > 0 ? -7 : 7}deg) scale(0.98)`;
-
-                return (
-                  <div
-                    key={track.num}
-                    onMouseEnter={() => setActiveTrack(idx)}
-                    style={{
-                      transform: tf,
-                      transition:
-                        "transform 360ms var(--ease-out), background-color 220ms var(--ease-out), box-shadow 260ms var(--ease-out)",
-                    }}
-                    className={`plane-3d rounded-[16px] p-4 sm:p-5 flex items-start gap-3.5 ${
-                      isActive
-                        ? "bg-white shadow-[0_14px_34px_rgba(94,15,234,0.12)]"
-                        : "bg-transparent"
-                    }`}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={`font-serif-display font-light text-[2rem] sm:text-[2.6rem] leading-[0.86] tabular-nums-strict shrink-0 transition-colors duration-200 ${
-                        isActive ? "text-[#5e0fea]" : "text-[#0f0f0e]/45"
-                      }`}
-                    >
-                      {track.num}
-                    </span>
-                    <div className="flex flex-col gap-1 min-w-0">
-                      <h4 className="font-sans-display font-semibold type-sub tracking-[-0.02em] text-[#0f0f0e]">
-                        {track.title}
-                      </h4>
-                      <p className="font-serif-body type-body text-[#4a4843]">
-                        {track.body}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+          <ZCombinatorTracks />
         </article>
 
         {/* Secondary Leadership: Open Hairline Editorial Ledger */}
