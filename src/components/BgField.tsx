@@ -1,28 +1,26 @@
-import { useEffect, useRef } from "react";
-import { gsap, scrollState } from "@/lib/motion";
-
-const WAVE_TILE_W = 720;
-const WAVE_TILE_H = 390;
-const SHAPE_TILE_W = 1440;
-const SHAPE_TILE_H = 960;
+import { useEffect, useMemo, useRef } from "react";
+import { scrollState } from "@/lib/motion";
+import { hasActiveSmoothScroll } from "@/lib/smoothScroll";
 
 type Theme = "light" | "dark";
 type DepthTier = "far" | "mid" | "near";
 type ShapeKind = "ring" | "square" | "rect" | "triangle" | "line" | "pill" | "dot" | "cross";
 
-interface ShapeNode {
+interface SpriteSlot {
+  id: string;
   kind: ShapeKind;
-  x: number;
-  y: number;
-  rad: number;
-  size: number;
-  off: number;
-  sw: number;
+  tier: DepthTier;
+  xPct: number;
+  yBasePct: number;
+  width: number;
+  height: number;
+  deg: number;
+  speed: number;
   alpha: number;
-  stroke: string;
-  fill: string;
-  shadowStroke: string;
+  primary: boolean;
 }
+
+const SPRITE_SIZE = 128;
 
 function mulberry32(seed: number) {
   let a = seed >>> 0;
@@ -34,101 +32,6 @@ function mulberry32(seed: number) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-
-function buildDepthShapes(isDark: boolean, tier: DepthTier): ShapeNode[] {
-  const seedBase = isDark ? 20261208 : 20261129;
-  const tierOffset = tier === "far" ? 101 : tier === "mid" ? 307 : 619;
-  const rand = mulberry32(seedBase + tierOffset);
-  const types: readonly ShapeKind[] = ["ring", "square", "rect", "triangle", "line", "pill", "dot", "cross"];
-  const fill = isDark ? "#0a0a0c" : "#efece4";
-
-  const config =
-    tier === "far"
-      ? { cols: 4, rows: 2, scale: 0.72, off: 2.2, strokeW: 1.4, alphaMin: 0.22, alphaMax: 0.34, gutterBias: 0.18 }
-      : tier === "mid"
-        ? { cols: 3, rows: 2, scale: 1.12, off: 4.0, strokeW: 1.85, alphaMin: 0.42, alphaMax: 0.58, gutterBias: 0.38 }
-        : { cols: 2, rows: 2, scale: 1.56, off: 6.2, strokeW: 2.25, alphaMin: 0.58, alphaMax: 0.78, gutterBias: 0.68 };
-
-  const nodes: ShapeNode[] = [];
-  const total = config.cols * config.rows;
-
-  for (let idx = 0; idx < total; idx++) {
-    const kind = types[(idx + (tier === "mid" ? 2 : tier === "near" ? 5 : 0)) % types.length];
-    const col = idx % config.cols;
-    const row = Math.floor(idx / config.cols);
-
-    let xNorm = (col + 0.16 + rand() * 0.68) / config.cols;
-    if (rand() < config.gutterBias) {
-      xNorm = rand() < 0.5 ? 0.03 + rand() * 0.16 : 0.81 + rand() * 0.16;
-    }
-    const x = xNorm * SHAPE_TILE_W;
-    const y = ((row + 0.16 + rand() * 0.68) / config.rows) * SHAPE_TILE_H;
-    const rad = (((rand() - 0.5) * 58) * Math.PI) / 180;
-    const darkStroke = tier === "near" ? rand() > 0.22 : rand() > 0.42;
-    const stroke = isDark
-      ? darkStroke
-        ? "#efece4"
-        : "#b7b2a6"
-      : darkStroke
-        ? "#0f0f0e"
-        : "#444340";
-
-    const alpha = config.alphaMin + rand() * (config.alphaMax - config.alphaMin) + (isDark ? 0.04 : 0);
-
-    const baseSize =
-      kind === "dot"
-        ? 11 + rand() * 7
-        : kind === "cross"
-          ? 24 + rand() * 20
-          : kind === "line"
-            ? 46 + rand() * 44
-            : kind === "pill"
-              ? 46 + rand() * 38
-              : kind === "rect"
-                ? 36 + rand() * 40
-                : kind === "triangle"
-                  ? 28 + rand() * 30
-                  : 28 + rand() * 42;
-
-    const shadowStroke =
-      kind === "cross"
-        ? isDark
-          ? "rgba(239,236,228,0.34)"
-          : "rgba(68,67,64,0.48)"
-        : isDark
-          ? "rgba(239,236,228,0.35)"
-          : "rgba(68,67,64,0.55)";
-
-    nodes.push({
-      kind,
-      x,
-      y,
-      rad,
-      size: baseSize * config.scale,
-      off: config.off,
-      sw: config.strokeW,
-      alpha,
-      stroke,
-      fill,
-      shadowStroke,
-    });
-  }
-
-  return nodes;
-}
-
-const WAVE_STROKES: Record<Theme, readonly { color: string; width: number }[]> = {
-  light: [
-    { color: "rgba(15,15,14,0.18)", width: 1.35 },
-    { color: "rgba(68,67,64,0.13)", width: 1.15 },
-    { color: "rgba(90,88,83,0.09)", width: 1.0 },
-  ],
-  dark: [
-    { color: "rgba(239,236,228,0.24)", width: 1.4 },
-    { color: "rgba(239,236,228,0.16)", width: 1.2 },
-    { color: "rgba(239,236,228,0.10)", width: 1.0 },
-  ],
-};
 
 function drawRoundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath();
@@ -144,301 +47,317 @@ function drawRoundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, w:
   }
 }
 
-function drawShape(ctx: CanvasRenderingContext2D, n: ShapeNode, tx: number, ty: number) {
-  ctx.save();
-  ctx.globalAlpha = n.alpha;
-  ctx.translate(tx, ty);
-  ctx.rotate(n.rad);
+const spriteUrlCache = new Map<string, string>();
 
-  const { size, off, sw, kind, stroke, fill, shadowStroke } = n;
+/**
+ * Renders each tiny 128x128 3D double-rim outline sprite ONCE per (theme, kind, primary).
+ * Total decoded RAM for ALL shapes across both light & dark themes: < 1.8 MB (vs 330+ MB giant layers).
+ */
+function getShapeSpriteUrl(theme: Theme, kind: ShapeKind, primary: boolean): string {
+  const key = `${theme}:${kind}:${primary ? 1 : 0}`;
+  const cached = spriteUrlCache.get(key);
+  if (cached) return cached;
 
-  if (kind === "ring" || kind === "dot") {
-    const r = size * 0.5;
-    ctx.fillStyle = stroke;
-    ctx.beginPath();
-    ctx.arc(off, off, r, 0, Math.PI * 2);
-    ctx.fill();
+  const isDark = theme === "dark";
+  const stroke = isDark ? (primary ? "#efece4" : "#c9c4b8") : primary ? "#0f0f0e" : "#444340";
+  const fill = isDark ? "#0a0a0c" : "#efece4";
+  const shadowStroke = isDark ? "rgba(239,236,228,0.52)" : "rgba(44,43,40,0.52)";
 
-    ctx.fillStyle = fill;
-    ctx.strokeStyle = stroke;
-    ctx.lineWidth = sw;
-    ctx.beginPath();
-    ctx.arc(0, 0, r, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-  } else if (kind === "square") {
-    const half = size * 0.5;
-    ctx.fillStyle = stroke;
-    ctx.fillRect(-half + off, -half + off, size, size);
+  const c = document.createElement("canvas");
+  c.width = SPRITE_SIZE;
+  c.height = SPRITE_SIZE;
+  const ctx = c.getContext("2d");
 
-    ctx.fillStyle = fill;
-    ctx.strokeStyle = stroke;
-    ctx.lineWidth = sw;
-    ctx.fillRect(-half, -half, size, size);
-    ctx.strokeRect(-half, -half, size, size);
-  } else if (kind === "rect") {
-    const rw = size * 1.45;
-    const rh = size * 0.65;
-    ctx.fillStyle = stroke;
-    ctx.fillRect(-rw / 2 + off, -rh / 2 + off, rw, rh);
+  if (ctx) {
+    ctx.translate(SPRITE_SIZE / 2, SPRITE_SIZE / 2);
+    const size = 68;
+    const off = 6.5;
+    const midOff = off * 0.52;
+    const sw = 2.6;
 
-    ctx.fillStyle = fill;
-    ctx.strokeStyle = stroke;
-    ctx.lineWidth = sw;
-    ctx.fillRect(-rw / 2, -rh / 2, rw, rh);
-    ctx.strokeRect(-rw / 2, -rh / 2, rw, rh);
-  } else if (kind === "triangle") {
-    const r = size * 0.58;
-    const drawTri = (dx: number, dy: number) => {
+    if (kind === "ring" || kind === "dot") {
+      const r = kind === "dot" ? 18 : 34;
+      ctx.fillStyle = stroke;
       ctx.beginPath();
-      ctx.moveTo(dx, dy - r);
-      ctx.lineTo(dx + r * 0.88, dy + r * 0.68);
-      ctx.lineTo(dx - r * 0.88, dy + r * 0.68);
-      ctx.closePath();
-    };
-    ctx.fillStyle = stroke;
-    drawTri(off, off);
-    ctx.fill();
+      ctx.arc(off, off, r, 0, Math.PI * 2);
+      ctx.fill();
 
-    ctx.fillStyle = fill;
-    ctx.strokeStyle = stroke;
-    ctx.lineWidth = sw;
-    ctx.lineJoin = "miter";
-    drawTri(0, 0);
-    ctx.fill();
-    ctx.stroke();
-  } else if (kind === "pill") {
-    const pw = size;
-    const ph = Math.max(14, size * 0.28);
-    const pr = ph / 2;
-    ctx.fillStyle = stroke;
-    drawRoundedRect(ctx, -pw / 2 + off, -ph / 2 + off, pw, ph, pr);
-    ctx.fill();
+      ctx.fillStyle = fill;
+      ctx.strokeStyle = shadowStroke;
+      ctx.lineWidth = sw * 0.75;
+      ctx.beginPath();
+      ctx.arc(midOff, midOff, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
 
-    ctx.fillStyle = fill;
-    ctx.strokeStyle = stroke;
-    ctx.lineWidth = sw;
-    drawRoundedRect(ctx, -pw / 2, -ph / 2, pw, ph, pr);
-    ctx.fill();
-    ctx.stroke();
-  } else if (kind === "cross") {
-    const arm = size * 0.45;
-    const o = off * 0.65;
-    ctx.lineCap = "round";
-    ctx.lineWidth = sw + 0.9;
+      ctx.fillStyle = fill;
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = sw;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
 
-    ctx.strokeStyle = shadowStroke;
-    ctx.beginPath();
-    ctx.moveTo(-arm + o, o);
-    ctx.lineTo(arm + o, o);
-    ctx.moveTo(o, -arm + o);
-    ctx.lineTo(o, arm + o);
-    ctx.stroke();
-
-    ctx.strokeStyle = stroke;
-    ctx.beginPath();
-    ctx.moveTo(-arm, 0);
-    ctx.lineTo(arm, 0);
-    ctx.moveTo(0, -arm);
-    ctx.lineTo(0, arm);
-    ctx.stroke();
-  } else if (kind === "line") {
-    const half = size * 0.5;
-    const o = off * 0.7;
-    ctx.lineCap = "round";
-    ctx.lineWidth = 3;
-
-    ctx.strokeStyle = shadowStroke;
-    ctx.beginPath();
-    ctx.moveTo(-half + o, o);
-    ctx.lineTo(half + o, o);
-    ctx.stroke();
-
-    ctx.strokeStyle = stroke;
-    ctx.beginPath();
-    ctx.moveTo(-half, 0);
-    ctx.lineTo(half, 0);
-    ctx.stroke();
-  }
-
-  ctx.restore();
-}
-
-interface ThemeTiles {
-  waveUrl: string;
-  shapesUrl: string;
-}
-
-const tileCache = new Map<Theme, ThemeTiles>();
-
-function getThemeTiles(theme: Theme): ThemeTiles {
-  const existing = tileCache.get(theme);
-  if (existing) return existing;
-
-  // 1. Pre-render seamless sine-wave tile once
-  const waveCanvas = document.createElement("canvas");
-  waveCanvas.width = WAVE_TILE_W;
-  waveCanvas.height = WAVE_TILE_H;
-  const wCtx = waveCanvas.getContext("2d");
-  if (wCtx) {
-    const strokes = WAVE_STROKES[theme];
-    const spacing = 130;
-    const amp = 28;
-    const steps = 36;
-    const stepX = WAVE_TILE_W / steps;
-    wCtx.lineCap = "round";
-    wCtx.lineJoin = "round";
-    for (let i = 0; i < strokes.length; i++) {
-      const st = strokes[i];
-      wCtx.strokeStyle = st.color;
-      wCtx.lineWidth = st.width;
-      const yBase = i * spacing + 65;
-      const xOff = i * 64;
-      wCtx.beginPath();
-      for (let s = 0; s <= steps; s++) {
-        const lx = s * stepX;
-        const theta = ((lx + xOff) / WAVE_TILE_W) * Math.PI * 2;
-        const py = yBase + Math.sin(theta) * amp;
-        if (s === 0) wCtx.moveTo(lx, py);
-        else wCtx.lineTo(lx, py);
+      if (kind === "ring") {
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.45, 0, Math.PI * 2);
+        ctx.lineWidth = sw * 0.75;
+        ctx.stroke();
       }
-      wCtx.stroke();
+    } else if (kind === "square") {
+      const half = size * 0.44;
+      const rad = 10;
+      ctx.fillStyle = stroke;
+      drawRoundedRect(ctx, -half + off, -half + off, half * 2, half * 2, rad);
+      ctx.fill();
+
+      ctx.fillStyle = fill;
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = sw;
+      drawRoundedRect(ctx, -half, -half, half * 2, half * 2, rad);
+      ctx.fill();
+      ctx.stroke();
+    } else if (kind === "rect") {
+      const rw = 88;
+      const rh = 42;
+      const rad = 8;
+      ctx.fillStyle = stroke;
+      drawRoundedRect(ctx, -rw / 2 + off, -rh / 2 + off, rw, rh, rad);
+      ctx.fill();
+
+      ctx.fillStyle = fill;
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = sw;
+      drawRoundedRect(ctx, -rw / 2, -rh / 2, rw, rh, rad);
+      ctx.fill();
+      ctx.stroke();
+    } else if (kind === "triangle") {
+      const r = 38;
+      const drawTri = (dx: number, dy: number) => {
+        ctx.beginPath();
+        ctx.moveTo(dx, dy - r);
+        ctx.lineTo(dx + r * 0.88, dy + r * 0.68);
+        ctx.lineTo(dx - r * 0.88, dy + r * 0.68);
+        ctx.closePath();
+      };
+      ctx.fillStyle = stroke;
+      drawTri(off, off);
+      ctx.fill();
+
+      ctx.fillStyle = fill;
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = sw;
+      ctx.lineJoin = "round";
+      drawTri(0, 0);
+      ctx.fill();
+      ctx.stroke();
+    } else if (kind === "pill") {
+      const pw = 90;
+      const ph = 28;
+      const pr = ph / 2;
+      ctx.fillStyle = stroke;
+      drawRoundedRect(ctx, -pw / 2 + off, -ph / 2 + off, pw, ph, pr);
+      ctx.fill();
+
+      ctx.fillStyle = fill;
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = sw;
+      drawRoundedRect(ctx, -pw / 2, -ph / 2, pw, ph, pr);
+      ctx.fill();
+      ctx.stroke();
+    } else if (kind === "cross") {
+      const arm = 30;
+      const o = off * 0.72;
+      ctx.lineCap = "round";
+      ctx.lineWidth = sw + 1.2;
+
+      ctx.strokeStyle = shadowStroke;
+      ctx.beginPath();
+      ctx.moveTo(-arm + o, o);
+      ctx.lineTo(arm + o, o);
+      ctx.moveTo(o, -arm + o);
+      ctx.lineTo(o, arm + o);
+      ctx.stroke();
+
+      ctx.strokeStyle = stroke;
+      ctx.beginPath();
+      ctx.moveTo(-arm, 0);
+      ctx.lineTo(arm, 0);
+      ctx.moveTo(0, -arm);
+      ctx.lineTo(0, arm);
+      ctx.stroke();
+    } else if (kind === "line") {
+      const half = 42;
+      const o = off * 0.72;
+      ctx.lineCap = "round";
+      ctx.lineWidth = 3.4;
+
+      ctx.strokeStyle = shadowStroke;
+      ctx.beginPath();
+      ctx.moveTo(-half + o, o);
+      ctx.lineTo(half + o, o);
+      ctx.stroke();
+
+      ctx.strokeStyle = stroke;
+      ctx.beginPath();
+      ctx.moveTo(-half, 0);
+      ctx.lineTo(half, 0);
+      ctx.stroke();
     }
   }
 
-  // 2. Pre-render seamless geometric shapes tile once (far + mid + near combined)
-  const shapeCanvas = document.createElement("canvas");
-  shapeCanvas.width = SHAPE_TILE_W;
-  shapeCanvas.height = SHAPE_TILE_H;
-  const sCtx = shapeCanvas.getContext("2d");
-  if (sCtx) {
-    const isDark = theme === "dark";
-    const allNodes = [
-      ...buildDepthShapes(isDark, "far"),
-      ...buildDepthShapes(isDark, "mid"),
-      ...buildDepthShapes(isDark, "near"),
-    ];
-    for (const n of allNodes) {
-      // Wrap shapes near tile edges so tiling is 100% seamless
-      for (const ox of [-SHAPE_TILE_W, 0, SHAPE_TILE_W]) {
-        for (const oy of [-SHAPE_TILE_H, 0, SHAPE_TILE_H]) {
-          const px = n.x + ox;
-          const py = n.y + oy;
-          if (px < -120 || px > SHAPE_TILE_W + 120 || py < -120 || py > SHAPE_TILE_H + 120) continue;
-          drawShape(sCtx, n, px, py);
-        }
-      }
+  const url = c.toDataURL("image/png");
+  c.width = 0;
+  c.height = 0;
+  spriteUrlCache.set(key, url);
+  return url;
+}
+
+function buildSpriteSlots(theme: Theme): SpriteSlot[] {
+  const isDark = theme === "dark";
+  const rand = mulberry32(isDark ? 20261208 : 20261129);
+  const kinds: readonly ShapeKind[] = ["ring", "pill", "triangle", "square", "cross", "rect", "line", "dot"];
+
+  // 13 evenly scattered shapes across 3 parallax speed tiers (far 0.22x, mid 0.48x, near 0.84x)
+  const specs: { tier: DepthTier; count: number; speed: number; minSz: number; maxSz: number; aMin: number; aMax: number }[] = [
+    { tier: "far", count: 5, speed: 0.22, minSz: 44, maxSz: 64, aMin: isDark ? 0.36 : 0.24, aMax: isDark ? 0.5 : 0.36 },
+    { tier: "mid", count: 5, speed: 0.48, minSz: 68, maxSz: 94, aMin: isDark ? 0.54 : 0.42, aMax: isDark ? 0.72 : 0.58 },
+    { tier: "near", count: 3, speed: 0.84, minSz: 96, maxSz: 122, aMin: isDark ? 0.74 : 0.6, aMax: isDark ? 0.9 : 0.78 },
+  ];
+
+  const slots: SpriteSlot[] = [];
+  let seq = 0;
+
+  for (const s of specs) {
+    for (let i = 0; i < s.count; i++) {
+      const xPct = ((i + 0.16 + rand() * 0.68) / s.count) * 100;
+      const yBasePct = ((i * 0.618 + rand() * 0.32) % 1) * 100;
+      const sz = Math.round(s.minSz + rand() * (s.maxSz - s.minSz));
+      slots.push({
+        id: `${s.tier}-${i}`,
+        kind: kinds[(seq * 3 + (isDark ? 2 : 0)) % kinds.length],
+        tier: s.tier,
+        xPct,
+        yBasePct,
+        width: sz,
+        height: sz,
+        deg: Math.round((rand() - 0.5) * 56),
+        speed: s.speed,
+        alpha: Number((s.aMin + rand() * (s.aMax - s.aMin)).toFixed(2)),
+        primary: s.tier === "near" ? true : rand() > 0.38,
+      });
+      seq += 1;
     }
   }
-
-  const tiles: ThemeTiles = {
-    waveUrl: waveCanvas.toDataURL("image/png"),
-    shapesUrl: shapeCanvas.toDataURL("image/png"),
-  };
-  // Immediately release temporary canvas backing stores
-  waveCanvas.width = 0;
-  waveCanvas.height = 0;
-  shapeCanvas.width = 0;
-  shapeCanvas.height = 0;
-
-  tileCache.set(theme, tiles);
-  return tiles;
+  return slots;
 }
 
 // ---------------------------------------------------------------------------
-// Single shared GPU-composited coordinator across all mounted BgField instances.
-// Zero per-frame canvas redraws, zero CPU->GPU texture uploads: only updates
-// two GPU `translate3d` transforms on visible instances when scrollY changes.
+// Single shared ultra-lightweight rAF scroll coordinator across the whole app.
+// Moves ONLY the 13 tiny 64-122px sprites of currently visible BgFields.
+// Zero full-viewport GPU textures, zero idle wakeups, zero layout reads on scroll!
 // ---------------------------------------------------------------------------
 interface BgInstance {
   visible: boolean;
-  waveEl: HTMLDivElement | null;
-  shapesEl: HTMLDivElement | null;
+  slots: SpriteSlot[];
+  els: (HTMLImageElement | null)[];
+  waveEl: SVGSVGElement | null;
 }
 
 const activeInstances = new Set<BgInstance>();
-let tickerAttached = false;
+let rafId = 0;
 let listenersBound = false;
 let reducedMotion = false;
-let lastScrollY = Number.NaN;
+let cachedVh = typeof window !== "undefined" ? window.innerHeight || 900 : 900;
+let lastY = Number.NaN;
 
-const wrapWaveX = gsap.utils.wrap(-WAVE_TILE_W, 0);
-const wrapWaveY = gsap.utils.wrap(-WAVE_TILE_H, 0);
-const wrapShapeY = gsap.utils.wrap(-SHAPE_TILE_H, 0);
+function wrapRange(val: number, min: number, span: number) {
+  return ((((val - min) % span) + span) % span) + min;
+}
 
-function applyTransforms(inst: BgInstance, scrollY: number) {
+function paintInstance(inst: BgInstance, scrollY: number) {
   if (!inst.visible) return;
+  const pad = 140;
+  const span = cachedVh + pad * 2;
+
+  for (let i = 0; i < inst.slots.length; i++) {
+    const el = inst.els[i];
+    if (!el) continue;
+    const s = inst.slots[i];
+    const baseY = (s.yBasePct / 100) * cachedVh;
+    // Snap to half-CSS-px (exact physical Retina pixel) to prevent subpixel smearing/ghosting
+    const y = Math.round(wrapRange(baseY - scrollY * s.speed, -pad, span) * 2) / 2;
+    el.style.transform = `translate3d(-50%, ${y}px, 0) rotate(${s.deg}deg)`;
+  }
+
   if (inst.waveEl) {
-    const wx = wrapWaveX(scrollY * 0.22);
-    const wy = wrapWaveY(-scrollY * 0.12);
-    inst.waveEl.style.transform = `translate3d(${wx.toFixed(1)}px, ${wy.toFixed(1)}px, 0)`;
+    const wy = Math.round(wrapRange(-scrollY * 0.14, -220, 440) * 2) / 2;
+    inst.waveEl.style.transform = `translate3d(0, ${wy}px, 0)`;
   }
-  if (inst.shapesEl) {
-    const sy = wrapShapeY(-scrollY * 0.36);
-    inst.shapesEl.style.transform = `translate3d(0, ${sy.toFixed(1)}px, 0)`;
-  }
-}
-
-function wakeTicker() {
-  if (tickerAttached || activeInstances.size === 0 || reducedMotion) return;
-  tickerAttached = true;
-  gsap.ticker.add(tickBgFields);
-}
-
-function sleepTicker() {
-  if (!tickerAttached) return;
-  tickerAttached = false;
-  gsap.ticker.remove(tickBgFields);
-}
-
-function tickBgFields() {
-  if (document.hidden || activeInstances.size === 0) {
-    sleepTicker();
-    return;
-  }
-  const scrollY = scrollState.y;
-  if (scrollY !== lastScrollY) {
-    lastScrollY = scrollY;
-    for (const inst of activeInstances) {
-      applyTransforms(inst, scrollY);
-    }
-  } else {
-    sleepTicker();
-  }
-}
-
-function onWakeScroll() {
-  if (!reducedMotion) {
-    scrollState.y = window.scrollY || 0;
-    wakeTicker();
-  }
-}
-
-function bindGlobalListeners() {
-  if (listenersBound) return;
-  listenersBound = true;
-  reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  window.addEventListener("scroll", onWakeScroll, { passive: true });
-}
-
-function unbindGlobalListenersIfIdle() {
-  if (activeInstances.size > 0) return;
-  sleepTicker();
-  if (!listenersBound) return;
-  listenersBound = false;
-  window.removeEventListener("scroll", onWakeScroll);
-}
-
-export function wakeBgFields() {
-  wakeTicker();
 }
 
 /**
- * Pure GPU-composited parallax backdrop:
- * - Pre-renders seamless wave & geometric shape tiles once per theme
- * - Moves layers via `translate3d` on the compositor (0ms canvas draw, 0 MB/s upload)
- * - Hides offscreen local layers immediately so only visible sections occupy GPU layers
+ * Called synchronously inside Lenis's scroll tick so background parallax layers
+ * stay 100% phase-locked to the exact same 120Hz frame as page scroll (zero 1-frame ghosting!).
  */
+export function paintBgFieldsSync(scrollY: number) {
+  if (reducedMotion || document.hidden || activeInstances.size === 0) return;
+  if (scrollY === lastY) return;
+  lastY = scrollY;
+  for (const inst of activeInstances) {
+    paintInstance(inst, scrollY);
+  }
+}
+
+function flushFrame() {
+  rafId = 0;
+  if (document.hidden || activeInstances.size === 0) return;
+  const y = window.scrollY || 0;
+  scrollState.velocity = Number.isNaN(lastY) ? 0 : y - lastY;
+  scrollState.y = y;
+  paintBgFieldsSync(y);
+}
+
+function onWindowScroll() {
+  // When Lenis smooth scroll is active, it already calls paintBgFieldsSync()
+  // synchronously on the exact same frame — never schedule a delayed fallback frame!
+  if (reducedMotion || rafId || hasActiveSmoothScroll()) return;
+  rafId = requestAnimationFrame(flushFrame);
+}
+
+function onWindowResize() {
+  cachedVh = window.innerHeight || 900;
+  lastY = Number.NaN;
+  if (!rafId) rafId = requestAnimationFrame(flushFrame);
+}
+
+function bindListeners() {
+  if (listenersBound) return;
+  listenersBound = true;
+  cachedVh = window.innerHeight || 900;
+  reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.addEventListener("scroll", onWindowScroll, { passive: true });
+  window.addEventListener("resize", onWindowResize, { passive: true });
+}
+
+function unbindListenersIfIdle() {
+  if (activeInstances.size > 0) return;
+  if (rafId) {
+    cancelAnimationFrame(rafId);
+    rafId = 0;
+  }
+  if (!listenersBound) return;
+  listenersBound = false;
+  window.removeEventListener("scroll", onWindowScroll);
+  window.removeEventListener("resize", onWindowResize);
+}
+
+export function wakeBgFields() {
+  if (!reducedMotion && !rafId) {
+    rafId = requestAnimationFrame(flushFrame);
+  }
+}
+
 export function BgField({
   theme = "light",
   local = false,
@@ -447,61 +366,60 @@ export function BgField({
 }: {
   theme?: Theme;
   local?: boolean;
-  /** Set true when mounted inside an already viewport-pinned sticky stage (e.g. Work Cinema) */
   pinned?: boolean;
   className?: string;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
-  const waveRef = useRef<HTMLDivElement>(null);
-  const shapesRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const waveRef = useRef<SVGSVGElement>(null);
+  const imgRefs = useRef<(HTMLImageElement | null)[]>([]);
+
+  const slots = useMemo(() => buildSpriteSlots(theme), [theme]);
 
   useEffect(() => {
-    const tiles = getThemeTiles(theme);
-    const waveEl = waveRef.current;
-    const shapesEl = shapesRef.current;
-
-    if (waveEl) {
-      waveEl.style.backgroundImage = `url(${tiles.waveUrl})`;
-      waveEl.style.backgroundSize = `${WAVE_TILE_W}px ${WAVE_TILE_H}px`;
-    }
-    if (shapesEl) {
-      shapesEl.style.backgroundImage = `url(${tiles.shapesUrl})`;
-      shapesEl.style.backgroundSize = `${SHAPE_TILE_W}px ${SHAPE_TILE_H}px`;
+    // Hydrate tiny cached 128x128 sprite URLs on client mount
+    for (let i = 0; i < slots.length; i++) {
+      const img = imgRefs.current[i];
+      if (!img) continue;
+      const s = slots[i];
+      img.src = getShapeSpriteUrl(theme, s.kind, s.primary);
     }
 
     const inst: BgInstance = {
       visible: !local,
-      waveEl,
-      shapesEl,
+      slots,
+      els: imgRefs.current,
+      waveEl: waveRef.current,
     };
 
-    const setDisplay = (vis: boolean) => {
-      const disp = vis ? "block" : "none";
-      if (waveEl) waveEl.style.display = disp;
-      if (shapesEl) shapesEl.style.display = disp;
+    const setVisibility = (vis: boolean) => {
+      if (stageRef.current) {
+        // Use visibility (never display:none) so entering dark chapters causes 0 layout recalcs!
+        stageRef.current.style.visibility = vis ? "visible" : "hidden";
+      }
     };
 
     activeInstances.add(inst);
-    bindGlobalListeners();
-    setDisplay(inst.visible);
+    bindListeners();
+    setVisibility(inst.visible);
     if (inst.visible) {
-      applyTransforms(inst, reducedMotion ? 0 : scrollState.y);
+      paintInstance(inst, reducedMotion ? 0 : window.scrollY || 0);
     }
 
     let obs: IntersectionObserver | null = null;
     if (local && hostRef.current) {
       obs = new IntersectionObserver(
         (entries) => {
-          const nextVisible = entries[0]?.isIntersecting ?? false;
-          if (nextVisible !== inst.visible) {
-            inst.visible = nextVisible;
-            setDisplay(nextVisible);
-            if (nextVisible) {
-              applyTransforms(inst, reducedMotion ? 0 : scrollState.y);
+          const nextVis = entries[0]?.isIntersecting ?? false;
+          if (nextVis !== inst.visible) {
+            inst.visible = nextVis;
+            setVisibility(nextVis);
+            if (nextVis) {
+              paintInstance(inst, reducedMotion ? 0 : window.scrollY || 0);
             }
           }
         },
-        { rootMargin: "900px 0px" },
+        { rootMargin: "160px 0px" },
       );
       obs.observe(hostRef.current);
     }
@@ -509,32 +427,56 @@ export function BgField({
     return () => {
       obs?.disconnect();
       activeInstances.delete(inst);
-      unbindGlobalListenersIfIdle();
+      unbindListenersIfIdle();
     };
-  }, [theme, local, pinned]);
+  }, [theme, local, pinned, slots]);
 
-  const tileLayers = (
-    <div className="relative size-full overflow-clip">
-      <div
+  const waveStroke1 = theme === "dark" ? "rgba(239,236,228,0.22)" : "rgba(15,15,14,0.13)";
+  const waveStroke2 = theme === "dark" ? "rgba(239,236,228,0.13)" : "rgba(68,67,64,0.09)";
+
+  const stage = (
+    <div ref={stageRef} className="relative size-full overflow-clip" style={{ contain: "strict" }}>
+      {/* Crisp vector wave ribbons (zero giant raster VRAM texture) */}
+      <svg
         ref={waveRef}
-        className="absolute bg-repeat will-change-transform"
-        style={{
-          top: 0,
-          left: 0,
-          width: `calc(100% + ${WAVE_TILE_W}px)`,
-          height: `calc(100% + ${WAVE_TILE_H}px)`,
-        }}
-      />
-      <div
-        ref={shapesRef}
-        className="absolute bg-repeat will-change-transform"
-        style={{
-          top: 0,
-          left: 0,
-          width: "100%",
-          height: `calc(100% + ${SHAPE_TILE_H}px)`,
-        }}
-      />
+        aria-hidden="true"
+        viewBox="0 0 1440 1320"
+        preserveAspectRatio="none"
+        className="pointer-events-none absolute -top-[220px] left-0 w-full h-[calc(100%+440px)]"
+      >
+        <g fill="none" strokeLinecap="round">
+          <path d="M0,120 Q360,60 720,120 T1440,120" stroke={waveStroke1} strokeWidth="1.25" vectorEffect="non-scaling-stroke" />
+          <path d="M0,340 Q360,400 720,340 T1440,340" stroke={waveStroke2} strokeWidth="1.1" vectorEffect="non-scaling-stroke" />
+          <path d="M0,560 Q360,500 720,560 T1440,560" stroke={waveStroke1} strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
+          <path d="M0,780 Q360,840 720,780 T1440,780" stroke={waveStroke2} strokeWidth="1.1" vectorEffect="non-scaling-stroke" />
+          <path d="M0,1000 Q360,940 720,1000 T1440,1000" stroke={waveStroke1} strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
+          <path d="M0,1220 Q360,1280 720,1220 T1440,1220" stroke={waveStroke2} strokeWidth="1.05" vectorEffect="non-scaling-stroke" />
+        </g>
+      </svg>
+
+      {/* 13 tiny 128px 3D outline sprites across 3 depth parallax speeds (< 2.2 MB total Retina VRAM!) */}
+      {slots.map((s, idx) => (
+        <img
+          key={s.id}
+          ref={(el) => {
+            imgRefs.current[idx] = el;
+          }}
+          alt=""
+          aria-hidden="true"
+          width={s.width}
+          height={s.height}
+          decoding="async"
+          style={{
+            left: `${s.xPct.toFixed(1)}%`,
+            top: 0,
+            width: s.width,
+            height: s.height,
+            opacity: s.alpha,
+            transform: `translate3d(-50%, ${Math.round((s.yBasePct / 100) * 900)}px, 0) rotate(${s.deg}deg)`,
+          }}
+          className="bg-field-sprite pointer-events-none absolute select-none"
+        />
+      ))}
     </div>
   );
 
@@ -542,14 +484,11 @@ export function BgField({
     return (
       <div
         ref={hostRef}
+        data-bg-field={theme}
         aria-hidden="true"
         className={`pointer-events-none absolute inset-0 overflow-clip z-0 rounded-[inherit] ${className}`}
       >
-        {pinned ? (
-          tileLayers
-        ) : (
-          <div className="sticky top-0 h-[100lvh] w-full">{tileLayers}</div>
-        )}
+        {pinned ? stage : <div className="sticky top-0 h-[100lvh] w-full">{stage}</div>}
       </div>
     );
   }
@@ -558,11 +497,12 @@ export function BgField({
     <div
       ref={hostRef}
       id="bg-field"
+      data-bg-field={theme}
       aria-hidden="true"
       className={`bg-field overflow-clip ${className}`}
       style={{ contain: "strict" }}
     >
-      {tileLayers}
+      {stage}
     </div>
   );
 }

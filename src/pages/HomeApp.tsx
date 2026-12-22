@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { inject } from "@vercel/analytics";
-import { BgField, wakeBgFields } from "@/components/BgField";
+import { BgField } from "@/components/BgField";
 import { CalBookingModal } from "@/components/CalBookingModal";
 import { FloatingGlassDock, type ChapterId } from "@/components/FloatingGlassDock";
-import { ForegroundShapes, wakeForegroundShapes } from "@/components/ForegroundShapes";
 import { LiquidCursor } from "@/components/LiquidCursor";
-import { gsap, scrollState, ScrollTrigger, useGSAP } from "@/lib/motion";
+import { ScrollTrigger } from "@/lib/motion";
 import { startMediaPrewarm } from "@/lib/prewarm";
+import { initSmoothScroll, setSmoothScrollPaused, smoothScrollTo } from "@/lib/smoothScroll";
 import { HeroSection } from "@/sections/HeroSection";
 import { StorySection } from "@/sections/StorySection";
 import { WorkCinemaSection } from "@/sections/WorkCinemaSection";
@@ -25,43 +25,26 @@ export function HomeApp() {
 
   useEffect(() => {
     document.body.style.overflow = calOpen ? "hidden" : "";
+    setSmoothScrollPaused(calOpen);
     return () => {
       document.body.style.overflow = "";
+      setSmoothScrollPaused(false);
     };
   }, [calOpen]);
 
   useEffect(() => {
     inject({ mode: import.meta.env.DEV ? "development" : "production" });
-
-    // Progressively decode images ahead of the viewport so sections never hitch on entry
     const stopPrewarm = startMediaPrewarm();
+    const stopSmooth = initSmoothScroll();
     return () => {
       stopPrewarm();
+      stopSmooth();
     };
   }, []);
 
   useEffect(() => {
     ScrollTrigger.config({ ignoreMobileResize: true });
 
-    let lastY = window.scrollY || 0;
-    let velocityResetTimer = 0;
-
-    const onNativeScroll = () => {
-      const y = window.scrollY || 0;
-      scrollState.velocity = y - lastY;
-      scrollState.y = y;
-      lastY = y;
-      wakeBgFields();
-      wakeForegroundShapes();
-      window.clearTimeout(velocityResetTimer);
-      velocityResetTimer = window.setTimeout(() => {
-        scrollState.velocity = 0;
-      }, 120);
-    };
-
-    window.addEventListener("scroll", onNativeScroll, { passive: true });
-
-    // Track active chapter without re-rendering HomeApp or any of its 7 sections
     const chapterIds: ChapterId[] = ["top", "about", "work", "leadership", "record", "life", "contact"];
     const triggers = chapterIds
       .map((id) => {
@@ -77,32 +60,32 @@ export function HomeApp() {
       })
       .filter((t): t is ScrollTrigger => t !== null);
 
-    // Track exact dark/light surface directly beneath the bottom floating dock (~94% viewport)
-    const darkIds: ChapterId[] = ["work", "record", "contact"];
-    const activeDark = new Set<ChapterId>();
+    // Track dark/saturated surfaces beneath the bottom floating dock (~94% viewport)
+    const darkSelectors = ["#work", "#record", "#contact"];
+    const activeDark = new Set<string>();
     const syncDockTheme = () => dockThemeSetterRef.current?.(activeDark.size > 0);
-    const themeTriggers = darkIds
-      .map((id) => {
-        const el = document.getElementById(id);
+    const themeTriggers = darkSelectors
+      .map((sel) => {
+        const el = document.querySelector(sel);
         if (!el) return null;
         return ScrollTrigger.create({
           trigger: el,
           start: "top 94%",
           end: "bottom 94%",
           onEnter: () => {
-            activeDark.add(id);
+            activeDark.add(sel);
             syncDockTheme();
           },
           onEnterBack: () => {
-            activeDark.add(id);
+            activeDark.add(sel);
             syncDockTheme();
           },
           onLeave: () => {
-            activeDark.delete(id);
+            activeDark.delete(sel);
             syncDockTheme();
           },
           onLeaveBack: () => {
-            activeDark.delete(id);
+            activeDark.delete(sel);
             syncDockTheme();
           },
         });
@@ -110,75 +93,49 @@ export function HomeApp() {
       .filter((t): t is ScrollTrigger => t !== null);
 
     let refreshTimer = 0;
+    let refreshedOnce = false;
     const scheduleRefresh = () => {
+      if (refreshedOnce) return;
       window.clearTimeout(refreshTimer);
-      // Never run a synchronous ScrollTrigger.refresh() mid-scroll — wait until wheel inertia settles
-      if (Math.abs(scrollState.velocity) > 0.08) {
-        refreshTimer = window.setTimeout(scheduleRefresh, 160);
-        return;
-      }
-      ScrollTrigger.sort();
-      ScrollTrigger.refresh();
+      refreshTimer = window.setTimeout(() => {
+        refreshedOnce = true;
+        ScrollTrigger.sort();
+        ScrollTrigger.refresh();
+      }, 120);
     };
 
     if (document.fonts?.ready) {
       document.fonts.ready.then(scheduleRefresh);
+    } else {
+      window.addEventListener("load", scheduleRefresh, { once: true });
     }
-    window.addEventListener("load", scheduleRefresh, { once: true });
 
     if (window.location.hash) {
       const targetId = window.location.hash.slice(1);
       const targetEl = document.getElementById(targetId);
       if (targetEl) {
         window.setTimeout(() => {
-          const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-          if (reduced) {
-            targetEl.scrollIntoView({ behavior: "auto" });
-          } else {
-            gsap.to(window, {
-              scrollTo: { y: targetEl, offsetY: targetId === "work" ? 0 : 12 },
-              duration: 0.85,
-              ease: "editorial",
-              overwrite: "auto",
-            });
-          }
+          smoothScrollTo(targetEl, targetId === "work" ? 0 : -12);
         }, 120);
       }
     }
 
     return () => {
       window.clearTimeout(refreshTimer);
-      window.clearTimeout(velocityResetTimer);
       window.removeEventListener("load", scheduleRefresh);
-      window.removeEventListener("scroll", onNativeScroll);
       triggers.forEach((t) => t.kill());
       themeTriggers.forEach((t) => t.kill());
     };
   }, []);
 
-  useGSAP(
-    () => {
-      // Avoid scaling/transforming entire Obsidian sections containing backdrop-filter Glass;
-      // inner section timelines handle all chapter motion cleanly without compositing spikes.
-    },
-    { scope: mainRef },
-  );
-
   const scrollToChapter = useCallback((id: ChapterId) => {
     const el = document.getElementById(id);
     if (!el) return;
     dockSetterRef.current?.(id);
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
-      if (id === "top") window.scrollTo(0, 0);
-      else el.scrollIntoView({ behavior: "auto", block: "start" });
+    if (id === "top") {
+      smoothScrollTo(0, 0);
     } else {
-      gsap.to(window, {
-        scrollTo: id === "top" ? 0 : { y: el, offsetY: id === "work" ? 0 : 12 },
-        duration: 0.85,
-        ease: "editorial",
-        overwrite: "auto",
-      });
+      smoothScrollTo(el, id === "work" ? 0 : -12);
     }
     window.history.replaceState(null, "", id === "top" ? "/" : `#${id}`);
   }, []);
@@ -189,8 +146,8 @@ export function HomeApp() {
         skip to content
       </a>
 
-      <BgField />
-      <ForegroundShapes />
+      {/* Global multi-speed 3-layer GPU parallax floating shapes strictly behind all content at z-0 */}
+      <BgField theme="light" />
       <LiquidCursor />
 
       <main ref={mainRef} id="content" className="relative z-10">
