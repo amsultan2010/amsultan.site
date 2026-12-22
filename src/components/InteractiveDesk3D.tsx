@@ -340,6 +340,8 @@ export function InteractiveDesk3D() {
               <img
                 src={obj.image}
                 alt={obj.label}
+                width={160}
+                height={160}
                 draggable={false}
                 loading="lazy"
                 decoding="async"

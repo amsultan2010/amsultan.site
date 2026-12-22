@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import * as THREE from "three";
+import type * as ThreeTypes from "three";
 import { scrollState } from "@/lib/motion";
 
 export type SceneTheme = "light" | "dark" | "violet";
@@ -89,19 +89,25 @@ export function SpaceTunnel3D({ initialTheme = "light" }: { initialTheme?: Scene
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let renderer: THREE.WebGLRenderer;
-    try {
-      renderer = new THREE.WebGLRenderer({
-        canvas,
-        alpha: true,
-        antialias: true,
-        powerPreference: "high-performance",
-        preserveDrawingBuffer: false,
-      });
-    } catch {
-      return;
-    }
+    let disposed = false;
+    let cleanupFn: (() => void) | null = null;
+
+    import("three").then((THREE) => {
+      if (disposed || !canvas) return;
+
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let renderer: ThreeTypes.WebGLRenderer;
+      try {
+        renderer = new THREE.WebGLRenderer({
+          canvas,
+          alpha: true,
+          antialias: true,
+          powerPreference: "high-performance",
+          preserveDrawingBuffer: false,
+        });
+      } catch {
+        return;
+      }
 
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     renderer.setPixelRatio(dpr);
@@ -160,7 +166,7 @@ export function SpaceTunnel3D({ initialTheme = "light" }: { initialTheme?: Scene
     scene.add(tunnelGroup);
 
     interface TunnelRing {
-      mesh: THREE.LineLoop;
+      mesh: ThreeTypes.LineLoop;
       baseZ: number;
       baseRot: number;
       spin: number;
@@ -170,7 +176,7 @@ export function SpaceTunnel3D({ initialTheme = "light" }: { initialTheme?: Scene
     for (let i = 0; i < RING_COUNT; i++) {
       const sides = i % 3 === 0 ? 4 : i % 3 === 1 ? 6 : 8;
       const radius = sides === 4 ? 10.6 : 11.4;
-      const pts: THREE.Vector3[] = [];
+      const pts: ThreeTypes.Vector3[] = [];
       for (let s = 0; s < sides; s++) {
         const a = (s / sides) * Math.PI * 2 + Math.PI / sides;
         pts.push(new THREE.Vector3(Math.cos(a) * radius * 1.25, Math.sin(a) * radius * 0.78, 0));
@@ -191,7 +197,7 @@ export function SpaceTunnel3D({ initialTheme = "light" }: { initialTheme?: Scene
     }
 
     // 2. Sculpted 3D Architectural Monoliths & Polyhedra floating in left/right spatial gutters
-    const geometries: THREE.BufferGeometry[] = [
+    const geometries: ThreeTypes.BufferGeometry[] = [
       new THREE.IcosahedronGeometry(1.15, 0),
       new THREE.OctahedronGeometry(1.2, 0),
       new THREE.TorusGeometry(1.05, 0.24, 10, 24),
@@ -204,7 +210,7 @@ export function SpaceTunnel3D({ initialTheme = "light" }: { initialTheme?: Scene
     scene.add(solidsGroup);
 
     interface FloatingSolid {
-      group: THREE.Group;
+      group: ThreeTypes.Group;
       baseX: number;
       baseY: number;
       baseZ: number;
@@ -415,7 +421,7 @@ export function SpaceTunnel3D({ initialTheme = "light" }: { initialTheme?: Scene
     renderFrame(performance.now());
     if (!reduced) wake();
 
-    return () => {
+    cleanupFn = () => {
       if (activeController?.wake === wake) {
         activeController = null;
       }
@@ -437,6 +443,12 @@ export function SpaceTunnel3D({ initialTheme = "light" }: { initialTheme?: Scene
       edgeMat.dispose();
       ringMat.dispose();
       renderer.dispose();
+    };
+    });
+
+    return () => {
+      disposed = true;
+      cleanupFn?.();
     };
   }, [initialTheme]);
 
