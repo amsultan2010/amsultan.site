@@ -4,7 +4,7 @@ import { ArrowUpRightIcon } from "@/components/Icons";
 import { KineticCopy } from "@/components/KineticNumber";
 import { OTHER_LEADERSHIP, Z_COMBINATOR } from "@/data/portfolio";
 import { animateKineticNumbers } from "@/lib/kinetic";
-import { gsap, ScrollTrigger, SplitText, useGSAP } from "@/lib/motion";
+import { gsap, observeInView, onEnterOnce, SplitText, subscribeScroll, useGSAP } from "@/lib/motion";
 
 const ZCombinatorTracks = memo(function ZCombinatorTracks() {
   const tracksRef = useRef<HTMLDivElement>(null);
@@ -16,21 +16,48 @@ const ZCombinatorTracks = memo(function ZCombinatorTracks() {
       if (!el) return;
       const mm = gsap.matchMedia();
       mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
+        let inView = false;
         let lastIdx = 0;
-        const st = ScrollTrigger.create({
-          trigger: el,
-          start: "top 82%",
-          end: "bottom 26%",
-          onUpdate: (self) => {
-            const count = Z_COMBINATOR.tracks.length;
-            const next = Math.min(count - 1, Math.floor(self.progress * count));
-            if (next !== lastIdx) {
-              lastIdx = next;
-              setActiveTrack(next);
-            }
+        let elTop = 0;
+        let elH = 300;
+        let vh = window.innerHeight || 900;
+
+        const measure = () => {
+          vh = window.innerHeight || 900;
+          const r = el.getBoundingClientRect();
+          elTop = r.top + window.scrollY;
+          elH = Math.max(1, r.height);
+        };
+        measure();
+
+        const stopVis = observeInView(
+          el,
+          (vis) => {
+            inView = vis;
+            if (vis) measure();
           },
+          "40px 0px",
+        );
+
+        const stopScroll = subscribeScroll((y) => {
+          if (!inView) return;
+          const start = elTop - vh * 0.82;
+          const end = elTop + elH - vh * 0.26;
+          const p = Math.max(0, Math.min(1, (y - start) / Math.max(1, end - start)));
+          const count = Z_COMBINATOR.tracks.length;
+          const next = Math.min(count - 1, Math.floor(p * count));
+          if (next !== lastIdx) {
+            lastIdx = next;
+            setActiveTrack(next);
+          }
         });
-        return () => st.kill();
+
+        window.addEventListener("resize", measure, { passive: true });
+        return () => {
+          stopVis();
+          stopScroll();
+          window.removeEventListener("resize", measure);
+        };
       });
     },
     { scope: tracksRef },
@@ -39,6 +66,7 @@ const ZCombinatorTracks = memo(function ZCombinatorTracks() {
   return (
     <div
       ref={tracksRef}
+      style={{ contain: "layout style" }}
       className="p-5 sm:p-8 lg:p-9 bg-[#f7f5ef] text-[#0f0f0e] border-t border-[#0f0f0e]/20 flex flex-col gap-4 sm:gap-5"
     >
       <p className="font-sans-display font-semibold type-sub tracking-[-0.02em] text-[#0f0f0e]">
@@ -99,73 +127,107 @@ export function LeadershipSection() {
       const mm = gsap.matchMedia();
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const cleanups: (() => void)[] = [];
         const heading = root.querySelector<HTMLElement>("[data-lead-heading]");
         const rule = root.querySelector<HTMLElement>("[data-lead-rule]");
         const zcImg = root.querySelector<HTMLElement>("[data-zc-img]");
         const ledgerRows = root.querySelectorAll<HTMLElement>("[data-lead-row]");
-        const splits: SplitText[] = [];
+        let split: SplitText | null = null;
 
         if (heading) {
-          const s = SplitText.create(heading, { type: "words", mask: "words" });
-          splits.push(s);
-          gsap.from(s.words, {
-            yPercent: 112,
-            rotateX: -65,
-            opacity: 0,
-            duration: 0.68,
-            stagger: 0.05,
-            ease: "editorial",
-            scrollTrigger: { trigger: heading, start: "top 90%", once: true },
-          });
+          split = SplitText.create(heading, { type: "words", mask: "words" });
+          gsap.set(split.words, { yPercent: 112, rotateX: -65, opacity: 0 });
+          cleanups.push(
+            onEnterOnce(heading, () => {
+              if (!split) return;
+              gsap.to(split.words, {
+                yPercent: 0,
+                rotateX: 0,
+                opacity: 1,
+                duration: 0.68,
+                stagger: 0.05,
+                ease: "editorial",
+                onComplete: () => {
+                  split?.revert();
+                  split = null;
+                },
+              });
+            }),
+          );
         }
 
         if (rule) {
-          gsap.fromTo(
-            rule,
-            { scaleX: 0 },
-            {
-              scaleX: 1,
-              duration: 0.75,
-              ease: "editorial",
-              scrollTrigger: { trigger: rule, start: "top 92%", once: true },
-            },
+          gsap.set(rule, { scaleX: 0 });
+          cleanups.push(
+            onEnterOnce(rule, () => {
+              gsap.to(rule, { scaleX: 1, duration: 0.75, ease: "editorial", clearProps: "transform" });
+            }),
           );
         }
 
         if (zcImg) {
-          gsap.fromTo(
-            zcImg,
-            { scale: 1.1, yPercent: -4 },
-            {
-              scale: 1.02,
-              yPercent: 4,
-              ease: "none",
-              force3D: "auto",
-              scrollTrigger: {
-                trigger: zcImg,
-                start: "top bottom",
-                end: "bottom top",
-                scrub: true,
+          let inView = false;
+          let imgTop = 0;
+          let imgH = 380;
+          let vh = window.innerHeight || 900;
+          let lastP = -1;
+
+          const measure = () => {
+            vh = window.innerHeight || 900;
+            const host = zcImg.parentElement;
+            if (!host) return;
+            const r = host.getBoundingClientRect();
+            imgTop = r.top + window.scrollY;
+            imgH = Math.max(1, r.height);
+          };
+
+          const paintParallax = (y: number) => {
+            if (!inView) return;
+            const p = Math.max(0, Math.min(1, (y + vh - imgTop) / Math.max(1, imgH + vh)));
+            if (Math.abs(p - lastP) < 0.002) return;
+            lastP = p;
+            const sc = 1.1 - 0.08 * p;
+            const ty = -4 + 8 * p;
+            zcImg.style.transform = `translate3d(0, ${ty.toFixed(2)}%, 0) scale(${sc.toFixed(4)})`;
+          };
+
+          cleanups.push(
+            observeInView(
+              zcImg.parentElement,
+              (vis) => {
+                inView = vis;
+                if (vis) {
+                  measure();
+                  paintParallax(window.scrollY || 0);
+                }
               },
-            },
+              "80px 0px",
+            ),
           );
+          cleanups.push(subscribeScroll((y) => paintParallax(y)));
         }
 
         if (ledgerRows.length) {
-          gsap.from(ledgerRows, {
-            y: 18,
-            opacity: 0.72,
-            duration: 0.54,
-            stagger: 0.09,
-            ease: "editorial",
-            clearProps: "transform",
-            scrollTrigger: { trigger: ledgerRows[0], start: "top 90%", once: true },
-          });
+          cleanups.push(
+            onEnterOnce(ledgerRows[0], () => {
+              gsap.from(ledgerRows, {
+                y: 18,
+                opacity: 0.72,
+                duration: 0.54,
+                stagger: 0.09,
+                ease: "editorial",
+                clearProps: "transform,opacity",
+              });
+            }),
+          );
         }
 
-        animateKineticNumbers(root, { duration: 0.72, stagger: 0.06 });
+        cleanups.push(animateKineticNumbers(root, { duration: 0.72, stagger: 0.06 }));
 
-        return () => splits.forEach((s) => s.revert());
+        return () => {
+          cleanups.forEach((fn) => fn());
+          split?.revert();
+        };
       });
     },
     { scope: sectionRef },
@@ -189,7 +251,6 @@ export function LeadershipSection() {
           <span data-lead-rule className="section-rule bg-[#0f0f0e]/18" aria-hidden="true" />
         </div>
 
-        {/* Iconic Z Combinator Spread: Vibrant Purple Grid + Photo Top, Scroll-Focused 3 Tracks Bottom */}
         <article
           id={Z_COMBINATOR.id}
           data-zc-card
@@ -221,6 +282,7 @@ export function LeadershipSection() {
               <div className="flex items-center gap-4 min-w-0">
                 <img
                   loading="lazy"
+                  decoding="async"
                   src={Z_COMBINATOR.icon}
                   alt=""
                   width={64}
@@ -246,7 +308,6 @@ export function LeadershipSection() {
                 </div>
               </div>
 
-              {/* Glisse Liquid Glass lens over the purple grid (refraction off avoids 1440x300 Metal SVG scroll stall) */}
               <Glass
                 variant="clear"
                 data-glisse-refraction="off"
@@ -271,7 +332,6 @@ export function LeadershipSection() {
           <ZCombinatorTracks />
         </article>
 
-        {/* Secondary Leadership: Open Hairline Editorial Ledger */}
         <div className="flex flex-col divide-y divide-[#0f0f0e]/16 border-t border-b border-[#0f0f0e]/16">
           {OTHER_LEADERSHIP.map((item) => (
             <article

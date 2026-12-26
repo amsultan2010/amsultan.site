@@ -7,9 +7,10 @@ const TRACK_H = THUMB + PAD * 2; // 84px precision capsule
 
 /**
  * Spring-Physics Liquid Glass Slide-to-Book control:
- * - Solid machined Obsidian capsule track (zero stacked glass)
- * - Pure Tier-1 Glisse Liquid Glass magnifying droplet thumb with damped harmonic physics
- * - Flick-to-confirm momentum (Emil Kowalski velocity threshold) + rubber-band boundary damping
+ * - Solid machined Obsidian capsule track + GPU-only scaleX trail (zero layout on drag)
+ * - Frosted Glisse Liquid Glass droplet thumb with crisp specular rim (`data-glisse-refraction="off"`,
+ *   eliminating the 23-primitive SVG feDisplacementMap GPU stall)
+ * - Flick-to-confirm momentum + rubber-band boundary damping + offscreen/hidden animation pause
  */
 export function GlassSlideToBook({
   label = "slide to book a coffee chat",
@@ -40,6 +41,7 @@ export function GlassSlideToBook({
     confirmed: false,
     touched: false,
     maxTravel: 320,
+    trackWidth: 404,
     pointerId: -1,
     startX: 0,
     startThumbX: 0,
@@ -63,9 +65,10 @@ export function GlassSlideToBook({
       const clampedX = Math.max(0, s.x);
       const stretchExtra = Math.max(0, (sx - 1) * THUMB * 0.5);
       const fillW = s.confirmed
-        ? s.maxTravel + THUMB + PAD * 2
-        : Math.min(s.maxTravel + THUMB + PAD * 2, clampedX + THUMB + PAD * 2 + stretchExtra);
-      trailRef.current.style.width = `${fillW.toFixed(1)}px`;
+        ? s.trackWidth
+        : Math.min(s.trackWidth, clampedX + THUMB + PAD * 2 + stretchExtra);
+      const scaleX = s.trackWidth > 0 ? Math.max(0, Math.min(1, fillW / s.trackWidth)) : 0;
+      trailRef.current.style.transform = `scaleX(${scaleX.toFixed(4)})`;
       trailRef.current.style.opacity = s.confirmed
         ? "1"
         : progress > 0.005 || s.dragging
@@ -140,6 +143,7 @@ export function GlassSlideToBook({
   const measure = useCallback(() => {
     if (!trackRef.current) return;
     const rect = trackRef.current.getBoundingClientRect();
+    sim.current.trackWidth = Math.max(1, rect.width);
     sim.current.maxTravel = Math.max(1, rect.width - THUMB - PAD * 2);
   }, []);
 
@@ -166,22 +170,31 @@ export function GlassSlideToBook({
       }, 4600);
     };
 
+    let visibleNow = false;
+    const syncAnimState = () => {
+      const shouldRun = visibleNow && !document.hidden;
+      trackRef.current?.classList.toggle("slide-paused", !shouldRun);
+      if (shouldRun) startHint();
+      else stopHint();
+    };
+
     let io: IntersectionObserver | null = null;
     if (trackRef.current && typeof IntersectionObserver !== "undefined") {
       io = new IntersectionObserver(
         (entries) => {
-          const visible = entries[0]?.isIntersecting ?? false;
-          trackRef.current?.classList.toggle("slide-paused", !visible);
-          if (visible) startHint();
-          else stopHint();
+          visibleNow = entries[0]?.isIntersecting ?? false;
+          syncAnimState();
         },
         { threshold: 0.05 },
       );
       io.observe(trackRef.current);
     }
 
+    document.addEventListener("visibilitychange", syncAnimState);
+
     return () => {
       window.removeEventListener("resize", measure);
+      document.removeEventListener("visibilitychange", syncAnimState);
       io?.disconnect();
       stopHint();
       cancelAnimationFrame(sim.current.rafId);
@@ -286,7 +299,11 @@ export function GlassSlideToBook({
   };
 
   return (
-    <div ref={trackRef} className="slide-paused relative w-full max-w-[35rem] select-none touch-none">
+    <div
+      ref={trackRef}
+      style={{ contain: "layout style" }}
+      className="slide-paused relative w-full max-w-[35rem] select-none touch-none"
+    >
       <div
         style={{ height: TRACK_H, padding: PAD }}
         className="relative flex items-center overflow-hidden rounded-full bg-[#131318] border border-white/18 shadow-[inset_0_2px_10px_rgba(0,0,0,0.6),0_22px_54px_rgba(0,0,0,0.45)]"
@@ -294,8 +311,8 @@ export function GlassSlideToBook({
         <div
           ref={trailRef}
           aria-hidden="true"
-          className="pointer-events-none absolute left-0 top-0 bottom-0 rounded-full bg-gradient-to-r from-white/10 via-white/22 to-white/36"
-          style={{ width: 0, opacity: 0 }}
+          className="pointer-events-none absolute inset-0 rounded-full origin-left bg-gradient-to-r from-white/10 via-white/22 to-white/36"
+          style={{ transform: "scaleX(0)", opacity: 0 }}
         />
 
         <span
@@ -365,7 +382,7 @@ export function GlassSlideToBook({
           </svg>
         </span>
 
-        {/* Draggable 68px Circular Tier-1 Glisse Liquid Glass Magnifying Droplet Thumb */}
+        {/* Draggable 68px Circular Frosted Glisse Liquid Glass Droplet Thumb */}
         <div
           ref={thumbRef}
           role="slider"
@@ -380,7 +397,7 @@ export function GlassSlideToBook({
           onPointerCancel={onPointerUp}
           onKeyDown={onKeyDown}
           className="relative z-10 cursor-grab active:cursor-grabbing outline-none rounded-full focus-visible:ring-2 focus-visible:ring-white"
-          style={{ width: THUMB, height: THUMB, willChange: "transform" }}
+          style={{ width: THUMB, height: THUMB }}
         >
           <Glass
             variant="clear"

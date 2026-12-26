@@ -8,7 +8,7 @@ import {
 } from "@/components/Icons";
 import { RiyadhClock } from "@/components/RiyadhClock";
 import { SOCIAL_LINKS } from "@/data/portfolio";
-import { gsap, SplitText, useGSAP } from "@/lib/motion";
+import { gsap, onEnterOnce, SplitText, useGSAP } from "@/lib/motion";
 
 export function FinaleSection({
   onOpenCal,
@@ -32,77 +32,79 @@ export function FinaleSection({
           const { ok, desktop } = context.conditions ?? {};
           if (!ok) return;
 
+          const cleanups: (() => void)[] = [];
           const title = root.querySelector<HTMLElement>("[data-finale-title]");
           const titleWrap = root.querySelector<HTMLElement>("[data-finale-title-wrap]");
           const inkPath = root.querySelector<SVGPathElement>("[data-finale-ink]");
           const actionsWrap = root.querySelector<HTMLElement>("[data-finale-actions]");
           const footerRule = root.querySelector<HTMLElement>("[data-finale-rule]");
-          const splits: SplitText[] = [];
+          let split: SplitText | null = null;
 
           if (title) {
-            const s = SplitText.create(title, { type: "chars", mask: "chars" });
-            splits.push(s);
-            gsap.from(s.chars, {
-              yPercent: 114,
-              rotateZ: 3,
-              opacity: 0,
-              duration: 0.72,
-              stagger: 0.022,
-              ease: "editorial",
-              scrollTrigger: { trigger: title, start: "top 88%", once: true },
-            });
-          }
-
-          const ascentTl = gsap.timeline({
-            defaults: { ease: "editorial" },
-            scrollTrigger: {
-              trigger: root,
-              start: "top 86%",
-              once: true,
-            },
-          });
-
-          if (titleWrap) {
-            ascentTl.fromTo(
-              titleWrap,
-              { scale: 0.92, y: desktop ? 26 : 16 },
-              { scale: 1, y: 0, duration: 0.68, clearProps: "transform" },
-              0,
+            split = SplitText.create(title, { type: "chars", mask: "chars" });
+            gsap.set(split.chars, { yPercent: 114, rotateZ: 3, opacity: 0 });
+            cleanups.push(
+              onEnterOnce(title, () => {
+                if (!split) return;
+                gsap.to(split.chars, {
+                  yPercent: 0,
+                  rotateZ: 0,
+                  opacity: 1,
+                  duration: 0.72,
+                  stagger: 0.022,
+                  ease: "editorial",
+                  onComplete: () => {
+                    split?.revert();
+                    split = null;
+                  },
+                });
+              }),
             );
           }
 
-          if (inkPath) {
-            ascentTl.fromTo(
-              inkPath,
-              { drawSVG: "0% 0%" },
-              { drawSVG: "0% 100%", duration: 0.78, ease: "inkDraw" },
-              0.12,
-            );
-          }
-
-          if (actionsWrap) {
-            ascentTl.fromTo(
-              actionsWrap,
-              { y: 18, opacity: 0.78 },
-              { y: 0, opacity: 1, duration: 0.56, clearProps: "transform" },
-              0.08,
-            );
-          }
+          if (inkPath) gsap.set(inkPath, { drawSVG: "0% 0%" });
+          cleanups.push(
+            onEnterOnce(root, () => {
+              const ascentTl = gsap.timeline({ defaults: { ease: "editorial" } });
+              if (titleWrap) {
+                ascentTl.fromTo(
+                  titleWrap,
+                  { scale: 0.92, y: desktop ? 26 : 16 },
+                  { scale: 1, y: 0, duration: 0.68, clearProps: "transform" },
+                  0,
+                );
+              }
+              if (inkPath) {
+                ascentTl.to(inkPath, { drawSVG: "0% 100%", duration: 0.78, ease: "inkDraw" }, 0.12);
+              }
+              if (actionsWrap) {
+                ascentTl.fromTo(
+                  actionsWrap,
+                  { y: 18, opacity: 0.78 },
+                  { y: 0, opacity: 1, duration: 0.56, clearProps: "transform,opacity" },
+                  0.08,
+                );
+              }
+            }),
+          );
 
           if (footerRule) {
-            gsap.fromTo(
-              footerRule,
-              { scaleX: 0 },
-              {
-                scaleX: 1,
-                duration: 0.72,
-                ease: "editorial",
-                scrollTrigger: { trigger: footerRule, start: "top 96%", once: true },
-              },
+            gsap.set(footerRule, { scaleX: 0 });
+            cleanups.push(
+              onEnterOnce(
+                footerRule,
+                () => {
+                  gsap.to(footerRule, { scaleX: 1, duration: 0.72, ease: "editorial", clearProps: "transform" });
+                },
+                "0px 0px -2% 0px",
+              ),
             );
           }
 
-          return () => splits.forEach((s) => s.revert());
+          return () => {
+            cleanups.forEach((fn) => fn());
+            split?.revert();
+          };
         },
       );
     },
@@ -117,7 +119,6 @@ export function FinaleSection({
       data-theme="dark"
       className="relative obsidian-chapter rounded-t-[26px] overflow-x-clip pb-22 sm:pb-24"
     >
-      {/* Bright crisp 3-layer multi-speed floating shapes directly in the Obsidian Finale/Footer */}
       <BgField theme="dark" local />
 
       <section aria-labelledby="contact-title" className="relative z-10 pt-8 sm:pt-12 pb-7 sm:pb-10">
@@ -183,7 +184,6 @@ export function FinaleSection({
         </div>
       </section>
 
-      {/* Tighter Colophon */}
       <footer className="relative z-10 pt-7">
         <span
           data-finale-rule
@@ -203,6 +203,7 @@ export function FinaleSection({
                 >
                   <img
                     loading="lazy"
+                    decoding="async"
                     src={item.icon}
                     alt=""
                     width={20}

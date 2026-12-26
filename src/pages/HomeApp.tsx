@@ -4,8 +4,6 @@ import { BgField } from "@/components/BgField";
 import { CalBookingModal } from "@/components/CalBookingModal";
 import { FloatingGlassDock, type ChapterId } from "@/components/FloatingGlassDock";
 import { LiquidCursor } from "@/components/LiquidCursor";
-import { ScrollTrigger } from "@/lib/motion";
-import { startMediaPrewarm } from "@/lib/prewarm";
 import { initSmoothScroll, setSmoothScrollPaused, smoothScrollTo } from "@/lib/smoothScroll";
 import { HeroSection } from "@/sections/HeroSection";
 import { StorySection } from "@/sections/StorySection";
@@ -34,16 +32,14 @@ export function HomeApp() {
 
   useEffect(() => {
     inject({ mode: import.meta.env.DEV ? "development" : "production" });
-    const stopPrewarm = startMediaPrewarm();
     const stopSmooth = initSmoothScroll();
     return () => {
-      stopPrewarm();
       stopSmooth();
     };
   }, []);
 
   useEffect(() => {
-    ScrollTrigger.config({ ignoreMobileResize: true });
+    if (typeof IntersectionObserver === "undefined") return;
 
     const chapterIds: ChapterId[] = ["top", "about", "work", "leadership", "record", "life", "contact"];
     let dockDebounceTimer = 0;
@@ -51,91 +47,62 @@ export function HomeApp() {
     const scheduleDockChapter = (id: ChapterId) => {
       pendingChapter = id;
       window.clearTimeout(dockDebounceTimer);
-      // Debounce dock React/Glisse lens update so rapid scrolling never triggers mid-scroll TabBar re-renders!
       dockDebounceTimer = window.setTimeout(() => {
         dockSetterRef.current?.(pendingChapter);
-      }, 110);
-    };
-    const triggers = chapterIds
-      .map((id) => {
-        const el = document.getElementById(id);
-        if (!el) return null;
-        return ScrollTrigger.create({
-          trigger: el,
-          start: "top 48%",
-          end: "bottom 48%",
-          onEnter: () => scheduleDockChapter(id),
-          onEnterBack: () => scheduleDockChapter(id),
-        });
-      })
-      .filter((t): t is ScrollTrigger => t !== null);
-
-    // Track dark/saturated surfaces beneath the bottom floating dock (~94% viewport)
-    const darkSelectors = ["#work", "#record", "#contact"];
-    const activeDark = new Set<string>();
-    const syncDockTheme = () => dockThemeSetterRef.current?.(activeDark.size > 0);
-    const themeTriggers = darkSelectors
-      .map((sel) => {
-        const el = document.querySelector(sel);
-        if (!el) return null;
-        return ScrollTrigger.create({
-          trigger: el,
-          start: "top 94%",
-          end: "bottom 94%",
-          onEnter: () => {
-            activeDark.add(sel);
-            syncDockTheme();
-          },
-          onEnterBack: () => {
-            activeDark.add(sel);
-            syncDockTheme();
-          },
-          onLeave: () => {
-            activeDark.delete(sel);
-            syncDockTheme();
-          },
-          onLeaveBack: () => {
-            activeDark.delete(sel);
-            syncDockTheme();
-          },
-        });
-      })
-      .filter((t): t is ScrollTrigger => t !== null);
-
-    let refreshTimer = 0;
-    let refreshedOnce = false;
-    const scheduleRefresh = () => {
-      if (refreshedOnce) return;
-      window.clearTimeout(refreshTimer);
-      refreshTimer = window.setTimeout(() => {
-        refreshedOnce = true;
-        ScrollTrigger.sort();
-        ScrollTrigger.refresh();
       }, 120);
     };
 
-    if (document.fonts?.ready) {
-      document.fonts.ready.then(scheduleRefresh);
-    } else {
-      window.addEventListener("load", scheduleRefresh, { once: true });
+    const chapterObs = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            scheduleDockChapter(entry.target.id as ChapterId);
+          }
+        }
+      },
+      { rootMargin: "-48% 0px -48% 0px", threshold: 0 },
+    );
+
+    for (const id of chapterIds) {
+      const el = document.getElementById(id);
+      if (el) chapterObs.observe(el);
     }
 
+    // Track dark chapters crossing the bottom floating dock band (~94% viewport height)
+    const darkIds = ["work", "record", "contact"];
+    const activeDark = new Set<string>();
+    const themeObs = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) activeDark.add(entry.target.id);
+          else activeDark.delete(entry.target.id);
+        }
+        dockThemeSetterRef.current?.(activeDark.size > 0);
+      },
+      { rootMargin: "-93% 0px -4% 0px", threshold: 0 },
+    );
+
+    for (const id of darkIds) {
+      const el = document.getElementById(id);
+      if (el) themeObs.observe(el);
+    }
+
+    let hashTimer = 0;
     if (window.location.hash) {
       const targetId = window.location.hash.slice(1);
       const targetEl = document.getElementById(targetId);
       if (targetEl) {
-        window.setTimeout(() => {
+        hashTimer = window.setTimeout(() => {
           smoothScrollTo(targetEl, targetId === "work" ? 0 : -12);
         }, 120);
       }
     }
 
     return () => {
-      window.clearTimeout(refreshTimer);
       window.clearTimeout(dockDebounceTimer);
-      window.removeEventListener("load", scheduleRefresh);
-      triggers.forEach((t) => t.kill());
-      themeTriggers.forEach((t) => t.kill());
+      window.clearTimeout(hashTimer);
+      chapterObs.disconnect();
+      themeObs.disconnect();
     };
   }, []);
 
@@ -157,7 +124,7 @@ export function HomeApp() {
         skip to content
       </a>
 
-      {/* Global multi-speed 3-layer GPU parallax floating shapes strictly behind all content at z-0 */}
+      {/* Global single-canvas 3-speed parallax floating shapes strictly behind all content at z-0 */}
       <BgField theme="light" />
       <LiquidCursor />
 

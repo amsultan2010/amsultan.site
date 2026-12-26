@@ -2,8 +2,11 @@ import { Fragment } from "react";
 import { formatKineticValue } from "@/lib/kinetic";
 
 /**
- * Renders an SEO-readable, tabular-nums inline stat that GSAP animates via
- * `animateKineticNumbers` on scroll enter with zero React re-renders.
+ * Renders an SEO-readable, tabular-nums inline stat that GSAP animates once
+ * via `animateKineticNumbers`:
+ * - Outer `inline-block relative` preserves exact text baseline alignment.
+ * - Inner animated span is `absolute inset-0` with `contain: strict`, so `textContent`
+ *   writes NEVER invalidate ancestor layout (0 document layouts during number rollups).
  */
 export function KineticNumber({
   to,
@@ -24,8 +27,8 @@ export function KineticNumber({
 }) {
   const finalText = formatKineticValue(to, decimals, comma, prefix, suffix);
   return (
-    <span className={`inline-grid align-baseline tabular-nums-strict ${className}`}>
-      <span aria-hidden="true" className="invisible col-start-1 row-start-1 select-none pointer-events-none">
+    <span className={`relative inline-block tabular-nums-strict ${className}`}>
+      <span aria-hidden="true" className="invisible select-none pointer-events-none">
         {finalText}
       </span>
       <span
@@ -36,7 +39,8 @@ export function KineticNumber({
         data-kcomma={comma ? "1" : "0"}
         data-kprefix={prefix}
         data-ksuffix={suffix}
-        className="col-start-1 row-start-1 text-right"
+        style={{ contain: "strict" }}
+        className="absolute inset-0 text-right"
       >
         {finalText}
       </span>

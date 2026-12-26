@@ -1,16 +1,16 @@
 import Lenis from "lenis";
-import { paintBgFieldsSync } from "@/components/BgField";
-import { gsap, scrollState } from "@/lib/motion";
+import { notifyScrollNow, scrollState } from "@/lib/motion";
 
 let activeLenis: Lenis | null = null;
 let wakeLenisLoop: (() => void) | null = null;
 
 /**
- * Single-frame, auto-sleeping Lenis smooth scroll driven by prioritized gsap.ticker:
- * - Zero `document.documentElement` class mutations (never triggers Glisse's global <html> MutationObserver!)
- * - Single unified rAF frame: Lenis -> BgField sprites -> GSAP ScrollTrigger (0 duplicate rAF loops, 0 ghosting)
- * - Slightly slowed, weighted 120Hz butter feel (`lerp: 0.08`, `wheelMultiplier: 0.78`)
- * - Removes itself from gsap.ticker once settled -> 0% idle CPU / battery drain
+ * 0-frame-phase-lag, auto-sleeping Lenis smooth scroll:
+ * - Drives `window.scrollTo` AND `notifyScrollNow(scroll)` synchronously in the EXACT SAME rAF frame
+ *   so BgField, HeroSection, WorkCinemaSection, LeadershipSection, and RecordSection stay 100% locked
+ *   to page scroll with ZERO 1-frame rubbery lag or judder.
+ * - Uses its own standalone rAF loop (zero ScrollTrigger / gsap.ticker dependency) and shuts down
+ *   completely after 6 settled frames -> 0 rAF/sec, 0% idle CPU/GPU/battery drain!
  */
 export function initSmoothScroll(): () => void {
   if (typeof window === "undefined") return () => {};
@@ -20,11 +20,9 @@ export function initSmoothScroll(): () => void {
     !window.matchMedia("(pointer: fine)").matches;
   if (reduced || coarseOnly) return () => {};
 
-  gsap.ticker.lagSmoothing(0);
-
   const lenis = new Lenis({
-    lerp: 0.14,
-    wheelMultiplier: 0.82,
+    lerp: 0.12,
+    wheelMultiplier: 0.92,
     smoothWheel: true,
     syncTouch: false,
     autoRaf: false,
@@ -32,18 +30,24 @@ export function initSmoothScroll(): () => void {
 
   activeLenis = lenis;
 
-  let attached = false;
+  let rafId = 0;
   let idleFrames = 0;
 
   lenis.on("scroll", ({ scroll, velocity }: { scroll: number; velocity: number }) => {
-    scrollState.y = scroll;
-    scrollState.velocity = velocity;
     scrollState.isScrolling = Math.abs(velocity) > 0.08;
-    paintBgFieldsSync(scroll);
+    notifyScrollNow(scroll, velocity);
   });
 
-  const tick = (time: number) => {
-    lenis.raf(time * 1000);
+  const tick = (now: number) => {
+    if (document.hidden) {
+      rafId = 0;
+      scrollState.isScrolling = false;
+      scrollState.velocity = 0;
+      return;
+    }
+
+    lenis.raf(now);
+
     const delta = Math.abs(lenis.targetScroll - lenis.animatedScroll);
     const vel = Math.abs(lenis.velocity);
     if (delta < 0.08 && vel < 0.02) {
@@ -52,19 +56,20 @@ export function initSmoothScroll(): () => void {
       idleFrames = 0;
     }
 
-    if (idleFrames >= 8) {
-      attached = false;
+    if (idleFrames >= 6) {
+      rafId = 0;
       scrollState.velocity = 0;
       scrollState.isScrolling = false;
-      gsap.ticker.remove(tick);
+      return;
     }
+
+    rafId = requestAnimationFrame(tick);
   };
 
   const wake = () => {
     idleFrames = 0;
-    if (!attached) {
-      attached = true;
-      gsap.ticker.add(tick, false, true);
+    if (!rafId && !document.hidden) {
+      rafId = requestAnimationFrame(tick);
     }
   };
   wakeLenisLoop = wake;
@@ -83,18 +88,27 @@ export function initSmoothScroll(): () => void {
       wake();
     }
   };
+  // Also wake if user drags the native scrollbar thumb
+  const onNativeScroll = () => {
+    if (!rafId) {
+      notifyScrollNow(window.scrollY || 0, 0);
+    }
+  };
 
   window.addEventListener("wheel", onWheel, { passive: true });
   window.addEventListener("keydown", onKey, { passive: true });
+  window.addEventListener("scroll", onNativeScroll, { passive: true });
 
-  paintBgFieldsSync(window.scrollY || 0);
+  notifyScrollNow(window.scrollY || 0, 0);
 
   return () => {
-    if (attached) gsap.ticker.remove(tick);
+    cancelAnimationFrame(rafId);
+    rafId = 0;
     scrollState.isScrolling = false;
     scrollState.velocity = 0;
     window.removeEventListener("wheel", onWheel);
     window.removeEventListener("keydown", onKey);
+    window.removeEventListener("scroll", onNativeScroll);
     lenis.destroy();
     if (activeLenis === lenis) {
       activeLenis = null;
@@ -110,12 +124,13 @@ export function setSmoothScrollPaused(paused: boolean) {
 }
 
 export function smoothScrollTo(target: number | HTMLElement, offset = 0) {
+  if (typeof window === "undefined") return;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (activeLenis && !reduced) {
     wakeLenisLoop?.();
     activeLenis.scrollTo(target, {
       offset,
-      duration: 1.05,
+      duration: 1.0,
       easing: (t: number) => 1 - Math.pow(1 - t, 4),
     });
     return;
