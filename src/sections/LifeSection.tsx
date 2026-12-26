@@ -40,7 +40,7 @@ const PlacesCoverFlow = memo(function PlacesCoverFlow() {
 
         const stopScroll = subscribeScroll((y) => {
           if (!inView) return;
-          const start = elTop - vh * 0.78;
+          const start = elTop - vh * 0.26;
           const end = elTop + elH - vh * 0.22;
           const p = Math.max(0, Math.min(1, (y - start) / Math.max(1, end - start)));
           const count = PLACES.length;

@@ -14,7 +14,7 @@ Abdullah Sultan's portfolio, live at https://abdullahsultan.tech. Vite 8 + React
 - `src/pages/HomeApp.tsx`, `LinksApp.tsx`, `ResumeApp.tsx`, `NotFoundApp.tsx` — entry apps mounted by `index.html`, `links.html`, `resume.html`, `404.html`.
 - `src/sections/` — `HeroSection`, `StorySection`, `WorkCinemaSection`, `LeadershipSection`, `RecordSection`, `LifeSection`, `FinaleSection`.
 - `src/components/` — `BgField` (single-canvas 3-speed 3D outline parallax), `FloatingGlassDock`, `LiquidCursor`, `InteractiveDesk3D`, `GlassSlideToBook`, `Tilt3DCard`, `CalBookingModal`, `RiyadhClock`.
-- `src/lib/` — `motion.ts` (GSAP plugins + `scrollState`), `smoothScroll.ts` (auto-sleeping Lenis synced to `gsap.ticker`), `springs.ts` (sub-stepped spring integrator), `kinetic.ts`, `prewarm.ts`.
+- `src/lib/` — `motion.ts` (GSAP plugins + `scrollState`), `smoothScroll.ts` (continuous Lenis rAF synced to `scrollState`), `springs.ts` (sub-stepped spring integrator), `kinetic.ts`.
 - `src/data/portfolio.ts` — single source of truth for copy, work, leadership, SAT/AP/honours, places, desk objects, and games.
 - `src/styles.css` & `src/fonts.css` — Starlight (`#efece4`) / Obsidian (`#0a0a0c`) / Z Combinator Violet (`#5e0fea`) tokens, strict 2-family typography (`Google Sans` + `Anthropic Serif`), strict 3-size body scale (`15px`, `18px`, `22px`).
 - `vite.config.ts` & `vercel.json` — multi-page entries, `/work` and `/life` redirects, `/resume` and `/links` rewrites, generated `sitemap.xml`.
@@ -32,7 +32,7 @@ Abdullah Sultan's portfolio, live at https://abdullahsultan.tech. Vite 8 + React
 - **Zero `<html>` mutations during scroll**: Never toggle classes or `data-theme` on `document.documentElement` during scroll (Glisse's global `MutationObserver` invalidates all glass surfaces). Use `scrollState.isScrolling`.
 - **Glisse refraction budget**: Keep live SVG `feDisplacementMap` (`data-glisse-refraction="on"`) strictly to compact isolated jewels (`<= 2–3` total: Hero CTA, Slide-to-Book droplet) — never on fixed overlays (`FloatingGlassDock`, `LiquidCursor`), wide banners (`> 20,000 px²`), or inside 3D-rotated scrubbed containers. Debounce fixed dock chapter changes (`~110ms`) during fast scroll and hide `LiquidCursor` while scrolling.
 - **Zero blanket `preserve-3d` & isolated scroll state**: Never put `transform-style: preserve-3d` on full sections or wide horizontal tracks. Isolate scroll-driven `useState` in `React.memo` leaf bands, never transition `box-shadow`/`width`/`flex-grow` on scroll, and unload offscreen `<video>` decoders (`removeAttribute("src"); load()`).
-- **Auto-sleeping Lenis + sub-stepped springs**: Drive Lenis (`autoRaf: false`, `lerp: 0.14`, `wheelMultiplier: 0.82`) from prioritized `gsap.ticker` with `gsap.ticker.lagSmoothing(0)`, removing itself after ~8 idle frames (`0%` idle battery). Keep `stepSpring` sub-stepped (`h <= 4ms`) with critically damped (`zeta = 1.0`) cursor springs.
+- **Continuous Lenis + sub-stepped springs**: Drive Lenis (`autoRaf: false`, `lerp: 0.1`, `wheelMultiplier: 1`, `smoothWheel: true`, `syncTouch: false`) continuously on `requestAnimationFrame` while visible (never auto-sleep on idle; reset `lenis.time = 0` on `visibilitychange`). Keep `stepSpring` sub-stepped (`h <= 4ms`) with critically damped (`zeta = 1.0`) cursor springs.
 
 ## Deploy
 

@@ -71,6 +71,10 @@ function onPassiveScroll() {
   scrollRaf = requestAnimationFrame(flushScrollFrame);
 }
 
+export function setExternalScrollDriver(active: boolean) {
+  externalDriverActive = active;
+}
+
 export function notifyScrollNow(y?: number, velocity?: number) {
   if (typeof window === "undefined") return;
   externalDriverActive = velocity !== undefined;
