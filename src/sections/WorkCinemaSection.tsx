@@ -3,7 +3,7 @@ import { BgField } from "@/components/BgField";
 import { ArrowUpRightIcon } from "@/components/Icons";
 import { KineticCopy } from "@/components/KineticNumber";
 import { WORK_ITEMS } from "@/data/portfolio";
-import { gsap, observeInView, onEnterOnce, SplitText, subscribeScroll, useGSAP } from "@/lib/motion";
+import { gsap, observeInView, onEnterOnce, scrollState, SplitText, subscribeScroll, useGSAP } from "@/lib/motion";
 import { smoothScrollTo } from "@/lib/smoothScroll";
 
 export function WorkCinemaSection() {
@@ -19,6 +19,7 @@ export function WorkCinemaSection() {
   const activeIndexRef = useRef(0);
   const inViewRef = useRef(false);
   const scrollingRef = useRef(false);
+  const settleTimerRef = useRef(0);
   const segBtnsRef = useRef<(HTMLButtonElement | null)[]>([]);
 
   const syncSegHighlight = useCallback((idx: number) => {
@@ -55,7 +56,7 @@ export function WorkCinemaSection() {
         return;
       }
 
-      if (!reduced && !scrollingRef.current) {
+      if (!reduced && !scrollingRef.current && !scrollState.isScrolling) {
         if (item?.video && !vid.getAttribute("src")) {
           vid.src = item.video;
         }
@@ -106,12 +107,22 @@ export function WorkCinemaSection() {
       sectionRef.current,
       (visible) => {
         inViewRef.current = visible;
+        if (visible && scrollState.isScrolling) {
+          scrollingRef.current = true;
+          window.clearTimeout(settleTimerRef.current);
+          settleTimerRef.current = window.setTimeout(() => {
+            scrollingRef.current = false;
+            syncVideos();
+          }, 180);
+          return;
+        }
         syncVideos();
       },
       "120px 0px",
     );
 
     return () => {
+      window.clearTimeout(settleTimerRef.current);
       mqDesktop.removeEventListener("change", onMq);
       document.removeEventListener("visibilitychange", syncVideos);
       stopApproach();
@@ -192,7 +203,6 @@ export function WorkCinemaSection() {
         let cardCenters: number[] = [];
         let lastProgress = -1;
         let lastIdx = 0;
-        let settleTimer = 0;
 
         const measure = () => {
           vw = window.innerWidth;
@@ -258,8 +268,8 @@ export function WorkCinemaSection() {
             scrollingRef.current = true;
             syncVideos();
           }
-          window.clearTimeout(settleTimer);
-          settleTimer = window.setTimeout(() => {
+          window.clearTimeout(settleTimerRef.current);
+          settleTimerRef.current = window.setTimeout(() => {
             scrollingRef.current = false;
             syncVideos();
           }, 180);
@@ -288,7 +298,7 @@ export function WorkCinemaSection() {
 
         return () => {
           fontsAlive = false;
-          window.clearTimeout(settleTimer);
+          window.clearTimeout(settleTimerRef.current);
           window.removeEventListener("resize", onResize);
           stopScroll();
           stageWrap.style.height = "";
