@@ -397,6 +397,7 @@ a.bio-inline:focus-visible {
   flex-direction: column;
   justify-content: flex-end;
   isolation: isolate;
+  contain: layout paint style;
 }
 
 @media (max-width: 960px) {
@@ -473,7 +474,7 @@ a.bio-inline:focus-visible {
   cursor: grabbing;
 }
 
-/* Floating Glisse TabBar dock (Tier-1 live liquid glass with guaranteed high contrast over light, dark, and photo stages) */
+/* Floating Glisse TabBar dock (authentic Glisse liquid glass with high contrast over light & dark stages) */
 .glass-dock-wrap {
   position: fixed;
   left: 50%;

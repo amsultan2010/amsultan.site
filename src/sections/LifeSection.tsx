@@ -1,9 +1,9 @@
-import { memo, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { Glass } from "glisse";
 import { ArrowUpRightIcon } from "@/components/Icons";
 import { InteractiveDesk3D } from "@/components/InteractiveDesk3D";
 import { ARCADE_GAMES, GAMES_PLAYED, PLACES, VISITS } from "@/data/portfolio";
-import { gsap, ScrollTrigger, SplitText, useGSAP } from "@/lib/motion";
+import { gsap, observeInView, onEnterOnce, SplitText, subscribeScroll, useGSAP } from "@/lib/motion";
 
 const PlacesCoverFlow = memo(function PlacesCoverFlow() {
   const bandRef = useRef<HTMLDivElement>(null);
@@ -15,28 +15,55 @@ const PlacesCoverFlow = memo(function PlacesCoverFlow() {
       if (!el) return;
       const mm = gsap.matchMedia();
       mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
+        let inView = false;
         let lastPlace = 0;
-        const st = ScrollTrigger.create({
-          trigger: el,
-          start: "top 78%",
-          end: "bottom 22%",
-          onUpdate: (self) => {
-            const count = PLACES.length;
-            const next = Math.min(count - 1, Math.floor(self.progress * count));
-            if (next !== lastPlace) {
-              lastPlace = next;
-              setActivePlace(next);
-            }
+        let elTop = 0;
+        let elH = 420;
+        let vh = window.innerHeight || 900;
+
+        const measure = () => {
+          vh = window.innerHeight || 900;
+          const r = el.getBoundingClientRect();
+          elTop = r.top + window.scrollY;
+          elH = Math.max(1, r.height);
+        };
+        measure();
+
+        const stopVis = observeInView(
+          el,
+          (vis) => {
+            inView = vis;
+            if (vis) measure();
           },
+          "40px 0px",
+        );
+
+        const stopScroll = subscribeScroll((y) => {
+          if (!inView) return;
+          const start = elTop - vh * 0.78;
+          const end = elTop + elH - vh * 0.22;
+          const p = Math.max(0, Math.min(1, (y - start) / Math.max(1, end - start)));
+          const count = PLACES.length;
+          const next = Math.min(count - 1, Math.floor(p * count));
+          if (next !== lastPlace) {
+            lastPlace = next;
+            setActivePlace(next);
+          }
         });
-        return () => st.kill();
+
+        window.addEventListener("resize", measure, { passive: true });
+        return () => {
+          stopVis();
+          stopScroll();
+          window.removeEventListener("resize", measure);
+        };
       });
     },
     { scope: bandRef },
   );
 
   return (
-    <div ref={bandRef} className="flex flex-col gap-4 sm:gap-5">
+    <div ref={bandRef} style={{ contain: "layout style" }} className="flex flex-col gap-4 sm:gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 data-life-sub className="font-sans-display font-semibold type-sub tracking-[-0.025em] text-[#0f0f0e]">
           where i&apos;ve lived
@@ -131,7 +158,7 @@ const VisitsTriptych = memo(function VisitsTriptych() {
   const [activeVisit, setActiveVisit] = useState(1);
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-5">
+    <div style={{ contain: "layout style" }} className="flex flex-col gap-4 sm:gap-5">
       <h3 data-life-sub className="font-sans-display font-semibold type-sub tracking-[-0.025em] text-[#0f0f0e]">
         where i go
       </h3>
@@ -197,28 +224,55 @@ const GamesShowcase = memo(function GamesShowcase() {
       if (!el) return;
       const mm = gsap.matchMedia();
       mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
+        let inView = false;
         let lastGame = 0;
-        const st = ScrollTrigger.create({
-          trigger: el,
-          start: "top 78%",
-          end: "bottom 22%",
-          onUpdate: (self) => {
-            const count = GAMES_PLAYED.length;
-            const next = Math.min(count - 1, Math.floor(self.progress * count));
-            if (next !== lastGame) {
-              lastGame = next;
-              setActiveGame(next);
-            }
+        let elTop = 0;
+        let elH = 420;
+        let vh = window.innerHeight || 900;
+
+        const measure = () => {
+          vh = window.innerHeight || 900;
+          const r = el.getBoundingClientRect();
+          elTop = r.top + window.scrollY;
+          elH = Math.max(1, r.height);
+        };
+        measure();
+
+        const stopVis = observeInView(
+          el,
+          (vis) => {
+            inView = vis;
+            if (vis) measure();
           },
+          "40px 0px",
+        );
+
+        const stopScroll = subscribeScroll((y) => {
+          if (!inView) return;
+          const start = elTop - vh * 0.78;
+          const end = elTop + elH - vh * 0.22;
+          const p = Math.max(0, Math.min(1, (y - start) / Math.max(1, end - start)));
+          const count = GAMES_PLAYED.length;
+          const next = Math.min(count - 1, Math.floor(p * count));
+          if (next !== lastGame) {
+            lastGame = next;
+            setActiveGame(next);
+          }
         });
-        return () => st.kill();
+
+        window.addEventListener("resize", measure, { passive: true });
+        return () => {
+          stopVis();
+          stopScroll();
+          window.removeEventListener("resize", measure);
+        };
       });
     },
     { scope: bandRef },
   );
 
   return (
-    <div ref={bandRef} className="flex flex-col gap-4 sm:gap-5">
+    <div ref={bandRef} style={{ contain: "layout style" }} className="flex flex-col gap-4 sm:gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 data-life-sub className="font-sans-display font-semibold type-sub tracking-[-0.025em] text-[#0f0f0e]">
           games i play
@@ -290,7 +344,7 @@ const ArcadeCard = memo(function ArcadeCard({ game }: { game: (typeof ARCADE_GAM
   const videoRef = useRef<HTMLVideoElement>(null);
 
   const playPreview = () => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (document.hidden || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const vid = videoRef.current;
     if (!vid) return;
     if (!vid.getAttribute("src")) {
@@ -303,12 +357,22 @@ const ArcadeCard = memo(function ArcadeCard({ game }: { game: (typeof ARCADE_GAM
     const vid = videoRef.current;
     if (!vid) return;
     if (!vid.paused) vid.pause();
-    // Release VideoToolbox hardware decoder RAM as soon as hover ends
     if (vid.getAttribute("src")) {
       vid.removeAttribute("src");
       vid.load();
     }
   };
+
+  useEffect(() => {
+    const onVis = () => {
+      if (document.hidden) pausePreview();
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      document.removeEventListener("visibilitychange", onVis);
+      pausePreview();
+    };
+  }, []);
 
   return (
     <li
@@ -335,10 +399,10 @@ const ArcadeCard = memo(function ArcadeCard({ game }: { game: (typeof ARCADE_GAM
           className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/44 via-black/14 to-transparent"
         />
 
-        {/* Real Glisse Liquid Glass floating bottom title bar over full-bleed game artwork */}
         <div data-theme="dark" data-glisse-refraction="off" className="absolute inset-x-2.5 bottom-2.5 z-10">
           <Glass
             variant="clear"
+            data-glisse-refraction="off"
             style={
               {
                 borderRadius: 14,
@@ -388,69 +452,90 @@ export function LifeSection() {
       const mm = gsap.matchMedia();
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const cleanups: (() => void)[] = [];
         const heading = root.querySelector<HTMLElement>("[data-life-heading]");
         const rule = root.querySelector<HTMLElement>("[data-life-rule]");
         const subHeadings = root.querySelectorAll<HTMLElement>("[data-life-sub]");
         const arcadeCards = root.querySelectorAll<HTMLElement>("[data-arcade-card]");
-        const splits: SplitText[] = [];
+        const activeSplits = new Set<SplitText>();
 
         if (heading) {
           const s = SplitText.create(heading, { type: "words", mask: "words" });
-          splits.push(s);
-          gsap.from(s.words, {
-            yPercent: 112,
-            rotateX: -65,
-            opacity: 0,
-            duration: 0.68,
-            stagger: 0.05,
-            ease: "editorial",
-            scrollTrigger: { trigger: heading, start: "top 90%", once: true },
-          });
+          activeSplits.add(s);
+          gsap.set(s.words, { yPercent: 112, rotateX: -65, opacity: 0 });
+          cleanups.push(
+            onEnterOnce(heading, () => {
+              gsap.to(s.words, {
+                yPercent: 0,
+                rotateX: 0,
+                opacity: 1,
+                duration: 0.68,
+                stagger: 0.05,
+                ease: "editorial",
+                onComplete: () => {
+                  s.revert();
+                  activeSplits.delete(s);
+                },
+              });
+            }),
+          );
         }
 
         if (rule) {
-          gsap.fromTo(
-            rule,
-            { scaleX: 0 },
-            {
-              scaleX: 1,
-              duration: 0.75,
-              ease: "editorial",
-              scrollTrigger: { trigger: rule, start: "top 92%", once: true },
-            },
+          gsap.set(rule, { scaleX: 0 });
+          cleanups.push(
+            onEnterOnce(rule, () => {
+              gsap.to(rule, { scaleX: 1, duration: 0.75, ease: "editorial", clearProps: "transform" });
+            }),
           );
         }
 
         subHeadings.forEach((el) => {
           const s = SplitText.create(el, { type: "words", mask: "words" });
-          splits.push(s);
-          gsap.from(s.words, {
-            yPercent: 105,
-            opacity: 0,
-            duration: 0.52,
-            stagger: 0.04,
-            ease: "editorial",
-            scrollTrigger: { trigger: el, start: "top 90%", once: true },
-          });
+          activeSplits.add(s);
+          gsap.set(s.words, { yPercent: 105, opacity: 0 });
+          cleanups.push(
+            onEnterOnce(el, () => {
+              gsap.to(s.words, {
+                yPercent: 0,
+                opacity: 1,
+                duration: 0.52,
+                stagger: 0.04,
+                ease: "editorial",
+                onComplete: () => {
+                  s.revert();
+                  activeSplits.delete(s);
+                },
+              });
+            }),
+          );
         });
 
         if (arcadeCards.length) {
-          gsap.fromTo(
-            arcadeCards,
-            { y: 16, opacity: 0.72 },
-            {
-              y: 0,
-              opacity: 1,
-              duration: 0.5,
-              stagger: { amount: 0.2, from: "start" },
-              ease: "editorial",
-              clearProps: "transform",
-              scrollTrigger: { trigger: arcadeCards[0], start: "top 90%", once: true },
-            },
+          cleanups.push(
+            onEnterOnce(arcadeCards[0], () => {
+              gsap.fromTo(
+                arcadeCards,
+                { y: 16, opacity: 0.72 },
+                {
+                  y: 0,
+                  opacity: 1,
+                  duration: 0.5,
+                  stagger: { amount: 0.2, from: "start" },
+                  ease: "editorial",
+                  force3D: true,
+                  clearProps: "transform,opacity",
+                },
+              );
+            }),
           );
         }
 
-        return () => splits.forEach((s) => s.revert());
+        return () => {
+          cleanups.forEach((fn) => fn());
+          activeSplits.forEach((s) => s.revert());
+          activeSplits.clear();
+        };
       });
     },
     { scope: sectionRef },
@@ -478,8 +563,7 @@ export function LifeSection() {
         <InteractiveDesk3D />
         <GamesShowcase />
 
-        {/* Band 5: Random Games I Made — Live Hover Video Arcade with Glisse Liquid Glass Bottom Bar */}
-        <div className="flex flex-col gap-4 sm:gap-5">
+        <div className="flex flex-col gap-4 sm:gap-5" style={{ contain: "layout style" }}>
           <div className="flex items-center justify-between gap-3">
             <h3 data-life-sub className="font-sans-display font-semibold type-sub tracking-[-0.025em] text-[#0f0f0e]">
               random games i made

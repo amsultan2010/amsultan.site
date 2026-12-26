@@ -2,7 +2,7 @@ import { Fragment, useRef } from "react";
 import { KineticCopy } from "@/components/KineticNumber";
 import { STORY_FACTS } from "@/data/portfolio";
 import { animateKineticNumbers } from "@/lib/kinetic";
-import { gsap, useGSAP } from "@/lib/motion";
+import { gsap, onEnterOnce, useGSAP } from "@/lib/motion";
 
 interface TokenSegment {
   kind: "text" | "strong" | "ml" | "link" | "school";
@@ -34,7 +34,6 @@ function renderWordTokens(text: string, strong: boolean) {
     return (
       <span
         key={idx}
-        data-manifesto-token
         className={
           strong
             ? "font-sans-display font-semibold tracking-[-0.032em] inline-block"
@@ -67,6 +66,7 @@ export function StorySection() {
           const { ok, desktop } = context.conditions ?? {};
           if (!ok) return;
 
+          const cleanups: (() => void)[] = [];
           const manifesto = root.querySelector<HTMLElement>("[data-manifesto]");
           const chips = root.querySelectorAll<HTMLElement>("[data-manifesto-chip]");
           const mlInk = root.querySelector<SVGPathElement>("[data-ml-ink]");
@@ -75,96 +75,93 @@ export function StorySection() {
           const proofItems = root.querySelectorAll<HTMLElement>("[data-story-proof]");
           const focal = root.querySelector<HTMLElement>("[data-story-focal]");
 
-          // 1. Clean choreographed entrance (zero 35-node per-pixel scroll scrub!)
           if (manifesto) {
-            const readTl = gsap.timeline({
-              scrollTrigger: {
-                trigger: manifesto,
-                start: "top 88%",
-                once: true,
-              },
-            });
-
-            readTl.fromTo(
-              manifesto,
-              { y: 18, opacity: 0.78 },
-              { y: 0, opacity: 1, duration: 0.62, ease: "editorial", clearProps: "transform" },
-              0,
+            if (mlInk) gsap.set(mlInk, { drawSVG: "0% 0%" });
+            cleanups.push(
+              onEnterOnce(
+                manifesto,
+                () => {
+                  const readTl = gsap.timeline();
+                  readTl.fromTo(
+                    manifesto,
+                    { y: 18, opacity: 0.78 },
+                    { y: 0, opacity: 1, duration: 0.62, ease: "editorial", clearProps: "transform,opacity" },
+                    0,
+                  );
+                  if (mlInk) {
+                    readTl.to(mlInk, { drawSVG: "0% 100%", duration: 0.72, ease: "inkDraw" }, 0.08);
+                  }
+                  if (chips.length) {
+                    readTl.fromTo(
+                      chips,
+                      { y: 10, scale: 0.94 },
+                      {
+                        y: 0,
+                        scale: 1,
+                        stagger: 0.06,
+                        duration: 0.42,
+                        ease: "editorial",
+                        clearProps: "transform",
+                      },
+                      0.12,
+                    );
+                  }
+                },
+                "0px 0px -10% 0px",
+              ),
             );
-
-            if (mlInk) {
-              readTl.fromTo(
-                mlInk,
-                { drawSVG: "0% 0%" },
-                { drawSVG: "0% 100%", duration: 0.72, ease: "inkDraw" },
-                0.08,
-              );
-            }
-
-            if (chips.length) {
-              readTl.fromTo(
-                chips,
-                { y: 10, scale: 0.94 },
-                { y: 0, scale: 1, stagger: 0.06, duration: 0.42, ease: "editorial", clearProps: "transform" },
-                0.12,
-              );
-            }
           }
 
           if (hRule) {
-            gsap.fromTo(
-              hRule,
-              { scaleX: 0 },
-              {
-                scaleX: 1,
-                duration: 0.75,
-                ease: "editorial",
-                scrollTrigger: { trigger: hRule, start: "top 92%", once: true },
-              },
+            gsap.set(hRule, { scaleX: 0 });
+            cleanups.push(
+              onEnterOnce(hRule, () => {
+                gsap.to(hRule, { scaleX: 1, duration: 0.75, ease: "editorial", clearProps: "transform" });
+              }),
             );
           }
 
           if (vRule && desktop) {
-            gsap.fromTo(
-              vRule,
-              { scaleY: 0 },
-              {
-                scaleY: 1,
-                duration: 0.75,
-                ease: "editorial",
-                scrollTrigger: { trigger: vRule, start: "top 90%", once: true },
-              },
+            gsap.set(vRule, { scaleY: 0 });
+            cleanups.push(
+              onEnterOnce(vRule, () => {
+                gsap.to(vRule, { scaleY: 1, duration: 0.75, ease: "editorial", clearProps: "transform" });
+              }),
             );
           }
 
           if (proofItems.length) {
-            gsap.from(proofItems, {
-              y: 18,
-              opacity: 0.72,
-              duration: 0.56,
-              stagger: 0.08,
-              ease: "editorial",
-              clearProps: "transform",
-              scrollTrigger: { trigger: proofItems[0], start: "top 90%", once: true },
-            });
-          }
-
-          if (focal) {
-            gsap.fromTo(
-              focal,
-              { y: 20, opacity: 0 },
-              {
-                y: 0,
-                opacity: 1,
-                duration: 0.66,
-                ease: "editorial",
-                clearProps: "transform",
-                scrollTrigger: { trigger: focal, start: "top 88%", once: true },
-              },
+            cleanups.push(
+              onEnterOnce(proofItems[0], () => {
+                gsap.from(proofItems, {
+                  y: 18,
+                  opacity: 0.72,
+                  duration: 0.56,
+                  stagger: 0.08,
+                  ease: "editorial",
+                  clearProps: "transform,opacity",
+                });
+              }),
             );
           }
 
-          animateKineticNumbers(root, { duration: 0.75, stagger: 0.06 });
+          if (focal) {
+            gsap.set(focal, { y: 20, opacity: 0 });
+            cleanups.push(
+              onEnterOnce(focal, () => {
+                gsap.to(focal, {
+                  y: 0,
+                  opacity: 1,
+                  duration: 0.66,
+                  ease: "editorial",
+                  clearProps: "transform,opacity",
+                });
+              }),
+            );
+          }
+
+          cleanups.push(animateKineticNumbers(root, { duration: 0.75, stagger: 0.06 }));
+          return () => cleanups.forEach((fn) => fn());
         },
       );
     },
@@ -181,7 +178,6 @@ export function StorySection() {
     >
       <div className="relative pt-6 pb-12 sm:pt-14 sm:pb-24">
         <div className="site-container flex flex-col gap-8 sm:gap-12">
-          {/* Full-width kinetic editorial manifesto (>= 28px display scale) */}
           <p
             data-manifesto
             className="font-serif-display font-light text-[clamp(1.75rem,3vw,2.85rem)] leading-[1.4] tracking-[-0.008em] [word-spacing:0.04em] text-[#0f0f0e] text-pretty max-w-[82rem]"
@@ -194,7 +190,6 @@ export function StorySection() {
                 return (
                   <span
                     key={i}
-                    data-manifesto-token
                     className="relative inline-block font-sans-display font-semibold tracking-[-0.032em] whitespace-nowrap"
                   >
                     {seg.text}
@@ -221,36 +216,27 @@ export function StorySection() {
                 return (
                   <span key={i} className="whitespace-nowrap">
                     <a
-                      data-manifesto-token
                       data-manifesto-chip
                       href={seg.href}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="bio-inline"
                     >
-                      {seg.icon && <img src={seg.icon} alt="" width={64} height={64} />}
+                      {seg.icon && <img src={seg.icon} alt="" width={64} height={64} loading="lazy" decoding="async" />}
                       {seg.text}
                     </a>
-                    {seg.punct && (
-                      <span data-manifesto-token className="inline-block">
-                        {seg.punct}
-                      </span>
-                    )}
+                    {seg.punct && <span className="inline-block">{seg.punct}</span>}
                   </span>
                 );
               }
               if (seg.kind === "school") {
                 return (
                   <span key={i} className="whitespace-nowrap">
-                    <span data-manifesto-token data-manifesto-chip className="bio-inline">
-                      {seg.icon && <img src={seg.icon} alt="" width={64} height={64} />}
+                    <span data-manifesto-chip className="bio-inline">
+                      {seg.icon && <img src={seg.icon} alt="" width={64} height={64} loading="lazy" decoding="async" />}
                       {seg.text}
                     </span>
-                    {seg.punct && (
-                      <span data-manifesto-token className="inline-block">
-                        {seg.punct}
-                      </span>
-                    )}
+                    {seg.punct && <span className="inline-block">{seg.punct}</span>}
                   </span>
                 );
               }
@@ -258,20 +244,13 @@ export function StorySection() {
             })}
           </p>
 
-          {/* Open editorial ledger */}
-          <div
-            data-story-ledger
-            className="relative pt-8 sm:pt-10 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-0 items-stretch"
-          >
+          <div className="relative pt-8 sm:pt-10 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-0 items-stretch">
             <span
               data-story-rule
               aria-hidden="true"
               className="section-rule absolute top-0 inset-x-0 bg-[#0f0f0e]/22"
             />
-            <ul
-              data-story-proof-col
-              className="lg:col-span-7 lg:pr-10 flex flex-col divide-y divide-[#0f0f0e]/14"
-            >
+            <ul className="lg:col-span-7 lg:pr-10 flex flex-col divide-y divide-[#0f0f0e]/14">
               {proofPoints.map((fact, idx) => (
                 <li
                   key={idx}
@@ -290,10 +269,7 @@ export function StorySection() {
             </ul>
 
             {focalPoint && (
-              <div
-                data-story-focal-col
-                className="relative lg:col-span-5 pt-6 lg:pt-0 border-t lg:border-t-0 border-[#0f0f0e]/22 lg:pl-10 flex items-center justify-center text-center"
-              >
+              <div className="relative lg:col-span-5 pt-6 lg:pt-0 border-t lg:border-t-0 border-[#0f0f0e]/22 lg:pl-10 flex items-center justify-center text-center">
                 <span
                   data-story-vrule
                   aria-hidden="true"

@@ -3,7 +3,7 @@ import { Glass } from "glisse";
 import { BgField } from "@/components/BgField";
 import { Tilt3DCard } from "@/components/Tilt3DCard";
 import { AP_EXAMS, HONOURS, PYTORCH_RECORD, SAT_RECORD } from "@/data/portfolio";
-import { gsap, SplitText, useGSAP } from "@/lib/motion";
+import { gsap, observeInView, onEnterOnce, SplitText, subscribeScroll, useGSAP } from "@/lib/motion";
 
 export function RecordSection() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -19,174 +19,197 @@ export function RecordSection() {
       if (!root) return;
       const mm = gsap.matchMedia();
 
-      mm.add(
-        {
-          ok: "(prefers-reduced-motion: no-preference)",
-        },
-        (context) => {
-          const { ok } = context.conditions ?? {};
-          if (!ok) return;
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const cleanups: (() => void)[] = [];
+        const heading = root.querySelector<HTMLElement>("[data-record-heading]");
+        const rule = root.querySelector<HTMLElement>("[data-record-rule]");
+        const satCard = root.querySelector<HTMLElement>("#sat-score");
+        const satOrbit = root.querySelector<SVGSVGElement>("[data-sat-orbit]");
+        const satGauge = root.querySelector<SVGLineElement>("[data-sat-gauge]");
+        const apSegs = root.querySelectorAll<HTMLElement>("[data-ap-seg='lit']");
+        const honourRows = root.querySelectorAll<HTMLElement>("[data-honour-row]");
+        let split: SplitText | null = null;
 
-          const heading = root.querySelector<HTMLElement>("[data-record-heading]");
-          const rule = root.querySelector<HTMLElement>("[data-record-rule]");
-          const satOrbit = root.querySelector<SVGSVGElement>("[data-sat-orbit]");
-          const satGauge = root.querySelector<SVGLineElement>("[data-sat-gauge]");
-          const apSegs = root.querySelectorAll<HTMLElement>("[data-ap-seg='lit']");
-          const honourRows = root.querySelectorAll<HTMLElement>("[data-honour-row]");
-          let split: SplitText | null = null;
-
-          if (heading) {
-            split = SplitText.create(heading, { type: "words", mask: "words" });
-            gsap.from(split.words, {
-              yPercent: 112,
-              rotateX: -65,
-              opacity: 0,
-              duration: 0.68,
-              stagger: 0.05,
-              ease: "editorial",
-              scrollTrigger: { trigger: heading, start: "top 90%", once: true },
-            });
-          }
-
-          if (rule) {
-            gsap.fromTo(
-              rule,
-              { scaleX: 0 },
-              {
-                scaleX: 1,
-                duration: 0.75,
-                ease: "editorial",
-                scrollTrigger: { trigger: rule, start: "top 92%", once: true },
-              },
-            );
-          }
-
-          if (satOrbit) {
-            gsap.fromTo(
-              satOrbit,
-              { rotation: -18 },
-              {
-                rotation: 18,
-                ease: "none",
-                force3D: "auto",
-                scrollTrigger: {
-                  trigger: "#sat-score",
-                  start: "top bottom",
-                  end: "bottom top",
-                  scrub: true,
-                },
-              },
-            );
-          }
-
-          const counters = { total: 1200, rw: 600, math: 600 };
-          let lastTotal = -1;
-          let lastRw = -1;
-          let lastMath = -1;
-          const satTl = gsap.timeline({
-            scrollTrigger: { trigger: "#sat-score", start: "top 86%", once: true },
-          });
-
-          satTl.to(
-            counters,
-            {
-              total: SAT_RECORD.total,
-              rw: SAT_RECORD.readingWriting,
-              math: SAT_RECORD.math,
-              duration: 0.78,
-              ease: "editorial",
-              onUpdate: () => {
-                const t = Math.round(counters.total / 10) * 10;
-                const r = Math.round(counters.rw / 10) * 10;
-                const m = Math.round(counters.math / 10) * 10;
-                if (t !== lastTotal && satNumRef.current) {
-                  lastTotal = t;
-                  satNumRef.current.textContent = String(t);
-                }
-                if (r !== lastRw && rwNumRef.current) {
-                  lastRw = r;
-                  rwNumRef.current.textContent = String(r);
-                }
-                if (m !== lastMath && mathNumRef.current) {
-                  lastMath = m;
-                  mathNumRef.current.textContent = String(m);
-                }
-              },
-              onComplete: () => {
-                if (satNumRef.current) satNumRef.current.textContent = String(SAT_RECORD.total);
-                if (rwNumRef.current) rwNumRef.current.textContent = String(SAT_RECORD.readingWriting);
-                if (mathNumRef.current) mathNumRef.current.textContent = String(SAT_RECORD.math);
-              },
-            },
-            0,
-          );
-
-          if (satGauge) {
-            const pct = ((SAT_RECORD.total / SAT_RECORD.maxTotal) * 100).toFixed(2);
-            satTl.fromTo(
-              satGauge,
-              { drawSVG: "0% 0%" },
-              { drawSVG: `0% ${pct}%`, duration: 0.95, ease: "inkDraw" },
-              0,
-            );
-          }
-
-          if (rwBarRef.current) {
-            satTl.fromTo(
-              rwBarRef.current,
-              { scaleX: 0 },
-              {
-                scaleX: SAT_RECORD.readingWriting / SAT_RECORD.maxSection,
-                duration: 0.9,
-                ease: "editorial",
-              },
-              0,
-            );
-          }
-          if (mathBarRef.current) {
-            satTl.fromTo(
-              mathBarRef.current,
-              { scaleX: 0 },
-              {
-                scaleX: SAT_RECORD.math / SAT_RECORD.maxSection,
-                duration: 0.9,
-                ease: "editorial",
-              },
-              0.08,
-            );
-          }
-
-          if (apSegs.length) {
-            gsap.fromTo(
-              apSegs,
-              { scaleY: 0.2, opacity: 0.25 },
-              {
-                scaleY: 1,
+        if (heading) {
+          split = SplitText.create(heading, { type: "words", mask: "words" });
+          gsap.set(split.words, { yPercent: 112, rotateX: -65, opacity: 0 });
+          cleanups.push(
+            onEnterOnce(heading, () => {
+              if (!split) return;
+              gsap.to(split.words, {
+                yPercent: 0,
+                rotateX: 0,
                 opacity: 1,
-                duration: 0.42,
-                stagger: 0.028,
+                duration: 0.68,
+                stagger: 0.05,
                 ease: "editorial",
-                clearProps: "transform",
-                scrollTrigger: { trigger: apSegs[0], start: "top 90%", once: true },
+                onComplete: () => {
+                  split?.revert();
+                  split = null;
+                },
+              });
+            }),
+          );
+        }
+
+        if (rule) {
+          gsap.set(rule, { scaleX: 0 });
+          cleanups.push(
+            onEnterOnce(rule, () => {
+              gsap.to(rule, { scaleX: 1, duration: 0.75, ease: "editorial", clearProps: "transform" });
+            }),
+          );
+        }
+
+        if (satOrbit && satCard) {
+          let inView = false;
+          let cardTop = 0;
+          let cardH = 340;
+          let vh = window.innerHeight || 900;
+          let lastDeg = Number.NaN;
+
+          const measure = () => {
+            vh = window.innerHeight || 900;
+            const r = satCard.getBoundingClientRect();
+            cardTop = r.top + window.scrollY;
+            cardH = Math.max(1, r.height);
+          };
+
+          const paintOrbit = (y: number) => {
+            if (!inView) return;
+            const p = Math.max(0, Math.min(1, (y + vh - cardTop) / Math.max(1, cardH + vh)));
+            const deg = -18 + 36 * p;
+            if (Math.abs(deg - lastDeg) < 0.15) return;
+            lastDeg = deg;
+            satOrbit.style.transform = `translate3d(0, -50%, 0) rotate(${deg.toFixed(2)}deg)`;
+          };
+
+          cleanups.push(
+            observeInView(
+              satCard,
+              (vis) => {
+                inView = vis;
+                satOrbit.style.willChange = vis ? "transform" : "auto";
+                if (vis) {
+                  measure();
+                  paintOrbit(window.scrollY || 0);
+                }
               },
-            );
-          }
+              "80px 0px",
+            ),
+          );
+          cleanups.push(subscribeScroll((y) => paintOrbit(y)));
+        }
 
-          if (honourRows.length) {
-            gsap.from(honourRows, {
-              y: 18,
-              opacity: 0.72,
-              duration: 0.54,
-              stagger: 0.08,
-              ease: "editorial",
-              clearProps: "transform",
-              scrollTrigger: { trigger: honourRows[0], start: "top 90%", once: true },
-            });
-          }
+        if (satCard) {
+          if (satGauge) gsap.set(satGauge, { drawSVG: "0% 0%" });
+          if (rwBarRef.current) gsap.set(rwBarRef.current, { scaleX: 0 });
+          if (mathBarRef.current) gsap.set(mathBarRef.current, { scaleX: 0 });
 
-          return () => split?.revert();
-        },
-      );
+          cleanups.push(
+            onEnterOnce(satCard, () => {
+              const counters = { total: 1200, rw: 600, math: 600 };
+              let lastTotal = -1;
+              let lastRw = -1;
+              let lastMath = -1;
+              const satTl = gsap.timeline();
+
+              satTl.to(
+                counters,
+                {
+                  total: SAT_RECORD.total,
+                  rw: SAT_RECORD.readingWriting,
+                  math: SAT_RECORD.math,
+                  duration: 0.78,
+                  ease: "editorial",
+                  onUpdate: () => {
+                    const t = Math.round(counters.total / 10) * 10;
+                    const r = Math.round(counters.rw / 10) * 10;
+                    const m = Math.round(counters.math / 10) * 10;
+                    if (t !== lastTotal && satNumRef.current) {
+                      lastTotal = t;
+                      satNumRef.current.textContent = String(t);
+                    }
+                    if (r !== lastRw && rwNumRef.current) {
+                      lastRw = r;
+                      rwNumRef.current.textContent = String(r);
+                    }
+                    if (m !== lastMath && mathNumRef.current) {
+                      lastMath = m;
+                      mathNumRef.current.textContent = String(m);
+                    }
+                  },
+                  onComplete: () => {
+                    if (satNumRef.current) satNumRef.current.textContent = String(SAT_RECORD.total);
+                    if (rwNumRef.current) rwNumRef.current.textContent = String(SAT_RECORD.readingWriting);
+                    if (mathNumRef.current) mathNumRef.current.textContent = String(SAT_RECORD.math);
+                  },
+                },
+                0,
+              );
+
+              if (satGauge) {
+                const pct = ((SAT_RECORD.total / SAT_RECORD.maxTotal) * 100).toFixed(2);
+                satTl.to(satGauge, { drawSVG: `0% ${pct}%`, duration: 0.95, ease: "inkDraw" }, 0);
+              }
+              if (rwBarRef.current) {
+                satTl.to(
+                  rwBarRef.current,
+                  { scaleX: SAT_RECORD.readingWriting / SAT_RECORD.maxSection, duration: 0.9, ease: "editorial" },
+                  0,
+                );
+              }
+              if (mathBarRef.current) {
+                satTl.to(
+                  mathBarRef.current,
+                  { scaleX: SAT_RECORD.math / SAT_RECORD.maxSection, duration: 0.9, ease: "editorial" },
+                  0.08,
+                );
+              }
+            }),
+          );
+        }
+
+        if (apSegs.length) {
+          cleanups.push(
+            onEnterOnce(apSegs[0], () => {
+              gsap.fromTo(
+                apSegs,
+                { scaleY: 0.2, opacity: 0.25 },
+                {
+                  scaleY: 1,
+                  opacity: 1,
+                  duration: 0.42,
+                  stagger: 0.025,
+                  ease: "editorial",
+                  force3D: true,
+                  clearProps: "transform,opacity",
+                },
+              );
+            }),
+          );
+        }
+
+        if (honourRows.length) {
+          cleanups.push(
+            onEnterOnce(honourRows[0], () => {
+              gsap.from(honourRows, {
+                y: 18,
+                opacity: 0.72,
+                duration: 0.54,
+                stagger: 0.08,
+                ease: "editorial",
+                clearProps: "transform,opacity",
+              });
+            }),
+          );
+        }
+
+        return () => {
+          cleanups.forEach((fn) => fn());
+          split?.revert();
+        };
+      });
     },
     { scope: sectionRef },
   );
@@ -220,7 +243,8 @@ export function RecordSection() {
             data-sat-orbit
             aria-hidden="true"
             viewBox="0 0 600 600"
-            className="pointer-events-none absolute -left-24 top-1/2 -translate-y-1/2 w-[30rem] h-[30rem] opacity-36"
+            style={{ contain: "strict", transform: "translate3d(0, -50%, 0)" }}
+            className="pointer-events-none absolute -left-24 top-1/2 w-[30rem] h-[30rem] opacity-36"
           >
             <g fill="none" stroke="rgba(239,236,228,0.28)" strokeWidth="1.2">
               <circle cx="300" cy="300" r="80" />
@@ -237,6 +261,7 @@ export function RecordSection() {
               <div className="inline-flex items-center rounded-[12px] bg-white px-3 py-1.5 shrink-0">
                 <img
                   loading="lazy"
+                  decoding="async"
                   src={SAT_RECORD.logo}
                   alt={SAT_RECORD.logoAlt}
                   width={120}
@@ -256,6 +281,7 @@ export function RecordSection() {
 
             <Glass
               variant="clear"
+              data-glisse-refraction="off"
               style={
                 {
                   borderRadius: 24,
@@ -387,6 +413,7 @@ export function RecordSection() {
               <div className="size-14 sm:size-16 rounded-[15px] bg-white p-2.5 flex items-center justify-center shadow-[0_14px_30px_rgba(0,0,0,0.45)]">
                 <img
                   loading="lazy"
+                  decoding="async"
                   src={PYTORCH_RECORD.logo}
                   alt={PYTORCH_RECORD.logoAlt}
                   width={56}
@@ -416,6 +443,7 @@ export function RecordSection() {
               <div className="size-14 sm:size-16 rounded-[15px] bg-white p-2.5 flex items-center justify-center shadow-[0_14px_30px_rgba(0,0,0,0.45)]">
                 <img
                   loading="lazy"
+                  decoding="async"
                   src="/images/logosicons/ib.png"
                   alt=""
                   width={56}
@@ -439,11 +467,12 @@ export function RecordSection() {
         </div>
 
         {/* 3. Tighter Four AP Exams Telemetry Scoreboard */}
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4" style={{ contain: "layout style" }}>
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <div className="flex items-center gap-3">
               <img
                 loading="lazy"
+                decoding="async"
                 src="/images/logosicons/ap.png"
                 alt=""
                 width={40}
@@ -480,7 +509,7 @@ export function RecordSection() {
                           key={seg}
                           data-ap-seg={lit ? "lit" : "dim"}
                           style={{ height: `${44 + seg * 11}%` }}
-                          className={`flex-1 rounded-[4px] origin-bottom transition-colors duration-200 ${
+                          className={`flex-1 rounded-[4px] origin-bottom ${
                             lit ? "bg-[#efece4] group-hover:bg-white" : "bg-white/14"
                           }`}
                         />

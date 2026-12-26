@@ -7,9 +7,8 @@ const CalEmbedInner = lazy(() => import("@/components/CalEmbedInner"));
 
 /**
  * Floating Liquid Glass booking window embedding cal.com/amsultan2010 via @calcom/embed-react.
- * - Code-split & lazy-mounted only on first open (0 bytes / 0ms cost on initial page load).
- * - Clipped strictly inside Glisse's 26px rounded modal frame with smooth internal scrolling.
- * - Includes an "open in new tab" fallback in the header bar.
+ * - Completely unmounted until first open (ZERO hidden <dialog>, ZERO Glisse rehearsal mutations,
+ *   ZERO modal RAM/GPU cost on page load).
  */
 export function CalBookingModal({
   open,
@@ -23,6 +22,8 @@ export function CalBookingModal({
   useEffect(() => {
     if (open) setHasOpened(true);
   }, [open]);
+
+  if (!open && !hasOpened) return null;
 
   return (
     <Modal
@@ -69,25 +70,22 @@ export function CalBookingModal({
 
       <Modal.Body className="!p-0 !pt-[48px] !overflow-hidden bg-[#101013]">
         <div
-          data-lenis-prevent=""
           className="w-full h-[min(640px,calc(100dvh-132px))] overflow-y-auto overscroll-contain"
           style={{ colorScheme: "dark", background: "#101013" }}
         >
-          {hasOpened && (
-            <Suspense
-              fallback={
-                <div
-                  aria-live="polite"
-                  className="size-full flex flex-col items-center justify-center gap-3 text-[#efece4]/78 font-sans-display text-[0.95rem]"
-                >
-                  <Spinner size="md" />
-                  <span>loading cal.com/amsultan2010…</span>
-                </div>
-              }
-            >
-              <CalEmbedInner />
-            </Suspense>
-          )}
+          <Suspense
+            fallback={
+              <div
+                aria-live="polite"
+                className="size-full flex flex-col items-center justify-center gap-3 text-[#efece4]/78 font-sans-display text-[0.95rem]"
+              >
+                <Spinner size="md" />
+                <span>loading cal.com/amsultan2010…</span>
+              </div>
+            }
+          >
+            <CalEmbedInner />
+          </Suspense>
         </div>
       </Modal.Body>
     </Modal>

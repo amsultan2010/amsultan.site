@@ -17,13 +17,15 @@ interface ObjPhys {
   scaleBoost: number;
   targetScaleBoost: number;
   dragging: boolean;
+  dirty: boolean;
 }
 
 /**
  * Interactive 3D Floating Desk:
- * - 12 real transparent cutout objects (Gemini, Antigravity, Mausbot, MacBook, Aston Martin F1, Steam Deck, iPad, etc.)
- * - Individual per-object 3D spring mouse tilt + hover elevation + floating name pill right under the hovered item
- * - Drag any object with momentum throw & wall bounce, or click/Enter to 360-spin
+ * - Caches stage geometry on ResizeObserver / pointerenter -> ZERO getBoundingClientRect()
+ *   calls during pointermove or rAF (kills 12x forced layout thrashing per frame!)
+ * - Skips transform writes on settled objects
+ * - Uses lightweight radial floor contact shadows instead of 12 CSS `filter: drop-shadow` GPU blurs
  * - Auto-sleeping single rAF loop (0% idle CPU/GPU)
  */
 export function InteractiveDesk3D() {
@@ -31,6 +33,9 @@ export function InteractiveDesk3D() {
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const [moved, setMoved] = useState(false);
+
+  const stageGeom = useRef({ left: 0, top: 0, width: 1000, height: 420 });
+  const reducedMotionRef = useRef(false);
 
   const physRef = useRef<ObjPhys[]>(
     DESK_OBJECTS.map(() => ({
@@ -49,6 +54,7 @@ export function InteractiveDesk3D() {
       scaleBoost: 1,
       targetScaleBoost: 1,
       dragging: false,
+      dirty: false,
     })),
   );
 
@@ -68,18 +74,30 @@ export function InteractiveDesk3D() {
   const rafRef = useRef(0);
   const lastFrameRef = useRef(0);
 
+  const refreshStageGeom = useCallback(() => {
+    const r = stageRef.current?.getBoundingClientRect();
+    if (!r) return;
+    stageGeom.current.left = r.left;
+    stageGeom.current.top = r.top;
+    stageGeom.current.width = r.width;
+    stageGeom.current.height = r.height;
+  }, []);
+
   const ensureLoop = useCallback(() => {
     if (rafRef.current) return;
     lastFrameRef.current = performance.now();
 
     const step = (now: number) => {
+      if (document.hidden) {
+        rafRef.current = 0;
+        return;
+      }
       const dt = Math.min(0.032, Math.max(0.001, (now - lastFrameRef.current) / 1000));
       lastFrameRef.current = now;
 
       let active = false;
-      const stageRect = stageRef.current?.getBoundingClientRect();
-      const maxX = stageRect ? stageRect.width * 0.42 : 260;
-      const maxY = stageRect ? stageRect.height * 0.4 : 180;
+      const maxX = stageGeom.current.width * 0.42;
+      const maxY = stageGeom.current.height * 0.4;
       const lerp = Math.min(1, dt * 13);
 
       const list = physRef.current;
@@ -89,7 +107,10 @@ export function InteractiveDesk3D() {
         const el = itemRefs.current[i];
         if (!el) continue;
 
-        if (!p.dragging) {
+        let changed = p.dirty;
+        p.dirty = false;
+
+        if (!p.dragging && (Math.abs(p.vx) > 0.5 || Math.abs(p.vy) > 0.5)) {
           p.x += p.vx * dt;
           p.y += p.vy * dt;
           const damp = Math.exp(-5.8 * dt);
@@ -113,21 +134,23 @@ export function InteractiveDesk3D() {
 
           if (Math.abs(p.vx) < 1) p.vx = 0;
           if (Math.abs(p.vy) < 1) p.vy = 0;
+          changed = true;
+          active = true;
         }
 
-        // Individual 3D pointer tilt interpolation
         const dtx = p.targetTiltX - p.tiltX;
         const dty = p.targetTiltY - p.tiltY;
         if (Math.abs(dtx) > 0.04 || Math.abs(dty) > 0.04) {
           p.tiltX += dtx * lerp;
           p.tiltY += dty * lerp;
+          changed = true;
           active = true;
-        } else {
+        } else if (p.tiltX !== p.targetTiltX || p.tiltY !== p.targetTiltY) {
           p.tiltX = p.targetTiltX;
           p.tiltY = p.targetTiltY;
+          changed = true;
         }
 
-        // 360-degree click spin momentum
         if (Math.abs(p.vSpinY) > 0.2 || Math.abs(p.spinY) > 0.2) {
           p.spinY += p.vSpinY * dt;
           p.vSpinY *= Math.exp(-4.4 * dt);
@@ -139,33 +162,40 @@ export function InteractiveDesk3D() {
           } else {
             active = true;
           }
+          changed = true;
         }
 
-        // Lift Z & scale boost
         const dz = p.targetLiftZ - p.liftZ;
         if (Math.abs(dz) > 0.2) {
           p.liftZ += dz * lerp;
+          changed = true;
           active = true;
-        } else {
+        } else if (p.liftZ !== p.targetLiftZ) {
           p.liftZ = p.targetLiftZ;
+          changed = true;
         }
 
         const ds = p.targetScaleBoost - p.scaleBoost;
         if (Math.abs(ds) > 0.002) {
           p.scaleBoost += ds * lerp;
+          changed = true;
           active = true;
-        } else {
+        } else if (p.scaleBoost !== p.targetScaleBoost) {
           p.scaleBoost = p.targetScaleBoost;
+          changed = true;
         }
 
-        if (p.dragging || Math.abs(p.vx) > 0.5 || Math.abs(p.vy) > 0.5) {
+        if (p.dragging) {
           active = true;
+          changed = true;
         }
 
-        const totalZ = spec.zDepth + p.liftZ;
-        const totalScale = spec.scale * p.scaleBoost;
-        const totalRotY = p.tiltY + p.spinY;
-        el.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, ${totalZ.toFixed(1)}px) perspective(900px) rotateX(${p.tiltX.toFixed(1)}deg) rotateY(${totalRotY.toFixed(1)}deg) rotateZ(${spec.rotate}deg) scale(${totalScale.toFixed(3)})`;
+        if (changed) {
+          const totalZ = spec.zDepth + p.liftZ;
+          const totalScale = spec.scale * p.scaleBoost;
+          const totalRotY = p.tiltY + p.spinY;
+          el.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, ${totalZ.toFixed(1)}px) perspective(900px) rotateX(${p.tiltX.toFixed(1)}deg) rotateY(${totalRotY.toFixed(1)}deg) rotateZ(${spec.rotate}deg) scale(${totalScale.toFixed(3)})`;
+        }
       }
 
       if (active) {
@@ -179,6 +209,9 @@ export function InteractiveDesk3D() {
   }, []);
 
   useEffect(() => {
+    reducedMotionRef.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    refreshStageGeom();
+
     for (let i = 0; i < DESK_OBJECTS.length; i++) {
       const el = itemRefs.current[i];
       const spec = DESK_OBJECTS[i];
@@ -186,33 +219,48 @@ export function InteractiveDesk3D() {
         el.style.transform = `translate3d(0px, 0px, ${spec.zDepth}px) perspective(900px) rotateZ(${spec.rotate}deg) scale(${spec.scale})`;
       }
     }
+
+    const ro =
+      typeof ResizeObserver !== "undefined" && stageRef.current
+        ? new ResizeObserver(refreshStageGeom)
+        : null;
+    if (ro && stageRef.current) ro.observe(stageRef.current);
+
     return () => {
+      ro?.disconnect();
       cancelAnimationFrame(rafRef.current);
       rafRef.current = 0;
     };
-  }, []);
+  }, [refreshStageGeom]);
 
-  // Per-object individual 3D mouse tilt across the entire desk field
+  const onStageEnter = () => {
+    refreshStageGeom();
+  };
+
+  // Zero-layout per-object 3D mouse tilt using cached stage geometry
   const onStageMove = (e: PointerEvent<HTMLDivElement>) => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (reducedMotionRef.current) return;
+    const { left, top, width, height } = stageGeom.current;
+    const localX = e.clientX - left;
+    const localY = e.clientY - top;
     const list = physRef.current;
+
     for (let i = 0; i < list.length; i++) {
-      const el = itemRefs.current[i];
       const p = list[i];
-      if (!el || p.dragging) continue;
-      const r = el.getBoundingClientRect();
-      const cx = r.left + r.width * 0.5;
-      const cy = r.top + r.height * 0.5;
-      const dx = e.clientX - cx;
-      const dy = e.clientY - cy;
+      if (p.dragging) continue;
+      const spec = DESK_OBJECTS[i];
+      const cx = (spec.xPct / 100) * width + p.x;
+      const cy = (spec.yPct / 100) * height + p.y;
+      const dx = localX - cx;
+      const dy = localY - cy;
       const dist = Math.hypot(dx, dy);
       const radius = 260;
 
       if (dist < radius) {
         const proximity = 1 - dist / radius;
-        const nx = Math.max(-1, Math.min(1, dx / (r.width * 0.65)));
-        const ny = Math.max(-1, Math.min(1, dy / (r.height * 0.65)));
-        const isDirect = dist < Math.max(r.width, r.height) * 0.62;
+        const nx = Math.max(-1, Math.min(1, dx / (spec.w * 0.65)));
+        const ny = Math.max(-1, Math.min(1, dy / (spec.h * 0.65)));
+        const isDirect = dist < Math.max(spec.w, spec.h) * 0.62;
         const maxAngle = isDirect ? 26 : 14 * proximity;
         p.targetTiltX = -ny * maxAngle;
         p.targetTiltY = nx * maxAngle;
@@ -243,9 +291,11 @@ export function InteractiveDesk3D() {
 
   const onObjDown = (idx: number, e: PointerEvent<HTMLButtonElement>) => {
     if (e.button !== 0) return;
+    refreshStageGeom();
     e.currentTarget.setPointerCapture(e.pointerId);
     const p = physRef.current[idx];
     p.dragging = true;
+    p.dirty = true;
     p.vx = 0;
     p.vy = 0;
     p.targetLiftZ = 105;
@@ -285,6 +335,7 @@ export function InteractiveDesk3D() {
 
     p.x = dm.origX + dx;
     p.y = dm.origY + dy;
+    p.dirty = true;
     if (dm.movedDist > 6) setMoved(true);
     ensureLoop();
   };
@@ -294,6 +345,7 @@ export function InteractiveDesk3D() {
     if (dm.idx !== idx || dm.pointerId !== e.pointerId) return;
     const p = physRef.current[idx];
     p.dragging = false;
+    p.dirty = true;
     p.targetLiftZ = 0;
     p.targetScaleBoost = 1;
     p.targetTiltX = 0;
@@ -318,6 +370,7 @@ export function InteractiveDesk3D() {
       p.targetTiltX = 0;
       p.targetTiltY = 0;
       p.dragging = false;
+      p.dirty = true;
     });
     setMoved(false);
     setHoveredIdx(null);
@@ -325,7 +378,7 @@ export function InteractiveDesk3D() {
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4" style={{ contain: "layout style" }}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 data-life-sub className="font-sans-display font-semibold type-sub tracking-[-0.025em] text-[#0f0f0e]">
           things on my desk
@@ -345,8 +398,10 @@ export function InteractiveDesk3D() {
 
       <div
         ref={stageRef}
+        onPointerEnter={onStageEnter}
         onPointerMove={onStageMove}
         onPointerLeave={onStageLeave}
+        style={{ contain: "layout paint style" }}
         className="desk-stage relative w-full h-[23rem] sm:h-[27rem] lg:h-[29rem] overflow-hidden"
       >
         <div className="relative size-full">
@@ -372,6 +427,7 @@ export function InteractiveDesk3D() {
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
                     physRef.current[idx].vSpinY += 1080;
+                    physRef.current[idx].dirty = true;
                     setHoveredIdx(idx);
                     ensureLoop();
                   }
@@ -387,6 +443,10 @@ export function InteractiveDesk3D() {
                 }
                 className="desk-object-btn group absolute flex flex-col items-center justify-center rounded-2xl bg-transparent border-0 p-1 outline-none focus-visible:ring-2 focus-visible:ring-[#0f0f0e]"
               >
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-1.5 inset-x-[14%] h-4 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(15,15,14,0.22)_0%,rgba(15,15,14,0)_72%)]"
+                />
                 <img
                   src={obj.image}
                   alt={obj.label}
@@ -395,7 +455,7 @@ export function InteractiveDesk3D() {
                   draggable={false}
                   loading="lazy"
                   decoding="async"
-                  className="pointer-events-none size-full object-contain drop-shadow-[0_10px_14px_rgba(15,15,14,0.22)]"
+                  className="pointer-events-none relative size-full object-contain"
                 />
                 <span
                   aria-hidden="true"

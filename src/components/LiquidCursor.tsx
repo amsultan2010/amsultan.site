@@ -4,10 +4,11 @@ import { canUsePointerPhysics, createSpring, stepSpring } from "@/lib/springs";
 
 /**
  * Floating circular Glisse Liquid Glass lens:
- * - Critically damped position springs (zeta = 1.0) -> silky follow with ZERO side-to-side oscillation
- * - Smooth scale swell over interactive controls & tactile squeeze on press
- * - Cleanly fades away while scrolling so Chromium skips extra fixed backdrop-filter readbacks
- * - Auto-sleeping rAF loop: 0% idle CPU/GPU work
+ * - Authentic Glisse <Glass variant="clear"> with specular rim & optical clarity
+ * - Critically damped position springs (zeta = 1.0) -> silky follow with ZERO oscillation
+ * - Caches last hovered EventTarget + skips redundant style writes -> minimal CPU
+ * - Cleanly hides while scrolling so Chromium skips fixed backdrop-filter readbacks
+ * - Deferred mount until first pointermove + auto-sleeping rAF loop: 0% idle CPU/GPU
  */
 export function LiquidCursor() {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -24,7 +25,6 @@ export function LiquidCursor() {
     if (!enabled || !wrapRef.current) return;
     const el = wrapRef.current;
 
-    // Critically damped position springs (zeta = 1.0) -> ZERO side-to-side overshoot or tweaking
     const sx = createSpring(-100, 26, 1.0);
     const sy = createSpring(-100, 26, 1.0);
     const sc = createSpring(0.85, 22, 0.85);
@@ -37,6 +37,9 @@ export function LiquidCursor() {
     let isPressed = false;
     let scrollPaused = false;
     let scrollResumeTimer = 0;
+    let lastTarget: EventTarget | null = null;
+    let lastHidden = true;
+    let lastOpStr = "0";
 
     el.style.visibility = "hidden";
     el.style.opacity = "0";
@@ -44,16 +47,27 @@ export function LiquidCursor() {
 
     const paint = () => {
       const hidden = op.x < 0.01;
-      el.style.visibility = hidden ? "hidden" : "visible";
-      el.style.opacity = hidden ? "0" : op.x.toFixed(3);
+      if (hidden !== lastHidden) {
+        lastHidden = hidden;
+        el.style.visibility = hidden ? "hidden" : "visible";
+      }
+      const opStr = hidden ? "0" : op.x.toFixed(2);
+      if (opStr !== lastOpStr) {
+        lastOpStr = opStr;
+        el.style.opacity = opStr;
+      }
       if (!hidden) {
         const px = Math.round(sx.x * 2) / 2;
         const py = Math.round(sy.x * 2) / 2;
-        el.style.transform = `translate3d(${px}px, ${py}px, 0) translate(-50%, -50%) scale(${sc.x.toFixed(4)})`;
+        el.style.transform = `translate3d(${px}px, ${py}px, 0) translate(-50%, -50%) scale(${sc.x.toFixed(3)})`;
       }
     };
 
     const loop = (now: number) => {
+      if (document.hidden) {
+        rafId = 0;
+        return;
+      }
       const dt = Math.min(0.032, Math.max(0.001, (now - lastT) / 1000));
       lastT = now;
 
@@ -73,7 +87,7 @@ export function LiquidCursor() {
     };
 
     const wake = () => {
-      if (rafId) return;
+      if (rafId || document.hidden) return;
       lastT = performance.now();
       rafId = requestAnimationFrame(loop);
     };
@@ -92,9 +106,12 @@ export function LiquidCursor() {
       if (scrollPaused) return;
 
       op.target = 1;
-      if (!isPressed) {
+      if (!isPressed && e.target !== lastTarget) {
+        lastTarget = e.target;
         const target = e.target as HTMLElement | null;
-        const nextInteractive = Boolean(target?.closest("a, button, [role='slider'], [role='tab'], input"));
+        const nextInteractive = Boolean(
+          target?.closest("a, button, [role='slider'], [role='tab'], input"),
+        );
         if (nextInteractive !== isInteractive) {
           isInteractive = nextInteractive;
           sc.target = isInteractive ? 1.2 : 1;
@@ -121,6 +138,7 @@ export function LiquidCursor() {
     };
 
     const onLeave = () => {
+      lastTarget = null;
       isInteractive = false;
       isPressed = false;
       op.target = 0;
@@ -128,14 +146,19 @@ export function LiquidCursor() {
       wake();
     };
 
-    // Pause cursor while actively scrolling (eliminates fixed backdrop-filter readback & cursor fighting scroll)
     const onScrollActivity = () => {
       scrollPaused = true;
       if (op.x > 0 || op.target > 0) {
         op.x = op.target = 0;
         op.v = 0;
-        el.style.visibility = "hidden";
-        el.style.opacity = "0";
+        if (!lastHidden) {
+          lastHidden = true;
+          el.style.visibility = "hidden";
+        }
+        if (lastOpStr !== "0") {
+          lastOpStr = "0";
+          el.style.opacity = "0";
+        }
       }
       window.clearTimeout(scrollResumeTimer);
       scrollResumeTimer = window.setTimeout(() => {

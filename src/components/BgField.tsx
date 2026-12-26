@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef } from "react";
-import { scrollState } from "@/lib/motion";
-import { hasActiveSmoothScroll } from "@/lib/smoothScroll";
+import { subscribeScroll } from "@/lib/motion";
 
 type Theme = "light" | "dark";
 type DepthTier = "far" | "mid" | "near";
@@ -47,12 +46,6 @@ function drawRoundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, w:
 
 const spriteCanvasCache = new Map<string, HTMLCanvasElement>();
 
-/**
- * Pre-renders each tiny 128x128 crisp 3D double-rim outline shape ONCE onto a small
- * offscreen canvas (~64 KB each). Drawn via GPU-accelerated 2D drawImage onto ONE single
- * canvas per visible BgField -> ZERO DOM mutations, ZERO UpdateLayoutTree, ZERO Layerize,
- * ZERO RasterTask on scroll, and ~5 MB VRAM (vs 330 MB tiled layers)!
- */
 function getShapeSprite(theme: Theme, kind: ShapeKind, primary: boolean): HTMLCanvasElement {
   const key = `${theme}:${kind}:${primary ? 1 : 0}`;
   const cached = spriteCanvasCache.get(key);
@@ -245,19 +238,22 @@ function buildSpriteSlots(theme: Theme): SpriteSlot[] {
 
 interface BgInstance {
   theme: Theme;
+  local: boolean;
   visible: boolean;
+  fullCover: boolean;
+  host: HTMLDivElement;
   canvas: HTMLCanvasElement;
   ctx: CanvasRenderingContext2D | null;
   slots: SpriteSlot[];
   sprites: HTMLCanvasElement[];
   w: number;
   h: number;
-  dpr: number;
+  lastDrawnY: number;
 }
 
 const activeInstances = new Set<BgInstance>();
-let rafId = 0;
-let listenersBound = false;
+let unsubScroll: (() => void) | null = null;
+let resizeBound = false;
 let reducedMotion = false;
 let lastY = Number.NaN;
 
@@ -267,37 +263,38 @@ function wrapRange(val: number, min: number, span: number) {
 
 function sizeCanvas(inst: BgInstance) {
   if (!inst.visible) {
-    // Release GPU backing texture completely while offscreen -> 0 MB VRAM!
     if (inst.canvas.width !== 0 || inst.canvas.height !== 0) {
       inst.canvas.width = 0;
       inst.canvas.height = 0;
       inst.w = 0;
       inst.h = 0;
+      inst.lastDrawnY = Number.NaN;
     }
     return;
   }
 
   const cw = window.innerWidth || 1440;
   const ch = window.innerHeight || 900;
-  // Cap DPR at 1.25 for background graphics: indistinguishable sharpness, 2.5x lower GPU fill-rate & VRAM!
-  const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
-  const pw = Math.round(cw * dpr);
-  const ph = Math.round(ch * dpr);
-  if (inst.canvas.width !== pw || inst.canvas.height !== ph) {
-    inst.canvas.width = pw;
-    inst.canvas.height = ph;
+  // 1x CSS pixel backing store for translucent background graphics: 4.9 MB max VRAM,
+  // 2.5x–4x lower GPU fill-rate than Retina 2x, indistinguishable sharpness on soft outlines.
+  if (inst.canvas.width !== cw || inst.canvas.height !== ch) {
+    inst.canvas.width = cw;
+    inst.canvas.height = ch;
     inst.w = cw;
     inst.h = ch;
-    inst.dpr = dpr;
+    inst.lastDrawnY = Number.NaN;
   }
 }
 
 function drawInstance(inst: BgInstance, scrollY: number) {
   if (!inst.visible || !inst.ctx || inst.w === 0 || inst.h === 0) return;
-  const ctx = inst.ctx;
-  const { w, h, dpr, slots, sprites } = inst;
+  if (Math.abs(scrollY - inst.lastDrawnY) < 0.5) return;
+  inst.lastDrawnY = scrollY;
 
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const ctx = inst.ctx;
+  const { w, h, slots, sprites } = inst;
+
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, w, h);
 
   const pad = 130;
@@ -318,31 +315,22 @@ function drawInstance(inst: BgInstance, scrollY: number) {
   }
 }
 
-/**
- * Called synchronously inside Lenis's frame so all visible BgField canvases stay
- * 100% phase-locked with page scroll — ZERO DOM mutations, ZERO Layerize, ZERO RasterTasks!
- */
+function isGlobalOccluded(): boolean {
+  for (const inst of activeInstances) {
+    if (inst.local && inst.visible && inst.fullCover) return true;
+  }
+  return false;
+}
+
 export function paintBgFieldsSync(scrollY: number) {
   if (reducedMotion || document.hidden || activeInstances.size === 0) return;
-  if (scrollY === lastY) return;
+  if (Math.abs(scrollY - lastY) < 0.5) return;
   lastY = scrollY;
+  const occluded = isGlobalOccluded();
   for (const inst of activeInstances) {
+    if (!inst.local && occluded) continue;
     drawInstance(inst, scrollY);
   }
-}
-
-function flushFrame() {
-  rafId = 0;
-  if (document.hidden || activeInstances.size === 0) return;
-  const y = window.scrollY || 0;
-  scrollState.velocity = Number.isNaN(lastY) ? 0 : y - lastY;
-  scrollState.y = y;
-  paintBgFieldsSync(y);
-}
-
-function onWindowScroll() {
-  if (reducedMotion || rafId || hasActiveSmoothScroll()) return;
-  rafId = requestAnimationFrame(flushFrame);
 }
 
 function onWindowResize() {
@@ -355,22 +343,18 @@ function onWindowResize() {
 }
 
 function bindListeners() {
-  if (listenersBound) return;
-  listenersBound = true;
+  if (resizeBound) return;
+  resizeBound = true;
   reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  window.addEventListener("scroll", onWindowScroll, { passive: true });
+  unsubScroll = subscribeScroll((y) => paintBgFieldsSync(y));
   window.addEventListener("resize", onWindowResize, { passive: true });
 }
 
 function unbindListenersIfIdle() {
-  if (activeInstances.size > 0) return;
-  if (rafId) {
-    cancelAnimationFrame(rafId);
-    rafId = 0;
-  }
-  if (!listenersBound) return;
-  listenersBound = false;
-  window.removeEventListener("scroll", onWindowScroll);
+  if (activeInstances.size > 0 || !resizeBound) return;
+  resizeBound = false;
+  unsubScroll?.();
+  unsubScroll = null;
   window.removeEventListener("resize", onWindowResize);
 }
 
@@ -391,19 +375,23 @@ export function BgField({
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    const host = hostRef.current;
+    if (!canvas || !host) return;
     const sprites = slots.map((s) => getShapeSprite(theme, s.kind, s.primary));
 
     const inst: BgInstance = {
       theme,
+      local,
       visible: !local,
+      fullCover: false,
+      host,
       canvas,
-      ctx: canvas.getContext("2d", { alpha: true, desynchronized: true }),
+      ctx: canvas.getContext("2d", { alpha: true }),
       slots,
       sprites,
       w: 0,
       h: 0,
-      dpr: 1,
+      lastDrawnY: Number.NaN,
     };
 
     activeInstances.add(inst);
@@ -414,10 +402,17 @@ export function BgField({
     }
 
     let obs: IntersectionObserver | null = null;
-    if (local && hostRef.current) {
+    if (local) {
       obs = new IntersectionObserver(
         (entries) => {
-          const nextVis = entries[0]?.isIntersecting ?? false;
+          const entry = entries[0];
+          const nextVis = entry?.isIntersecting ?? false;
+          const rect = entry?.boundingClientRect;
+          const vh = window.innerHeight || 900;
+          // Detect when an opaque dark local BgField completely covers the viewport
+          inst.fullCover = Boolean(
+            nextVis && rect && rect.top <= 2 && rect.bottom >= vh - 2,
+          );
           if (nextVis !== inst.visible) {
             inst.visible = nextVis;
             sizeCanvas(inst);
@@ -426,14 +421,15 @@ export function BgField({
             }
           }
         },
-        { rootMargin: "120px 0px" },
+        { rootMargin: "120px 0px", threshold: [0, 0.5, 1] },
       );
-      obs.observe(hostRef.current);
+      obs.observe(host);
     }
 
     return () => {
       obs?.disconnect();
       inst.visible = false;
+      inst.fullCover = false;
       sizeCanvas(inst);
       activeInstances.delete(inst);
       unbindListenersIfIdle();

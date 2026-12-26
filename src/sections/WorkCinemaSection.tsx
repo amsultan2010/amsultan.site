@@ -3,7 +3,7 @@ import { BgField } from "@/components/BgField";
 import { ArrowUpRightIcon } from "@/components/Icons";
 import { KineticCopy } from "@/components/KineticNumber";
 import { WORK_ITEMS } from "@/data/portfolio";
-import { gsap, SplitText, useGSAP } from "@/lib/motion";
+import { gsap, observeInView, onEnterOnce, SplitText, subscribeScroll, useGSAP } from "@/lib/motion";
 import { smoothScrollTo } from "@/lib/smoothScroll";
 
 export function WorkCinemaSection() {
@@ -38,11 +38,15 @@ export function WorkCinemaSection() {
   const syncVideos = useCallback(() => {
     const reduced = reducedMotionRef.current;
     const isDesktop = isDesktopRef.current;
+    const hidden = typeof document !== "undefined" && document.hidden;
+
     videoRefs.current.forEach((vid, idx) => {
       if (!vid) return;
       const item = WORK_ITEMS[idx];
-      // Unload hardware H.264/HEVC decoder surface completely when section is out of view (saves 100+ MB VRAM/RAM)
-      if (!inViewRef.current) {
+      // Keep AT MOST 1 active hardware video decoder (0 when offscreen, hidden, or inactive card!)
+      const isTargetCard = !isDesktop ? idx === 0 : idx === activeIndexRef.current;
+
+      if (!inViewRef.current || hidden || !isTargetCard) {
         if (!vid.paused) vid.pause();
         if (vid.getAttribute("src")) {
           vid.removeAttribute("src");
@@ -51,13 +55,7 @@ export function WorkCinemaSection() {
         return;
       }
 
-      // Pause decoding while actively scrubbing; resume after scroll settles
-      const shouldPlay =
-        !reduced &&
-        !scrollingRef.current &&
-        (!isDesktop || idx === activeIndexRef.current);
-
-      if (shouldPlay) {
+      if (!reduced && !scrollingRef.current) {
         if (item?.video && !vid.getAttribute("src")) {
           vid.src = item.video;
         }
@@ -79,28 +77,45 @@ export function WorkCinemaSection() {
       syncVideos();
     };
     mqDesktop.addEventListener("change", onMq);
+    document.addEventListener("visibilitychange", syncVideos);
 
-    const el = sectionRef.current;
-    if (!el || typeof IntersectionObserver === "undefined") {
-      return () => mqDesktop.removeEventListener("change", onMq);
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        inViewRef.current = entries[0]?.isIntersecting ?? false;
-        // Promote cards & track onto GPU layers ONLY while #work is in view (0 MB VRAM offscreen, 0 RasterTasks on scrub!)
-        const wc = inViewRef.current ? "transform" : "auto";
+    let decodedPosters = false;
+    const stopApproach = observeInView(
+      sectionRef.current,
+      (near) => {
+        // Pre-promote & pre-decode 400px BEFORE reaching #work so zero mid-scroll layer promotion
+        // or JPEG decode hitches happen when card 2 & 3 enter; release immediately when offscreen!
+        const wc = near ? "transform" : "auto";
         if (trackRef.current) trackRef.current.style.willChange = wc;
         cardRefs.current.forEach((c) => {
           if (c) c.style.willChange = wc;
         });
+        if (near && !decodedPosters) {
+          decodedPosters = true;
+          WORK_ITEMS.forEach((item) => {
+            const img = new Image();
+            img.src = item.image;
+            if (typeof img.decode === "function") img.decode().catch(() => {});
+          });
+        }
+      },
+      "400px 0px",
+    );
+
+    const stopVis = observeInView(
+      sectionRef.current,
+      (visible) => {
+        inViewRef.current = visible;
         syncVideos();
       },
-      { rootMargin: "120px 0px" },
+      "120px 0px",
     );
-    io.observe(el);
+
     return () => {
       mqDesktop.removeEventListener("change", onMq);
-      io.disconnect();
+      document.removeEventListener("visibilitychange", syncVideos);
+      stopApproach();
+      stopVis();
     };
   }, [syncVideos]);
 
@@ -126,34 +141,43 @@ export function WorkCinemaSection() {
       const mm = gsap.matchMedia();
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const cleanups: (() => void)[] = [];
         const heading = root.querySelector<HTMLElement>("[data-work-heading]");
         const rule = root.querySelector<HTMLElement>("[data-work-rule]");
         let split: SplitText | null = null;
         if (heading) {
           split = SplitText.create(heading, { type: "words", mask: "words" });
-          gsap.from(split.words, {
-            yPercent: 112,
-            rotateX: -65,
-            opacity: 0,
-            duration: 0.72,
-            stagger: 0.055,
-            ease: "editorial",
-            scrollTrigger: { trigger: heading, start: "top 88%", once: true },
-          });
-        }
-        if (rule) {
-          gsap.fromTo(
-            rule,
-            { scaleX: 0 },
-            {
-              scaleX: 1,
-              duration: 0.78,
-              ease: "editorial",
-              scrollTrigger: { trigger: rule, start: "top 88%", once: true },
-            },
+          gsap.set(split.words, { yPercent: 112, rotateX: -65, opacity: 0 });
+          cleanups.push(
+            onEnterOnce(heading, () => {
+              if (!split) return;
+              gsap.to(split.words, {
+                yPercent: 0,
+                rotateX: 0,
+                opacity: 1,
+                duration: 0.72,
+                stagger: 0.055,
+                ease: "editorial",
+                onComplete: () => {
+                  split?.revert();
+                  split = null;
+                },
+              });
+            }),
           );
         }
-        return () => split?.revert();
+        if (rule) {
+          gsap.set(rule, { scaleX: 0 });
+          cleanups.push(
+            onEnterOnce(rule, () => {
+              gsap.to(rule, { scaleX: 1, duration: 0.78, ease: "editorial", clearProps: "transform" });
+            }),
+          );
+        }
+        return () => {
+          cleanups.forEach((fn) => fn());
+          split?.revert();
+        };
       });
 
       mm.add("(min-width: 961px) and (prefers-reduced-motion: no-preference)", () => {
@@ -162,91 +186,113 @@ export function WorkCinemaSection() {
         if (!stageWrap || !track) return;
 
         let totalDist = 0;
+        let stageTop = 0;
+        let scrollSpan = 1;
+        let vw = window.innerWidth;
         let cardCenters: number[] = [];
+        let lastProgress = -1;
+        let lastIdx = 0;
+        let settleTimer = 0;
 
         const measure = () => {
-          totalDist = Math.max(0, track.scrollWidth - window.innerWidth);
-          stageWrap.style.height = `${window.innerHeight + Math.max(1500, Math.round(totalDist * 1.42))}px`;
+          vw = window.innerWidth;
+          totalDist = Math.max(0, track.scrollWidth - vw);
+          const wrapH = window.innerHeight + Math.max(1500, Math.round(totalDist * 1.42));
+          stageWrap.style.height = `${wrapH}px`;
+          stageTop = stageWrap.getBoundingClientRect().top + window.scrollY;
+          scrollSpan = Math.max(1, wrapH - window.innerHeight);
           cardCenters = cardRefs.current.map((card) => {
             if (!card) return 0;
             return card.offsetLeft + card.offsetWidth * 0.5;
           });
         };
 
-        const apply3DArc = (progress: number) => {
+        const applyFrame = (progress: number, forceAll = false) => {
           const translateX = -progress * totalDist;
-          const vw = window.innerWidth;
-          const viewCenter = vw * 0.5;
+          track.style.transform = `translate3d(${translateX.toFixed(1)}px, 0, 0)`;
 
+          const viewCenter = vw * 0.5;
           for (let i = 0; i < cardRefs.current.length; i++) {
             const card = cardRefs.current[i];
             if (!card) continue;
             const screenCenter = cardCenters[i] + translateX;
-            const norm = Math.max(-1.4, Math.min(1.4, (screenCenter - viewCenter) / Math.max(1, vw * 0.62)));
-            const rotY = -norm * 14;
-            const scale = 1 - Math.abs(norm) * 0.065;
+            const norm = (screenCenter - viewCenter) / Math.max(1, vw * 0.62);
+            if (!forceAll && Math.abs(norm) > 1.65) continue;
+            const clamped = Math.max(-1.4, Math.min(1.4, norm));
+            const rotY = -clamped * 14;
+            const scale = 1 - Math.abs(clamped) * 0.065;
             card.style.transform = `perspective(1400px) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
           }
 
           if (watermarkRef.current) {
             watermarkRef.current.style.transform = `translate3d(${(-progress * 180).toFixed(1)}px, 0, 0)`;
           }
+          if (fillRef.current) {
+            fillRef.current.style.transform = `scaleX(${Math.max(0.06, progress).toFixed(4)})`;
+          }
+
+          const idx = Math.min(
+            WORK_ITEMS.length - 1,
+            Math.round(progress * (WORK_ITEMS.length - 1)),
+          );
+          if (idx !== lastIdx) {
+            lastIdx = idx;
+            activeIndexRef.current = idx;
+            syncSegHighlight(idx);
+            if (activeNameRef.current) {
+              activeNameRef.current.textContent = WORK_ITEMS[idx]?.name ?? "";
+            }
+            if (activeIdxRef.current) {
+              activeIdxRef.current.textContent = String(idx + 1);
+            }
+          }
+        };
+
+        const onScroll = (y: number) => {
+          if (!inViewRef.current) return;
+          const progress = Math.max(0, Math.min(1, (y - stageTop) / scrollSpan));
+          if (Math.abs(progress - lastProgress) < 0.0003) return;
+          lastProgress = progress;
+
+          if (!scrollingRef.current) {
+            scrollingRef.current = true;
+            syncVideos();
+          }
+          window.clearTimeout(settleTimer);
+          settleTimer = window.setTimeout(() => {
+            scrollingRef.current = false;
+            syncVideos();
+          }, 180);
+
+          applyFrame(progress);
         };
 
         measure();
-        apply3DArc(0);
-        let lastIdx = 0;
+        applyFrame(Math.max(0, Math.min(1, ((window.scrollY || 0) - stageTop) / scrollSpan)), true);
 
-        const tween = gsap.to(track, {
-          x: () => -totalDist,
-          ease: "none",
-          force3D: "auto",
-          scrollTrigger: {
-            trigger: stageWrap,
-            start: "top top",
-            end: "bottom bottom",
-            scrub: true,
-            invalidateOnRefresh: true,
-            onRefreshInit: measure,
-            onUpdate: (self) => {
-              if (!scrollingRef.current) {
-                scrollingRef.current = true;
-                syncVideos();
-              }
+        const onResize = () => {
+          measure();
+          lastProgress = -1;
+          onScroll(window.scrollY || 0);
+        };
 
-              apply3DArc(self.progress);
+        window.addEventListener("resize", onResize, { passive: true });
+        const stopScroll = subscribeScroll(onScroll);
 
-              if (fillRef.current) {
-                fillRef.current.style.transform = `scaleX(${Math.max(0.06, self.progress).toFixed(4)})`;
-              }
-
-              const idx = Math.min(
-                WORK_ITEMS.length - 1,
-                Math.round(self.progress * (WORK_ITEMS.length - 1)),
-              );
-              if (idx !== lastIdx) {
-                lastIdx = idx;
-                activeIndexRef.current = idx;
-                syncSegHighlight(idx);
-                if (activeNameRef.current) {
-                  activeNameRef.current.textContent = WORK_ITEMS[idx]?.name ?? "";
-                }
-                if (activeIdxRef.current) {
-                  activeIdxRef.current.textContent = String(idx + 1);
-                }
-              }
-            },
-            onScrubComplete: () => {
-              scrollingRef.current = false;
-              syncVideos();
-            },
-          },
+        // Re-measure once fonts finish settling in case above-fold height shifted slightly
+        let fontsAlive = true;
+        document.fonts?.ready?.then(() => {
+          if (!fontsAlive) return;
+          stageTop = stageWrap.getBoundingClientRect().top + window.scrollY;
         });
 
         return () => {
-          tween.kill();
+          fontsAlive = false;
+          window.clearTimeout(settleTimer);
+          window.removeEventListener("resize", onResize);
+          stopScroll();
           stageWrap.style.height = "";
-          gsap.set(track, { clearProps: "transform" });
+          track.style.transform = "";
           cardRefs.current.forEach((c) => {
             if (c) c.style.transform = "";
           });
@@ -350,89 +396,88 @@ export function WorkCinemaSection() {
                     }}
                     className="group work-stage-card relative flex flex-col justify-between border border-white/20 bg-[#131318] shadow-[0_14px_30px_rgba(0,0,0,0.44)]"
                   >
-                      {/* Upper live .mp4 video demo (src lazily attached only while in view) */}
-                      <div className="relative flex-1 min-h-[12rem] sm:min-h-[16rem] overflow-hidden bg-[#0a0a0c]">
-                        <video
-                          ref={(el) => {
-                            videoRefs.current[idx] = el;
-                          }}
-                          poster={item.image}
-                          muted
-                          loop
-                          playsInline
-                          preload="none"
-                          aria-label={item.imageAlt}
-                          className="absolute inset-0 size-full object-cover object-top"
-                        />
-                        <div
-                          aria-hidden="true"
-                          className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#131318] via-[#131318]/40 to-transparent"
-                        />
-                      </div>
+                    <div className="relative flex-1 min-h-[12rem] sm:min-h-[16rem] overflow-hidden bg-[#0a0a0c]">
+                      <video
+                        ref={(el) => {
+                          videoRefs.current[idx] = el;
+                        }}
+                        poster={item.image}
+                        muted
+                        loop
+                        playsInline
+                        preload="none"
+                        aria-label={item.imageAlt}
+                        className="absolute inset-0 size-full object-cover object-top"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#131318] via-[#131318]/40 to-transparent"
+                      />
+                    </div>
 
-                      {/* Flush solid Obsidian editorial dock (zero nested card borders, 16:1 contrast) */}
-                      <div className="relative z-10 bg-[#131318] border-t border-white/14 px-5 py-4 sm:px-7 sm:py-5 flex flex-col gap-3">
-                        <div className="flex items-center justify-between gap-3">
-                          <div className="flex items-center gap-3.5 min-w-0">
-                            <img
-                              loading="lazy"
-                              src={item.icon}
-                              alt=""
-                              width={48}
-                              height={48}
-                              className="size-11 sm:size-12 rounded-[12px] object-cover border border-white/20 shrink-0"
-                            />
-                            <div className="min-w-0">
-                              <h3 className="font-sans-display font-semibold type-sub tracking-[-0.025em] text-[#efece4] truncate">
-                                <a
-                                  href={item.href}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  translate="no"
-                                  className="hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-sm"
-                                >
-                                  {item.name}
-                                </a>
-                              </h3>
-                              <p className="font-serif-body type-sm text-[#b8b4aa] truncate">
-                                {item.role}
-                              </p>
-                            </div>
+                    <div className="relative z-10 bg-[#131318] border-t border-white/14 px-5 py-4 sm:px-7 sm:py-5 flex flex-col gap-3">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-3.5 min-w-0">
+                          <img
+                            loading="lazy"
+                            decoding="async"
+                            src={item.icon}
+                            alt=""
+                            width={48}
+                            height={48}
+                            className="size-11 sm:size-12 rounded-[12px] object-cover border border-white/20 shrink-0"
+                          />
+                          <div className="min-w-0">
+                            <h3 className="font-sans-display font-semibold type-sub tracking-[-0.025em] text-[#efece4] truncate">
+                              <a
+                                href={item.href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                translate="no"
+                                className="hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-sm"
+                              >
+                                {item.name}
+                              </a>
+                            </h3>
+                            <p className="font-serif-body type-sm text-[#b8b4aa] truncate">
+                              {item.role}
+                            </p>
                           </div>
-
-                          <a
-                            href={item.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label={`visit ${item.name}`}
-                            className="group/btn press-tactile shrink-0 inline-flex items-center gap-2 rounded-full bg-[#efece4] text-[#0a0a0c] hover:bg-white px-5 py-2.5 font-sans-display font-semibold type-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#131318]"
-                          >
-                            <span>visit</span>
-                            <span className="size-4 inline-flex items-center justify-center transition-transform duration-150 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5">
-                              <ArrowUpRightIcon />
-                            </span>
-                          </a>
                         </div>
 
-                        <ul className="flex flex-col gap-1.5 font-serif-body type-body text-[#efece4]">
-                          {item.points.map((pt, ptIdx) => (
-                            <li key={ptIdx} className="flex items-baseline gap-2.5">
-                              <span
-                                className="size-1.5 rounded-full shrink-0 translate-y-[-2px] bg-[#efece4]"
-                                aria-hidden="true"
-                              />
-                              <span>
-                                <KineticCopy
-                                  text={pt}
-                                  numberClassName="font-sans-display font-semibold text-white"
-                                />
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
+                        <a
+                          href={item.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`visit ${item.name}`}
+                          className="group/btn press-tactile shrink-0 inline-flex items-center gap-2 rounded-full bg-[#efece4] text-[#0a0a0c] hover:bg-white px-5 py-2.5 font-sans-display font-semibold type-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#131318]"
+                        >
+                          <span>visit</span>
+                          <span className="size-4 inline-flex items-center justify-center transition-transform duration-150 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5">
+                            <ArrowUpRightIcon />
+                          </span>
+                        </a>
                       </div>
-                    </article>
-                  </div>
+
+                      <ul className="flex flex-col gap-1.5 font-serif-body type-body text-[#efece4]">
+                        {item.points.map((pt, ptIdx) => (
+                          <li key={ptIdx} className="flex items-baseline gap-2.5">
+                            <span
+                              className="size-1.5 rounded-full shrink-0 translate-y-[-2px] bg-[#efece4]"
+                              aria-hidden="true"
+                            />
+                            <span>
+                              <KineticCopy
+                                text={pt}
+                                numberClassName="font-sans-display font-semibold text-white"
+                              />
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </article>
+                </div>
               ))}
             </div>
           </div>

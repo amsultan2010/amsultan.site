@@ -42,7 +42,7 @@ export function NotFoundApp() {
         <div className="site-container max-w-[40rem] my-auto py-12">
           <Glass
             variant="clear"
-            data-glisse-refraction="on"
+            data-glisse-refraction="off"
             style={
               {
                 borderRadius: 26,
